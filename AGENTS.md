@@ -79,3 +79,5 @@ python3 bench/selfcheck.py /path/to/ast-grep
 ```
 
 The totals in `pilot/README.md`, and each failed answer it lists, are what the grader prints. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says.
+
+`.github/workflows/self-checks.yml` runs these on each pull request and each push to `main`, with the self-checks of `small.py`, `holds.py` and the guides. It compares each arm's total with `pilot/README.md`, since the grader itself exits 0 whatever it finds. It does not run `box.py check-tasks`, which needs the library's source and a runner of its own.

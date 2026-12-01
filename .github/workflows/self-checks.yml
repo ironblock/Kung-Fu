@@ -1,0 +1,55 @@
+name: self-checks
+
+# A push to a branch that has a pull request would otherwise run everything twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      # Each program is installed at a fixed version, so a check fails because this
+      # repository changed, and not because a newer program came out. The ast-grep
+      # version is the one bench/versions.py names; the step below fails if they differ.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install ast-grep
+        run: |
+          npm install --global @ast-grep/cli@0.51.2
+          ast-grep --version
+          python3 -c "import sys; sys.path.insert(0, 'bench'); import versions; assert versions.AST_GREP == '0.51.2', versions.AST_GREP"
+
+      # The grader exits 0 whatever it finds, so each arm's total is compared with
+      # the one pilot/README.md gives, "on the code as it is now".
+      - name: The pilot, built and graded
+        run: |
+          python3 pilot/build.py "$(command -v ast-grep)"
+          for dir in pilot/passes/*/; do
+            arm=$(basename "$dir")
+            got=$(python3 pilot/grade.py "$(command -v ast-grep)" "$dir" | tail -n 1)
+            want=$(grep -m 1 "^| $arm |" pilot/README.md | cut -d '|' -f 4 | xargs)
+            echo "$arm: $got; pilot/README.md says $want"
+            [ "$got" = "$want pass" ]
+          done
+
+      - name: The bench's self-check
+        run: python3 bench/selfcheck.py "$(command -v ast-grep)"
+
+      - name: Reading replies and edits
+        run: python3 bench/small.py selfcheck
+
+      - name: The texts the patch set hands a reader
+        run: python3 bench/holds.py check bench/sets/patch
+
+      - name: The guides, against ast-grep
+        run: |
+          for check in bench/guides/*/check.py; do python3 "$check" "$(command -v ast-grep)"; done
