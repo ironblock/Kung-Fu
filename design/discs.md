@@ -29,7 +29,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **area** | A part of a target with drills and items of its own, such as `outline` or `camera`. |
 | **USE** | The area every disc has: the basics a model needs before any other area. |
 | **version** | The version of the target that an area's drills and items were written for. |
-| **item** | One thing handed to a model: one note, with an id, what it is about, its probe where it has one, its range, and who wrote it. Its format is [#5](https://github.com/ironblock/Kung-Fu/issues/5). |
+| **item** | One thing handed to a model: one note, with an id, what it is about, who wrote it, and, where it has a probe, the probe and its range. Its format is [#5](https://github.com/ironblock/Kung-Fu/issues/5). |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
 | **register** | For one disc: which items a model needs, in which setting, at which versions, and the runs that show it. |
@@ -115,7 +115,7 @@ An entry quotes a run's outcome beside the run that made it. A script checks tha
 
 Tracked in [#8](https://github.com/ironblock/Kung-Fu/issues/8).
 
-The worthier part of a version is not its name but its range: the versions of the target at which an item is true. Each item carries one.
+The worthier part of a version is not its name but its range: the versions of the target at which an item is true. Each item with a probe carries one. An item with no probe has no range, since nothing shows at which versions it is true.
 
 - **Its earliest known version, and its latest.** Each is the furthest version at which the item's probe was run and passed.
 - **Whether each end was seen.** An end is seen when the probe was run at the next version past it and failed there. Otherwise it is only as far as anyone has looked.
@@ -186,7 +186,7 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 
 1. **Version folders are named as generally as is true,** for the minor version. The real work is each item's range.
 2. **No `editing` disc.** The patch work is parked: the premise is speculative, and the maintainer does not want to push models to edit files they have not seen whole. Its set and its two runs move together to `runs/_across/`.
-3. *Open:* more than one drill set in a version.
+3. **Two or more drill sets in one version** sit side by side, each in `drills/<set>/`, as the tree shows. *(Decided 2026-12-01 by Claude Opus 5.5, under the maintainer's leave.)*
 4. **`FINDINGS.md`** holds what holds across discs; `runs/_across/` and `runs/_bench/` hold runs that belong to no single disc.
 5. **The pilot moves whole** into `runs/ast-grep/USE/`. A tool that could serve other tools is promoted out, as listed above.
 6. **The glossary's sources:** `disc` and `USE` carry the maintainer's name, and the rest carry mine until the maintainer approves them.

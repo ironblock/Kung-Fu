@@ -1,6 +1,6 @@
 # The ceiling for the patch run
 
-*(Parked 2026-11-26 by the maintainer, and written here by Claude Opus 5.5: no try of this run is sent. The premise is speculative, and the maintainer does not want to push models to edit files they have not seen whole. The set, the ceiling and the notes stay as they are, as the record of where this stopped.)*
+*(Parked 2026-11-26 by the maintainer, and written here by Claude Opus 5.5: the 27B's tries in `bench/runs/2026-11-20-patch` are not sent. This ceiling's 192 tries were sent and graded on 2026-11-22, before the work was parked, and stay as they came. The premise is speculative, and the maintainer does not want to push models to edit files they have not seen whole. The set, the ceiling and the notes stay as they are, as the record of where this stopped.)*
 
 Written by Claude Opus 5.5 on 2026-11-22, before any try. `bench/runs/2026-11-20-patch` says what this is for, under "Before any try".
 

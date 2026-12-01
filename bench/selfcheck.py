@@ -418,6 +418,34 @@ def main():
     assert os.listdir(os.path.join(work, "check-pair", "none", "T02", "v0", "src")) == ["shapes.js"]
     assert "exported arrow function" in open(os.path.join(work, "check-pair", "none", "T02", "v0", "task.md")).read()
 
+    # The version a subject is told is the binary's own, read from the very file the wrapper runs, and
+    # setup.json keeps it. A binary of another version gets a note on standard error. One that cannot be run,
+    # or cannot say its version, stops setup.py before anything is made. (Added 2026-12-01, for
+    # ironblock/Kung-Fu#9 and the review of #13.)
+    def script(name, body):
+        path = os.path.join(holder, name)
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\n" + body)
+        os.chmod(path, 0o755)
+        return path
+    older = script("older-ast-grep", f'if [ "$1" = "--version" ]; then echo "ast-grep 0.0.1"; exit 0; fi\n'
+                                     f'exec "{binary}" "$@"\n')
+    expect(tool("setup.py", older, work, "check-v", "older", "T14"), "note: the binary is ast-grep 0.0.1")
+    there = os.path.join(work, "check-v", "older", "T14", "v0")
+    kept_v = os.path.join(holder, "runs", "check-v", "older", "T14", "v0")
+    expect(open(os.path.join(there, "task.md")).read(), "It will be run with ast-grep 0.0.1")
+    expect(open(os.path.join(kept_v, "request.md")).read(), "bin/ast-grep (ast-grep 0.0.1)")
+    assert json.load(open(os.path.join(kept_v, "setup.json")))["ast-grep"] == "0.0.1"
+    # Made anew with a binary of another version, the task would differ, and nothing is changed.
+    expect(tool("setup.py", binary, work, "check-v", "older", "T14", "--again", ok=False), "Nothing was changed")
+    expect(open(os.path.join(there, "task.md")).read(), "It will be run with ast-grep 0.0.1")
+    silent = script("silent-ast-grep", "exit 3\n")
+    for bad, says in ((os.path.join(holder, "no-such-binary"), "cannot be run"),
+                      (silent, "exited 3 and printed ``")):
+        expect(tool("setup.py", bad, work, "check-v", "bad", "T14", ok=False), says)
+        assert not os.path.exists(os.path.join(work, "check-v", "bad")), bad
+        assert not os.path.exists(os.path.join(holder, "runs", "check-v", "bad")), bad
+
     shutil.rmtree(holder)
     print("the instrument does what it says")
 

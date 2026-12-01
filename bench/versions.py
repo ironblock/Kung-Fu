@@ -8,6 +8,7 @@ standard error when that is not AST_GREP. The task sets and studies of 2026-11-1
 
 Added 2026-12-01, for ironblock/Kung-Fu#9.
 """
+import re
 import subprocess
 import sys
 
@@ -15,10 +16,15 @@ AST_GREP = "0.51.2"
 
 
 def ast_grep_version(binary):
-    """The version `binary --version` prints, as "0.51.2". Exits, naming what it printed, if that is not
-    "ast-grep" and a version."""
-    said = subprocess.run([binary, "--version"], capture_output=True, text=True, check=False).stdout.strip()
-    words = said.split()
-    if len(words) != 2 or words[0] != "ast-grep":
-        sys.exit(f"{binary}: `--version` printed `{said}`, not `ast-grep` and a version")
-    return words[1]
+    """The version that `binary --version` prints, as "0.51.2". Exits, saying why, when the binary cannot be run,
+    fails, takes more than 30 seconds, or prints anything but `ast-grep` and a version of three numbers."""
+    try:
+        ran = subprocess.run([binary, "--version"], capture_output=True, text=True, check=False, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as err:
+        sys.exit(f"{binary}: cannot be run: {err}")
+    said = ran.stdout.strip()
+    match = re.fullmatch(r"ast-grep (\d+\.\d+\.\d+)", said)
+    if ran.returncode != 0 or not match:
+        sys.exit(f"{binary}: `--version` exited {ran.returncode} and printed `{said}`, "
+                 "not `ast-grep` and a version")
+    return match.group(1)
