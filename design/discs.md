@@ -124,8 +124,8 @@ Settled 2026-12-01 by Claude Opus 5.5, for [#5](https://github.com/ironblock/Kun
 | `id` | Given once, and never given again. Below says how. |
 | `text` | A note's words. A recipe has `goal`, `steps` and `without` instead. |
 | `about` | The library file its writer said it is about. |
-| `probes` | The tests kept in the repository that test these words, by path. |
-| `fails_if` | What its writer said its test would show, were the note false. The test itself may be gone: see "What the conversion found". |
+| `probes` | Each test kept in the repository that a list gave for these words, by path. The animation merge's tests are byte-for-byte copies of its writers', and are named too: they are the files `2026-11-19-notes-at-pins` ran. |
+| `fails_if` | What its writer said its test would show, were the note false. The test itself may be gone: see "A note with no test kept". |
 | `seen_at` | Where in the library's code a writer with no tests read it. |
 | `checked`, `checked_why` | The verdict of the run's checker on a writer's note, `holds`, `wider` or `false`, and its reason, from the writer's `CHECK.json`. |
 | `by`, `run`, `on` | Who made it, in which run, on which day. A writer is named as its run names it, as `fw-1` or `an-2`; a merger, editor or mender is that run's. |
@@ -135,7 +135,7 @@ Settled 2026-12-01 by Claude Opus 5.5, for [#5](https://github.com/ironblock/Kun
 
 Two fields of the lists are not kept, because they follow from others: a merge's `kind`, `tested` when a writer who tested gave one of its sources, and a mended list's `mended` and the mend's `was`, which `mends` holds. `convert` checks the first as it goes.
 
-**Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where another note's test has the same name, the writer goes in front; where one writer's two notes share a test, the second also gets a number: `an2-exports`, `an2-exports-2`. A mender's rewrite of a writer's note is that note's id and `-mended`. A note made by a later pass is the pass and its place: `edit-05`, `mend-10`. `convert` keeps the id each item already has, and stops rather than lose one, so a new list cannot rename an item.
+**Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where another note's test has the same name, the writer goes in front; where one writer's two notes share a test, the second also gets a number: `an2-exports`, `an2-exports-2`. A mender's rewrite of a writer's note is that note's id and `-mended`. A note made by a later pass is the pass and its place: `edit-05`, `mend-10`. Where an id made so is taken, `-2`, then `-3`, follows it. `convert` keeps the id each item already has, and stops rather than lose one, so a new list cannot rename an item.
 
 This is less than the recommendation, which was a short readable name for each. Only the animation notes have one, from their tests. The 542 items of the camera and the scene have ids made of who made them and a number: naming each by hand would be writing new words about each, and was not done. A readable name can be added beside an id later; the id does not change.
 
@@ -161,6 +161,9 @@ So `probes` says which words a kept test stands behind. It does not say whether 
 - **The mend's three drafts,** under `2026-11-18-mended-notes/mend/passes/`. `mend/facts.json` is their outcome.
 - **The ast-grep guides.** Each holds facts with a command its `check.py` runs. Such a fact becomes an item when an item's probe can be a command ([Ley-Lines#3](https://github.com/ironblock/Ley-Lines/issues/3)). Until then, each guide moves whole into its disc's `items/`.
 - **Ledgers that hold notes as rows.** The six ledgers under `2026-11-15-reader/guides/` were handed over as `camera-ledger.toml` by the reader and text-only runs. The ledgers of rounds `r5` and `r6` of `2026-11-14-map-rules` were written there. Their `is` rows are notes, beside rows with commands. A ledger is handed whole, so its rows become items for the same reason, and at the same time.
+- **Ledgers of commands alone:** those of `2026-11-14-map-camera`, of rounds `r1` to `r4` and `r7` of `2026-11-14-map-rules`, and its `hand/` ledgers. Each row is a fact with a command, as in the ast-grep guides, for the same reason.
+- **The animation notes at seven commits,** in `2026-11-19-notes-at-pins`: `ley-rows.toml`, 134 rows with commands, and `pins/*.json`, each note's state at each commit. Both name the merge's notes by their place in it, `n1` to `n67`. They are the evidence for the notes' ranges, and are mapped to item ids with [#8](https://github.com/ironblock/Kung-Fu/issues/8).
+- **The tests of findings:** the camera merge's edit's `CHECK*.json` and the tests in its `check*/`, and the readers' tests in the mend's `reach/`. Each tests a checker's or a reader's finding about a note, not the note's own words, so none is named as a note's test, and their verdicts are not yet carried onto items.
 
 **What the conversion found.** `convert` prints the first two of these as it runs, and stops unless the next three hold. The last sentences, on the notes judged false, were read from the items afterwards.
 
@@ -173,11 +176,11 @@ So `probes` says which words a kept test stands behind. It does not say whether 
   | scene | 136 | 98 | 98 |
   | animation | 156 | 156 | 0 |
 
-- **A mended list holds its writer's notes in the writer's order.** Only the notes it marks are new words.
+- **A mended list holds its writer's notes, as many and in the writer's order.** Only the notes it marks are new words.
 - **Each of the mend's seven tickets has a test, and each test is on the notes of its ticket.** Ticket a was split into two notes, so both halves rewrite the same note and share its test.
 - **The checkers' verdicts:** each writer's `CHECK.json` judges each of its notes once. Eight camera notes were judged false. One, `fw3-n38`, was rewritten. Seven are notes of writers who only read the code. None of the eight is a source of any merge, edit or mend.
 
-**The check.** `bench/items.py check` makes the items again from the runs' lists, keeping their ids. It compares them with the files under `discs/`, byte for byte, so a field changed by hand fails it. It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it. The tries' `sent.md` files hold the texts as they were sent; `check` does not read them.
+**The check.** `bench/items.py check` makes the items again from the runs' lists, keeping their ids. It compares them with the files under `discs/`, byte for byte, so a field changed by hand fails it. It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it, and `convert` writes nothing that does not pass it. The tries' `sent.md` files hold the texts as they were sent; `check` does not read them. `check` keeps the ids it finds, so an id renamed by hand everywhere it appears passes it; such a rename shows in git.
 
 **Not yet:** an item's range, which comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). After the move, the paths in `probes`, in each text's `files`, and in `items.py`'s lists are rewritten from the same map as every other path.
 

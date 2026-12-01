@@ -15,11 +15,13 @@ record of that pass to the item, and makes no new one. A note that was rewritten
 names the one it `mends`. A text is a title and a list of item ids, in order; `bench/notes.py`
 renders it, as it rendered every text a run handed over.
 
-`convert` reads the lists under `bench/runs` that SOURCES names, and nothing else. It keeps the id each
+`convert` reads the lists under `bench/runs` that SOURCES names, with the checkers' `CHECK.json` beside
+the writers' lists and the tests in their `probes/`, and the items already in `--keep`. It keeps the id each
 item in `--keep` already has, and stops rather than lose one. It stops, too, at the first thing it takes
 for granted that is not so: that a mended list holds its writer's notes in order, with only the marked
 ones new; that each of the mend's tickets has its test; that each checker's verdicts judge each note of
-its writer once; that a merge's `kind` follows from its sources.
+its writer once; that a merge's `kind` follows from its sources. It writes nothing unless what it made
+passes `check`.
 
 `check` makes the items again, keeping their ids, and compares them with DIR byte for byte. Then it
 builds each text and compares it with each file that holds it, and with the size and SHA-256 sum each
@@ -34,6 +36,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -162,8 +165,7 @@ class Area:
         if not os.path.isfile(os.path.join(ROOT, path)):
             sys.exit(f"items.py: {item['id']}: its test {path} is not there")
         held = item.setdefault("probes", [])
-        same = [p for p in held if open(os.path.join(ROOT, p), "rb").read() == open(os.path.join(ROOT, path), "rb").read()]
-        if path not in held and not same:
+        if path not in held:
             held.append(path)
 
 
@@ -212,6 +214,8 @@ def convert_area(name, kept):
                     was_of[record["mended"]] = was["id"]
             tickets_used = set()
         counts = {"a writer's note": 0, "a mender's rewrite": 0, "new": 0}
+        if kind == "mended" and len(records) != len(writer_records[f"{base}/facts.json"]):
+            sys.exit(f"items.py: {path} holds {len(records)} notes, and its writer's list {len(writer_records[f'{base}/facts.json'])}")
         for place, record in enumerate(records, 1):
             known = area.by_words.get(words(record))
             if kind == "writer":
@@ -260,8 +264,12 @@ def convert_area(name, kept):
                         sys.exit(f"items.py: {path} note {place} is not marked mended, and is not {writer}'s note {place}")
                     held.append(original)
             else:
-                sources_of = [area.writer_ids[f] if isinstance(f, str) else area.writer_ids[(f["writer"], f["n"])]
-                              for f in record.get("from", [])]
+                sources_of = []
+                for f in record.get("from", []):
+                    key = f if isinstance(f, str) else (f["writer"], f["n"])
+                    if key not in area.writer_ids:
+                        sys.exit(f"items.py: {path} note {place} names {key}, which is no writer's note read so far")
+                    sources_of.append(area.writer_ids[key])
                 if known:
                     item = known
                     counts["a mender's rewrite" if item.get("mends") else "a writer's note"] += 1
@@ -319,6 +327,8 @@ def convert_area(name, kept):
     texts = []
     for text_name, source, top, files in TEXTS[name]:
         title = open(os.path.join(ROOT, files[0]), encoding="utf-8").readline().removeprefix("# ").rstrip("\n")
+        if source not in area.lists:
+            sys.exit(f"items.py: the text {text_name} is rendered from {source}, which SOURCES does not read")
         ids = area.lists[source][:top] if top else area.lists[source]
         texts.append({"name": text_name, "title": title, "items": ids, "files": files})
     return area, texts
@@ -401,6 +411,9 @@ def written(area, texts):
 
 def load(directory, area):
     where = os.path.join(directory, area, VERSION, "items")
+    for file in ("items.toml", "texts.toml"):
+        if not os.path.isfile(os.path.join(where, file)):
+            sys.exit(f"items.py: {os.path.join(where, file)} is not there")
     items = tomllib.load(open(os.path.join(where, "items.toml"), "rb"))["item"]
     texts = tomllib.load(open(os.path.join(where, "texts.toml"), "rb"))["text"]
     return {item["id"]: item for item in items}, texts
@@ -419,7 +432,8 @@ def convert_all(keep):
     return made
 
 
-def check(directory):
+def check(directory, quiet=False):
+    say = (lambda line: None) if quiet else print
     wrong, count, built = 0, 0, {}
     # The items are what `convert` makes from the runs' lists, and nothing else: made again, keeping
     # their ids, they must be the same files, byte for byte.
@@ -427,14 +441,14 @@ def check(directory):
         for file, text in (("items.toml", items_text), ("texts.toml", texts_text)):
             path = os.path.join(directory, name, VERSION, "items", file)
             if not os.path.isfile(path) or open(path, encoding="utf-8").read() != text:
-                print(f"WRONG {os.path.relpath(path, ROOT)}: it is not what `items.py convert` makes now")
+                say(f"WRONG {os.path.relpath(path, ROOT)}: it is not what `items.py convert` makes now")
                 wrong += 1
     for area in SOURCES:
         items, texts = load(directory, area)
         for text in texts:
             missing = [i for i in text["items"] if i not in items]
             if missing:
-                print(f"WRONG {area}/{text['name']}: no item {', '.join(missing)}")
+                say(f"WRONG {area}/{text['name']}: no item {', '.join(missing)}")
                 wrong += 1
                 continue
             made = build(items, text)
@@ -443,17 +457,17 @@ def check(directory):
                 built[path] = made
                 held = open(os.path.join(ROOT, path), "rb").read()
                 if held != made:
-                    print(f"WRONG {area}/{text['name']}: built from its items, it is not {path}")
+                    say(f"WRONG {area}/{text['name']}: built from its items, it is not {path}")
                     wrong += 1
         for item in items.values():
             for path in item.get("probes", []):
                 if not os.path.isfile(os.path.join(ROOT, path)):
-                    print(f"WRONG {area}/{item['id']}: its test {path} is not there")
+                    say(f"WRONG {area}/{item['id']}: its test {path} is not there")
                     wrong += 1
     # Every text a run keeps under texts/ is one of these.
     kept = {os.path.relpath(p, ROOT) for p in _glob(os.path.join(ROOT, RUNS, "*", "texts", "*.md"))}
     for path in sorted(kept - set(built)):
-        print(f"WRONG {path}: a run handed it over, and no text here is built to it")
+        say(f"WRONG {path}: a run handed it over, and no text here is built to it")
         wrong += 1
     # Each run's run.json says which texts it handed over, with their size and SHA-256 sum: each such
     # text must be one of these, and built to that size and sum.
@@ -466,15 +480,15 @@ def check(directory):
             path = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"])), ROOT)
             name = os.path.relpath(run_json, ROOT)
             if path not in built:
-                print(f"WRONG {name}: its text {key}, {path}, is built from no items here")
+                say(f"WRONG {name}: its text {key}, {path}, is built from no items here")
                 wrong += 1
                 continue
             recorded += 1
             made = built[path]
             if (hashlib.sha256(made).hexdigest(), len(made)) != (said.get("sha256"), said.get("bytes")):
-                print(f"WRONG {name}: its text {key} is not, built from items, the size and sum it records")
+                say(f"WRONG {name}: its text {key} is not, built from items, the size and sum it records")
                 wrong += 1
-    print(f"{count} files, every one the same, byte for byte, as its text built from items; "
+    say(f"{count} files, every one the same, byte for byte, as its text built from items; "
           f"{recorded} texts named in a run.json, every one of the size and SHA-256 sum it gives" if not wrong
           else f"{wrong} WRONG")
     return 1 if wrong else 0
@@ -499,7 +513,18 @@ def main():
     three.add_argument("dir", nargs="?", default=DISC)
     args = parser.parse_args()
     if args.command == "convert":
-        for name, (area, texts, items_text, texts_text) in convert_all(args.keep).items():
+        made = convert_all(args.keep)
+        # What is made is checked in a directory of its own first: nothing is written to --out unless
+        # every text built from the new items is still each file that holds it.
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, (_, _, items_text, texts_text) in made.items():
+                os.makedirs(os.path.join(tmp, name, VERSION, "items"))
+                for file, text in (("items.toml", items_text), ("texts.toml", texts_text)):
+                    with open(os.path.join(tmp, name, VERSION, "items", file), "w", encoding="utf-8") as f:
+                        f.write(text)
+            if check(tmp, quiet=True):
+                sys.exit("items.py: what convert made does not pass `check`; nothing was written")
+        for name, (area, texts, items_text, texts_text) in made.items():
             where = os.path.join(args.out, name, VERSION, "items")
             os.makedirs(where, exist_ok=True)
             for file, text in (("items.toml", items_text), ("texts.toml", texts_text)):
