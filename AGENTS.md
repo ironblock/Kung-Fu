@@ -74,10 +74,14 @@ The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names
 
 ```sh
 python3 pilot/build.py /path/to/ast-grep
-for arm in pilot/passes/*/; do python3 pilot/grade.py /path/to/ast-grep $arm; done
+python3 pilot/check.py /path/to/ast-grep
+for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
+python3 bench/small.py selfcheck
+python3 bench/holds.py check bench/sets/patch
+for check in bench/guides/*/check.py; do python3 $check /path/to/ast-grep; done
 ```
 
-The totals in `pilot/README.md`, and each failed answer it lists, are what the grader prints. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says.
+The totals in `pilot/README.md`, and each failed answer it lists, are what the grader prints. `pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader, and each guide's `check.py` checks the guide against ast-grep.
 
-`.github/workflows/self-checks.yml` runs these on each pull request and each push to `main`, with the self-checks of `small.py`, `holds.py` and the guides. It compares each arm's total with `pilot/README.md`, since the grader itself exits 0 whatever it finds. It does not run `box.py check-tasks`, which needs the library's source and a runner of its own.
+`.github/workflows/self-checks.yml` runs all of these on every push, to any branch. It does not run `box.py check-tasks` or `notes.py check`, which need the library's source and a runner of their own.
