@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
-"""Items: one note each, and the texts handed to subjects, rebuilt from them.
+"""Items: one note each, and the texts rendered from lists of notes, rebuilt from them.
 
-    items.py convert [--out DIR]   make items.toml and texts.toml for each area from the runs' notes
-    items.py check [DIR]           rebuild every text from its items, and compare it with each file
-                                   a run handed over, byte for byte
-    items.py text AREA NAME [DIR]  print one text, built from its items
+    items.py convert [--out DIR] [--keep DIR]   make items.toml and texts.toml for each area
+    items.py check [DIR]                        make them again and compare; rebuild every text and
+                                                compare it with each file that holds it
+    items.py text AREA NAME [DIR]               print one text, built from its items
 
 DIR is where the areas are, `discs/babylon-lite` by default: `<area>/1.39/items/items.toml` and
 `texts.toml`. The format, and why, is in `design/discs.md` under "Items".
 
 An item is one note, or one recipe, as a writer, merger, editor or mender left it. Two lists that
-hold the same words hold the same item: a merge that took a writer's note word for word adds whose
-notes it merged to that item, and makes no new one. A note that was rewritten is a new item, which
+hold the same words hold the same item: a merge that took a writer's note word for word adds a
+record of that pass to the item, and makes no new one. A note that was rewritten is a new item, which
 names the one it `mends`. A text is a title and a list of item ids, in order; `bench/notes.py`
 renders it, as it rendered every text a run handed over.
 
-`convert` reads the lists under `bench/runs` that SOURCES names, and nothing else. It checks, as it
-goes, what it takes for granted: that a merge's votes count its distinct writers, that a mended
-list holds its writer's notes but the ones it marks, that a rewrite's old words are an item's. It
-stops at the first thing that is not so. `check` exits with 1 when a text differs from a file.
+`convert` reads the lists under `bench/runs` that SOURCES names, and nothing else. It keeps the id each
+item in `--keep` already has, and stops rather than lose one. It stops, too, at the first thing it takes
+for granted that is not so: that a mended list holds its writer's notes in order, with only the marked
+ones new; that each of the mend's tickets has its test; that each checker's verdicts judge each note of
+its writer once; that a merge's `kind` follows from its sources.
+
+`check` makes the items again, keeping their ids, and compares them with DIR byte for byte. Then it
+builds each text and compares it with each file that holds it, and with the size and SHA-256 sum each
+run's `run.json` gives. It exits with 1 when anything differs.
 
 Added 2026-12-01 by Claude Opus 5.5, for issue #5.
 """
@@ -52,6 +57,8 @@ def day(text):
 #   merge    a merge of writers' lists; a note is a writer's item, or a new one
 #   edit     an editor's pass over a merge, with a test for each note by its place
 #   mend     a mender's pass over a merge, with tickets
+# The camera writers who tested each note. The other three only read the code.
+TESTED = ("fw-1", "fw-2", "fw-3")
 CN, CU, MN = f"{RUNS}/2026-11-15-camera-notes", f"{RUNS}/2026-11-15-camera-union", f"{RUNS}/2026-11-18-mended-notes"
 SC, AN = f"{RUNS}/2026-11-15-scene", f"{RUNS}/2026-11-18-animation"
 SOURCES = {
@@ -70,9 +77,6 @@ SOURCES = {
         + [(f"{AN}/notes/merged/facts.json", "merger", AN, day("2026-11-18"), "merge")]),
 }
 
-# The mend's tests, as `mend/MEND.md` gives them: the note's place in the list (from 1), and its test.
-MEND_PROBES = {5: "ticket-e", 10: "ticket-a", 14: "ticket-b", 37: "ticket-c", 38: "ticket-d", 39: "ticket-f", 43: "ticket-g"}
-
 # Every text a run handed over: its name, the list it was rendered from and how many of its notes,
 # and each file that holds it. The title is the file's own first line.
 TEXTS = {
@@ -88,7 +92,9 @@ TEXTS = {
              f"{RUNS}/2026-11-16-small-screen/texts/union.md", f"{RUNS}/2026-11-17-effort-ladder/texts/union.md"]),
            ("union-top10", f"{CU}/merge/facts.json", 10, [f"{CU}/texts/union-top10.md"]),
            ("union-top25", f"{CU}/merge/facts.json", 25, [f"{CU}/texts/union-top25.md"]),
-           ("mended", f"{MN}/mend/facts.json", None, [f"{MN}/texts/mended.md"])]),
+           ("mended", f"{MN}/mend/facts.json", None, [f"{MN}/texts/mended.md"]),
+           # Rendered by the editor, and handed to no subject: the edit's README says so.
+           ("edited", f"{CU}/edit/facts.json", None, [f"{CU}/edit/edited.md"])]),
     "scene": (
         [(f"notes-{n}", f"{SC}/writers/fw-{n + 6}/facts-mended.json", None,
           [f"{SC}/texts/notes-{n}.md", f"{RUNS}/2026-11-16-known-case/texts/notes-{n}.md"]) for n in (1, 2)]
@@ -101,7 +107,8 @@ TEXTS = {
 }
 
 FIELDS = ("id", "text", "goal", "steps", "without", "about", "probes", "fails_if", "seen_at",
-          "by", "run", "on", "mends", "merged_from", "notes")
+          "checked", "checked_why", "by", "run", "on", "mends", "notes")
+MERGED = ("by", "run", "on", "from", "votes")
 
 
 def words(record):
@@ -116,15 +123,28 @@ def short(writer):
 
 
 class Area:
-    def __init__(self, name):
+    def __init__(self, name, kept):
         self.name = name
+        self.kept = kept         # words -> id, from the items already written: an id is never changed
         self.items = []          # in the order they were made
         self.by_words = {}       # words -> item
         self.by_id = {}
-        self.writer_ids = {}     # "fw-1:n01" or ("an-1", 1) -> item id
+        self.writer_ids = {}     # "fw-1:n01" or ("an-1", 1) -> the item a later pass read for that note
         self.lists = {}          # a list's file -> the item ids it holds, in its order
+        self.counts = {}         # a merge's file -> where its notes' words came from
 
-    def add(self, item):
+    def new_id(self, proposed, item):
+        """The id an item already has, or a new one that no item has had."""
+        if words(item) in self.kept:
+            return self.kept[words(item)]
+        taken = set(self.by_id) | set(self.kept.values())
+        item_id, n = proposed, 2
+        while item_id in taken:
+            item_id, n = f"{proposed}-{n}", n + 1
+        return item_id
+
+    def add(self, item, proposed):
+        item["id"] = self.new_id(proposed, item)
         if item["id"] in self.by_id:
             sys.exit(f"items.py: two items of {self.name} would be {item['id']}")
         self.items.append(item)
@@ -132,15 +152,19 @@ class Area:
         self.by_words[words(item)] = item
         return item
 
-    def merged_from(self, item, ids):
-        item["merged_from"] = sorted(set(item.get("merged_from", [])) | set(ids))
+    def first_writer(self, item_id):
+        item = self.by_id[item_id]
+        while item.get("mends"):
+            item = self.by_id[item["mends"]]
+        return item["by"]
 
     def probe(self, item, path):
         if not os.path.isfile(os.path.join(ROOT, path)):
             sys.exit(f"items.py: {item['id']}: its test {path} is not there")
-        item.setdefault("probes", [])
-        if path not in item["probes"]:
-            item["probes"].append(path)
+        held = item.setdefault("probes", [])
+        same = [p for p in held if open(os.path.join(ROOT, p), "rb").read() == open(os.path.join(ROOT, path), "rb").read()]
+        if path not in held and not same:
+            held.append(path)
 
 
 def record_fields(record, item):
@@ -149,61 +173,78 @@ def record_fields(record, item):
             item[key] = record[key]
 
 
-def animation_ids(lists):
-    """A writer's note of the animation is named by its test's file: by the name alone where no other
-    note's test has that name, and by the writer and the name where one does. Where one writer's two
-    notes share a test, the second also gets a number."""
+def animation_stems(lists):
+    """Test names that stand behind one note and no other. A writer's note of the animation is named by
+    its test's file alone where the name is one of these, and by the writer and the name where it is not."""
     seen = {}
-    for path, writer, *_ in lists:
+    for path, *_ in lists:
         for record in json.load(open(os.path.join(ROOT, path))):
             seen.setdefault(record["probe"].removesuffix(".test.ts"), set()).add(words(record))
     return {stem for stem, kinds in seen.items() if len(kinds) == 1}
 
 
-def convert_area(name):
-    area = Area(name)
+def kept_ids(directory, name):
+    path = os.path.join(directory, name, VERSION, "items", "items.toml")
+    if not os.path.isfile(path):
+        return {}
+    return {words(item): item["id"] for item in tomllib.load(open(path, "rb"))["item"]}
+
+
+def convert_area(name, kept):
+    area = Area(name, kept)
     sources = SOURCES[name]
-    unique_stems = animation_ids([s for s in sources if s[4] == "writer"]) if name == "animation" else set()
+    stems = animation_stems([s for s in sources if s[4] == "writer"]) if name == "animation" else set()
+    writer_records = {}
     for path, by, run, on, kind in sources:
         records = json.load(open(os.path.join(ROOT, path)))
         held = []
         base = os.path.dirname(path)
+        run_name = os.path.basename(run)
+        if kind == "mend":
+            # A ticket's letter is on each note it made. The note that names the words it rewrote
+            # gives the ticket's `mends`, and a ticket split in two gives it to both halves.
+            was_of = {}
+            for record in records:
+                if record.get("mended") and record.get("was"):
+                    was = area.by_words.get(("note", record["was"]))
+                    if not was:
+                        sys.exit(f"items.py: {path}: ticket {record['mended']} rewrote words that are no item's")
+                    was_of[record["mended"]] = was["id"]
+            tickets_used = set()
+        counts = {"a writer's note": 0, "a mender's rewrite": 0, "new": 0}
         for place, record in enumerate(records, 1):
             known = area.by_words.get(words(record))
             if kind == "writer":
                 if known:
                     sys.exit(f"items.py: {path} note {place} has the words of {known['id']}, which a writer gave before")
                 if "id" in record:
-                    item_id = f"{short(by)}-{record['id']}"
+                    proposed = f"{short(by)}-{record['id']}"
                 else:
                     stem = record["probe"].removesuffix(".test.ts")
-                    item_id = stem if stem in unique_stems else f"{short(by)}-{stem}"
-                    # One test can stand behind two notes of one writer: the second is numbered.
-                    n = 2
-                    while (item_id if n == 2 else f"{item_id}-{n - 1}") in area.by_id:
-                        n += 1
-                    item_id = item_id if n == 2 else f"{item_id}-{n - 1}"
-                item = {"id": item_id}
+                    proposed = stem if stem in stems else f"{short(by)}-{stem}"
+                item = {}
                 record_fields(record, item)
                 if "from" in record:
                     item["seen_at"] = record["from"]
-                item.update(by=by, run=os.path.basename(run), on=on)
-                area.add(item)
+                item.update(by=by, run=run_name, on=on)
+                area.add(item, proposed)
                 if "probe" in record:
                     area.probe(item, f"{base}/probes/{record['probe']}")
-                area.writer_ids[f"{by}:{record['id']}" if "id" in record else (by, place)] = item_id
-                held.append(item_id)
+                area.writer_ids[f"{by}:{record['id']}" if "id" in record else (by, place)] = item["id"]
+                held.append(item["id"])
             elif kind == "mended":
                 writer = os.path.basename(base)
                 original = area.lists[f"{base}/facts.json"][place - 1]
+                if record.get("id") != writer_records[f"{base}/facts.json"][place - 1].get("id"):
+                    sys.exit(f"items.py: {path} note {place} is not in the place of {writer}'s note of that id")
                 if record.get("mended"):
                     if known:
                         sys.exit(f"items.py: {path} note {place} is marked mended, and has the words of {known['id']}")
-                    item = {"id": f"{original}-mended"}
+                    item = {}
                     record_fields(record, item)
-                    item.update(by=by, run=os.path.basename(run), on=on, mends=original)
-                    area.add(item)
-                    # The mender extended the writer's test, so the file tests the mended note.
+                    item.update(by=by, run=run_name, on=on, mends=original)
+                    area.add(item, f"{original}-mended")
+                    # The run's README says the mender extended the writer's test, so the file tests the rewrite.
                     old = area.by_id[original]
                     test = f"{base}/probes/{record['probe']}"
                     if test in old.get("probes", []):
@@ -211,34 +252,37 @@ def convert_area(name):
                         if not old["probes"]:
                             del old["probes"]
                     area.probe(item, test)
+                    # A later pass that names this note read the rewrite.
+                    area.writer_ids[f"{writer}:{record['id']}"] = item["id"]
                     held.append(item["id"])
                 else:
                     if not known or known["id"] != original:
                         sys.exit(f"items.py: {path} note {place} is not marked mended, and is not {writer}'s note {place}")
                     held.append(original)
             else:
-                if kind == "merge":
-                    sources_of = [area.writer_ids[f] if isinstance(f, str) else area.writer_ids[(f["writer"], f["n"])]
-                                  for f in record["from"]]
-                    writers = {s.split(":")[0] if isinstance(s, str) else s["writer"] for s in record["from"]}
-                    if record["votes"] != len(writers):
-                        sys.exit(f"items.py: {path} note {place}: {record['votes']} votes, from {len(writers)} writers")
-                else:
-                    sources_of = [area.writer_ids[f] for f in record.get("from", [])]
+                sources_of = [area.writer_ids[f] if isinstance(f, str) else area.writer_ids[(f["writer"], f["n"])]
+                              for f in record.get("from", [])]
                 if known:
                     item = known
+                    counts["a mender's rewrite" if item.get("mends") else "a writer's note"] += 1
+                    if "about" in record and "about" in item and record["about"] != item["about"]:
+                        sys.exit(f"items.py: {path} note {place} has {item['id']}'s words, and is about another file")
                 else:
-                    item = {"id": f"{kind}-{place:02d}" if kind != "merge" else f"{'union' if name == 'camera' else 'merged'}-{place:02d}"}
+                    counts["new"] += 1
+                    item = {}
                     record_fields(record, item)
-                    item.update(by=by, run=os.path.basename(run), on=on)
-                    if kind == "mend" and record.get("was"):
-                        was = area.by_words.get(("note", record["was"]))
-                        if not was:
-                            sys.exit(f"items.py: {path} note {place} mends words that are no item's")
-                        item["mends"] = was["id"]
-                    area.add(item)
+                    item.update(by=by, run=run_name, on=on)
+                    if kind == "mend" and record.get("mended") in was_of:
+                        item["mends"] = was_of[record["mended"]]
+                    area.add(item, f"{kind}-{place:02d}" if kind != "merge" else f"merged-{place:02d}")
+                if "kind" in record and sources_of:
+                    # `kind` is not kept: it is "tested" when a writer who tested gave one of the sources.
+                    tested = any(area.first_writer(i) in TESTED for i in sources_of)
+                    if record["kind"] != ("tested" if tested else "read"):
+                        sys.exit(f"items.py: {path} note {place} is of kind {record['kind']}, and its writers say otherwise")
                 if sources_of:
-                    area.merged_from(item, sources_of)
+                    item.setdefault("merged", []).append(
+                        {"by": by, "run": run_name, "on": on, "from": sources_of, "votes": record["votes"]})
                 if kind == "merge" and "probe" in record:
                     area.probe(item, f"{base}/probes/{record['probe']}")
                 if kind == "edit":
@@ -246,10 +290,32 @@ def convert_area(name):
                     said = [f"{key}: {record[key]}" for key in ("edited", "check2", "check3") if key in record]
                     if said:
                         item.setdefault("notes", []).extend(said)
-                if kind == "mend" and place in MEND_PROBES:
-                    area.probe(item, f"{base}/probes/{MEND_PROBES[place]}.test.ts")
+                if kind == "mend" and record.get("mended"):
+                    tickets_used.add(record["mended"])
+                    area.probe(item, f"{base}/probes/ticket-{record['mended']}.test.ts")
                 held.append(item["id"])
+        if kind == "writer":
+            writer_records[path] = records
+            check = os.path.join(ROOT, base, "CHECK.json")
+            if os.path.isfile(check):
+                verdicts = json.load(open(check))
+                ids = [r.get("id") for r in records]
+                if sorted(v["id"] for v in verdicts) != sorted(ids):
+                    sys.exit(f"items.py: {base}/CHECK.json does not judge each note of {path} once")
+                for verdict in verdicts:
+                    item = area.by_id[held[ids.index(verdict["id"])]]
+                    item.update(checked=verdict["verdict"], checked_why=verdict["why"])
+        if kind == "mend":
+            tickets = {f.removeprefix("ticket-").removesuffix(".test.ts")
+                       for f in os.listdir(os.path.join(ROOT, base, "probes")) if f.startswith("ticket-")}
+            if tickets != tickets_used:
+                sys.exit(f"items.py: {path}: the tickets' tests {sorted(tickets)} and the tickets on notes {sorted(tickets_used)} differ")
+        if kind in ("merge", "edit", "mend"):
+            area.counts[path] = counts
         area.lists[path] = held
+    gone = set(kept.values()) - set(area.by_id)
+    if gone:
+        sys.exit(f"items.py: {name}: these items would be gone: {', '.join(sorted(gone))}")
     texts = []
     for text_name, source, top, files in TEXTS[name]:
         title = open(os.path.join(ROOT, files[0]), encoding="utf-8").readline().removeprefix("# ").rstrip("\n")
@@ -286,6 +352,8 @@ def toml_value(value):
         return toml_string(value)
     if isinstance(value, datetime.date):
         return value.isoformat()
+    if isinstance(value, bool):
+        return "true" if value else "false"
     if isinstance(value, int):
         return str(value)
     if isinstance(value, list):
@@ -295,14 +363,22 @@ def toml_value(value):
     raise TypeError(value)
 
 
-def toml_tables(name, tables, keys, head):
+def toml_tables(name, tables, keys, head, nested=None):
+    """Each table as `[[name]]`, its keys in the order given. A nested list of tables, as an item's
+    `merged`, comes after the keys, each as `[[name.key]]`."""
     out = [head]
     for table in tables:
         out.append(f"[[{name}]]")
         for key in keys:
             if key in table:
                 out.append(f"{key} = {toml_value(table[key])}")
-        extra = set(table) - set(keys)
+        inner_key, inner_keys = nested or (None, ())
+        for inner in table.get(inner_key, []) if inner_key else []:
+            out.append(f"[[{name}.{inner_key}]]")
+            out += [f"{key} = {toml_value(inner[key])}" for key in inner_keys if key in inner]
+            if set(inner) - set(inner_keys):
+                raise KeyError(set(inner) - set(inner_keys))
+        extra = set(table) - set(keys) - {inner_key}
         if extra:
             raise KeyError(extra)
         out.append("")
@@ -312,9 +388,9 @@ def toml_tables(name, tables, keys, head):
 def written(area, texts):
     items_head = (f"# The items of Babylon Lite's {area.name} code, at {VERSION}: one note or recipe each.\n"
                   "# Made by `bench/items.py convert` from the runs' lists; `design/discs.md` says what each field is.\n")
-    texts_head = (f"# The texts handed to subjects about Babylon Lite's {area.name} code, each built from items.\n"
+    texts_head = (f"# The texts rendered from lists of notes about Babylon Lite's {area.name} code, each built from items.\n"
                   "# `bench/items.py check` rebuilds each, and compares it with every file that holds it.\n")
-    items = toml_tables("item", area.items, FIELDS, items_head)
+    items = toml_tables("item", area.items, FIELDS, items_head, nested=("merged", MERGED))
     texts_text = toml_tables("text", texts, ("name", "title", "items", "files"), texts_head)
     # What is written must read back as exactly what was meant.
     for text, key, data in ((items, "item", area.items), (texts_text, "text", texts)):
@@ -334,8 +410,25 @@ def build(items, text):
     return notes.render([items[i] for i in text["items"]], text["title"]).encode("utf-8")
 
 
+def convert_all(keep):
+    """{area: (area, texts, items.toml's text, texts.toml's text)}, keeping the ids the items in `keep` have."""
+    made = {}
+    for name in SOURCES:
+        area, texts = convert_area(name, kept_ids(keep, name))
+        made[name] = (area, texts) + written(area, texts)
+    return made
+
+
 def check(directory):
     wrong, count, built = 0, 0, {}
+    # The items are what `convert` makes from the runs' lists, and nothing else: made again, keeping
+    # their ids, they must be the same files, byte for byte.
+    for name, (_, _, items_text, texts_text) in convert_all(directory).items():
+        for file, text in (("items.toml", items_text), ("texts.toml", texts_text)):
+            path = os.path.join(directory, name, VERSION, "items", file)
+            if not os.path.isfile(path) or open(path, encoding="utf-8").read() != text:
+                print(f"WRONG {os.path.relpath(path, ROOT)}: it is not what `items.py convert` makes now")
+                wrong += 1
     for area in SOURCES:
         items, texts = load(directory, area)
         for text in texts:
@@ -397,6 +490,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("convert")
     one.add_argument("--out", default=DISC)
+    one.add_argument("--keep", default=DISC, help="keep the ids of the items here (default: the discs)")
     two = sub.add_parser("check")
     two.add_argument("dir", nargs="?", default=DISC)
     three = sub.add_parser("text")
@@ -405,16 +499,18 @@ def main():
     three.add_argument("dir", nargs="?", default=DISC)
     args = parser.parse_args()
     if args.command == "convert":
-        for name in SOURCES:
-            area, texts = convert_area(name)
-            items_text, texts_text = written(area, texts)
+        for name, (area, texts, items_text, texts_text) in convert_all(args.keep).items():
             where = os.path.join(args.out, name, VERSION, "items")
             os.makedirs(where, exist_ok=True)
             for file, text in (("items.toml", items_text), ("texts.toml", texts_text)):
                 with open(os.path.join(where, file), "w", encoding="utf-8") as f:
                     f.write(text)
             probed = sum(1 for i in area.items if "probes" in i)
-            print(f"{name}: {len(area.items)} items, {probed} with a test; {len(texts)} texts")
+            checked = sum(1 for i in area.items if "checked" in i)
+            print(f"{name}: {len(area.items)} items, {probed} with a test, {checked} with a checker's verdict; "
+                  f"{len(texts)} texts")
+            for path, counts in area.counts.items():
+                print(f"    {os.path.relpath(path, RUNS)}: " + ", ".join(f"{n} {what}" for what, n in counts.items()))
         sys.exit(check(args.out))
     if args.command == "check":
         sys.exit(check(args.dir))

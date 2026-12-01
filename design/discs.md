@@ -65,7 +65,7 @@ discs/
     README.md
     register.toml
     USE/0.51/
-      items/         facts, each with a probe
+      items/         the guides, each fact with a command; items.toml later
       drills/<set>/  each set: its drills and the app they run in
     outline/0.51/
   babylon-lite/
@@ -103,7 +103,7 @@ area = "camera"
 version = "1.39"
 model = "Qwen 3.8 27B at 3.00 bits a weight"
 setting = "one message, reasoning effort low"
-items = ["notes/union"]
+texts = ["camera/union"]
 against = "the library's declarations alone"
 outcome = "shown: passes more, +0.43 (+0.28 to +0.59); +0.39 by the mended checks"
 runs = ["2026-11-17-effort-ladder"]
@@ -117,56 +117,69 @@ Settled 2026-12-01 by Claude Opus 5.5, for [#5](https://github.com/ironblock/Kun
 
 **What an item is.** One note, or one recipe, in the words a writer, merger, editor or mender left it. Two lists that hold the same words hold the same item. A note that was rewritten is a new item, which names the one it mends.
 
-**Where items are.** One file per area and version, `discs/<target>/<area>/<version>/items/items.toml`, each item a `[[item]]` block, as a ledger is written. Beside it, `texts.toml` holds each text a run handed over: its title, and the ids of its items in order. `bench/notes.py` renders a text from its items, as it rendered every text a run handed over. The three areas of Babylon Lite are there now. They are new files in their final place, so the move does not move them.
+**Where items are.** One file per area and version, `discs/<target>/<area>/<version>/items/items.toml`, each item a `[[item]]` block, as a ledger is written. Beside it, `texts.toml` holds each text rendered from a list of notes: its title, and the ids of its items in order. `bench/notes.py` renders a text from its items, as it rendered every one of them. The three areas of Babylon Lite are there now. They are new files in their final place, so the move does not move them.
 
 | Field | What it is |
 | --- | --- |
 | `id` | Given once, and never given again. Below says how. |
 | `text` | A note's words. A recipe has `goal`, `steps` and `without` instead. |
 | `about` | The library file its writer said it is about. |
-| `probes` | The tests that stand behind it, by path. A note that nobody tested has none. |
-| `fails_if` | What its writer said the test would show, were the note false. |
+| `probes` | The tests kept in the repository that test these words, by path. |
+| `fails_if` | What its writer said its test would show, were the note false. The test itself may be gone: see "What the conversion found". |
 | `seen_at` | Where in the library's code a writer with no tests read it. |
+| `checked`, `checked_why` | The verdict of the run's checker on a writer's note, `holds`, `wider` or `false`, and its reason, from the writer's `CHECK.json`. |
 | `by`, `run`, `on` | Who made it, in which run, on which day. A writer is named as its run names it, as `fw-1` or `an-2`; a merger, editor or mender is that run's. |
 | `mends` | The item it rewrites. |
-| `merged_from` | The writers' notes that a merge or an edit took to say this. Their writers are the ones who found it, and the merge's votes were their count. |
-| `notes` | What the editor of the camera merge wrote of it. |
+| `notes` | What the camera merge's edit recorded of it: `edited`, then the second and third checks. |
+| `[[item.merged]]` | Each pass that took it into a list from writers' notes, with that pass's own `from`, the notes it took to say this, and `votes`, as the pass gave them. A source that a mender rewrote is named by its rewrite, which is what the merge read. |
 
-**Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where two writers' tests share a name, the writer goes in front, and where one writer's two notes share a test, the second gets a number. A mender's rewrite of a writer's note is that note's id and `-mended`. A note that an editor or a mender of a merge made is the pass and its place: `edit-05`, `mend-10`.
+Two fields of the lists are not kept, because they follow from others: a merge's `kind`, `tested` when a writer who tested gave one of its sources, and a mended list's `mended` and the mend's `was`, which `mends` holds. `convert` checks the first as it goes.
+
+**Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where another note's test has the same name, the writer goes in front; where one writer's two notes share a test, the second also gets a number: `an2-exports`, `an2-exports-2`. A mender's rewrite of a writer's note is that note's id and `-mended`. A note made by a later pass is the pass and its place: `edit-05`, `mend-10`. `convert` keeps the id each item already has, and stops rather than lose one, so a new list cannot rename an item.
 
 This is less than the recommendation, which was a short readable name for each. Only the animation notes have one, from their tests. The 542 items of the camera and the scene have ids made of who made them and a number: naming each by hand would be writing new words about each, and was not done. A readable name can be added beside an id later; the id does not change.
 
-**A note with no test** is kept, with who made it and when, as a Ley Lines definition is: 207 of the camera's and 38 of the scene's. So a register can show which needs rest on tested items and which do not.
+**A note with no test kept** is kept, with who made it and when, as a Ley Lines definition is. There are two kinds:
+- **A writer's note whose test went to its rewrite:** 39 of the camera and 38 of the scene. The runs' READMEs say each mender extended the writer's test, so the file tests the rewrite. fw-1's `n01.test.ts` tests a pinch, which only the rewrite names.
+- **A note of a writer who only read the code:** 164 of the camera. Their checker tested the lists by topic, in `writers/fw-{4,5,6}/audit/`, not by note, so no item names those tests. Each such note has its checker's verdict.
+
+So `probes` says which words a kept test stands behind. It does not say whether anyone tested a note.
 
 **An item becomes a Ley Lines row** once Ley Lines has a row whose command passes or fails ([Ley-Lines#3](https://github.com/ironblock/Ley-Lines/issues/3)). Its `probes` would be that command.
 
-**What was converted, and what was not.** `bench/items.py convert` read every list of notes under `bench/runs`, in the order they were made:
+**What was converted.** `bench/items.py convert` read these lists under `bench/runs`, in the order they were made:
 
 - the six camera writers, and the three mended lists;
 - the camera merge;
-- the editor's pass over it, which no subject was handed;
-- the mender's pass of `2026-11-18-mended-notes`;
+- the edit of it, which its README says no subject was handed;
+- the mend of `2026-11-18-mended-notes`;
 - the four scene writers, and their mended lists;
 - the three animation writers, and their merge.
 
-It did not read the mender's three drafts under `2026-11-18-mended-notes/mend/passes/`, whose outcome is `mend/facts.json`. The ast-grep guides are not notes: each is a guide, with commands its `check.py` runs. They move as they are.
+**What was not converted, and why:**
 
-**What the conversion found:**
+- **The mend's three drafts,** under `2026-11-18-mended-notes/mend/passes/`. `mend/facts.json` is their outcome.
+- **The ast-grep guides.** Each holds facts with a command its `check.py` runs. Such a fact becomes an item when an item's probe can be a command ([Ley-Lines#3](https://github.com/ironblock/Ley-Lines/issues/3)). Until then, each guide moves whole into its disc's `items/`.
+- **Ledgers that hold notes as rows.** The six ledgers under `2026-11-15-reader/guides/` were handed over as `camera-ledger.toml` by the reader and text-only runs. The ledgers of rounds `r5` and `r6` of `2026-11-14-map-rules` were written there. Their `is` rows are notes, beside rows with commands. A ledger is handed whole, so its rows become items for the same reason, and at the same time.
 
-- **Every note of both merges is a writer's note, word for word:** the camera merge's 78, and the animation merge's 67. So no merge made a new item; it added `merged_from`.
-- **A merge's votes count its distinct writers:** one camera note had six sources, from five writers.
-- **A mender extended the writer's test when it rewrote a note.** So the test file in the repository tests the rewrite: fw-1's `n01.test.ts` tests the pinch that only the rewrite names. The rewrite has the test, and the note as first written has none.
+**What the conversion found.** `convert` prints the first two of these as it runs, and stops unless the next three hold. The last sentences, on the notes judged false, were read from the items afterwards.
+
+- **The camera merge made no new words.** Of its 78 notes, 55 are a writer's note and 23 a mender's rewrite, word for word. All 67 of the animation merge's are a writer's note. The edit made 67 new notes and kept 10; the mend made 8 and kept 74.
 - **The counts:**
 
-  | Area | Items | With a test |
-  | --- | --- | --- |
-  | camera | 406 | 199 |
-  | scene | 136 | 98 |
-  | animation | 156 | 156 |
+  | Area | Items | With a test kept | With a checker's verdict |
+  | --- | --- | --- | --- |
+  | camera | 406 | 203 | 292 |
+  | scene | 136 | 98 | 98 |
+  | animation | 156 | 156 | 0 |
 
-**The check.** `bench/items.py check` builds each text from its items and compares it with each file that holds it, byte for byte: 22 texts, in 35 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it.
+- **A mended list holds its writer's notes in the writer's order.** Only the notes it marks are new words.
+- **Each of the mend's seven tickets has a test, and each test is on the notes of its ticket.** Ticket a was split into two notes, so both halves rewrite the same note and share its test.
+- **The checkers' verdicts:** each writer's `CHECK.json` judges each of its notes once. Eight camera notes were judged false. One, `fw3-n38`, was rewritten. Seven are notes of writers who only read the code. None of the eight is a source of any merge, edit or mend.
 
-**Not yet:** an item's range, which comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). After the move, the paths in `probes` and in each text's `files` are rewritten from the same map as every other path.
+**The check.** `bench/items.py check` makes the items again from the runs' lists, keeping their ids. It compares them with the files under `discs/`, byte for byte, so a field changed by hand fails it. It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it. The tries' `sent.md` files hold the texts as they were sent; `check` does not read them.
+
+**Not yet:** an item's range, which comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). After the move, the paths in `probes`, in each text's `files`, and in `items.py`'s lists are rewritten from the same map as every other path.
 
 ## Ranges
 
@@ -219,9 +232,9 @@ All in one pull request, in this order. Each step is checked before the next.
 
 1. **The glossary,** `ley.toml`, and `ley check` holds it.
 2. **The move, by a map.** One file maps each old path to its new one, and a script does every `git mv` from it, so that git follows each file.
-3. **The paths that code reads:** each `run.json`'s `set`, the two scripts that import from other runs, and the tools' default paths.
+3. **The paths that code reads:** each `run.json`'s `set`, the two scripts that import from other runs, the tools' default paths, and the paths in `bench/items.py` and in the items' `probes` and texts' `files`.
 4. **The links in the notes,** rewritten from the same map. Each note that changes gets one dated line saying so. A link check then proves that nothing points nowhere. Old commits keep their old paths, so every receipt still holds at its own commit.
-5. **Every check there is:** each tool's self-check, `check-tasks` on each drill set, `holds.py check` on the patch set, the pilot's build and grade in its new place, the link check, and `ley check` on the glossary.
+5. **Every check there is:** each tool's self-check, `check-tasks` on each drill set, `holds.py check` on the patch set, `items.py check`, the pilot's build and grade in its new place, the link check, and `ley check` on the glossary.
 6. **The front pages:** the README, `AGENTS.md`, `FINDINGS.md`, each disc's README and register, and `runs/README.md`.
 
 The patch run is parked, and no try of it is sent.
