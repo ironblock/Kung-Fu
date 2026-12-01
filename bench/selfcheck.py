@@ -85,7 +85,8 @@ def main():
 
     # The grader reads an answer as a shell would. Inside double quotes, a `$` before a name is refused,
     # and a `$` that begins no name stands for itself. Each case below is what bash does.
-    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "pilot"))
+    import sets
+    sys.path.insert(0, sets.where("pilot"))
     import grade
     assert grade.words("""a "x.$" b""") == ["a", "x.$", "b"]
     assert grade.words("""--inline-rules "{regex: '^.\\./p\\.js.$'}" src""") == \
@@ -241,7 +242,7 @@ def main():
 
     # ---- a second try with no tool, by a subject that has only its files, kept through claude_code.py
     tool("setup.py", binary, work, "check", "shut2", "T14", "--closed", "--subject", "bench-subject-closed",
-         "--material", os.path.join(HERE, "guides", "facts", "facts.md"))
+         "--material", os.path.join(os.path.dirname(HERE), "discs", "ast-grep", "USE", "0.51", "items", "facts", "facts.md"))
     shut2 = os.path.join(work, "check", "shut2", "T14", "v0")
     sent2 = open(os.path.join(holder, "runs", "check", "shut2", "T14", "v0", "request.md")).read()
     assert "It contains task.md and facts.md. Read both." in sent2 and "read or write any file outside" in sent2, sent2

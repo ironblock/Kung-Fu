@@ -2,7 +2,7 @@
 """Per try: messages, tool lines, what each tool result held (guide, help, code, task, other), and what was before the first right call.
 analyse.py <run> -> writes analysed-<run>.json"""
 import json, glob, os, sys, re, difflib, collections
-REPO = "/home/user/Kung-Fu"; OUT = os.path.dirname(os.path.abspath(__file__))
+REPO = "/home/user/Kung-Fu"  # Paths under it changed 2026-12-01 by the move to discs.; OUT = os.path.dirname(os.path.abspath(__file__))
 AG = "/tmp/claude-0/-home-user/00000000-0000-0000-0000-000000000000/scratchpad/tools/node_modules/.bin/ast-grep"
 sys.path.insert(0, REPO + "/bench")
 import score, sets, compare
@@ -31,13 +31,13 @@ for f in sorted(glob.glob(f"{OUT}/tries/{run}__*.json")):
     tag = os.path.basename(f)[len(run) + 2:-5].replace("__", "/")
     if "dup" in tag: continue
     arm, task, v = tag.split("/"); variant = int(v[1:])
-    kept = f"{REPO}/bench/runs/{run}/{tag}"
+    kept = f"{REPO}/runs/ast-grep/outline/{run}/{tag}"
     d = json.load(open(f)); one = score.read(AG, kept); rec = one["record"]
     setup = one["setup"]; work = setup["work"]
     built = sets.built(setup.get("set", "pilot"), variant)
     src = {n: open(os.path.join(built, "clean", "src", n)).read().splitlines() for n in sorted(os.listdir(os.path.join(built, "clean", "src")))}
     guide_name = (setup.get("material") or [None])[0]
-    guide = open(f"{REPO}/bench/guides/outline2/{guide_name}").read().splitlines() if guide_name else []
+    guide = open(f"{REPO}/discs/ast-grep/outline/0.51/items/outline2/{guide_name}").read().splitlines() if guide_name else []
     taskmd = open(kept + "/task.md").read().splitlines()
     wrapper_mark = "Every call is written down"
     # messages

@@ -47,7 +47,7 @@ import statistics
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BENCH = os.path.normpath(os.path.join(HERE, "..", ".."))
+BENCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "bench"))  # Changed 2026-12-01 by the move to discs: the bench was two levels up.
 if os.path.exists(os.path.join(BENCH, "box.py")):
     sys.path.insert(0, BENCH)
 import box
@@ -64,7 +64,7 @@ SIZE = {"off": {"union-off": 138, "names-off": 138},
         "low": {"union-low": 69, "names-low": 69, "union-low-b": 69},
         "medium": {"union-medium": 69, "names-medium": 69}}
 # The kind of thing each task turns on, as judges who knew no result labelled it. The file is in the repository.
-JUDGED = os.path.join(BENCH, "runs", "2026-11-15-camera-notes", "coverage", "judged.json")
+JUDGED = os.path.join(HERE, "..", "2026-11-15-camera-notes", "coverage", "judged.json")  # Changed 2026-12-01 by the move: a sibling run now.
 SMALL_KIND = 8       # the rule is asked on a kind that has this many tasks or more
 
 

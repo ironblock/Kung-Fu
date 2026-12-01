@@ -19,7 +19,7 @@ Two groups, so that the names in one cannot prompt the other.
 import argparse, glob, json, os, random, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "bench"))  # Changed 2026-12-01 by the move to discs: the bench was two levels up.
 RUN = os.path.basename(HERE)
 SUBJECTS = 5
 SEED = 20261112

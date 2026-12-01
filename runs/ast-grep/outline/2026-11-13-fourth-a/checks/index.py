@@ -2,14 +2,14 @@
 """Build an index: for each kept try of the named runs, the harness record(s) whose first user message equals request.md.
 Writes check4/index.json: {run: {tag: [paths...]}} and check4/tries/<run>__<arm>__<task>__vN.json with the events."""
 import glob, json, os, sys
-REPO = "/home/user/Kung-Fu"
+REPO = "/home/user/Kung-Fu"  # Paths under it changed 2026-12-01 by the move to discs.
 RECORDS = "/root/.claude/projects/-home-user/00000000-0000-0000-0000-000000000000/subagents"
 OUT = "/tmp/claude-0/-home-user/00000000-0000-0000-0000-000000000000/scratchpad/check4"
 runs = sys.argv[1:]
 wanted = {}
 dups = []
 for run in runs:
-    for setup in glob.glob(f"{REPO}/bench/runs/{run}/*/*/v*/setup.json"):
+    for setup in glob.glob(f"{REPO}/runs/ast-grep/outline/{run}/*/*/v*/setup.json"):
         d = os.path.dirname(setup); tag = "/".join(d.split("/")[-3:])
         req = open(d + "/request.md", encoding="utf-8").read().strip()
         if req in wanted:
@@ -75,5 +75,5 @@ for path in sorted(glob.glob(RECORDS + "/agent-*.jsonl")):
 json.dump(index, open(OUT + "/index.json", "w"), indent=1)
 for run in runs:
     got = index.get(run, {})
-    all_tags = sorted("/".join(os.path.dirname(s).split("/")[-3:]) for s in glob.glob(f"{REPO}/bench/runs/{run}/*/*/v*/setup.json"))
+    all_tags = sorted("/".join(os.path.dirname(s).split("/")[-3:]) for s in glob.glob(f"{REPO}/runs/ast-grep/outline/{run}/*/*/v*/setup.json"))
     print(run, "tries:", len(all_tags), "with a record:", len(got), "with more than one record:", sorted(t for t, p in got.items() if len(p) > 1), "missing:", sorted(set(all_tags) - set(got)))

@@ -46,7 +46,7 @@ sys.path.insert(0, HERE)
 import sets  # noqa: E402
 import versions  # noqa: E402  the ast-grep version, in one place (added 2026-12-01)
 # Where runs are kept. The self-check keeps its own somewhere else.
-RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
+RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 
 WRAPPER = '''#!/usr/bin/env python3
 # Every call is written down. Then the real program runs, and its answer is passed on.

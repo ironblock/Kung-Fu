@@ -12,7 +12,7 @@ A try cut off by its length limit is not passed, and is sorted "too long". Run i
 import json, os, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "bench"))  # Changed 2026-12-01 by the move to discs: the bench was two levels up.
 import box  # noqa: E402
 
 KEPT_RUN = os.path.join(HERE, "..", "2026-11-17-effort-ladder")

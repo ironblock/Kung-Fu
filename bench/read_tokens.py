@@ -15,7 +15,7 @@ The harness's records do not last. A run whose records are gone keeps what it ha
 import argparse, glob, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
+RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 sys.path.insert(0, HERE)
 import keep  # noqa: E402
 import claude_code  # noqa: E402

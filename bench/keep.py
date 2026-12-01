@@ -49,7 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sets  # noqa: E402
 # Where runs are kept. The self-check keeps its own somewhere else.
-RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
+RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 
 
 def seconds(stamp):

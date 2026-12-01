@@ -73,14 +73,14 @@ So do these steps in order. Write no reason for any number until the last step i
 The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names. `holds.py` refuses another. `setup.py` tells a subject the version of the binary it is handed, and notes on its standard error when that is not the one named.
 
 ```sh
-python3 pilot/build.py /path/to/ast-grep
-python3 pilot/check.py /path/to/ast-grep
+python3 runs/ast-grep/USE/2026-11-10-pilot/build.py /path/to/ast-grep
+python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
 for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
-python3 bench/holds.py check bench/sets/patch
+python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
-for check in bench/guides/*/check.py; do python3 $check /path/to/ast-grep; done
+for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done
 ```
 
 The totals in `pilot/README.md`, and each failed answer it lists, are what the grader prints. `pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the items under `discs/` again from the runs' lists of notes, and fails if they differ. It then builds each text rendered from those lists, and compares it with the runs' files and the sums in their `run.json`. Each guide's `check.py` checks the guide against ast-grep.

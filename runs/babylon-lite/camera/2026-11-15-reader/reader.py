@@ -17,7 +17,7 @@ README.md beside this file says what each number is and which rule gives which a
 import argparse, glob, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, time, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BENCH = os.path.dirname(os.path.dirname(HERE))
+BENCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "bench"))  # Changed 2026-12-01 by the move to discs: the bench was two levels up.
 sys.path.insert(0, BENCH)
 import keep as bench_keep  # noqa: E402  the bench's reader of a subject's record
 

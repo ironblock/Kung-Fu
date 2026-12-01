@@ -34,14 +34,14 @@ jobs:
       - name: The pilot, built and graded, against its README
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
-          python3 pilot/build.py "$(command -v ast-grep)"
-          python3 pilot/check.py "$(command -v ast-grep)"
+          python3 runs/ast-grep/USE/2026-11-10-pilot/build.py "$(command -v ast-grep)"
+          python3 runs/ast-grep/USE/2026-11-10-pilot/check.py "$(command -v ast-grep)"
 
       - name: Each set, built, with its reference answers checked
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           status=0
-          for file in bench/sets/*/set.json; do
+          for file in discs/*/*/*/drills/*/set.json bench/fixtures/*/set.json; do
             python3 bench/build.py "$(command -v ast-grep)" --set "$(basename "$(dirname "$file")")" || status=1
           done
           exit $status
@@ -60,13 +60,13 @@ jobs:
 
       - name: The texts the patch set hands a reader
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: python3 bench/holds.py check bench/sets/patch
+        run: python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 
       - name: The guides, against ast-grep
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           status=0
-          for check in bench/guides/*/check.py; do
+          for check in discs/*/*/*/items/*/check.py; do
             python3 "$check" "$(command -v ast-grep)" || status=1
           done
           exit $status
