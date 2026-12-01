@@ -49,8 +49,9 @@ import tempfile
 
 import box
 import small
+import versions  # noqa: E402
 
-VERSION = "0.51.2"
+VERSION = versions.AST_GREP  # named in versions.py since 2026-12-01
 KINDS = ("beside", "inside", "leans")
 NAMES = ("name", "outline", "region", "whole")
 LEAD = "You cannot open files or run anything from where you are."

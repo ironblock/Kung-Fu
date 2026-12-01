@@ -38,6 +38,7 @@ import argparse, hashlib, json, os, re, shutil, stat, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sets  # noqa: E402
+import versions  # noqa: E402  the ast-grep version, in one place (added 2026-12-01)
 # Where runs are kept. The self-check keeps its own somewhere else.
 RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
 
@@ -66,7 +67,7 @@ Rules for the answer:
 
 - {form}
 - A single command, with `src` as the path to search. No pipes, no other programs, no rule files, nothing that rewrites code.
-- It will be run with ast-grep 0.51.1, from the directory that contains `src`.
+- It will be run with ast-grep {version}, from the directory that contains `src`.
 - {graded}
 
 The task:
@@ -76,7 +77,7 @@ The task:
 
 OPEN = '''Work only in the directory {dir}
 
-It contains task.md, a directory src with the code the task is about, and bin/ast-grep (ast-grep 0.51.1).{material} Put bin on your PATH:
+It contains task.md, a directory src with the code the task is about, and bin/ast-grep (ast-grep {version}).{material} Put bin on your PATH:
 
 export PATH={dir}/bin:$PATH
 
@@ -159,7 +160,11 @@ def main():
     os.makedirs(kept, exist_ok=True)
 
     told = sets.about(args.set)
-    task_words = TASK.format(task=all_tasks[args.task], code=told["code"], form=told["form"], graded=told["graded"])
+    version = versions.ast_grep_version(args.binary)
+    if version != versions.AST_GREP:
+        print(f"setup.py: note: the binary is ast-grep {version}; the bench is checked with {versions.AST_GREP}", file=sys.stderr)
+    task_words = TASK.format(task=all_tasks[args.task], code=told["code"], form=told["form"], graded=told["graded"],
+                             version=version)
     with open(os.path.join(work, "task.md"), "w", encoding="utf-8") as f:
         f.write(task_words)
     names, sums = [], {}
@@ -187,7 +192,7 @@ def main():
         them = {1: "it", 2: "both", 3: "all three"}.get(len(every), "all of them")
         request = CLOSED.format(dir=work, files=files, them=them)
     else:
-        request = OPEN.format(dir=work, material=material)
+        request = OPEN.format(dir=work, material=material, version=version)
     if before is not None and request != before:
         sys.exit("setup.py: made anew, the request would not be the one on file. Nothing was written over it.")
     with open(os.path.join(kept, "request.md"), "w", encoding="utf-8") as f:

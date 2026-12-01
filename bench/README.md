@@ -16,6 +16,8 @@ The pilot gave one subject all 14 tasks at once. So no task had a cost, and noth
 
 One subject gets one task, in one variant of it.
 
+Each command below takes the path of an ast-grep binary. The bench is checked with the version that `versions.py` names, 0.51.2 since 2026-12-01; the studies of 2026-11-11 to 2026-11-13 ran with 0.51.1.
+
 ```sh
 python3 build.py /path/to/ast-grep
 python3 setup.py /path/to/ast-grep /a/work/directory 2026-11-11-check none T08 --variant 1
