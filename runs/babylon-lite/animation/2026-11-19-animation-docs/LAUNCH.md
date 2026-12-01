@@ -1,6 +1,6 @@
 # How this run was launched
 
-Written 2026-11-19 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `bench/runs/2026-11-18-animation`. It follows `HANDOFF.md` step by step, at commit `32ea579a`, the commit that file came in.
+Written 2026-11-19 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `runs/babylon-lite/animation/2026-11-18-animation`. It follows `HANDOFF.md` step by step, at commit `32ea579a`, the commit that file came in.
 
 ## The go
 
@@ -8,11 +8,11 @@ Written 2026-11-19 by Claude Opus 5.5, in a Claude Code session on the maintaine
 
 ## The subject, set beside the 18th's animation run
 
-Each line says whether it is what `bench/runs/2026-11-18-animation` had.
+Each line says whether it is what `runs/babylon-lite/animation/2026-11-18-animation` had.
 
 - **The model's files: the same.** `turboderp/Qwen3.8-27B-exl3`, branch `3.00bpw`, revision `6fe61ad620abfe97c5b49f9722c2bceeea4ccc28`. All 16 download records name it, and no file in the model's folder is newer than 2026-11-18.
 - **The template: the same.** The build's own `chat_template.jinja`, whose sha256 begins `c3cf9e34abf4f9e3`.
-- **The server: the same process.** It was started at 17:17:58Z on 2026-11-18. It served every try of `bench/runs/2026-11-18-mended-notes` and of `bench/runs/2026-11-18-animation`.
+- **The server: the same process.** It was started at 17:17:58Z on 2026-11-18. It served every try of `runs/babylon-lite/camera/2026-11-18-mended-notes` and of `runs/babylon-lite/animation/2026-11-18-animation`.
 - **Started again, or the model loaded again, since the 18th's run: no.** The process is the one above. Its log since that start has one line `Loading model`, at its start, and no other load or unload.
 - **The server's programs: the same.** TabbyAPI `be74bf0a`, ExLlamaV3 1.5.4, and a DFlash2 draft model.
 - **The server's settings: the same.**
@@ -33,7 +33,7 @@ Nothing differs from the 18th's animation run.
 
 ## Before any try
 
-- `box.py check-tasks bench/sets/animation` ended with `window: stub; all as they must be`.
+- `box.py check-tasks discs/babylon-lite/animation/1.39/drills/animation` ended with `window: stub; all as they must be`.
 - `box.py setup` printed `144 tries set up now; 144 set up in all`.
 - `small.py prompt --task AP1 --n 1` gave one message for each arm. Each holds the line `You cannot open files or run anything from where you are, so here is each of those files, whole:`.
 
@@ -102,3 +102,5 @@ No failure is sorted here, and "What came" in `README.md` is not written. The ow
 ## Changes during the run
 
 None.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

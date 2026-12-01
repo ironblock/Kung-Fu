@@ -2,7 +2,7 @@
 
 ## What is asked
 
-The 67 merged notes in `bench/runs/2026-11-18-animation/notes/merged/facts.json` were written at one commit of Babylon Lite: the 1.39.0 release, `2dddc888f6695e433ab29ae5918bee221375d86f`. Each note has a probe, a vitest file that runs the library and asserts what the note says. The writers ran the probes at that commit only.
+The 67 merged notes in `runs/babylon-lite/animation/2026-11-18-animation/notes/merged/facts.json` were written at one commit of Babylon Lite: the 1.39.0 release, `2dddc888f6695e433ab29ae5918bee221375d86f`. Each note has a probe, a vitest file that runs the library and asserts what the note says. The writers ran the probes at that commit only.
 
 The question: how many of the 67 notes hold at other commits of the library? A note holds at a commit when every test of its probe passes there.
 
@@ -28,14 +28,14 @@ The commit `a9cfda1b` (2026-06-21) was asked about too. The clone does not hold 
 For each commit, `git archive <commit> packages/babylon-lite/src packages/babylon-lite/shaders packages/babylon-lite/package.json` writes that commit's files into a scratch directory outside this repository. Then:
 
 ```sh
-python3 bench/notes.py check bench/runs/2026-11-18-animation/notes/merged/facts.json \
-  --probes bench/runs/2026-11-18-animation/notes/merged/probes \
+python3 bench/notes.py check runs/babylon-lite/animation/2026-11-18-animation/notes/merged/facts.json \
+  --probes runs/babylon-lite/animation/2026-11-18-animation/notes/merged/probes \
   --library <scratch copy> --runner <directory with node_modules> \
-  --helpers bench/runs/2026-11-15-reader/checks/helpers.ts \
-  --json bench/runs/2026-11-19-notes-at-pins/pins/<short commit>.json
+  --helpers runs/babylon-lite/camera/2026-11-15-reader/checks/helpers.ts \
+  --json runs/babylon-lite/animation/2026-11-19-notes-at-pins/pins/<short commit>.json
 ```
 
-Four probes import a helpers file that the writers' box held as `app/checks/helpers.ts`. That file is not under the merged notes. `bench/runs/2026-11-15-reader/checks/helpers.ts` is the same file, byte for byte, so it is passed with `--helpers`. The runner is vitest 5.1.0 on node 22, with the library's own dependencies installed beside it. They were installed for the release; an older commit may want other versions of them.
+Four probes import a helpers file that the writers' box held as `app/checks/helpers.ts`. That file is not under the merged notes. `runs/babylon-lite/camera/2026-11-15-reader/checks/helpers.ts` is the same file, byte for byte, so it is passed with `--helpers`. The runner is vitest 5.1.0 on node 22, with the library's own dependencies installed beside it. They were installed for the release; an older commit may want other versions of them.
 
 ## What each outcome would mean
 
@@ -131,10 +131,11 @@ Added by Claude Fable 5.2. The maintainer gave the full id of the commit that wa
 | With `webgpu-flags.mjs` loaded first | 28 | 32 | 7 |
 | The release, with `webgpu-flags.mjs` loaded first | 67 | 0 | 0 |
 
-- **At that commit the library does not load in node.** Every probe stops with "Cannot read properties of undefined (reading 'VERTEX')": the code reads WebGPU's flag constants when it is loaded, and node has none. `webgpu-flags.mjs` in this folder defines those constants, with the values the WebGPU specification gives. It was written in another session of the maintainer's and handed to me; I ran it and did not write it. It is loaded with `NODE_OPTIONS="--import $PWD/bench/runs/2026-11-19-notes-at-pins/webgpu-flags.mjs"` in front of the command.
+- **At that commit the library does not load in node.** Every probe stops with "Cannot read properties of undefined (reading 'VERTEX')": the code reads WebGPU's flag constants when it is loaded, and node has none. `webgpu-flags.mjs` in this folder defines those constants, with the values the WebGPU specification gives. It was written in another session of the maintainer's and handed to me; I ran it and did not write it. It is loaded with `NODE_OPTIONS="--import $PWD/runs/babylon-lite/animation/2026-11-19-notes-at-pins/webgpu-flags.mjs"` in front of the command.
 - **With it, 28 of the 67 notes hold.** 32 differ: notes 3, 4, 6, 7, 10, 13, 14, 15, 17, 19, 20, 24, 26, 27, 29, 30, 32, 35, 37, 38, 39, 46, 48, 49, 51, 52, 53, 54, 55, 59, 61 and 64. Seven could not run: notes 1, 16, 22, 28, 57, 58 and 65, each on a name the library did not yet have. `pins/a9cfda1b.json` holds each note's state.
 - **The file changes nothing at the release:** 67 of 67 hold with it loaded, as without.
 - **So the notes are pinned harder than the table above shows.** They hold at every commit from 6 October on, about three quarters hold from 20 July to 7 September, and well under half hold in June. A note list checked at one commit says little about a copy of the library five months older.
 
 I ran all three lines myself and read the last lines of each run. I did not read the 32 probes' failures one by one.
 
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

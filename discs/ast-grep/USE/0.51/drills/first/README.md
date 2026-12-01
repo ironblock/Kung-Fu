@@ -9,11 +9,11 @@ Ten tasks about JavaScript code, for ast-grep 0.51.1. Every file under `src` cou
 | T05, T06 | a statement of one exact shape, with or without a semicolon |
 | T07 to T10 | none of these. They are the control |
 
-The first six turn on the three facts of the guide in `../../guides/facts`, two tasks to a fact. None of them is a task of the pilot.
+The first six turn on the three facts of the guide in `../../items/facts`, two tasks to a fact. None of them is a task of the pilot.
 
 ## Who wrote it, and from what
 
-A fresh agent wrote the tasks, the code and the reference answers on 2026-11-11. It was given one line about each task: what the task should ask for, and which cases the code must hold. It was told not to read the guide, the study, the pilot's tasks or any kept run. The harness's record of it shows the files it opened: `bench/sets.py`, `bench/variants.py`, `bench/build.py`, `pilot/build.py`, `pilot/grade.py`, and its own. The harness also put this repository's `AGENTS.md` in front of it, which holds no task and no fact about ast-grep.
+A fresh agent wrote the tasks, the code and the reference answers on 2026-11-11. It was given one line about each task: what the task should ask for, and which cases the code must hold. It was told not to read the guide, the study, the pilot's tasks or any kept run. The harness's record of it shows the files it opened: `bench/sets.py`, `bench/variants.py`, `bench/build.py`, `runs/ast-grep/USE/2026-11-10-pilot/build.py`, `runs/ast-grep/USE/2026-11-10-pilot/grade.py`, and its own. The harness also put this repository's `AGENTS.md` in front of it, which holds no task and no fact about ast-grep.
 
 The lines it was given were written by the author of the guide. So the two are kept apart by one step, not by two.
 
@@ -34,3 +34,5 @@ None of these cases is in the code, so none changes a result. Each is a way that
 - T07: `herald["announce"]()`.
 - T08: single quotes, and an import with no semicolon.
 - T10: `export class X extends Y`, and `extends` followed by a call.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

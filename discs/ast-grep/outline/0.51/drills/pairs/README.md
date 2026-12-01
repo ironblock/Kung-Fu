@@ -261,7 +261,7 @@ The commands, on a file of my own, `src/suite.js`:
 
 The two asks I tried were "every function declaration at the top level of a file; one inside a callback does not count" and the same for `const`. The last two commands above are what a first user writes for them, and both are right. The help text of `--items structure` says "Top-level items defined locally in the file". Check 7 does not hold. To make those commands wrong the code needs an arrow function in a `const`, or a `let`, and then the pair is built on row 4 or row 5.
 
-`--outline-rules` might change what is listed. The bench refuses it (`pilot/grade.py`), and I did not try it.
+`--outline-rules` might change what is listed. The bench refuses it (`runs/ast-grep/USE/2026-11-10-pilot/grade.py`), and I did not try it.
 
 ## Rows 7, 8 and 9, dropped: members of a class
 
@@ -349,9 +349,9 @@ I tried one more thing. A decorator on the same line as `class` is part of the s
 
 **Files of this repository that I opened.**
 
-- `bench/sets/pairs/WRITER.md`, `set.json`, `tasks.md` and `reference/answers.txt` as they were, before I wrote to them.
-- `bench/sets/pair-example/README.md`, `tasks.md`, `set.json`, `reference/answers.txt` and `marked/P01/src/shapes.js`.
-- `bench/build.py`, `bench/sets.py`, `bench/variants.py`, `pilot/build.py` and `pilot/grade.py`.
+- `discs/ast-grep/outline/0.51/drills/pairs/WRITER.md`, `set.json`, `tasks.md` and `reference/answers.txt` as they were, before I wrote to them.
+- `bench/fixtures/pair-example/README.md`, `tasks.md`, `set.json`, `reference/answers.txt` and `marked/P01/src/shapes.js`.
+- `bench/build.py`, `bench/sets.py`, `bench/variants.py`, `runs/ast-grep/USE/2026-11-10-pilot/build.py` and `runs/ast-grep/USE/2026-11-10-pilot/grade.py`.
 - `bench/built/pairs/0/pairs.json` and `oracle.json`, and the code under `bench/built/pairs/0/bodies/*/clean`. The build writes these.
 
 **One file outside the list.** `AGENTS.md` was put in front of me. I did not open it. When I read `WRITER.md`, the program that runs me added the text of `AGENTS.md` to what came back, and so I read it. It holds the rules of this repository for measuring and for writing. It says nothing of how `outline` lists anything. It names other files and says to read three of them first. I opened none of them. I kept to its rules for writing here: plain words, no private paths, and the makers' files pointed at and not copied.
@@ -359,7 +359,7 @@ I tried one more thing. A decorator on the same line as `class` is part of the s
 **What I ran.**
 
 - `python3 bench/build.py BINARY --set pairs`, many times.
-- A script of my own, in a scratch directory outside the repository. It loads `pilot/grade.py` and grades one command against the built code, as the bench does. Every "it lists" in this record is from it.
+- A script of my own, in a scratch directory outside the repository. It loads `runs/ast-grep/USE/2026-11-10-pilot/grade.py` and grades one command against the built code, as the bench does. Every "it lists" in this record is from it.
 - The tool, on code of my own in the scratch directory and on the built bodies.
 
 **How I learned the tool.** From the text of `ast-grep --help` and `ast-grep outline --help`. From the makers' three tests, in the directory I was given: `crates/outline/tests/javascript_outline_rules.rs` of ast-grep at 0.51.1. From the binary, on files of my own that held each form of import, export, variable, function and class I could think of. I searched nothing, and read no guide and no study. I listed the scratch directory once and saw the names of other files there. I opened none.
@@ -409,3 +409,5 @@ It fetched the set, built it, and read it against what it had meant a pair to be
 Both pinned guides say that an arrow function has the type `function`. A subject that has read one may look for a case the code does not hold. On T10 it can cost more than calls: `--type constant,function` lists the ten function declarations of P05 besides, and fails. The note of the round is to say this before any try.
 
 **For the round of the fourth study none of this stands in the way:** there a pair is two tasks, and each is graded alone.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

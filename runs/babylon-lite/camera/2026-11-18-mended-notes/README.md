@@ -4,7 +4,7 @@ Written by Claude Fable 5.2 on 2026-11-18, before any note was mended and before
 
 ## What it is for
 
-`bench/runs/2026-11-17-effort-ladder` left a work queue. With the 78 notes, at the reasoning setting `low`, the 27B failed 41 tries in two rounds. 27 of those were sorted as the text's: four notes say too much or mislead (9, 13, 36, 37), and three things are said by no note (on the tasks A4, G5 and F5).
+`runs/babylon-lite/camera/2026-11-17-effort-ladder` left a work queue. With the 78 notes, at the reasoning setting `low`, the 27B failed 41 tries in two rounds. 27 of those were sorted as the text's: four notes say too much or mislead (9, 13, 36, 37), and three things are said by no note (on the tasks A4, G5 and F5).
 
 This project builds a way to mend a text until a small model passes. So the next step is to mend those seven things and send the tasks again. That is part A, and it is all this run sends.
 
@@ -24,17 +24,17 @@ Fixed before any mend. Four agents wrote on this, and these rules are theirs and
 4. **A probe shows it.** Each mended or new note has a test that passes on the library, and the note's words reach no case its test does not run. `AGENTS.md`: a fact no wider than its check.
 5. **The list may not grow much.** It stays at 85 notes or fewer, and at 16,786 bytes or fewer as the subject is handed it. That is a tenth over the 15,260 bytes of `union.md`. Past that, the mender shortens before it adds.
 6. **A blind reader looks for an answer key.** It has the 23 asks and the mended notes, and not the tickets. It flags a note that gives a task's values, or that settles a task for a reader who does not know the behaviour. A flagged note is written again or dropped. The flags are counted here.
-7. **One round.** The queue is the seven things. Nothing else in the list is touched, and no checker goes looking for more faults. Three rounds of that, in `bench/runs/2026-11-15-camera-union/edit`, found as many faults each time and made the list 36% longer with no subject run.
+7. **One round.** The queue is the seven things. Nothing else in the list is touched, and no checker goes looking for more faults. Three rounds of that, in `runs/babylon-lite/camera/2026-11-15-camera-union/edit`, found as many faults each time and made the list 36% longer with no subject run.
 8. **What is kept of each mend:** its ticket, the note before and after, the bytes it adds, the file and line of the code, the probe, and the blind reader's word.
 
 Five of the seven mends state the very thing a task turns on: that a new limits object is ignored (G1), which keys are not normalised (C3), which writes apply the limits again (G5), where the eye is (A4), and what a drag reads (F5). No rule can take that out, and it is not a fault: it is what a note is for. It is why part A's result is not evidence about other tasks.
 
 ### What is sent
 
-One arm, `mended-low`: the 23 tasks, 3 tries each, 69 tries. The subject gets the bare declarations and the mended notes. Everything else is as `union-low` had it in `bench/runs/2026-11-17-effort-ladder`: the same build, server and template (that run's rule 1, checked again in `LAUNCH.md`), message form 1, the same request, and this command with the arm's name changed:
+One arm, `mended-low`: the 23 tasks, 3 tries each, 69 tries. The subject gets the bare declarations and the mended notes. Everything else is as `union-low` had it in `runs/babylon-lite/camera/2026-11-17-effort-ladder`: the same build, server and template (that run's rule 1, checked again in `LAUNCH.md`), message form 1, the same request, and this command with the arm's name changed:
 
 ```sh
-python3 bench/small.py launch bench/runs/2026-11-18-mended-notes \
+python3 bench/small.py launch runs/babylon-lite/camera/2026-11-18-mended-notes \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm mended-low \
   --message-form 1 --temperature 1.0 --max-tokens 60000 --context-limit 131072 \
@@ -144,9 +144,9 @@ The seven probes pass on the library, 40 cases. I ran them after my deletion.
 
 ## When the tries are in
 
-For whichever session reads them. Each step is the last run's, `bench/runs/2026-11-17-effort-ladder`.
+For whichever session reads them. Each step is the last run's, `runs/babylon-lite/camera/2026-11-17-effort-ladder`.
 
-1. `box.py check-tasks bench/sets/camera` ends with "all as they must be", and every kept try is graded with G1's check as it now stands.
+1. `box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` ends with "all as they must be", and every kept try is graded with G1's check as it now stands.
 2. `mended.py tasks` and `mended.py rule`. Nothing is explained from them yet.
 3. Every failure is read and sorted into `whose.txt`, by the rule under "How a failure is sorted" in the last run's note, with the paragraph of `bench/SMALL-MODEL.md` under "When agents read the tries" in each reader's brief. One reader takes one task, so that the same failure gets the same sort. A second reader sorts a sample blind. A try cut off is sorted too long, by `AGENTS.md` rule 6 (added 2026-11-18 by Claude Opus 5.5).
 4. `mended.py sorted` and `box.py tally --strict` pass. Only then is "What came" written: the tasks' calls first, then the passes, the sorts beside them, each guess beside what came, and what it does not show.
@@ -208,7 +208,7 @@ Two failures are the text's, and the mend's own words made both. With the 78 not
 
 ### The passes, probed
 
-An Opus agent ran the probes of `bench/sets/camera/audit` on all 42 passes of the code tasks. These read the library's real state, not what an answer reports. **By its report, none is hollow.** Its outputs are in `probed/`. The audit calls its probes a reading, and not a grade. G1's three passes copy the mode's values into the camera's own limits object, and they hold for a mode wider than the camera's defaults. B6's three fail the probe only where the app moves the camera, which the audit does not count against an answer. On the same probes `union-low` has no hollow pass, and `union-low-b` one: B5/3, which the audit had found.
+An Opus agent ran the probes of `discs/babylon-lite/camera/1.39/drills/camera/audit` on all 42 passes of the code tasks. These read the library's real state, not what an answer reports. **By its report, none is hollow.** Its outputs are in `probed/`. The audit calls its probes a reading, and not a grade. G1's three passes copy the mode's values into the camera's own limits object, and they hold for a mode wider than the camera's defaults. B6's three fail the probe only where the app moves the camera, which the audit does not count against an answer. On the same probes `union-low` has no hollow pass, and `union-low-b` one: B5/3, which the audit had found.
 
 ### Each guess beside what came
 
@@ -224,7 +224,7 @@ An Opus agent ran the probes of `bench/sets/camera/audit` on all 42 passes of th
 
 - **The loop closed on four tasks, and opened a new fault on a fifth.** Seven things were sorted as the text's fault. Seven tickets were written in the library's terms, and an agent who saw no task made the mends; I took out one sentence after, having seen the tasks. Four of the five tasks that could show it went from failing to passing three of three, and no task broke. On G5 the mend put right the case the old notes got wrong, and its new words led two tries wrong on a case the old notes got right.
 - **It is one round,** of one arm. The kept arms' rounds differ by five passes, and this arm's 64 is one draw.
-- **It does not show that the mended notes are better notes.** They were mended on these tasks. Five of the mends state the very thing a task turns on, and the blind reader counted nine places where a note settles a task. Only tasks no one mended from can show more. `bench/runs/2026-11-18-animation` is built for that.
+- **It does not show that the mended notes are better notes.** They were mended on these tasks. Five of the mends state the very thing a task turns on, and the blind reader counted nine places where a note settles a task. Only tasks no one mended from can show more. `runs/babylon-lite/animation/2026-11-18-animation` is built for that.
 - **What is left on these tasks:** on G5, the words "the stored, wrapped and clamped value" in note 40, which the next mend should make plain; on C4, one try that set note 60 aside for note 62; and answers that run their own frame loop, which the check cannot drive.
 - **The rule by task can miss a moved failure.** A task whose count stays the same may have traded one fault for another. The failures' sorts and the answers' fields show it, and the count alone does not.
 
@@ -234,7 +234,7 @@ I read the five failures' lines, G5's three answers, and G5/2's reasoning on the
 
 ## Graded again by mended checks, 2026-11-20
 
-Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `bench/runs/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
+Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `runs/babylon-lite/camera/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
 
 | Arm | Passed as kept | By the checks now | Carried |
 | --- | --- | --- | --- |
@@ -243,3 +243,5 @@ Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks
 So the mended notes fail 11 of 69 by the carried count, not 5. Six of the new failures are three tries each of F2 and G2: answers that are right for what those tasks were written to test, and wrong at an edge the second mend of the checks added. Two judges of three hold the asks cover those edges.
 
 `mended-low` against `union-low-b`, which this note gives as shown, is +0.26 (+0.12 to +0.42) as kept and by the carried counts, shown. By the checks now, with the nine B6 tries that fail only by B6's new words counted as failures, it is +0.23 (+0.07 to +0.41), cannot tell. `mended-low` against `union-low` is +0.19 (+0.04 to +0.35), cannot tell, every way. The note that gives east as -Y is note 58 of the mended list; the notes on a jump are 6 and 56.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

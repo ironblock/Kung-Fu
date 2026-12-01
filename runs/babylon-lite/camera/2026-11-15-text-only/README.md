@@ -1,6 +1,6 @@
 # With no code in hand: what one text teaches
 
-Written on 2026-11-15, before any try. The maintainer said to proceed on 2026-11-15, after reading the proposal at the end of `bench/runs/2026-11-15-reader/README.md`.
+Written on 2026-11-15, before any try. The maintainer said to proceed on 2026-11-15, after reading the proposal at the end of `runs/babylon-lite/camera/2026-11-15-reader/README.md`.
 
 ## Why
 
@@ -60,7 +60,7 @@ The ledger's paragraph is the reader test's, but for its opening words and the s
 
 ## The tasks
 
-The reader test's nine, with their asks, their hidden checks and its grader, used from `bench/runs/2026-11-15-reader` as they stand and not copied. A check runs the subject's file against a library nobody has touched, on the grader's side.
+The reader test's nine, with their asks, their hidden checks and its grader, used from `runs/babylon-lite/camera/2026-11-15-reader` as they stand and not copied. A check runs the subject's file against a library nobody has touched, on the grader's side.
 
 ## Two things mended from the reader test
 
@@ -448,3 +448,5 @@ Written by the session that designed the run, after the runner had finished. I d
 - "The Opus model passes much more than the Haiku model with the same text": not with the declarations, 0.00 and 0.11 apart. With a ledger, 0.27 apart.
 
 **What I would run next,** as a proposal and not a finding. The two questions were answered by two sentences of the makers' comments, out of 51,671 bytes. So give the subject the signatures, 13,547 bytes, and a few true facts about what happens, and see whether that reaches what the comments reached. Then the same with one fact made false. That is this project's question in its smallest form: how few facts, added to what a command can cut, teach the rest. The subject that matters for it is the small model, which I cannot run here: the boxes, requests and hidden checks of this run are kept so that someone who can run it may.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

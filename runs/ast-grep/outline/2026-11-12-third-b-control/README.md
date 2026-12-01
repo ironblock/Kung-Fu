@@ -1,6 +1,6 @@
 # 2026-11-12-third-b-control: the third study, round two, the control tasks
 
-This was written before the run. The study is `../../studies/third.md`. The other half of the round is `../2026-11-12-third-b`: the two sets of tasks are kept apart, so a round is two runs.
+This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`. The other half of the round is `../2026-11-12-third-b`: the two sets of tasks are kept apart, so a round is two runs.
 
 - **What.** Three arms on the four control tasks, T07 to T10 of the set `first`, in variants 0 to 3: 48 tries. Each try is one Haiku subject of the kind `bench-subject-closed`. The arm "none" has `task.md` and nothing else. The arm "outline-skill" has the official outline skill beside it, and the arm "facts" the facts guide. Neither file says anything about the commands these tasks ask for. Each is here as a placebo. The request is the same, word for word, as in round one.
 - **Why all three.** On the control tasks every arm runs in every round: the study says so, and no arm here is at a floor.
@@ -21,3 +21,5 @@ Written on 2026-11-12, after every round of the study was kept. All 48 answers o
 
 - **Every try passed.**
 - **What the run cost.** 142,117 output tokens, 2,961 for a try. The guess was 128,000.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

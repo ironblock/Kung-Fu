@@ -1,6 +1,6 @@
 # 2026-11-13-fourth-ceiling: the five `outline` tasks with a guide and the tool, by the stronger model
 
-This was written before the run. The study is `../../studies/fourth.md`, and the round this is the ceiling of is `../2026-11-13-fourth-a`.
+This was written before the run. The study is `../2026-11-13-fourth-a/STUDY.md`, and the round this is the ceiling of is `../2026-11-13-fourth-a`.
 
 - **What.** The stronger model, as a subject of the kind `bench-subject`, on T01, T02, T03, T04 and T06 of the set `outline`, in variant 1, in two arms: ten tries. A subject gets `task.md`, the code under `src`, `bin/ast-grep`, and one file of the second guide about `outline`.
 
@@ -48,3 +48,4 @@ This too was written before the run. The whole of it is in the study, under "Wha
 
 **Added after the check of the round, 2026-11-13.** Two things are true of these ten tries that this note did not say. The harness ran the stronger model at the effort it calls xhigh, and the round's Haiku subjects at medium. And each try's numbers hold about 2,700 tokens of the harness's own text, handed to the subject after its first message, as the round's do. Each try's steps are kept now in `lines.json`.
 
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

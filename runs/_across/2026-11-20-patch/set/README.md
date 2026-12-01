@@ -1,18 +1,18 @@
 # The patch set
 
-Sixteen files of a made-up app, and three tasks on each, that each ask for one change to one file. `bench/runs/2026-11-20-patch` says what the set is for. `bench/box.py` reads this directory, and a run names it in its `run.json`.
+Sixteen files of a made-up app, and three tasks on each, that each ask for one change to one file. `runs/_across/2026-11-20-patch` says what the set is for. `bench/box.py` reads this directory, and a run names it in its `run.json`.
 
 ## Where each part came from
 
-- **`files/`, `checks/helpers-<file>.ts` and `tasks/`:** written on 2026-11-20 by agents of a Fable model, one agent a file, to the brief in `bench/runs/2026-11-20-patch/writers/WRITER.md`. No model has seen them in training.
-- **The hollow answers and the mended checks:** for each file, one agent tried to pass each check with a wrong answer, to `writers/ADVERSARY.md`, and another mended what it found, to `writers/MENDER.md`. Twelve files were attacked by agents of the Fable model. Then its usage limit stopped four attacks and fifteen menders, and agents of an Opus model did that work again or finished it, on 2026-11-22. `changes/<file>.md` gives every change a mender made, with the finding it answers, and says where one mender took over from another. The agents' own reports are in `bench/runs/2026-11-20-patch/writers/reports/`.
+- **`files/`, `checks/helpers-<file>.ts` and `tasks/`:** written on 2026-11-20 by agents of a Fable model, one agent a file, to the brief in `runs/_across/2026-11-20-patch/writers/WRITER.md`. No model has seen them in training.
+- **The hollow answers and the mended checks:** for each file, one agent tried to pass each check with a wrong answer, to `writers/ADVERSARY.md`, and another mended what it found, to `writers/MENDER.md`. Twelve files were attacked by agents of the Fable model. Then its usage limit stopped four attacks and fifteen menders, and agents of an Opus model did that work again or finished it, on 2026-11-22. `changes/<file>.md` gives every change a mender made, with the finding it answers, and says where one mender took over from another. The agents' own reports are in `runs/_across/2026-11-20-patch/writers/reports/`.
 - **`app/`:** a TypeScript app with no library, made for this set. `checks/vitest.config.ts` and `checks/helpers.ts` are the set's own.
 
 The app is a back office for a yard that hires out canal boats. Each file is one module with no import of any kind.
 
 ## The layout of a task
 
-As in `bench/sets/camera`, and four things more:
+As in `discs/babylon-lite/camera/1.39/drills/camera`, and four things more:
 
 - **`start.txt`** names a file of `files/`. `box.py` puts it at the path `file.txt` names before the try, so the task changes a file that is there already.
 - **`kind.txt`** is `beside`, `inside` or `leans`. The run's note says what each means.
@@ -82,8 +82,8 @@ Each check calls its file's `unchanged`, which pins what the file does now, and 
 
 On 2026-11-22, after the files were gathered here:
 
-- `python3 bench/holds.py make bench/sets/patch`, then `python3 bench/holds.py check bench/sets/patch`, ended `all as they must be`. No first line the outline shows is cut. Six `beside` tasks have a region text that is their outline text, because the ask names nothing the file declares: PB1, PC1, PG1, PH1, PJ1, PK1.
-- `python3 bench/box.py check-tasks bench/sets/patch --window none` graded 921 answers and ended `window: none; all as they must be`, in 16 minutes 38 seconds. That was after the one input of a check named below was changed.
+- `python3 bench/holds.py make runs/_across/2026-11-20-patch/set`, then `python3 bench/holds.py check runs/_across/2026-11-20-patch/set`, ended `all as they must be`. No first line the outline shows is cut. Six `beside` tasks have a region text that is their outline text, because the ask names nothing the file declares: PB1, PC1, PG1, PH1, PJ1, PK1.
+- `python3 bench/box.py check-tasks runs/_across/2026-11-20-patch/set --window none` graded 921 answers and ended `window: none; all as they must be`, in 16 minutes 38 seconds. That was after the one input of a check named below was changed.
 
 One input of a check was changed after the menders, on 2026-11-22: `changes/notices.md` says which and why.
 
@@ -92,3 +92,5 @@ One input of a check was changed after the menders, on 2026-11-22: `changes/noti
 - **Most `inside` tasks can be passed from the outline alone, by a way round:** keep the old body under a new name and call it from a new declaration of the old name. The run's note says what that changes and how such passes are counted. Each such task's `where.md` says how to read a pass of this shape.
 - **The check runs the code and does not check its types.** A patch that breaks the file's types and behaves right passes.
 - **Some `leans` tasks have a way round the fact too,** such as asking another function at run time. Their `where.md` names it.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

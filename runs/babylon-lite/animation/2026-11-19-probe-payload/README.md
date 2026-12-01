@@ -6,7 +6,7 @@ Written by Claude Fable 5.2 on 2026-11-19, from the work of three Opus agents. T
 
 The project's first design was "run this to see that": a reader is handed a short piece of code and what it shows, in place of a sentence that states the fact. Every test of the notes so far handed the reader the sentence, and only the writers ran the probes. The notes' own probes are too long to hand over: 112,073 bytes for 67 notes, and each tests more than its note.
 
-`short/NN.ts` is one short, self-contained test for note NN of `bench/runs/2026-11-18-animation/notes/merged/merged.md`. Its title names the situation and not the outcome. Each expectation carries the value the library gives. The note's sentence is not in the file.
+`short/NN.ts` is one short, self-contained test for note NN of `runs/babylon-lite/animation/2026-11-18-animation/notes/merged/merged.md`. Its title names the situation and not the outcome. Each expectation carries the value the library gives. The note's sentence is not in the file.
 
 ## What came
 
@@ -24,3 +24,5 @@ Four do not show their whole note:
 - **Size.** Code is about six times as long as the sentences. An arm that sets these beside the notes changes the kind of text and its length together.
 - **No reader has been given one.** Whether a model that cannot run anything reads an expectation as a fact is the thing to be tested.
 - **The agents wrote these blind to the tasks,** so an arm that used them on the animation set would still be held out.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

@@ -1,6 +1,6 @@
 # How this run was launched
 
-Written 2026-11-18 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `bench/runs/2026-11-17-effort-ladder` and `bench/runs/2026-11-18-mended-notes`. It follows `HANDOFF.md` step by step, at commit `be36bb4c`, the commit that file came in.
+Written 2026-11-18 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `runs/babylon-lite/camera/2026-11-17-effort-ladder` and `runs/babylon-lite/camera/2026-11-18-mended-notes`. It follows `HANDOFF.md` step by step, at commit `be36bb4c`, the commit that file came in.
 
 ## The go
 
@@ -8,7 +8,7 @@ Written 2026-11-18 by Claude Opus 5.5, in a Claude Code session on the maintaine
 
 ## The subject, set beside the mended-notes run's
 
-Each line says whether it is what `bench/runs/2026-11-18-mended-notes` had.
+Each line says whether it is what `runs/babylon-lite/camera/2026-11-18-mended-notes` had.
 
 - **The model's files: the same.** `turboderp/Qwen3.8-27B-exl3`, branch `3.00bpw`, revision `6fe61ad620abfe97c5b49f9722c2bceeea4ccc28`. All 16 download records name it.
 - **The template: the same.** The build's own `chat_template.jinja`, whose sha256 begins `c3cf9e34abf4f9e3`.
@@ -27,7 +27,7 @@ Nothing differs from the mended-notes run. That `LAUNCH.md` says what differs fr
 ## Before any try
 
 - `box.py declarations --dirs animation --name animation --no-comments` reported `animation: 14 files, 18263 bytes, sha256 c49900276505a6cd2fb32145962328ab366d1022a54b1aa95d2fd8098b5fd934`. It was written to the texts directory that `bench/box.local.json` names.
-- `box.py check-tasks bench/sets/animation` ended with `window: stub; all as they must be`.
+- `box.py check-tasks discs/babylon-lite/animation/1.39/drills/animation` ended with `window: stub; all as they must be`.
 - `box.py setup` printed `216 tries set up now; 216 set up in all`.
 - `small.py prompt --task AP1 --n 1` gave one message for each arm. Each holds the line `You cannot open files or run anything from where you are, so here is each of those files, whole:`.
 
@@ -98,3 +98,5 @@ No failure is sorted here, and "What came" in `README.md` is not written. The ow
 ## Changes during the run
 
 None.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

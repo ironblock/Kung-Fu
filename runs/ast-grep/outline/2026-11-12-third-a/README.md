@@ -1,6 +1,6 @@
 # 2026-11-12-third-a: the third study, round one, the `outline` tasks
 
-This was written before the run. The study is `../../studies/third.md`. The other half of the round is `../2026-11-12-third-a-control`: the two sets of tasks are kept apart, so a round is two runs.
+This was written before the run. The study is `STUDY.md`. The other half of the round is `../2026-11-12-third-a-control`: the two sets of tasks are kept apart, so a round is two runs.
 
 - **What, for now.** The arm with none only: five tasks of the set `outline`, in variants 0, 1, 2 and 3. T05 is not among them: the ceilings took it out, as `../2026-11-12-third-ceiling` tells. Each try is one Haiku subject of the kind `bench-subject-closed`, with `task.md` and nothing else. It has no code and can run nothing.
 - **Why this arm goes first.** The study fixes its size after one round of the arm with none, and before any other try. So these tries are scored as soon as they are kept. That is written in the study, and it is the one thing read before every try is kept.
@@ -70,7 +70,7 @@ Read on 2026-11-12, when all 140 tries of this run and all 48 of `../2026-11-12-
 
 ## What came: every arm
 
-Written on 2026-11-12, after every round of the study was kept. All 140 answers of this run were read with what the tool said, the passing ones too. The study, `../../studies/third.md`, tells what the three rounds say together. This is the round by itself, and one round is data.
+Written on 2026-11-12, after every round of the study was kept. All 140 answers of this run were read with what the tool said, the passing ones too. The study, `STUDY.md`, tells what the three rounds say together. This is the round by itself, and one round is data.
 
 Tries that passed, of 4 for each task.
 
@@ -88,3 +88,5 @@ Tries that passed, of 4 for each task.
 - **The comparisons against the two arms at the floor are read on this round**, and the study has them: the outline skill against none is +14 of 20, the facts against none +20 of 20, and the other skill against none 0 of 20.
 - **Of the 76 failures, 60 are sorted as the test's, 4 as the subject's and 12 as not known**, each in `whose.txt`. The test's: 20 with nothing, 20 with the other skill, 16 with the names and 4 with the short help. The subject's: 2 with the outline skill and 2 with the help. Not known: 1 with the names, 4 with the short help, 4 with the outline skill and 3 with the help. They were first all sorted as the test's. The study tells why they were moved, and moved again after twelve tries of the stronger model on 2026-11-13.
 - **Each subject was what it should be.** Every record names the kind `bench-subject-closed`, and each subject read between 3,715 and 3,734 tokens before its request.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

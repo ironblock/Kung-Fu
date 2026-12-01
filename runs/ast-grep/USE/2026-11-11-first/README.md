@@ -1,10 +1,10 @@
 # 2026-11-11-first: the first study
 
-The first part was written before the run. The study is written down in `../../studies/first.md`: the question, the arms, what is measured, what each outcome changes, and what was settled after the maintainer's go.
+The first part was written before the run. The study is written down in `STUDY.md`: the question, the arms, what is measured, what each outcome changes, and what was settled after the maintainer's go.
 
 - **What.** A Haiku model, on each of the ten tasks of the set `first`, in three arms, three tries in each: 90 tries. A try is one subject on one task in one variant, with the code and ast-grep to run. The tries of a task in an arm are on variants 1, 2 and 3.
 - **The arms.** `none` gets the task alone. `skill` also gets `SKILL.md` and `rule_reference.md`, the published ast-grep skill, 22,196 characters. `facts` also gets `facts.md`, the guide of three facts, 1,303 characters.
-- **The files, pinned.** The two files of the skill are from `ast-grep/skills/ast-grep` in <https://github.com/ast-grep/agent-skill> at commit `0613dc7`. Their SHA-256 sums begin `a84b6735` and `9f6d2ba2`. `facts.md` is `../../guides/facts/facts.md` as committed in this repository, and its sum begins `dc06aac5`.
+- **The files, pinned.** The two files of the skill are from `ast-grep/skills/ast-grep` in <https://github.com/ast-grep/agent-skill> at commit `0613dc7`. Their SHA-256 sums begin `a84b6735` and `9f6d2ba2`. `facts.md` is `../../../../discs/ast-grep/USE/0.51/items/facts/facts.md` as committed in this repository, and its sum begins `dc06aac5`.
 - **The model.** The harness's `haiku` setting. The record of each subject names the model it ran on. `keep.py` writes "a Haiku model" in its place: this repository holds no model's identifier.
 - **The order.** Three batches, one for each variant. A batch is 30 tries, the ten tasks in each of the three arms, started together on one machine.
 - **What is kept.** For each try: the request, the answer, the report, every call to ast-grep with any code that was piped in, the output tokens of each message, and each sign that the subject left its directory.
@@ -117,7 +117,7 @@ A study in this harness should give its subjects a shell and their files and not
 
 The study says what follows this outcome: "The calls are read to see why, before anything else is built." So the guide is not made into a ledger on the strength of this run, and no second tool is tried.
 
-What the reading suggests is in `../../studies/first.md`, as a reading and not as a result.
+What the reading suggests is in `STUDY.md`, as a reading and not as a result.
 
 
 ## Asked afterwards, 2026-11-12
@@ -143,3 +143,5 @@ The direction is as hoped. What the table does not show is how far chance alone 
 One more thing was seen in this look, among nine comparisons. On the control tasks the facts arm spent 0.73 of what the skill arm spent, and less in 10 of 12 pairs. Chance alone gives a gap that large in the sums about 1 time in 100. Among nine looks, one such is no great surprise. It is a thing to test, and not a finding.
 
 So the result stands as "not shown", and it is not "shown false". The second study measures another thing, whether an answer passes, and its size was tried on made-up subjects before it was fixed.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

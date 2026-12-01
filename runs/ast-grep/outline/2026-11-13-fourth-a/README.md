@@ -1,6 +1,6 @@
 # 2026-11-13-fourth-a: what a guide saves a subject that has the tool
 
-This was written before the run. The study is `../../studies/fourth.md`. The ceilings are `../2026-11-13-fourth-ceiling`, and `../2026-11-13-third-shell-ceiling` for the arm with none.
+This was written before the run. The study is `STUDY.md`. The ceilings are `../2026-11-13-fourth-ceiling`, and `../2026-11-13-third-shell-ceiling` for the arm with none.
 
 - **What.** The Haiku model, as a subject of the kind `bench-subject`, on T01, T02, T03, T04 and T06 of the set `outline`, in variants 0 to 3, in three arms: 60 tries. Every subject gets `task.md`, the code under `src`, and `bin/ast-grep`. It has a shell and its files.
 
@@ -72,7 +72,7 @@ All 60 tries are kept, and nothing was scored before the last was. An independen
 - **The sentences against none, 0.79, lies beyond that. The sentences against the rows, 0.86, does not.**
 - **Against the pilot's arm with none,** the sentences spent 0.72 of it, 0.62 to 0.82, and the rule cannot tell. The rows spent 0.84 of it, 0.74 to 0.94, and the rule says a saving. The first write-up worked these out and left them out. The second does not make the rows a saving: the same rule tells none from none.
 
-**Where the saving came from.** The check split what a try read and wrote before its first right call by kind. The tokens of each step are the harness's own count. Inside a step they are shared among what came back by its length in characters, so the parts are near and not exact. The check's programs and the data they need are in `../../checks/2026-11-13-fourth-a`.
+**Where the saving came from.** The check split what a try read and wrote before its first right call by kind. The tokens of each step are the harness's own count. Inside a step they are shared among what came back by its length in characters, so the parts are near and not exact. The check's programs and the data they need are in `checks`.
 
 | tokens for a try, before the first right call | none | facts | rows | facts less none, with the pairs drawn again |
 |---|---|---|---|---|
@@ -149,3 +149,5 @@ The check was made by an agent that had not seen the write-up being made. It rea
 - **Added: the efforts the two models ran at.**
 - **Kept now: each subject's steps.** `lines.json` beside each try holds its commands, how much came back for each, and what the harness added. `bench/lines.py` makes it. The help and the code counts above can be made again from it.
 - **After the check, the measure was mended in the programs.** `compare.py` now leaves the harness's text out itself, at 2,728 tokens a try, and prints 0.72 for the sentences against none where this note says 0.73. The study tells it under "The measure mended".
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

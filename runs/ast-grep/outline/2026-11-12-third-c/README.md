@@ -1,6 +1,6 @@
 # 2026-11-12-third-c: the third study, round three, the `outline` tasks
 
-This was written before the run. The study is `../../studies/third.md`. The other half of the round is `../2026-11-12-third-c-control`: the two sets of tasks are kept apart, so a round is two runs.
+This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`. The other half of the round is `../2026-11-12-third-c-control`: the two sets of tasks are kept apart, so a round is two runs.
 
 - **What.** Five arms on the five `outline` tasks, T01, T02, T03, T04 and T06, in variants 0 to 3: 100 tries. Each try is one Haiku subject of the kind `bench-subject-closed`, with `task.md` and the files of its arm. It has no code and can run nothing. The request is the same, word for word, as in round one.
 
@@ -20,7 +20,7 @@ This was written before the run. The study is `../../studies/third.md`. The othe
 
 ## What came
 
-Written on 2026-11-12, after every round of the study was kept. All 100 answers of this run were read with what the tool said, the passing ones too. The study, `../../studies/third.md`, tells what the three rounds say together.
+Written on 2026-11-12, after every round of the study was kept. All 100 answers of this run were read with what the tool said, the passing ones too. The study, `../2026-11-12-third-a/STUDY.md`, tells what the three rounds say together.
 
 Tries that passed, of 4 for each task.
 
@@ -35,3 +35,5 @@ Tries that passed, of 4 for each task.
 - **Of the 34 failures, 20 are sorted as the test's, 2 as the subject's and 12 as not known**, each in `whose.txt`. The test's: 16 with the names and 4 with the short help. The subject's: 1 with the short help and 1 with the help. Not known: 4 with the short help, 4 with the outline skill and 4 with the help. The study tells why.
 - **What the run cost.** 172,996 output tokens, 1,730 for a try. The guess was 172,000.
 - **Some subjects wrote their command in the hand-back**, as in round two, and the session saw some answers as they came. It scored nothing and changed nothing for it.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

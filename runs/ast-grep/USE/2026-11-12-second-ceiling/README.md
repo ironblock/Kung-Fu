@@ -1,6 +1,6 @@
 # 2026-11-12-second-ceiling: can each task be done from its wording alone?
 
-The first part was written before the run. The study is `../../studies/second.md`.
+The first part was written before the run. The study is `../2026-11-12-second-a/STUDY.md`.
 
 - **The first step: the kind of subject loads.** The study's subjects are of the kind `bench-subject-closed`. On 2026-11-12 two such subjects each read one file that has nothing to do with any task, and reported the one word in it. Each record says the subject was handed `Read`, `Write` and the tool that hands a report back, and nothing else. Each read 3,464 tokens before its request. The first study's subjects were handed 52 tools, and read about 62,900.
 - **What.** The stronger model, as that kind of subject, on each of the ten tasks of the set `first`, once in each of the three arms, in variant 1: 30 tries. A subject gets `task.md` and the files of its arm's guide. It gets no code, and it can run nothing.
@@ -29,3 +29,5 @@ This is one try at each task in each arm. None of what follows is a finding.
 - **A try with no tool is not short for this model.** A subject wrote between 8,521 and 59,262 output tokens for one command: 736,977 in all. The study guessed about 2,000 for a Haiku try, from the pilot. The first group of the study will show what a Haiku try costs.
 - **Each subject was what it should be.** Every record names the kind `bench-subject-closed`. For 21 of the 30 the harness also wrote the list of tools, and each list is `Read`, `Write` and the hand-back. No subject called any other tool, and none left a sign that it left its directory. Each read about 3,660 tokens before its request.
 - **Most answers add options that the task did not ask for**, such as `--no-ignore hidden`, to be sure that every file is searched. The grader runs them as written.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

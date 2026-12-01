@@ -1,6 +1,6 @@
 # 2026-11-12-third-ceiling: can each `outline` task be done from its wording and a guide?
 
-The first part was written before the run. The study is `../../studies/third.md`.
+The first part was written before the run. The study is `../2026-11-12-third-a/STUDY.md`.
 
 - **What.** The stronger model, as a subject of the kind `bench-subject-closed`, on each of the six tasks of the set `outline`, in variant 1, once in each of four arms: 24 tries. A subject gets `task.md` and the files of its arm. It gets no code and can run nothing.
 - **The arms, and what each is given.**
@@ -10,7 +10,7 @@ The first part was written before the run. The study is `../../studies/third.md`
 | none | nothing | 0 | |
 | outline-skill | `SKILL.md`, from `ast-grep/skills/outline` in <https://github.com/ast-grep/agent-skill> at commit `0613dc7` | 3,436 | `ebd4c3a7` |
 | help | `help.txt`, what `ast-grep outline --help` prints in 0.51.1 | 7,939 | `488433c9` |
-| facts | `facts.md`, from `../../guides/outline` | 925 | `460bb561` |
+| facts | `facts.md`, from `../../../../discs/ast-grep/outline/0.51/items/outline` | 925 | `460bb561` |
 
 - **Why.** A task goes into the study when a stronger subject can do it with exactly what an arm's subject is given. The stronger model did not know `outline` either, so its try with nothing is expected to fail, and says that the task cannot be guessed.
 - **What each outcome changes.** A task the ceiling passes in at least one arm with a guide goes in. A task it fails in all three is read first. If the fault is in its wording or its expected items, it is mended and its ceilings run again. If not, it is taken out before the study runs.
@@ -29,7 +29,7 @@ Each points at words in a kept request or task, at the kind of subject, or at a 
 6. **The grader reads the line as a shell does.** A `|` or a `(` with no quotes is refused, as a shell would not pass it on. A `$` that ends a word stands for itself, with or without quotes: `--match ^name$` was a refusal until today. The self-check covers it. The task does not say how the line is run, and a subject may fear that a quoted `|` breaks "No pipes".
 7. **The subject knows what is graded.** `task.md` says: "It is graded on which top-level items it lists. ... How the items are shown does not matter." The grader asks for JSON and takes the top-level items, and the self-check shows that every view gives the same ones.
 8. **The wording alone settles what counts.** The tasks' author checked each reference answer and several wrong ones. This ceiling is the other check.
-9. **The subject does not know `outline`.** The probe `../2026-11-12-probe-known` supports it for the Haiku model. This run's arm with none, and the first round of the study's, ask it task by task.
+9. **The subject does not know `outline`.** The probe `../../USE/2026-11-12-probe-known` supports it for the Haiku model. This run's arm with none, and the first round of the study's, ask it task by task.
 10. **For the control tasks: the subject knows how to write a whole rule on one line.** `task.md` does not say how. In the second study all 87 inline rules of subjects with no guide had their braces, and the nine that failed on form had read a guide that shows rules another way. The guides this study gives beside a control task show no rule at all. So the line is left as it was, and this is the reason.
 
 **Not checked:** what the harness's own instructions say, about 3,700 tokens that each subject reads first. A subject's reasoning is not kept.
@@ -109,3 +109,5 @@ One try at each task in each arm. None of this is a finding.
 - **All six failures are sorted as the test's.** In each the arm's text does not hold what the answer needs. On a ladder that is by design: it is where a step fails.
 - **What it cost.** 192,376 output tokens of the stronger model, against a guess of 175,000.
 - **Each subject was what it should be**: the kind `bench-subject-closed`, and no sign that one left its directory.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

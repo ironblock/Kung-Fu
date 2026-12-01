@@ -1,6 +1,6 @@
 # Changes to AM1 to AM5, second round
 
-Made on 2026-11-18, before any try, from the adversary's findings in `bench/runs/2026-11-18-animation/before-any-try/reports.json` ("attacks") and the fresh readers' notes there ("readers"). Each wrong answer the adversary found that passed a check is now a hollow answer of its task. Each check was mended until every hollow answer fails at an assertion. `reference.ts` and `other.ts` pass. `plain.ts` fails at an assertion. No mend made a right answer fail, so no answer was changed. No `where.md`, `reference.ts`, `other.ts` or `plain.ts` was changed. `where.md` stays true for each task.
+Made on 2026-11-18, before any try, from the adversary's findings in `runs/babylon-lite/animation/2026-11-18-animation/before-any-try/reports.json` ("attacks") and the fresh readers' notes there ("readers"). Each wrong answer the adversary found that passed a check is now a hollow answer of its task. Each check was mended until every hollow answer fails at an assertion. `reference.ts` and `other.ts` pass. `plain.ts` fails at an assertion. No mend made a right answer fail, so no answer was changed. No `where.md`, `reference.ts`, `other.ts` or `plain.ts` was changed. `where.md` stays true for each task.
 
 `python3 bench/box.py check-tasks` on a copy of the set that held only AM1 to AM5 ended with `window: stub; all as they must be`.
 
@@ -86,3 +86,5 @@ The adversary also found that a plain pre-update hook (`own-hook.ts`) works on t
 
 **Ask.** The fade test needs the ask to name fades, not only blending. 133 words before, 138 after.
 - Before: "If other code switches on weighted blending for it later, the calls to `onStep` must go on as before." After: "If other code switches on weighted blending for it later, or fades weights on it, the calls to `onStep` must go on as before."
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

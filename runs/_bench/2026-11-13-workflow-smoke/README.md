@@ -25,7 +25,7 @@ The workflow ran all five subjects. None of the five is kept, and that is the fi
 - **The reports stayed out.** The workflow handed back, for each subject, that it had finished and how many characters its last words were. Nothing a subject said reached the session that runs the study.
 - **The same kind of subject.** Each record names `bench-subject`, the same seven tools with the hand-back among them, the Haiku model, and the effort the harness calls medium.
 - **The records can be found.** They lie in a directory of the workflow's own under the session's records, three files for each subject as before, and `claude_code.py --records` can be pointed there.
-- **Each answer lists what the passing answer lists.** The five are not kept, so `score.py` did not score them. Each answer was run beside the kept answer of the same try in `../2026-11-13-fourth-a`, on the same code, and the two list the same items.
+- **Each answer lists what the passing answer lists.** The five are not kept, so `score.py` did not score them. Each answer was run beside the kept answer of the same try in `../../ast-grep/outline/2026-11-13-fourth-a`, on the same code, and the two list the same items.
 
 **What did not.**
 
@@ -63,3 +63,5 @@ The maintainer asked whether the harness's documents speak of this, and whether 
 - **More than the person's message can be handed over.** When the session's own message stands directly before the person's, up to its last 2,000 characters are added to the first turn, marked as the assistant's words. None of the five subjects here was sent that. The session's record shows a hook's entry between the two messages, which is the likely reason and is not proved.
 
 **What it changes.** The three things above still stand, and the second grows: before a round launched by a workflow, neither the maintainer's last message nor the end of the session's message before it may say anything of the round. Starting the workflow from inside a subagent would hand over neither, if the program does what its text says. That has not been tried. All of this is what one version does and is promised nowhere, so it can change between two rounds without notice.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

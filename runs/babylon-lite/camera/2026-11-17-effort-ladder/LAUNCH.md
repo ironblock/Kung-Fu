@@ -40,7 +40,7 @@ The note's commands, unchanged. `--parallel 2` is the server's two requests at o
 
 ## Before any try
 
-- `box.py check-tasks bench/sets/camera` ended with `window: stub; all as they must be`.
+- `box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` ended with `window: stub; all as they must be`.
 - `box.py setup` printed `414 tries set up now; 414 set up in all`.
 - `small.py prompt --arm union-off --task F5 --n 1 --message-form 1` was 31,232 bytes, about 8,923 tokens. It holds the line `Here are the files in the app that matter:`.
 
@@ -122,3 +122,5 @@ By rule 8. Its tries stay set up and are not launched: 23 of `union-medium` and 
 ## Changes during the run
 
 None. Every command was the note's, as written.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

@@ -4,7 +4,7 @@ Written by Claude Fable 5.2 on 2026-11-19, before any try of this run and before
 
 ## What it is for
 
-`bench/runs/2026-11-18-animation` set two note lists against the bare declarations. It left two things open.
+`runs/babylon-lite/animation/2026-11-18-animation` set two note lists against the bare declarations. It left two things open.
 
 1. **Nothing was set against what the makers wrote.** A reader of a library usually has the library's own documents. If those do as well as the notes, the notes add nothing a project does not already have. Babylon Lite 1.39.0 has a document on its animation code, `docs/lite/architecture/07-animation.md`: 44,002 bytes, 771 lines, sha256 `5da3ae10e66ac06958a65eca082d14e68230fd3dee9af81ea9844b09fec6067d`. No writer of a task or of a note had it: their copy of the library was without its `docs` directory (`writers/WRITER.md` and `notes/WRITER.md` of that run).
 2. **No arm was sent twice.** So that run has no measure of how far one arm moves from round to round, and AP7's split (0 of 3 against 3 of 3 on one sentence) cannot be told from chance.
@@ -52,7 +52,7 @@ Made after the 18th's results, and after reading work outside this repository th
 ## Before any try
 
 1. **Marks.** Agents who have seen no try mark, for each task, whether the document states what it turns on: states, partly or silent. The 18th's marks were looser than the tasks (AM8 and AP7 were marked "states" and the case the check tests is not named). So this time a mark of "states" needs every case the check tests named in the document, each with its sentence quoted, and two agents mark each task apart. Where they differ the lower mark stands.
-2. **A ceiling.** A Sonnet model is sent each task once with each arm's text, through `small.py --via-claude`, in `bench/runs/2026-11-19-animation-docs-ceiling`. For the document this says what a stronger reader gets from it. For the merged notes it is the step the 18th's run did not do: its 8 failures sorted "the subject's" were not shown passable with what the arm had.
+2. **A ceiling.** A Sonnet model is sent each task once with each arm's text, through `small.py --via-claude`, in `runs/babylon-lite/animation/2026-11-19-animation-docs-ceiling`. For the document this says what a stronger reader gets from it. For the merged notes it is the step the 18th's run did not do: its 8 failures sorted "the subject's" were not shown passable with what the arm had.
 3. **A fresh reader** is given one `docs-low` message and nothing else, and says what it is asked and what it lacks.
 
 ## What it does not cover
@@ -85,7 +85,7 @@ By the task, the lower of the two marks standing: the document states 0 tasks wh
 
 ### The ceilings
 
-`bench/runs/2026-11-19-animation-docs-ceiling`: a Sonnet model, no tools, one try a task. **13 of 24 with the document, 20 of 24 with the merged notes.**
+`runs/babylon-lite/animation/2026-11-19-animation-docs-ceiling`: a Sonnet model, no tools, one try a task. **13 of 24 with the document, 20 of 24 with the merged notes.**
 
 - With the document it failed AG1, AG4, AG6, AG8, AM1, AM4, AM6, AM7, AP2, AP7 and AP8. Seven of those eleven are tasks where both markers say the document misleads.
 - With the notes it failed AG5, AM1, AM6 and AM7. On AM6 its reply held no file. The 27B passed none of AG5, AM6 and AM7 with these notes on the 18th. AM1 it also failed with the source in hand (the 18th's ceiling).
@@ -94,10 +94,10 @@ By the task, the lower of the two marks standing: the document states 0 tasks wh
 
 I read the tally, the grades' first lines for AM6 and the AM8 report.
 
-**Added later on 2026-11-19: the ceilings read.** The 15 failures are sorted; `bench/runs/2026-11-19-animation-docs-ceiling/README.md` says what came. Two things in it bear on this run:
+**Added later on 2026-11-19: the ceilings read.** The 15 failures are sorted; `runs/babylon-lite/animation/2026-11-19-animation-docs-ceiling/README.md` says what came. Two things in it bear on this run:
 
 - **The document is wrong about this release in many places.** An agent checked the sentences the markers quoted against the source: the code contradicts 13 of 17 quotes. Four of the ceiling's failures follow such a sentence.
-  - **Corrected later on 2026-11-19:** "wrong in many places" is too strong. `bench/runs/2026-11-19-doc-lint` probed every checkable claim of the document under its most favourable reading: 263 of 280 hold, and most of these same sentences hold there. The sentences are true in the case they speak of and false in another they do not exclude.
+  - **Corrected later on 2026-11-19:** "wrong in many places" is too strong. `runs/babylon-lite/animation/2026-11-19-doc-lint` probed every checkable claim of the document under its most favourable reading: 263 of 280 hold, and most of these same sentences hold there. The sentences are true in the case they speak of and false in another they do not exclude.
 - **The declarations offer names the package does not export.** Of the 68 functions and constants the bare declarations declare, 20 are not in the library's index, `getAnimationGroupOwner` and `tickAnimation` among them. Four of the ceiling's failures with the document died on the first of those. The merged notes carry a note that says which names are not exported (note 5), so the notes mend a fault of our own text that the document cannot know of. A real reader would have the package's own types, which hold only what it exports.
 
 **How this is handled, fixed here before any try of this run was read.** I do not know whether a try had been sent when this was written; the hand-off was given at commit `32ea579`. The texts stay as they are, since `merged-low-b` must be `merged-low` byte for byte. When the tries are read:
@@ -252,3 +252,4 @@ Two agents checked this section's numbers and claims against the files. They fou
 - **Added:** the counts with `docs-low/AG2/3` left out, which the plan promised; the rule with the three probe failures counted; the 18th's passes on the two new probe inputs; `one-low` in the table by task; and three limits under "What this does and does not show".
 - **One sort line** was corrected: `docs-low/AM8/1` quoted the reply and called it the reasoning.
 
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

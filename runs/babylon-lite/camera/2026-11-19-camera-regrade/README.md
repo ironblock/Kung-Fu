@@ -4,7 +4,7 @@ Written by Claude Fable 5.2 on 2026-11-19, before any try was graded again. The 
 
 ## What it is for
 
-`bench/sets/camera/audit` showed on 2026-11-18 that each of the 15 code tasks of the camera set had a check some wrong answer passes. On 2026-11-19 the checks were mended in two rounds: three agents mended them by the audit's findings, a fresh adversary then got a wrong answer through every one of the 15 mended checks, and the checks were mended a second time. `bench/sets/camera/CHANGES-1.md`, `CHANGES-2.md` and `CHANGES-3.md` say what changed in each task. The second mend has not been attacked.
+`discs/babylon-lite/camera/1.39/drills/camera/audit` showed on 2026-11-18 that each of the 15 code tasks of the camera set had a check some wrong answer passes. On 2026-11-19 the checks were mended in two rounds: three agents mended them by the audit's findings, a fresh adversary then got a wrong answer through every one of the 15 mended checks, and the checks were mended a second time. `discs/babylon-lite/camera/1.39/drills/camera/CHANGES-1.md`, `CHANGES-2.md` and `CHANGES-3.md` say what changed in each task. The second mend has not been attacked.
 
 Every pass the small model holds on those tasks was given by a check now known to be loose. This regrade says how many of those passes stand.
 
@@ -247,3 +247,5 @@ Two agents checked this section's numbers and claims against the files. What the
 - **"No judge was told which arm" hid that the arm was readable** from the paths and the notes.
 - **The interval +0.28 to +0.61 was `regrade.py`'s,** which draws a run's pairs from one stream. The ladder's own note has +0.28 to +0.59, and this section now uses that way of asking.
 - **Added:** each task's passes before and after; which mend each failure comes from; which outcome came; that no ceiling has been run on the mended checks; the counts by my own reading; and that the B6 nine are carried on a split.
+
+*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
