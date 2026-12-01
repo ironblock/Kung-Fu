@@ -25,10 +25,16 @@ what was put in it, with the SHA-256 sum of each `--material` file.
 write files and no more. Both are defined in `.claude/agents` of this repository.
 `keep.py` then keeps the try only from a subject of that kind.
 
+The binary is asked its version, and the subject is told that version, in the
+task and in the request; `setup.json` keeps it too. When it is not the version
+`versions.py` names, the one the bench is checked with, this says so and goes on.
+A binary that cannot be run, or that does not answer as ast-grep does, stops this
+before anything is made. (Added 2026-12-01.)
+
 `--again` is for a try whose subject stopped before it finished, as when a harness
 runs out of usage. It empties the subject's directory and makes it anew. It does
-this only for a try that has not been kept, and only when the request comes out
-the same, word for word, as the one on file.
+this only for a try that has not been kept, and only when the request and the task
+come out the same, word for word, as the ones on file; otherwise it changes nothing.
 
 Run `build.py` first: the code a subject sees is `built/<set>/<N>/clean`. With no
 set named, the task is one of the pilot's.
@@ -38,6 +44,7 @@ import argparse, hashlib, json, os, re, shutil, stat, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sets  # noqa: E402
+import versions  # noqa: E402  the ast-grep version, in one place (added 2026-12-01)
 # Where runs are kept. The self-check keeps its own somewhere else.
 RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
 
@@ -66,7 +73,7 @@ Rules for the answer:
 
 - {form}
 - A single command, with `src` as the path to search. No pipes, no other programs, no rule files, nothing that rewrites code.
-- It will be run with ast-grep 0.51.1, from the directory that contains `src`.
+- It will be run with ast-grep {version}, from the directory that contains `src`.
 - {graded}
 
 The task:
@@ -76,7 +83,7 @@ The task:
 
 OPEN = '''Work only in the directory {dir}
 
-It contains task.md, a directory src with the code the task is about, and bin/ast-grep (ast-grep 0.51.1).{material} Put bin on your PATH:
+It contains task.md, a directory src with the code the task is about, and bin/ast-grep (ast-grep {version}).{material} Put bin on your PATH:
 
 export PATH={dir}/bin:$PATH
 
@@ -140,43 +147,24 @@ def main():
 
     kept = os.path.join(RUNS, args.run, args.arm, args.task, leaf)
     work = os.path.join(os.path.abspath(args.work), args.run, args.arm, args.task, leaf)
-    before = None
-    if args.again:
-        if os.path.exists(os.path.join(kept, "record.json")):
-            sys.exit(f"setup.py: {kept} is kept. A kept try is not made anew.")
-        try:
-            before = open(os.path.join(kept, "request.md"), encoding="utf-8").read()
-        except OSError:
-            sys.exit(f"setup.py: {kept} holds no request, so there is nothing to make anew.")
-        shutil.rmtree(work, ignore_errors=True)
-        if os.path.exists(work + ".calls.jsonl"):
-            os.remove(work + ".calls.jsonl")
-    elif os.path.exists(os.path.join(kept, "request.md")):
-        sys.exit(f"setup.py: {kept} already holds a request. A try is set up once.")
-    if os.path.exists(work):
-        sys.exit(f"setup.py: {work} is already there")
-    os.makedirs(work)
-    os.makedirs(kept, exist_ok=True)
+    log = work + ".calls.jsonl"
 
+    # Everything the subject will read is worked out before anything is made, so that a binary that cannot
+    # be run, or a request made anew that differs, leaves nothing behind. The version told is read from the
+    # very file the wrapper runs. (Reordered 2026-12-01, after a review of ironblock/Kung-Fu#13.)
+    binary = os.path.abspath(args.binary)
+    version = versions.ast_grep_version(binary)
+    if version != versions.AST_GREP:
+        print(f"setup.py: note: the binary is ast-grep {version}; the bench is checked with {versions.AST_GREP}",
+              file=sys.stderr)
     told = sets.about(args.set)
-    task_words = TASK.format(task=all_tasks[args.task], code=told["code"], form=told["form"], graded=told["graded"])
-    with open(os.path.join(work, "task.md"), "w", encoding="utf-8") as f:
-        f.write(task_words)
+    task_words = TASK.format(task=all_tasks[args.task], code=told["code"], form=told["form"], graded=told["graded"],
+                             version=version)
     names, sums = [], {}
     for path in args.material:
         names.append(os.path.basename(path))
-        shutil.copyfile(path, os.path.join(work, names[-1]))
         # Which text the subject was handed: a guide may be pinned more than once.
         sums[names[-1]] = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    log = work + ".calls.jsonl"
-    if not args.closed:
-        shutil.copytree(clean, os.path.join(work, "src"))
-        os.makedirs(os.path.join(work, "bin"))
-        wrapper = os.path.join(work, "bin", "ast-grep")
-        with open(wrapper, "w", encoding="utf-8") as f:
-            f.write(WRAPPER.format(real=os.path.abspath(args.binary), log=log))
-        os.chmod(wrapper, os.stat(wrapper).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-
     material = ""
     if names:
         listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
@@ -187,9 +175,43 @@ def main():
         them = {1: "it", 2: "both", 3: "all three"}.get(len(every), "all of them")
         request = CLOSED.format(dir=work, files=files, them=them)
     else:
-        request = OPEN.format(dir=work, material=material)
-    if before is not None and request != before:
-        sys.exit("setup.py: made anew, the request would not be the one on file. Nothing was written over it.")
+        request = OPEN.format(dir=work, material=material, version=version)
+
+    if args.again:
+        if os.path.exists(os.path.join(kept, "record.json")):
+            sys.exit(f"setup.py: {kept} is kept. A kept try is not made anew.")
+        try:
+            before = open(os.path.join(kept, "request.md"), encoding="utf-8").read()
+        except OSError:
+            sys.exit(f"setup.py: {kept} holds no request, so there is nothing to make anew.")
+        try:
+            before_task = open(os.path.join(kept, "task.md"), encoding="utf-8").read()
+        except OSError:
+            before_task = None
+        if request != before or (before_task is not None and task_words != before_task):
+            sys.exit("setup.py: made anew, the request or the task would not be the one on file. "
+                     "Nothing was changed.")
+        shutil.rmtree(work, ignore_errors=True)
+        if os.path.exists(log):
+            os.remove(log)
+    elif os.path.exists(os.path.join(kept, "request.md")):
+        sys.exit(f"setup.py: {kept} already holds a request. A try is set up once.")
+    if os.path.exists(work):
+        sys.exit(f"setup.py: {work} is already there")
+
+    os.makedirs(work)
+    os.makedirs(kept, exist_ok=True)
+    with open(os.path.join(work, "task.md"), "w", encoding="utf-8") as f:
+        f.write(task_words)
+    for path, name in zip(args.material, names):
+        shutil.copyfile(path, os.path.join(work, name))
+    if not args.closed:
+        shutil.copytree(clean, os.path.join(work, "src"))
+        os.makedirs(os.path.join(work, "bin"))
+        wrapper = os.path.join(work, "bin", "ast-grep")
+        with open(wrapper, "w", encoding="utf-8") as f:
+            f.write(WRAPPER.format(real=binary, log=log))
+        os.chmod(wrapper, os.stat(wrapper).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     with open(os.path.join(kept, "request.md"), "w", encoding="utf-8") as f:
         f.write(request)
     with open(os.path.join(kept, "task.md"), "w", encoding="utf-8") as f:
@@ -198,7 +220,7 @@ def main():
         json.dump({"run": args.run, "arm": args.arm, "set": args.set, "task": args.task, "variant": args.variant,
                    "closed": args.closed, "subject": args.subject,
                    "work": work, "calls": None if args.closed else log, "material": names,
-                   **({"sums": sums} if sums else {})}, f, indent=1)
+                   **({"sums": sums} if sums else {}), "ast-grep": version}, f, indent=1)
         f.write("\n")
     print(f"The subject's directory: {work}")
     print(f"The request to send:     {os.path.join(kept, 'request.md')}")

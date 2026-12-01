@@ -22,7 +22,7 @@ The four texts. Each is what one arm's reader is given of the file, and each beg
     region    the outline, and then the lines of each declaration the ask names
     whole     the file
 
-Nobody writes or picks any of them. The outline is the tool's own output, unchanged, from ast-grep 0.51.2; `make`
+Nobody writes or picks any of them. The outline is the tool's own output, unchanged, from the version of ast-grep that `versions.py` names; `make`
 and `check` refuse any other version, since another may print another outline. The region comes from the ask by
 this rule. Take the ask's code spans, the text between single backticks outside its fenced blocks. In each, a
 pair `Name.member` whose Name is declared at the file's top level and has that member gives the member's lines.
@@ -49,8 +49,9 @@ import tempfile
 
 import box
 import small
+import versions  # noqa: E402
 
-VERSION = "0.51.2"
+VERSION = versions.AST_GREP  # named in versions.py since 2026-12-01
 KINDS = ("beside", "inside", "leans")
 NAMES = ("name", "outline", "region", "whole")
 LEAD = "You cannot open files or run anything from where you are."
@@ -61,9 +62,9 @@ def tool():
     path = shutil.which("ast-grep")
     if not path:
         sys.exit("holds.py: no `ast-grep` program on PATH")
-    said = subprocess.run([path, "--version"], capture_output=True, text=True, check=False).stdout.strip()
-    if said != f"ast-grep {VERSION}":
-        sys.exit(f"holds.py: the outline is ast-grep {VERSION}'s; this one says `{said}`")
+    said = versions.ast_grep_version(path)
+    if said != VERSION:
+        sys.exit(f"holds.py: the outline is ast-grep {VERSION}'s; this one is ast-grep {said}")
     return path
 
 

@@ -70,6 +70,8 @@ So do these steps in order. Write no reason for any number until the last step i
 
 ## Before you commit
 
+The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names. `holds.py` refuses another. `setup.py` tells a subject the version of the binary it is handed, and notes on its standard error when that is not the one named.
+
 ```sh
 python3 pilot/build.py /path/to/ast-grep
 for arm in pilot/passes/*/; do python3 pilot/grade.py /path/to/ast-grep $arm; done
