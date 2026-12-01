@@ -4,7 +4,7 @@ Written by Claude Fable 5.2 on 2026-11-17. No subject has been handed this list.
 
 ## Why it was made
 
-The merged list of this run, `../merge/facts.json`, was handed to two small models in `runs/babylon-lite/camera/2026-11-16-small-screen`. They took each note at its word. A note that said more than was true cost them a task, and so did two notes that could be read as disagreeing. So the list was edited to take those faults out, and then checked by agents who had not edited it.
+The merged list of this run, `../merge/facts.json`, was handed to two small models in `bench/runs/2026-11-16-small-screen`. They took each note at its word. A note that said more than was true cost them a task, and so did two notes that could be read as disagreeing. So the list was edited to take those faults out, and then checked by agents who had not edited it.
 
 ## How
 
@@ -46,5 +46,3 @@ Each fixer says that every finding it was given was right by its own test, and t
 I read the first check's findings and the first lines of about 40 of the later ones. I did not read the other findings, the tests or the 77 notes one by one. The counts in the table are recounted from the files here. The fixers' statements are theirs.
 
 The agents changed `facts.json` in place, so the lists as they stood after the edit and after the first two mends were not kept. `EDIT.md` tells what changed in each step.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

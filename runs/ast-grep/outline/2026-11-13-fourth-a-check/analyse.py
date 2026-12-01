@@ -2,7 +2,8 @@
 """Per try: messages, tool lines, what each tool result held (guide, help, code, task, other), and what was before the first right call.
 analyse.py <run> -> writes analysed-<run>.json"""
 import json, glob, os, sys, re, difflib, collections
-REPO = "/home/user/Kung-Fu"  # Paths under it changed 2026-12-01 by the move to discs.; OUT = os.path.dirname(os.path.abspath(__file__))
+# Paths under REPO changed 2026-12-01 by the move to discs.
+REPO = "/home/user/Kung-Fu"; OUT = os.path.dirname(os.path.abspath(__file__))
 AG = "/tmp/claude-0/-home-user/00000000-0000-0000-0000-000000000000/scratchpad/tools/node_modules/.bin/ast-grep"
 sys.path.insert(0, REPO + "/bench")
 import score, sets, compare

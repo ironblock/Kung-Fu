@@ -2,7 +2,8 @@
 """Build an index: for each kept try of the named runs, the harness record(s) whose first user message equals request.md.
 Writes check4/index.json: {run: {tag: [paths...]}} and check4/tries/<run>__<arm>__<task>__vN.json with the events."""
 import glob, json, os, sys
-REPO = "/home/user/Kung-Fu"  # Paths under it changed 2026-12-01 by the move to discs.
+# Paths under REPO changed 2026-12-01 by the move to discs.
+REPO = "/home/user/Kung-Fu"
 RECORDS = "/root/.claude/projects/-home-user/00000000-0000-0000-0000-000000000000/subagents"
 OUT = "/tmp/claude-0/-home-user/00000000-0000-0000-0000-000000000000/scratchpad/check4"
 runs = sys.argv[1:]

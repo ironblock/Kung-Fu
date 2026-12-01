@@ -2,7 +2,7 @@
 
 This was written before the run.
 
-- **What.** The Haiku model, as a subject of the kind `bench-subject`, on T02 of the set `outline`, in variant 0, with the tool and no guide: one try. It is the same try as `../../ast-grep/outline/2026-11-13-fourth-a/none/T02/v0`, launched the same way, by hand with the harness's tool for subagents. What differs is where: not in the session that runs the study, but in a second session of the same harness, on a machine of its own, made for this and for nothing else. That session is called the runner here.
+- **What.** The Haiku model, as a subject of the kind `bench-subject`, on T02 of the set `outline`, in variant 0, with the tool and no guide: one try. It is the same try as `../2026-11-13-fourth-a/none/T02/v0`, launched the same way, by hand with the harness's tool for subagents. What differs is where: not in the session that runs the study, but in a second session of the same harness, on a machine of its own, made for this and for nothing else. That session is called the runner here.
 - **Why.** Each try launched from the session that runs the study leaves its request and its report in that session's memory, and that session reads its whole memory again at every launch. It also sees each report before the tries are kept. A runner would take the launching away and hand back kept tries. Two other ways were tried on 2026-11-13 and are told in `../2026-11-13-workflow-smoke` and `../2026-11-13-workflow-inner`: a workflow changes what a subject is sent. This way should not, and that is what is checked. The maintainer left the choice of way to the session, on 2026-11-13.
 - **It measures nothing about a guide.** One try, one arm, no comparison.
 
@@ -25,21 +25,21 @@ This was written before the run.
 
 ## What the runner does
 
-Do these in order, from the root of the repository, on the branch you were started on. Change nothing outside `runs/_bench/2026-11-13-runner-check/`. If a step fails or shows something this note does not expect, stop there and report it. Do not mend it, do not work around it, and do not launch a second subject.
+Do these in order, from the root of the repository, on the branch you were started on. Change nothing outside `bench/runs/2026-11-13-runner-check/`. If a step fails or shows something this note does not expect, stop there and report it. Do not mend it, do not work around it, and do not launch a second subject.
 
 1. **The tool.** In a directory outside the repository, run `npm install @ast-grep/cli@0.51.1`. The program is `node_modules/.bin/ast-grep` under that directory, and `--version` must say `ast-grep 0.51.1`. Call its full path BINARY.
 2. **The bench.** `python3 bench/selfcheck.py BINARY` must end with `the instrument does what it says`.
 3. **The tasks.** `python3 bench/build.py BINARY --set outline` builds the set's variants under `bench/built/`, which is not kept in the repository. It stops if what it built is not what the set says. *This step was added on 2026-11-13, after the first runner stopped for want of it: see the end of this note.*
 4. **The try.** Pick a directory outside the repository for subjects' files, WORK, and run:
    `python3 bench/setup.py BINARY WORK 2026-11-13-runner-check none T02 --set outline --variant 0 --subject bench-subject`
-   It writes `runs/_bench/2026-11-13-runner-check/none/T02/v0/request.md`.
+   It writes `bench/runs/2026-11-13-runner-check/none/T02/v0/request.md`.
 5. **The subject.** Launch one subagent with the harness's tool for that: its kind `bench-subject`, its model `haiku`, a description of a few words that says nothing of the task, and as its prompt the whole of `request.md`, word for word, with nothing before or after. Leave it to run in the background, which is how that tool starts one unless told otherwise. If there is no kind `bench-subject`, stop and report. Use no other kind and no other model.
 6. **Wait** until the harness says the subject has finished.
 7. **Keep it.** RECORDS is the directory named `subagents` under `/root/.claude/projects/` that holds this session's `agent-*.jsonl` files.
    `python3 bench/claude_code.py 2026-11-13-runner-check --records RECORDS --wait 580 --need 1 --model-starts claude-haiku --model-as "a Haiku model"`
-   `python3 bench/lines.py runs/_bench/2026-11-13-runner-check --records RECORDS`
-   `python3 bench/start.py runs/_bench/2026-11-13-runner-check/none/T02/v0 --records RECORDS > runs/_bench/2026-11-13-runner-check/none/T02/v0/start.json`
-8. **Commit and push.** Only files under `runs/_bench/2026-11-13-runner-check/`. No file may hold the full name of a model: `grep -rnE "claude-(haiku|fable|opus|sonnet)-[0-9]" runs/_bench/2026-11-13-runner-check` must find nothing. Push to the branch you were started on, and open no pull request.
+   `python3 bench/lines.py bench/runs/2026-11-13-runner-check --records RECORDS`
+   `python3 bench/start.py bench/runs/2026-11-13-runner-check/none/T02/v0 --records RECORDS > bench/runs/2026-11-13-runner-check/none/T02/v0/start.json`
+8. **Commit and push.** Only files under `bench/runs/2026-11-13-runner-check/`. No file may hold the full name of a model: `grep -rnE "claude-(haiku|fable|opus|sonnet)-[0-9]" bench/runs/2026-11-13-runner-check` must find nothing. Push to the branch you were started on, and open no pull request.
 9. **Report** in one message to the session that started you, with: the commit; whether each step went as written; what `start.py` prints with `--show` after its line of dashes, which is for reading and not for the repository; and nothing of what the subject answered or reported.
 
 ## The first runner stopped at the try, 2026-11-13: this note had left out a step
@@ -91,5 +91,3 @@ The planning session asked, since an order of "written before" rests on commits.
 - **The 139 commits before them are untouched,** and so is every commit of 2026-11-11 and 2026-11-12.
 
 Two of the seven hold what was written before the second runner's try, in `../2026-11-13-runner-check-b`. They differ from what was first pushed only by that one sentence in this note. A reader has this session's word for that. Anyone who fetched the branch between 20:28 and 21:00 UTC that day holds the originals and can set them side by side.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

@@ -92,7 +92,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    ```json
    {
-    "set": "../../sets/camera",
+    "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",
     "tasks": ["K1", "P1", "I1", "B1", "B2", "B3", "B4", "B5", "B6"],
     "request": "request.md",
     "window": "stub",

@@ -17,14 +17,14 @@ Its declarations, cut by `box.py declarations --dirs animation --name animation 
 
 ## How the tasks and the notes are kept apart
 
-- **Task writers:** three Opus agents, each with the library, its unit tests and the bare declarations. Their brief is the one the camera tasks' writers had (`runs/babylon-lite/camera/2026-11-15-screen/WRITER.md`), turned to the animation code, with the audit's lessons on checks added (below). Each writes eight tasks on its own share of the files: 24 in all, at least five code tasks a writer.
-- **Note writers:** three Opus agents, each with the library, its unit tests and the bare declarations. Their brief is the camera notes' (`runs/babylon-lite/camera/2026-11-15-camera-notes/WRITER.md`), turned to the animation code, **with its list of the kinds of behaviour to look for taken out.** They are told who the reader is and that they do not know what it will be asked.
+- **Task writers:** three Opus agents, each with the library, its unit tests and the bare declarations. Their brief is the one the camera tasks' writers had (`bench/runs/2026-11-15-screen/WRITER.md`), turned to the animation code, with the audit's lessons on checks added (below). Each writes eight tasks on its own share of the files: 24 in all, at least five code tasks a writer.
+- **Note writers:** three Opus agents, each with the library, its unit tests and the bare declarations. Their brief is the camera notes' (`bench/runs/2026-11-15-camera-notes/WRITER.md`), turned to the animation code, **with its list of the kinds of behaviour to look for taken out.** They are told who the reader is and that they do not know what it will be asked.
 - **Neither side sees the other.** No task writer sees a note, the note brief, or another writer's tasks. No note writer sees a task or the task brief.
 - **What cannot be kept apart.** Both sides are Claude models reading the same code. They will often find the same things, and that overlap is part of what is measured. The owning session sees both sides. Before the first score it changes no note, and it changes a task only for a fault in the task itself: its check, its ask, its proof.
 
 ## How each task is made sound before any try
 
-What `discs/babylon-lite/camera/1.39/drills/camera/audit` found, made into rules for the writers and for the checks of the set:
+What `bench/sets/camera/audit` found, made into rules for the writers and for the checks of the set:
 
 - **Each code task has a hollow answer** that `check-tasks` must fail: an answer that does not do on the real library what the ask asks, in the most plausible way the writer can find. Kinds the audit found: keeping its own copy of a field and reporting it; its own loop or easing where the ask names the library's; a value right only for the check's own inputs; a unit the check's setup cannot tell apart.
 - **Checks read the library's real state,** through what the library itself reports, not only through what the answer returns or what a field reads back.
@@ -51,7 +51,7 @@ The bare arm is sent first, and every task is scored: none is dropped for being 
 - **Then the rule:** `box.passes_rule`, a quarter as the size that matters, a try cut off counted as a failure. Pairs: `one-low` against `names-low`, `merged-low` against `names-low`, `merged-low` against `one-low`; and the first two again on each group of tasks marked beforehand.
 - **Then every failure is sorted:** the text's, the subject's, the test's, not known, or too long.
 
-Tried on made-up subjects like the camera ones (`discs/babylon-lite/camera/1.39/drills/camera/audit` and the design work behind `runs/babylon-lite/camera/2026-11-18-mended-notes`): with 20 to 40 tasks, a true gain of 0.35 is shown about 9 times in 10, a gain of a quarter about half the time, and a gain of 0.15 almost never. So `merged-low` against `one-low` will read "no difference as large as a quarter" unless the two differ by much.
+Tried on made-up subjects like the camera ones (`bench/sets/camera/audit` and the design work behind `bench/runs/2026-11-18-mended-notes`): with 20 to 40 tasks, a true gain of 0.35 is shown about 9 times in 10, a gain of a quarter about half the time, and a gain of 0.15 almost never. So `merged-low` against `one-low` will read "no difference as large as a quarter" unless the two differ by much.
 
 ## What each outcome changes
 
@@ -84,7 +84,7 @@ Another model, another setting, a subject that can run code, or any part of the 
 
 The six writers are done. Their briefs are `writers/WRITER.md` and `notes/WRITER.md`.
 
-- **Tasks:** 24, in `discs/babylon-lite/animation/1.39/drills/animation`: 15 ask for code and nine ask a question. Each code task has one to three hollow answers. `box.py check-tasks` graded 105 answers and found all as they must be. Each writer's own log is under `writers/`.
+- **Tasks:** 24, in `bench/sets/animation`: 15 ask for code and nine ask a question. Each code task has one to three hollow answers. `box.py check-tasks` graded 105 answers and found all as they must be. Each writer's own log is under `writers/`.
 - **Notes:** three lists, under `notes/`. `an-1` has 50 notes and 9,545 bytes, `an-2` 56 and 10,539, `an-3` 50 and 8,298, counting the texts only. Each note has a probe, and each writer reports that all its probes passed on its last run. `an-3` is the one-writer arm's list, by the lot above.
 - **One thing out of bounds:** the writer of `an-3` reports that one of its commands briefly wrote a list of names outside its directory, and that it deleted it at once. Its transcript shows what that was: a list of the names declared in its own `names/` file, written to a temporary folder and deleted by its next command. The other workspaces could have been read: they were on the same disk. So I searched all six writers' transcripts, 381 tool calls, for any path into another writer's workspace, or any other path outside its own but that one. There is none.
 - **Not yet done:** the merge of the three lists, a fresh reader for each ask, a second adversary for each check, the ceiling, and the marks of which tasks a note states.
@@ -123,11 +123,11 @@ The two lists differ on one task, AG1. Both are silent on AG5 and AP5. On AM6 an
 
 ## The checks mended, 2026-11-18, before any try
 
-Three Opus agents mended the 15 code checks so that each fails the wrong answers the adversaries found. Those answers are kept as hollow answers; no right answer changed. Some asks gained a clause, where a mended check tests a case the ask had not asked for, or where a fresh reader showed two fair readings. `discs/babylon-lite/animation/1.39/drills/animation/CHANGES-1.md` to `CHANGES-3.md` give each change. `check-tasks` then graded 143 answers, all as they must be. The marks of which tasks a note states were made on the asks before these changes; the changes add cases and do not change what a task turns on.
+Three Opus agents mended the 15 code checks so that each fails the wrong answers the adversaries found. Those answers are kept as hollow answers; no right answer changed. Some asks gained a clause, where a mended check tests a case the ask had not asked for, or where a fresh reader showed two fair readings. `bench/sets/animation/CHANGES-1.md` to `CHANGES-3.md` give each change. `check-tasks` then graded 143 answers, all as they must be. The marks of which tasks a note states were made on the asks before these changes; the changes add cases and do not change what a task turns on.
 
 ## The ceiling, 2026-11-18
 
-`runs/babylon-lite/animation/2026-11-18-animation-ceiling`: a Sonnet model, with the declarations and the library's own source for `src/animation`, passed 23 of the 24 tasks once each. The one it failed, AM1, it failed by its own design and not by the ask. No ask is changed.
+`bench/runs/2026-11-18-animation-ceiling`: a Sonnet model, with the declarations and the library's own source for `src/animation`, passed 23 of the 24 tasks once each. The one it failed, AM1, it failed by its own design and not by the ask. No ask is changed.
 
 ## What is sent
 
@@ -135,7 +135,7 @@ The commands are in `HANDOFF.md`. The arms are sent in this order: `names-low`, 
 
 ## What came
 
-Written by Claude Fable 5.2 on 2026-11-19. The session on the maintainer's machine sent and graded the tries at commit `be36bb4`, as `LAUNCH.md` says: the same server process, build, template and settings as `runs/babylon-lite/camera/2026-11-18-mended-notes`.
+Written by Claude Fable 5.2 on 2026-11-19. The session on the maintainer's machine sent and graded the tries at commit `be36bb4`, as `LAUNCH.md` says: the same server process, build, template and settings as `bench/runs/2026-11-18-mended-notes`.
 
 ### The tries
 
@@ -255,7 +255,7 @@ I read the counts, the agents' reports, the seven lines I mended, both lists' no
 
 ### Corrected, 2026-11-19
 
-After a review of this note by another session, and after `runs/babylon-lite/animation/2026-11-19-animation-docs` had two agents apart mark every case of every task against the merged notes under a stricter rule, and a Sonnet model try each task once with those notes. Nothing above is rewritten but the one line that points here.
+After a review of this note by another session, and after `bench/runs/2026-11-19-animation-docs` had two agents apart mark every case of every task against the merged notes under a stricter rule, and a Sonnet model try each task once with those notes. Nothing above is rewritten but the one line that points here.
 
 **Five failures move from the subject's to the text's.**
 
@@ -282,4 +282,4 @@ With notes the text's failures are on eight tasks, AP7 in `one-low` being the ei
 
 I changed the five lines and read the markers' cases for AP7 and AM7. The quotes from the three reports are the reviewer's; I found each in its report.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

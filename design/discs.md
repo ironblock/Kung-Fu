@@ -29,7 +29,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **area** | A part of a target with drills and items of its own, such as `outline` or `camera`. |
 | **USE** | The area every disc has: the basics a model needs before any other area. |
 | **version** | The version of the target that an area's drills and items were written for. |
-| **item** | One thing handed to a model: one note, with an id, what it is about, who wrote it, and, where it has a probe, the probe and its range. Its format is under "Items", below. |
+| **item** | One thing handed to a model: one note or recipe, with an id, what it is about, who wrote it, and the tests kept for it. Its range comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). Its format is under "Items", below. |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
 | **register** | For one disc: which items a model needs, in which setting, at which versions, and the runs that show it. |
@@ -201,6 +201,7 @@ Finding the true range is a job that comes back: run each item's probe at more v
 | Now | After |
 | --- | --- |
 | `bench/sets/first` | `discs/ast-grep/USE/0.51/drills/first` |
+| `bench/guides/README.md` | `discs/ast-grep/README.md`, the disc's README |
 | `bench/guides/facts` | `discs/ast-grep/USE/0.51/items/facts` |
 | `bench/sets/outline`, `bench/sets/pairs` | `discs/ast-grep/outline/0.51/drills/outline`, `…/drills/pairs` |
 | `bench/guides/outline`, `bench/guides/outline2` | `discs/ast-grep/outline/0.51/items/outline`, `…/items/outline2` |
@@ -213,9 +214,9 @@ Finding the true range is a job that comes back: run each item's probe at more v
 | `bench/sets/pair-example` | `bench/fixtures/pair-example`, as the self-check's fixture |
 | `pilot/` | `runs/ast-grep/USE/2026-11-10-pilot` |
 | `bench/studies/first.md` to `fourth.md` | beside the run each one planned, as `STUDY.md` |
-| `bench/checks/2026-11-13-fourth-a` | `runs/ast-grep/outline/2026-11-13-fourth-a/checks` |
+| `bench/checks/2026-11-13-fourth-a` | `runs/ast-grep/outline/2026-11-13-fourth-a-check`, beside the run and not in it: a run's directory holds its arms and nothing else *(2026-12-01: this said `…/2026-11-13-fourth-a/checks`, and the review of the move found that `score.py` and `compare.py` could not read the run so)* |
 
-The 51 runs, by their own sets and notes:
+The 51 runs and the pilot, by their own sets and notes:
 
 | Into | Runs |
 | --- | --- |
@@ -244,18 +245,31 @@ The patch run is parked, and no try of it is sent.
 
 **Done, 2026-12-01, by Claude Opus 5.5.**
 
-- **The map** is [`move.tsv`](move.tsv), 69 lines. [`move.py`](move.py) checked it before the move: every tracked file under a root that moves is moved once, and none lands on another. Then it did a `git mv` for each line. That commit changes no file's content, so git follows all 57,314 files.
-- **A fault in the first try, mended before it was pushed:** `git mv` puts a directory inside one that is already there. Five runs had had a study, a set or a checks directory put in their place first, so each landed a level too deep. `move.py apply` now moves the shallower line first, and checks after that every file is where the map puts it. Replayed from the commit before the move, it gives the committed tree.
+- **The map** is [`move.tsv`](move.tsv), 69 lines. [`move.py`](move.py) checked it before the move: every tracked file under a root that moves is moved once, and none lands on another. Then it did a `git mv` for each line. That commit changes no moved file's content, so git follows all 57,314 files.
+- **Faults found on the way, and mended before the merge:**
+  - `git mv` puts a directory inside one that is already there. Five runs had had a study, a set or a checks directory put in their place first, so each landed a level too deep. `move.py apply` now moves the shallower line first, and checks after that every file is where the map puts it. Replayed from the commit before the move, it gives the committed tree. Found by me, before the push.
+  - The review of the move found three faults that blocked it.
+    - The fourth study's check had gone into its run. `score.py` and `compare.py` then read it as an arm and stopped, as on 2026-11-13. It is beside the run now, and the map says so.
+    - `setup.py` took a run's name as one word, so no new run could be made in the new layout. It takes the name's parts now, as `_bench/2026-11-11-check`, and the self-check makes such a run, and refuses `..`.
+    - The first `relink.py` read a nested note's old place from the shorter line of the map. So it missed 45 paths in the four studies, and its check could not see that.
+  - The same review found that the first rewrite of the notes had changed their words. It had changed quotes, commands recorded as run, and briefs. `relink.py` was rewritten, and the notes were put back as they read before it.
 - **The paths that code reads:**
   - `bench/sets.py` finds each set where it is now.
-  - The tools that keep runs keep them in the root's `runs/`, so a run is named with its target and area.
+  - The tools that keep runs keep them in the root's `runs/`, and a run is named by its place there.
   - Each `run.json`'s `set` is rewritten.
   - Eight run scripts that reach the bench find it from their new depth, and two scripts of the fourth study's check name the new paths, each with a dated comment.
   - `bench/items.py` and the items' paths follow, with every id kept.
-- **The notes.** [`relink.py`](relink.py) rewrote 296 paths in 69 notes, from the same map, with a dated line in each note under `runs/` or `discs/`. Records were left as they are: what a subject or an agent was given or wrote, and JSON that agents wrote. The JSON still names old paths, and `python3 design/move.py new PATH` says where one went. `relink.py check` finds every link in every note leads somewhere.
+- **The notes.**
+  - [`relink.py`](relink.py) rewrites every path a front page names: the README, `AGENTS.md`, `FINDINGS.md`, the notes under `bench/`, `runs/README.md` and each disc's README.
+  - In a note under `runs/` or `discs/`, which is evidence, it rewrites only where links lead, never the words. That came to three links, all in the pilot's note.
+  - Each run whose `run.json` changed gets one dated line saying so: fifteen.
+  - A path such a note names may have moved: `python3 design/move.py new PATH` says where.
+  - Records are not touched: what a subject or an agent was given or wrote, the hand-offs, and the runner checks' briefs.
+  - `relink.py check` finds every link in every note leads somewhere, and no front page names a path that moved.
 - **The glossary** is [`ley.toml`](../ley.toml), and `ley check --strict` holds it.
 - **The front pages:** the README, `bench/README.md`, `runs/README.md`, a README for each disc, and `FINDINGS.md`, which holds no finding yet.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
+- **`box.py check-tasks`** on the camera and scene drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
 **Left:** each disc's register. An entry quotes a run's outcome beside the run, so each must be read from its run's note. That is reading, not moving, and it comes in a pull request of its own, with the check that each quote is in its run's note.
 

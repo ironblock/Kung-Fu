@@ -27,24 +27,24 @@ This was written before the run.
 
 ## What the runner does
 
-Do these in order, from the root of the repository, on the branch you were started on. Change nothing outside `runs/_bench/2026-11-13-runner-check-b/`. If a step fails or shows something this note does not expect, stop there and report it. Do not mend it, do not work around it, and do not launch a second subject.
+Do these in order, from the root of the repository, on the branch you were started on. Change nothing outside `bench/runs/2026-11-13-runner-check-b/`. If a step fails or shows something this note does not expect, stop there and report it. Do not mend it, do not work around it, and do not launch a second subject.
 
 1. **The tool.** In a directory outside the repository, run `npm install @ast-grep/cli@0.51.1`. The program is `node_modules/.bin/ast-grep` under that directory, and `--version` must say `ast-grep 0.51.1`. Call its full path BINARY.
 2. **The bench.** `python3 bench/selfcheck.py BINARY` must end with `the instrument does what it says`.
 3. **The tasks.** `python3 bench/build.py BINARY --set outline` builds the set's variants under `bench/built/`, which is not kept in the repository. It stops if what it built is not what the set says.
 4. **The try.** WORK, the directory for subjects' files, is `/tmp/kf-work`: the first runner used it, and with it the request is as long as that runner's. Run:
    `python3 bench/setup.py BINARY WORK 2026-11-13-runner-check-b none T02 --set outline --variant 0 --subject bench-subject`
-   It writes `runs/_bench/2026-11-13-runner-check-b/none/T02/v0/request.md`.
-5. **Commit the try as set up, and push.** Only files under `runs/_bench/2026-11-13-runner-check-b/`. Push to the branch you were started on. Open no pull request.
+   It writes `bench/runs/2026-11-13-runner-check-b/none/T02/v0/request.md`.
+5. **Commit the try as set up, and push.** Only files under `bench/runs/2026-11-13-runner-check-b/`. Push to the branch you were started on. Open no pull request.
 6. **The subject.** Launch one subagent with the harness's tool for that: its kind `bench-subject`, its model `haiku`, a description of a few words that says nothing of the task, and as its prompt the text of `request.md`, word for word, without the newline at the file's end, and with nothing before or after. Leave it to run in the background, which is how that tool starts one unless told otherwise. If there is no kind `bench-subject`, stop and report. Use no other kind and no other model.
 7. **Wait** until the harness says the subject has finished.
 8. **Keep it.** RECORDS is the directory named `subagents` under `/root/.claude/projects/` that holds this session's `agent-*.jsonl` files.
    `python3 bench/claude_code.py 2026-11-13-runner-check-b --records RECORDS --wait 580 --need 1 --model-starts claude-haiku --model-as "a Haiku model"`
-   `python3 bench/lines.py runs/_bench/2026-11-13-runner-check-b --records RECORDS`
-   `python3 bench/start.py runs/_bench/2026-11-13-runner-check-b/none/T02/v0 --records RECORDS > runs/_bench/2026-11-13-runner-check-b/none/T02/v0/start.json`
-9. **Commit and push.** Only files under `runs/_bench/2026-11-13-runner-check-b/`. No file may hold the full name of a model, and `start.json` may hold no id of the shape 8-4-4-4-12: each of these must find nothing:
-   `grep -rnE "claude-(haiku|fable|opus|sonnet)-[0-9]" runs/_bench/2026-11-13-runner-check-b`
-   `grep -nE "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" runs/_bench/2026-11-13-runner-check-b/none/T02/v0/start.json`
+   `python3 bench/lines.py bench/runs/2026-11-13-runner-check-b --records RECORDS`
+   `python3 bench/start.py bench/runs/2026-11-13-runner-check-b/none/T02/v0 --records RECORDS > bench/runs/2026-11-13-runner-check-b/none/T02/v0/start.json`
+9. **Commit and push.** Only files under `bench/runs/2026-11-13-runner-check-b/`. No file may hold the full name of a model, and `start.json` may hold no id of the shape 8-4-4-4-12: each of these must find nothing:
+   `grep -rnE "claude-(haiku|fable|opus|sonnet)-[0-9]" bench/runs/2026-11-13-runner-check-b`
+   `grep -nE "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" bench/runs/2026-11-13-runner-check-b/none/T02/v0/start.json`
 10. **Report** in one short message to the session that started you: the two commits; for each step, whether it went as written; and anything this note does not speak of. Do not send the texts that `start.py --show` prints unless asked, and send nothing of what the subject answered or reported.
 
 ## What came, 2026-11-13: the subject starts where one launched by hand starts, but for what is bound to the session
@@ -68,5 +68,3 @@ The runner did every step. One subject ran and was kept. Its start was set again
 **What a round's steps must hold, that these two runs taught:** start at the branch's newest commit; build the set; commit the tries as set up before any subject is launched; send each request without the newline at its end; expect the signs that `claude_code.py` prints and leave them to be read; let only one session push at a time; keep the report short. They are written into `bench/README.md`.
 
 **What it cost.** The subject: 4,216 output tokens of the Haiku model, against a guess of 3,000. The runner's own tokens were not read: its account of itself is long, and reading the first runner's cost this session more than that runner's subject had cost. The first runner's figures stand as the guide: about 10,000 output tokens of the stronger model and 2 million tokens read at the price of text read before, for one try.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

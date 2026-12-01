@@ -1,6 +1,6 @@
 # 2026-11-13-third-shell: the five `outline` tasks with the tool in hand and no guide
 
-This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`: its sections "After the planning session read the result" and "The go, 2026-11-13". The ceiling is `../2026-11-13-third-shell-ceiling`.
+This was written before the run. The study is `../../studies/third.md`: its sections "After the planning session read the result" and "The go, 2026-11-13". The ceiling is `../2026-11-13-third-shell-ceiling`.
 
 - **What.** The Haiku model, as a subject of the kind `bench-subject`, on T01, T02, T03, T04 and T06 of the set `outline`, in variants 0 to 3, with nothing but the task: 20 tries. A subject gets `task.md`, the code under `src`, and `bin/ast-grep`. It has a shell and its files. It is given no text about `outline`. With a flag it does not have, the tool says "For more information, try '--help'", so a subject can find the long help by itself.
 - **Why.** In the study no subject had the tool. With nothing, no try of 20 passed. This asks what the tool in hand changes, and so what form the next study takes.
@@ -65,4 +65,3 @@ Written on 2026-11-13, after the 20 tries were kept. Every answer was read, and 
 
 **Added on 2026-11-13, after the check of the fourth study.** Every number here of what a subject read holds about 2,700 tokens of the harness's own text: after a subject's first message the harness hands it 8,401 characters of instructions for services it cannot call. So "three quarters of it reading" counts that text as read. Each try's steps are kept now in `lines.json`, which says so try by try.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

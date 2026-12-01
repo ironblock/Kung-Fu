@@ -1,6 +1,6 @@
 # The ceiling for the animation tasks
 
-Written by Claude Opus 5.5 on 2026-11-18. This run asks one thing of the tasks in `discs/babylon-lite/animation/1.39/drills/animation`, as `runs/babylon-lite/animation/2026-11-18-animation` says under "How each task is made sound before any try": can a stronger model pass each task as it is worded, when it holds the declarations and the library's own source for `src/animation`? A task it fails is read for a fault in the ask before any try of the 27B.
+Written by Claude Opus 5.5 on 2026-11-18. This run asks one thing of the tasks in `bench/sets/animation`, as `bench/runs/2026-11-18-animation` says under "How each task is made sound before any try": can a stronger model pass each task as it is worded, when it holds the declarations and the library's own source for `src/animation`? A task it fails is read for a fault in the ask before any try of the 27B.
 
 ## How it was sent
 
@@ -16,4 +16,4 @@ The one failure is AM1. The answer runs a weight schedule of its own on an inter
 
 So every task can be passed as it is worded, by a model that can read the source. *(Corrected 2026-11-24 by Claude Opus 5.5: this ceiling passed 23 of the 24 tasks as they are worded. It did not pass AM1. That AM1 can be passed rests on its reference answer, not on this ceiling.)*
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

@@ -15,7 +15,7 @@ This was written before the run.
 4. **Where it starts.** A subject's first request was 7,065 tokens by hand and 7,584 in the smoke test, and the harness handed it 8,401 characters after its first message. Expected here: between the two, since one turn is gone and the frame stays.
 5. **What comes back.** The launching subagent is told to hand back the workflow's own result and nothing of the answer. Whether the subject's words reach the session by that way is looked at.
 6. **Whether the workflow outlives its starter.** A workflow runs behind the one that started it. If the subagent's run ends before the subject's does, the subject may be cut off. What happens is written down.
-7. **The answer.** Not scored, since the try is not kept. It is set beside the kept answer of the same try in `../../ast-grep/outline/2026-11-13-fourth-a`, as in the smoke test.
+7. **The answer.** Not scored, since the try is not kept. It is set beside the kept answer of the same try in `../2026-11-13-fourth-a`, as in the smoke test.
 
 - **What it should cost:** about 3,700 output tokens of the Haiku model for the subject, as in the smoke test. The launching subagent runs on the stronger model, reads much and writes little: a guess of 2,000 output tokens.
 
@@ -62,5 +62,3 @@ The fork had the workflow tool, called it, and one subject ran to its end. The t
 - **A fork is not cheap.** It reads the session's whole conversation each time it acts: here four times, about 850,000 tokens at the price of text read before.
 
 **What it cost.** The subject: 3,127 output tokens of the Haiku model, against a guess of 3,700. The first launching subagent: 661 output tokens of the stronger model. The fork: 2,878, against a guess of 2,000.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

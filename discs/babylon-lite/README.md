@@ -1,6 +1,6 @@
 # Babylon Lite
 
-The disc for Babylon Lite, on npm as `@babylonjs/lite`: in its own words, "a WebGPU-exclusive, tree-shakable 3D engine that produces pixel-identical output to Babylon.js". Its drills and items were written for release 1.39.0, commit `2dddc888f6695e433ab29ae5918bee221375d86f`, which is the commit npm's `@babylonjs/lite` 1.39.0 was built from.
+The disc for Babylon Lite, on npm as `@babylonjs/lite`. Its own README begins: "A WebGPU-exclusive, tree-shakable 3D engine that produces pixel-identical output to Babylon.js — in a fraction of the bundle size." Its drills and items were written for release 1.39.0, commit `2dddc888f6695e433ab29ae5918bee221375d86f`. npm's record of `@babylonjs/lite` 1.39.0 gives that commit as its `gitHead`.
 
 | Area | What it is about | Drills | Items |
 | --- | --- | --- | --- |

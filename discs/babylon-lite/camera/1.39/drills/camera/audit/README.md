@@ -63,11 +63,9 @@ Most wrong passes are in the arms that had no notes. The notes arms of the 27B l
 
 ## What is to be done, and when
 
-Nothing here is done before the tries of `runs/babylon-lite/camera/2026-11-18-mended-notes` are graded, so that they and the 138 tries they are set beside are graded by the same checks. Then:
+Nothing here is done before the tries of `bench/runs/2026-11-18-mended-notes` are graded, so that they and the 138 tries they are set beside are graded by the same checks. Then:
 
 1. **Mend each check** by its "mend" in `findings.json`, and add its hollow answer to the task as an answer that `check-tasks` must fail. That needs a small change to `check-tasks`.
 2. **B6:** make the ask say that the app moves the camera with the car, as a new version of the task, and mend `other.ts`. The tries already kept answered the old ask, and are graded by it.
 3. **Grade again** every kept try of the runs on the small model, and of the mended-notes run, with the mended checks. Report each score as it stood during its run beside the score now, as `AGENTS.md` asks.
 4. **Older runs** are not graded again. Their wrong passes are listed in `findings.json`.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

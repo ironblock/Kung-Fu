@@ -1,6 +1,6 @@
 # Ceilings for the document and for the merged notes
 
-Written by Claude Fable 5.2 on 2026-11-19, before any try. `runs/babylon-lite/animation/2026-11-19-animation-docs` says what this is for, under "Before any try".
+Written by Claude Fable 5.2 on 2026-11-19, before any try. `bench/runs/2026-11-19-animation-docs` says what this is for, under "Before any try".
 
 Two arms, each the 24 animation tasks once, in message form 2, sent to a Sonnet model through the local `claude` program with no tools (`small.py launch --via-claude`):
 
@@ -40,6 +40,6 @@ All 48 kept, none cut off. **13 of 24 with the document, 20 of 24 with the merge
 
 **Who read what.** Two Sonnet agents sorted the 15 failures. A third sorted all 15 blind and agreed on 11. The four it differed on are the missing-export tries: the first sorter wrote "the test's" and the blind one "the text's". I took the blind one's side, for the reason in each line, and corrected three other lines it showed to misquote or misdescribe their try. I read the sorters' reports, the six lines I changed, the library's index for the name, and note 5. I read no reply.
 
-**Added later on 2026-11-19.** "The code contradicts 13 of the 17 quotes" is that agent's count under its own question: does the code contradict the sentence anywhere. `runs/babylon-lite/animation/2026-11-19-doc-lint` then probed every checkable claim of the document under the reading most favourable to it. 263 of 280 hold, and of these 11 distinct sentences it finds one wrong and most of the rest holding. Both counts stand; that note says how they fit.
+**Added later on 2026-11-19.** "The code contradicts 13 of the 17 quotes" is that agent's count under its own question: does the code contradict the sentence anywhere. `bench/runs/2026-11-19-doc-lint` then probed every checkable claim of the document under the reading most favourable to it. 263 of 280 hold, and of these 11 distinct sentences it finds one wrong and most of the rest holding. Both counts stand; that note says how they fit.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

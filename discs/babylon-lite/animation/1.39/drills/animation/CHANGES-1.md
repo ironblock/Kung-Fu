@@ -1,6 +1,6 @@
 # Changes to AG1 to AG5, first mend
 
-Made on 2026-11-18, after an adversary passed a wrong answer through each of these five checks. Its findings are in `runs/babylon-lite/animation/2026-11-18-animation/before-any-try/reports.json`, under "attacks". Each wrong answer it reported is now in its task as a hollow answer. Each check was mended so that every hollow answer fails at an assertion. The reference and `other.ts` still pass, and `plain.ts` still fails at an assertion. No right answer was changed. No `where.md` was changed: each still holds.
+Made on 2026-11-18, after an adversary passed a wrong answer through each of these five checks. Its findings are in `bench/runs/2026-11-18-animation/before-any-try/reports.json`, under "attacks". Each wrong answer it reported is now in its task as a hollow answer. Each check was mended so that every hollow answer fails at an assertion. The reference and `other.ts` still pass, and `plain.ts` still fails at an assertion. No right answer was changed. No `where.md` was changed: each still holds.
 
 `python3 bench/box.py check-tasks` on a copy of the set that holds only these five tasks ended with `window: stub; all as they must be`.
 
@@ -65,5 +65,3 @@ Some answers the adversary tried also pass, and it did not count them as wrong. 
 **Ask.** The ask listed a later call on the same clip, but not a call on another clip. The check now tests that.
 - Before: "... and when a later call restores another mask on the same clip."
 - After: "... and when a later call restores another mask on the same clip or on another clip."
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

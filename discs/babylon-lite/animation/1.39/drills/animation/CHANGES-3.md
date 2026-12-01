@@ -1,6 +1,6 @@
 # Changes to AP1 to AP6, third round
 
-Made on 2026-11-18, before any try, from the adversary's findings in `runs/babylon-lite/animation/2026-11-18-animation/before-any-try/reports.json` ("attacks") and the fresh readers' notes there ("readers"). Each wrong answer the adversary found that passed a check is now a hollow answer of its task. The writer's hollow answers are kept. Each check was mended until every hollow answer fails at an assertion. `reference.ts` and `other.ts` pass. `plain.ts` fails at an assertion. No mend made a right answer fail, so no answer was changed. No `where.md`, `reference.ts`, `other.ts` or `plain.ts` was changed. `where.md` stays true for each task.
+Made on 2026-11-18, before any try, from the adversary's findings in `bench/runs/2026-11-18-animation/before-any-try/reports.json` ("attacks") and the fresh readers' notes there ("readers"). Each wrong answer the adversary found that passed a check is now a hollow answer of its task. The writer's hollow answers are kept. Each check was mended until every hollow answer fails at an assertion. `reference.ts` and `other.ts` pass. `plain.ts` fails at an assertion. No mend made a right answer fail, so no answer was changed. No `where.md`, `reference.ts`, `other.ts` or `plain.ts` was changed. `where.md` stays true for each task.
 
 `python3 bench/box.py check-tasks` on a copy of the set that held only AP1 to AP6 ended with `window: stub; all as they must be`.
 
@@ -84,5 +84,3 @@ Two answers the adversary tried pass, and it did not count them as wrong. They a
 - `hollow-shared-clock.ts`: one clock for each manager; each update a task seeks the track's group to that clock, wrapped to its keyed span. A track started later reads 6.6, not 3.35. Its group also stops playing, since a seek pauses it.
 
 **Ask.** No change. "The motion starts at the first key" already covers a track started later. The readers' two doubts, whether to count frames from the first key and whether to call play, are both left open by the check.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

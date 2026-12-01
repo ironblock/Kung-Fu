@@ -4,7 +4,7 @@ Written by Claude Fable 5.2 on 2026-11-19, from the work of six Opus agents. I r
 
 ## What was asked
 
-The library's makers ship a document on its animation code, `docs/lite/architecture/07-animation.md` (44,002 bytes, 771 lines, at release 1.39.0). `runs/babylon-lite/animation/2026-11-19-animation-docs` hands it to a small model in place of the notes. Nobody had checked it against the code it ships with. The notes are checked by their probes; this does the same for the document: every sentence that says how the released code behaves gets a probe that runs the library and asserts what the sentence says.
+The library's makers ship a document on its animation code, `docs/lite/architecture/07-animation.md` (44,002 bytes, 771 lines, at release 1.39.0). `bench/runs/2026-11-19-animation-docs` hands it to a small model in place of the notes. Nobody had checked it against the code it ships with. The notes are checked by their probes; this does the same for the document: every sentence that says how the released code behaves gets a probe that runs the library and asserts what the sentence says.
 
 ## How
 
@@ -36,13 +36,13 @@ The 17 that differ, after the second agents tried to clear them:
 | Right for one case and wrong for another | 11 |
 | The probe was unfair to the sentence | 2: b-31, c-31 |
 
-- **Ten of the eleven have one cause.** The document's "Public API Surface" lists constants, types and a function of `src/animation` that the package's index does not export (`INTERP_*`, `PATH_*`, `evaluateSampler`, and types such as `AnimationSampler`). They exist in the source; an app cannot import them. This is the fault `runs/babylon-lite/animation/2026-11-19-animation-docs-ceiling` found in this bench's own declarations text.
+- **Ten of the eleven have one cause.** The document's "Public API Surface" lists constants, types and a function of `src/animation` that the package's index does not export (`INTERP_*`, `PATH_*`, `evaluateSampler`, and types such as `AnimationSampler`). They exist in the source; an app cannot import them. This is the fault `bench/runs/2026-11-19-animation-docs-ceiling` found in this bench's own declarations text.
 - **The four wrong outright:** `TargetPath` is given without its fifth value; `MorphTargetData` is given a `texture` field it does not have; and "All groups auto-play by default" is false, since only the first clip's group starts, which also makes the document's skeleton blend example mix nothing.
 - **One verifier found a fault in the library** while clearing b-31: one easing function returns NaN at an end point in one mode. It is in that part's verdict and was not followed up.
 
 ## How this sits beside the earlier count
 
-`runs/babylon-lite/animation/2026-11-19-animation-docs-ceiling/README.md` says an agent found the code contradicts 13 of 17 sentences that two markers had quoted as misleading. Those 17 quotes are 11 distinct sentences. This lint finds one of them wrong too ("All groups auto-play by default"), and on one clause of another, the rotation clause of the blend line, its probe failed and the verifier judged the probe unfair. **The rest hold here:** the STOPPED and PAUSED lines, the loop formula, both `goToFrame` lines, "apply the exact final pose once, then stop", "paused property groups do not evaluate", "weighted sums" and "one mixed TRS pose".
+`bench/runs/2026-11-19-animation-docs-ceiling/README.md` says an agent found the code contradicts 13 of 17 sentences that two markers had quoted as misleading. Those 17 quotes are 11 distinct sentences. This lint finds one of them wrong too ("All groups auto-play by default"), and on one clause of another, the rotation clause of the blend line, its probe failed and the verifier judged the probe unfair. **The rest hold here:** the STOPPED and PAUSED lines, the loop formula, both `goToFrame` lines, "apply the exact final pose once, then stop", "paused property groups do not evaluate", "weighted sums" and "one mixed TRS pose".
 
 Both counts are right about what they asked.
 
@@ -56,5 +56,3 @@ So the document is mostly true, sentence by sentence, and misleads by not naming
 - **Fairness was one agent's judgement a claim,** checked by a second only where the probe failed. A probe that passes because it is too kind to its sentence was not looked for.
 - **Coverage is by the agents' reading.** A claim they did not list was not checked. One part says which sentences it left out and why.
 - **I read the agents' reports and counted `claims.json`.** I read no probe.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

@@ -4,7 +4,7 @@ Tasks about the camera code of Babylon Lite 1.39.0, commit `2dddc888f6695e433ab2
 
 ## Where each part came from
 
-Each part was copied on 2026-11-15 from `runs/babylon-lite/camera/2026-11-15-reader`, which is left as it was. That run's own script still makes its numbers.
+Each part was copied on 2026-11-15 from `bench/runs/2026-11-15-reader`, which is left as it was. That run's own script still makes its numbers.
 
 - `tasks/K1`, `tasks/P1`, `tasks/I1`, `tasks/B1` to `tasks/B6`: from that run's `tasks/`, each file as it was.
 - `checks/helpers.ts` and `checks/vitest.config.ts`: from that run's `checks/`.
@@ -18,11 +18,9 @@ A task that asks for code has `ask.md`, `check.test.ts`, `reference.ts`, `plain.
 
 A task that asks a question has `ask.md`, `proof.test.ts`, `expected.json`, `answer-file.txt` and `where.md`. The answer is the JSON file `answer-file.txt` names. It passes when each key has the value `expected.json` gives.
 
-`python3 bench/box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` grades each reference answer, which must pass, and each plain answer, which must fail.
+`python3 bench/box.py check-tasks bench/sets/camera` grades each reference answer, which must pass, and each plain answer, which must fail.
 
 ## Changes after a run
 
-- **2026-11-18, `tasks/G1/check.test.ts`: one test added.** The four tests there write `camera.radius` and `camera.yaw` and read them back. An answer that puts its own accessors on the camera, with its own storage, passed them while the camera itself never moved. The new test keeps the camera's own accessors from before the call and reads the real values through them. Six kept tries had passed this way, five in `runs/babylon-lite/camera/2026-11-17-effort-ladder` and one in `runs/babylon-lite/camera/2026-11-16-small-screen`. G1 was graded again in both runs on the same day, and those six now fail. No other grade changed. The reference answer and the second right answer still pass, and the plain answer still fails.
+- **2026-11-18, `tasks/G1/check.test.ts`: one test added.** The four tests there write `camera.radius` and `camera.yaw` and read them back. An answer that puts its own accessors on the camera, with its own storage, passed them while the camera itself never moved. The new test keeps the camera's own accessors from before the call and reads the real values through them. Six kept tries had passed this way, five in `bench/runs/2026-11-17-effort-ladder` and one in `bench/runs/2026-11-16-small-screen`. G1 was graded again in both runs on the same day, and those six now fail. No other grade changed. The reference answer and the second right answer still pass, and the plain answer still fails.
 - **2026-11-18, `audit/`: an audit of every check, findings only.** Every one of the 15 code tasks has a check that some wrong answer passes; the eight question tasks are sound. `audit/README.md` says what was found and what is to be done. No check was changed by it.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

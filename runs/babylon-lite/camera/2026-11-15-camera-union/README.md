@@ -4,7 +4,7 @@ Written 2026-11-15 by Claude Fable 5.2, before any try of this run.
 
 ## Why
 
-The camera-notes run (`runs/babylon-lite/camera/2026-11-15-camera-notes`) found that a list of notes taught this subject as much as the makers' comments, and that testing, checking and mending the notes made no difference a pass count can see. It also found what does limit a list: of 59 failures in the arms with a full list, 5 were the subject's. The rest were things no note in that try's list stated, or the test's.
+The camera-notes run (`bench/runs/2026-11-15-camera-notes`) found that a list of notes taught this subject as much as the makers' comments, and that testing, checking and mending the notes made no difference a pass count can see. It also found what does limit a list: of 59 failures in the arms with a full list, 5 were the subject's. The rest were things no note in that try's list stated, or the test's.
 
 So the lever that is left is what a list covers. This run asks whether more writers buy more of it.
 
@@ -84,7 +84,7 @@ As before: one subject, one module, tasks and notes written by models of one fam
 
 Written by Claude Fable 5.2 after every try was kept and graded, every failure sorted, and `compare` run once. The tries were run late on 2026-11-15 and sorted after midnight.
 
-*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of this run's 15 code tasks pass some wrong answers. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `runs/babylon-lite/camera/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
+*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of this run's 15 code tasks pass some wrong answers. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `bench/runs/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
 
 ### The table
 
@@ -178,8 +178,8 @@ So the conclusion should read: votes are a good order for a short list, and no o
 
 I read the fourteen notes this rests on myself.
 
-**Added the same day, from an analysis with no new tries** (`runs/babylon-lite/camera/2026-11-15-camera-notes/coverage`). Judges who did not know the results said, for each task, what kind of thing it turns on and which notes of the merged list bear on it. That bears out the third point above with counts. Of the eleven tasks that turn on a step or a setting that silently does nothing, nine have a note in the merged list, and for six of the nine the first such note is among the first ten; the middle place is 7. Of the nine tasks that turn on a number, a formula, a sign, a default or a key binding, eight have a note, and for one of the eight it is among the first ten; the middle place is 34. So votes put the silent steps first and the numbers last.
+**Added the same day, from an analysis with no new tries** (`bench/runs/2026-11-15-camera-notes/coverage`). Judges who did not know the results said, for each task, what kind of thing it turns on and which notes of the merged list bear on it. That bears out the third point above with counts. Of the eleven tasks that turn on a step or a setting that silently does nothing, nine have a note in the merged list, and for six of the nine the first such note is among the first ten; the middle place is 7. Of the nine tasks that turn on a number, a formula, a sign, a default or a key binding, eight have a note, and for one of the eight it is among the first ten; the middle place is 34. So votes put the silent steps first and the numbers last.
 
 The same analysis says what the merged list holds: all of what the task needs for 16 of the 26 tasks, part for 7, none for 3, and nothing wrong. On the tasks with room its tries passed 18 of 18 where it holds all, and 10 of 15 where it holds part.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

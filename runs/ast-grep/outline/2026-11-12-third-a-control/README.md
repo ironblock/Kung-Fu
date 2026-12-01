@@ -1,6 +1,6 @@
 # 2026-11-12-third-a-control: the third study, round one, the control tasks
 
-This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`. The other half of the round is `../2026-11-12-third-a`: the two sets of tasks are kept apart, so a round is two runs.
+This was written before the run. The study is `../../studies/third.md`. The other half of the round is `../2026-11-12-third-a`: the two sets of tasks are kept apart, so a round is two runs.
 
 - **What, for now.** The arm with none only: the four control tasks, T07 to T10 of the set `first`, in variants 0, 1, 2 and 3. Each try is one Haiku subject of the kind `bench-subject-closed`, with `task.md` and nothing else. It has no code and can run nothing.
 - **Why this arm goes first.** The study fixes its size after one round of the arm with none, and before any other try. So these tries are scored as soon as they are kept. That is written in the study, and it is the one thing read before every try is kept.
@@ -42,5 +42,3 @@ Written on 2026-11-12, after every round of the study was kept. All 48 answers o
 - **Two tries did not pass, both on T08.** With the facts, variant 3: the rule has `kind` and `regex` beside `id`, and no `rule:` to hold them. It is sorted as the subject's. With nothing, variant 2: a single quote inside the rule ends the shell's quoting. It was sorted as the subject's, above and here, and is now not known: the subject's hand-back says it meant an escape at that place, and the record keeps a call only after the harness has read it.
 - **Neither failure has to do with `outline`.** No answer of this run has the word.
 - **What the run cost.** 127,731 output tokens: 2,661 for a try.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

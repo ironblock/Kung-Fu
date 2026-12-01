@@ -19,13 +19,13 @@ Two things changed the question.
 
 ## The subject and what it holds
 
-A Haiku model, effort `medium`, launched by `bench/box.py` as the screen run describes (`runs/babylon-lite/camera/2026-11-15-screen/README.md`, "What changed in how a try is run"). It holds a box with the small app and the texts of its arm in `app/`. It can read and write files and nothing else. The library is not on its machine.
+A Haiku model, effort `medium`, launched by `bench/box.py` as the screen run describes (`bench/runs/2026-11-15-screen/README.md`, "What changed in how a try is run"). It holds a box with the small app and the texts of its arm in `app/`. It can read and write files and nothing else. The library is not on its machine.
 
 The request is the screen run's, word for word, with the paragraph for the arm.
 
 ## The tasks
 
-The thirteen tasks of `discs/babylon-lite/scene/1.39/drills/scene`. Its README says where each came from. Six (S1, S2, S3, S4, S6, S7) were written from the list above: each turns on a thing the real model got wrong, checked again on release 1.39.0, with the plain answer being what that model tried, put in general terms. Seven (L2, L4, M1 to M5) were written by two writers who had not seen the list. Every task was checked by a second agent.
+The thirteen tasks of `bench/sets/scene`. Its README says where each came from. Six (S1, S2, S3, S4, S6, S7) were written from the list above: each turns on a thing the real model got wrong, checked again on release 1.39.0, with the plain answer being what that model tried, put in general terms. Seven (L2, L4, M1 to M5) were written by two writers who had not seen the list. Every task was checked by a second agent.
 
 Eleven are code tasks and two are questions.
 
@@ -67,7 +67,7 @@ Three tries a task in each arm. Where an arm has two writers, tries 1 and 3 take
 
 An Opus model, effort `xhigh`, the same box and texts: one try a task for `names` and `types`, two tries a task for `notes` and `recipes` (one with each writer's text). It runs before the Haiku arms. The arms with no declarations get no ceiling of their own; their failures are sorted by reading and by the ceiling of the arm that has the same notes or recipes.
 
-That a right answer exists is shown by `box.py check-tasks discs/babylon-lite/scene/1.39/drills/scene`: every reference passes, every plain answer fails at an assertion.
+That a right answer exists is shown by `box.py check-tasks bench/sets/scene`: every reference passes, every plain answer fails at an assertion.
 
 ## What is counted, and the rules, fixed now
 
@@ -127,7 +127,7 @@ From the screen run: a Haiku try cost about half a cent and a ceiling try about 
 
 **The cost so far.** The ceiling: 78 tries, 886,162 output tokens, $64.16 by the records. The first Haiku group, `names-a`: 39 tries, 237,736 output tokens, $0.58. The other six Haiku arms are 234 tries; at the same rate they should cost about $3.45, and somewhat more for the arm with the long text.
 
-**The disk filled while this run was being graded.** The test runner's cache of compiled modules grew to 22 GB (see `runs/babylon-lite/camera/2026-11-15-camera-notes/README.md`). Every try of this run had been kept before that, and no kept try shows a disk error in its own steps. Five grades carried a disk-full mark, the first at 22:33 UTC. I removed all 192 grades written from 22:25 on and graded those tries again with the cache switched off.
+**The disk filled while this run was being graded.** The test runner's cache of compiled modules grew to 22 GB (see `bench/runs/2026-11-15-camera-notes/README.md`). Every try of this run had been kept before that, and no kept try shows a disk error in its own steps. Five grades carried a disk-full mark, the first at 22:33 UTC. I removed all 192 grades written from 22:25 on and graded those tries again with the cache switched off.
 
 ## What came, 2026-11-15
 
@@ -244,6 +244,6 @@ No small model has run these tasks. Two readings are open, and this run cannot t
 
 What stands: for this subject, on these tasks, no text was shown to add to the bare declarations. What does not stand: any claim about the small model.
 
-The run that can settle it is the known case: the six S tasks, with bare declarations, on the model that made the record. If that model passes them, the tasks do not hold its failure, and no text can be tested on them. `runs/babylon-lite/scene/2026-11-16-known-case` is written down for that.
+The run that can settle it is the known case: the six S tasks, with bare declarations, on the model that made the record. If that model passes them, the tasks do not hold its failure, and no text can be tested on them. `bench/runs/2026-11-16-known-case` is written down for that.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

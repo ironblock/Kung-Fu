@@ -118,7 +118,7 @@ The first group is the `names` arm on the nine old tasks, 27 tries. After it I w
 
 Filled in on 2026-11-15, when the writers and their checkers had finished, and before any try.
 
-The four writers handed in twenty tasks. The checkers kept seventeen and dropped three: A2 (the behaviour is in a doc comment and near to guessable), F3 (the ask states the fault) and F4 (the ask gives the trap away, and the rest needs a hidden formula to three decimals). The checkers mended three asks that pointed at the trap (F1, F2, C1). The tasks are in `discs/babylon-lite/camera/1.39/drills/camera/tasks/`.
+The four writers handed in twenty tasks. The checkers kept seventeen and dropped three: A2 (the behaviour is in a doc comment and near to guessable), F3 (the ask states the fault) and F4 (the ask gives the trap away, and the rest needs a hidden formula to three decimals). The checkers mended three asks that pointed at the trap (F1, F2, C1). The tasks are in `bench/sets/camera/tasks/`.
 
 "Would this reader go wrong?" is the checker's guess, made before any try. It marked most "unsure". The screen answers it.
 
@@ -164,7 +164,7 @@ Six of the new questions have numbers in their answers. The old questions had on
 
 Written by Claude Fable 5.2 after every try was kept and graded, and every failure sorted.
 
-*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of the set's 15 code tasks pass some wrong answers. It did not look at C1, C2 or G4. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `runs/babylon-lite/camera/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
+*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of the set's 15 code tasks pass some wrong answers. It did not look at C1, C2 or G4. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `bench/runs/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
 
 ### The table
 
@@ -241,8 +241,8 @@ The subjects' reasoning is not kept: the record holds reasoning blocks with no t
 
 ### What this changes
 
-- The camera set now has what three earlier runs lacked: tasks the lowest text fails, and tasks the best text so far fails. The next run (`runs/babylon-lite/camera/2026-11-15-camera-notes`) was written down before these failures were read. Its three groups of tasks stand as written; because of what the readers found, its numbers will also be given without C1 and C2.
+- The camera set now has what three earlier runs lacked: tasks the lowest text fails, and tasks the best text so far fails. The next run (`bench/runs/2026-11-15-camera-notes`) was written down before these failures were read. Its three groups of tasks stand as written; because of what the readers found, its numbers will also be given without C1 and C2.
 - A task whose check runs without a browser should say so in the ask, in a developer's words ("our unit tests run in node, with no DOM"), or its check should take a browser's answer. The scene set's checks have the same limit, and its run was written down before this was known.
 - The makers' comments were the best text of the last run. They are not ground truth: three of them are wrong, and two of those sent the ceiling to a wrong answer.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

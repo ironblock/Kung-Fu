@@ -4,7 +4,7 @@ Written 2026-11-15 by Claude Fable 5.2, before any try of this run.
 
 ## Why
 
-The screen (`runs/babylon-lite/camera/2026-11-15-screen`) found thirteen camera tasks that a reader with bare signatures fails: on those, `names` passed 3 tries of 39. The makers' comments fix six of the thirteen outright (3 of 3) and leave six untouched (0 of 3 with the comments too). So there is now room below the comments and room above them.
+The screen (`bench/runs/2026-11-15-screen`) found thirteen camera tasks that a reader with bare signatures fails: on those, `names` passed 3 tries of 39. The makers' comments fix six of the thirteen outright (3 of 3) and leave six untouched (0 of 3 with the comments too). So there is now room below the comments and room above them.
 
 The comments are 38 KB on top of 14 KB of signatures. This run asks whether a list of notes of 6 to 11 KB, written by a model that had the code but had seen no task, does as much. It also asks what in the making of such a list matters: that each note was tested by its writer, that a second agent checked it and a third mended it, and how many notes there are.
 
@@ -14,7 +14,7 @@ As in the screen: a Haiku model, effort `medium`, headless, with Read and Write,
 
 ## The tasks
 
-All 26 tasks of `discs/babylon-lite/camera/1.39/drills/camera`. Every number is given three ways:
+All 26 tasks of `bench/sets/camera`. Every number is given three ways:
 
 - **the thirteen with room**: A1, A5, C1, C3, C4, C5, F1, F5, G2, G4, G5, I1, P1 (the screen's `names` arm passed at most one try of three);
 - **the six above the comments**, a part of those: A5, C1, C3, C5, F5, G5 (the screen's `types` arm passed none of three);
@@ -126,7 +126,7 @@ From the screen: a Haiku try about half a cent, a ceiling try about 54 cents. Th
 
 Written by Claude Fable 5.2 after every try was kept and graded, every failure sorted, and `compare` run once.
 
-*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of the set's 15 code tasks pass some wrong answers. It did not look at C1, C2 or G4. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `runs/babylon-lite/camera/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
+*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of the set's 15 code tasks pass some wrong answers. It did not look at C1, C2 or G4. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `bench/runs/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
 
 ### The table
 
@@ -282,4 +282,4 @@ So the sentence this run ended on is replaced. A writer's own test did not make 
 
 **Limits.** One judge a task, and I checked no verdict myself. Two things speak for them. The judges and the reader agents worked apart, the readers with the results and the judges without, and they disagree on few tries: one failure that a reader put on the subject where the judge found nothing in the text, and two passes on a task where the judge found the text wrong (the subject had used another note of the same list). And "none" is strict: with the makers' comments the subject passed 8 of 15 such tries, some from a comment that bears on the thing without stating it. For the arms cut to ten notes the verdict is rough, and those arms are left out here.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

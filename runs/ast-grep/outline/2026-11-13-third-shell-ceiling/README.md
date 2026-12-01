@@ -1,6 +1,6 @@
 # 2026-11-13-third-shell-ceiling: the five `outline` tasks with the tool in hand and no guide, by the stronger model
 
-This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`. The round this is the ceiling of is `../2026-11-13-third-shell`.
+This was written before the run. The study is `../../studies/third.md`. The round this is the ceiling of is `../2026-11-13-third-shell`.
 
 - **What.** The stronger model, as a subject of the kind `bench-subject`, on T01, T02, T03, T04 and T06 of the set `outline`, in variant 1, with nothing but the task: five tries. A subject gets `task.md`, the code under `src`, and `bin/ast-grep`, which writes down each call and then runs ast-grep 0.51.1. It has a shell and its files.
 - **The first try is the check try.** No subject of this kind has run. T01 is sent alone, kept and read to its last line before the other four are sent: the kind and the tools the harness wrote down, each call the tool's record holds, each sign that the subject left its directory, and what `score.py` says of each call to `outline`.
@@ -52,5 +52,3 @@ Written on 2026-11-13, after the five tries were kept. Every answer and every ca
 - **On T04 it wrote the reference answer,** with the types `constant` and `variable`. No text of the study's arms but the facts guide gives those names. The names of the types stand in what `outline` prints.
 - **No task is at fault,** so all five go into the round as they are. The four answers and their calls were read when they were kept, and the round was sent then. This section was written and committed while the round ran.
 - **What it cost.** 18,906 output tokens of the stronger model. The guess was 25,000.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

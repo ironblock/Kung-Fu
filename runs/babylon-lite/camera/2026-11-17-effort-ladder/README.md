@@ -26,7 +26,7 @@ Nobody has checked that this server hands `chat_template_kwargs` to the template
 
 ## Why
 
-The first run on a small model is `runs/babylon-lite/camera/2026-11-16-small-screen`. This note calls it the kept run. It ran Qwen 3.8 27B, an EXL3 build served by TabbyAPI on the maintainer's machine, on 23 camera tasks, three tries each, in two arms. `names-27b` got the task and the bare type declarations. `union-27b` got the same and a merged list of 78 notes. They passed 30 and 51 of 69 tries. This note calls the model the 27B.
+The first run on a small model is `bench/runs/2026-11-16-small-screen`. This note calls it the kept run. It ran Qwen 3.8 27B, an EXL3 build served by TabbyAPI on the maintainer's machine, on 23 camera tasks, three tries each, in two arms. `names-27b` got the task and the bare type declarations. `union-27b` got the same and a merged list of 78 notes. They passed 30 and 51 of 69 tries. This note calls the model the 27B.
 
 The kept run also ran a second model, Qwen 3.8 Flash Next, in two arms of its own, `names-flash` and `union-flash`. This run does not use them. This note names them only where it needs one of their tries.
 
@@ -58,7 +58,7 @@ The kept run's 138 tries are the top step of the ladder. Nothing is run again at
 
 The kept run let a reply have 120,000 tokens. This run lets it have 60,000. With each of the three long replies counted as 60,000, the sums are 1,541,383 and 1,127,812. A try then costs 22,339 and 16,345 on average, each passed try costs 51,379 and 22,114, and the output up to the first passing try is 519,170 and 443,331. `ladder.py counts` prints both forms.
 
-By the kind of thing a task turns on, as the kept run counted it. Judges who knew no result gave each task its kind (`runs/babylon-lite/camera/2026-11-15-camera-notes/coverage/judged.json`).
+By the kind of thing a task turns on, as the kept run counted it. Judges who knew no result gave each task its kind (`bench/runs/2026-11-15-camera-notes/coverage/judged.json`).
 
 | Kind | Tasks | `names-27b` | `union-27b` |
 |---|---|---|---|
@@ -137,19 +137,19 @@ All are run at the repository's root, on the machine that has the server, by the
 ### Before any try
 
 ```sh
-python3 bench/box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera
+python3 bench/box.py check-tasks bench/sets/camera
 ```
 
 Its last line must be `window: stub; all as they must be`.
 
 ```sh
-python3 bench/box.py setup runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py setup bench/runs/2026-11-17-effort-ladder
 ```
 
 It must print `414 tries set up now; 414 set up in all`.
 
 ```sh
-python3 bench/small.py prompt runs/babylon-lite/camera/2026-11-17-effort-ladder --arm union-off --task F5 --n 1 --message-form 1
+python3 bench/small.py prompt bench/runs/2026-11-17-effort-ladder --arm union-off --task F5 --n 1 --message-form 1
 ```
 
 That is the largest message. It must hold the line `Here are the files in the app that matter:`. It names the box's path four times, so its size turns on how long that path is. With a path of 29 characters, as in the kept run, it is 31,232 bytes. That is about 8,923 tokens by the tool's estimate, the bytes divided by 3.5.
@@ -209,7 +209,7 @@ The session that launches writes `LAUNCH.md` in this directory before the first 
 The first group:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm union-off \
   --message-form 1 --temperature 0.7 --max-tokens 60000 --context-limit 131072 \
@@ -220,23 +220,23 @@ python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder 
 Its first line must begin `launching 23 tries`.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py first off
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py first off
 ```
 
 It prints the group's output tokens beside the kept run's, what rule 10 makes of them, and what the rest of the step will cost. Stop if it says `WITHIN A FIFTH`, `ABOVE IT` or `THE MEAN IS NOT BELOW THE TOP'S`. Stop as well if it does not say `with reasoning text in the reply 0`: thinking was then not off. Rule 15 says what a stop is. Write what it printed into `LAUNCH.md`. Then raise the arm to its six tries and set them up:
 
 ```sh
-python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' runs/babylon-lite/camera/2026-11-17-effort-ladder/run.json union-off 6
+python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' bench/runs/2026-11-17-effort-ladder/run.json union-off 6
 ```
 
 ```sh
-python3 bench/box.py setup runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py setup bench/runs/2026-11-17-effort-ladder
 ```
 
 It must print `115 tries set up now; 529 set up in all`. The rest:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm names-off --arm union-off \
   --message-form 1 --temperature 0.7 --max-tokens 60000 --context-limit 131072 \
@@ -249,27 +249,27 @@ Its first line must begin `launching 253 tries`. The launcher takes the arms in 
 ### After each step: grade, count, and ask the rules
 
 ```sh
-python3 bench/box.py grade runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py grade bench/runs/2026-11-17-effort-ladder
 ```
 
 ```sh
-python3 bench/box.py tally runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py tally bench/runs/2026-11-17-effort-ladder
 ```
 
 ```sh
-python3 bench/box.py compare runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py compare bench/runs/2026-11-17-effort-ladder
 ```
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py rule
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py rule
 ```
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py cost
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py cost
 ```
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py counts
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py counts
 ```
 
 Nothing the rules say is acted on after step 1. Rule 5 says why.
@@ -279,7 +279,7 @@ Nothing the rules say is acted on after step 1. Rule 5 says why.
 The first group:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm union-low \
   --message-form 1 --temperature 1.0 --max-tokens 60000 --context-limit 131072 \
@@ -290,23 +290,23 @@ python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder 
 Its first line must begin `launching 23 tries`.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py first low
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py first low
 ```
 
 Stop if it says `WITHIN A FIFTH`, `ABOVE IT` or `THE MEAN IS NOT BELOW THE TOP'S`. Write what it printed into `LAUNCH.md`, with the cost of the rest. Then:
 
 ```sh
-python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' runs/babylon-lite/camera/2026-11-17-effort-ladder/run.json union-low 3
+python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' bench/runs/2026-11-17-effort-ladder/run.json union-low 3
 ```
 
 ```sh
-python3 bench/box.py setup runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py setup bench/runs/2026-11-17-effort-ladder
 ```
 
 It must print `46 tries set up now; 575 set up in all`. The rest:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm names-low --arm union-low --arm union-low-b \
   --message-form 1 --temperature 1.0 --max-tokens 60000 --context-limit 131072 \
@@ -325,7 +325,7 @@ The six commands under "After each step" are run again. `ladder.py rule` prints 
 The first group:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm union-medium \
   --message-form 1 --temperature 1.0 --max-tokens 60000 --context-limit 131072 \
@@ -336,23 +336,23 @@ python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder 
 Its first line must begin `launching 23 tries`.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py first medium
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py first medium
 ```
 
 Stop if it says `WITHIN A FIFTH`, `ABOVE IT` or `THE MEAN IS NOT BELOW THE TOP'S`. Write what it printed into `LAUNCH.md`, with the cost of the rest. Then:
 
 ```sh
-python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' runs/babylon-lite/camera/2026-11-17-effort-ladder/run.json union-medium 3
+python3 -c 'import json, sys; p = sys.argv[1]; c = json.load(open(p)); c["arms"][sys.argv[2]]["tries"] = int(sys.argv[3]); json.dump(c, open(p, "w"), indent=1)' bench/runs/2026-11-17-effort-ladder/run.json union-medium 3
 ```
 
 ```sh
-python3 bench/box.py setup runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py setup bench/runs/2026-11-17-effort-ladder
 ```
 
 It must print `46 tries set up now; 621 set up in all`. The rest:
 
 ```sh
-python3 bench/small.py launch runs/babylon-lite/camera/2026-11-17-effort-ladder \
+python3 bench/small.py launch bench/runs/2026-11-17-effort-ladder \
   --base-url "$KF_URL" --model "$KF_MODEL" \
   --arm names-medium --arm union-medium \
   --message-form 1 --temperature 1.0 --max-tokens 60000 --context-limit 131072 \
@@ -365,11 +365,11 @@ Its first line must begin `launching 115 tries`. Then the six commands under "Af
 ### When every failure has been sorted
 
 ```sh
-python3 bench/box.py tally runs/babylon-lite/camera/2026-11-17-effort-ladder --strict
+python3 bench/box.py tally bench/runs/2026-11-17-effort-ladder --strict
 ```
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py sorted
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py sorted
 ```
 
 The second must end `every try that did not pass has one sort, and no passed try has any`. Rule 17 says why both are run.
@@ -490,7 +490,7 @@ A rule marked "the brief's" was fixed by the brief. A rule marked "added" is min
 Each made-up try passes by chance at a rate that is chosen. The first arm is the one that is tested. The sizes are this run's: 23 tasks, and 3 tries against 3, 6 against 3, and 6 against 6. Each cell is 1,000 made-up runs, with 1,000 draws of the tasks in each where `compare` makes 10,000, as `box.py simulate` does. Each cell gives how often the rule said: the first passes less / cannot tell / no difference as large as a quarter. After a `+` it gives how often the rule said the first passes more.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py made-up
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py made-up
 ```
 
 | Made-up subjects | 3 tries against 3 | 6 tries against 3 | 6 tries against 6 |
@@ -521,7 +521,7 @@ A cell can sum to 99 or 101, because each share is rounded. A sure task is one w
 Rule 7 sets a step's notes arm beside the kept notes arm. The kept arm is not run again. So here it stands as it was graded, 51 of 69, and only the tested arm is made up. This table tries the losses the first table leaves out.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py made-up-kept
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py made-up-kept
 ```
 
 Each cell: the first passes less / cannot tell / no difference as large as a quarter. By rule 7 those are: lost / cannot tell / kept.
@@ -557,7 +557,7 @@ So for a true loss between about 0.13 and a quarter the run has no answer about 
 For rule 13. As in the table above, the kept notes arm stands as it was graded, but for the two lines that say "both drawn".
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py made-up-kinds
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py made-up-kinds
 ```
 
 A step or a setting that silently does nothing: 9 tasks. The kept notes arm passed 21 of 27 on them.
@@ -594,7 +594,7 @@ A number, a formula, a sign, a default or a key binding: 8 tasks. The kept notes
 For rule 12. A made-up try of a task writes what one of the kept notes arm's three tries of that task wrote, picked by chance, times a share that is chosen. In the first two columns the second arm is the kept notes arm as it stands. In the third both arms are made up, as for an arm run twice. Each cell: the first spends less / cannot tell / no difference as large as a fifth. After a `+`, how often the rule said the first spends more.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py made-up-cost
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py made-up-cost
 ```
 
 | A made-up arm that writes | 3 tries a task, against the kept notes arm | 6 tries a task, against the kept notes arm | 3 tries a task, against a made-up arm that writes what the kept arm wrote |
@@ -622,7 +622,7 @@ A made-up try here can only write what one of three kept tries wrote. A real sec
 `box.py simulate` on this run's `run.json` tries its own cases at 23 tasks and six tries in each arm, with 400 made-up runs a line:
 
 ```sh
-python3 bench/box.py simulate runs/babylon-lite/camera/2026-11-17-effort-ladder
+python3 bench/box.py simulate bench/runs/2026-11-17-effort-ladder
 ```
 
 | Made-up subjects | shown | cannot tell | no difference as large as a quarter |
@@ -639,7 +639,7 @@ python3 bench/box.py simulate runs/babylon-lite/camera/2026-11-17-effort-ladder
 For rule 10. A server that ignores the setting gives tries like the kept run's own. Its first group is then one kept try of each task.
 
 ```sh
-python3 runs/babylon-lite/camera/2026-11-17-effort-ladder/ladder.py ignored
+python3 bench/runs/2026-11-17-effort-ladder/ladder.py ignored
 ```
 
 - The kept run's own tries numbered 1, 2 and 3 of `union-27b`, one of each task, have medians of 10,466, 12,984 and 13,342 output tokens. All three are within a fifth of 12,676. The first is so by 325 tokens.
@@ -653,7 +653,7 @@ The first group must be one try of each task for this rule to work. For an arm o
 
 ## How a failure is sorted
 
-As the kept run's readers sorted them, and in the words of `runs/babylon-lite/camera/2026-11-15-camera-union`: by whether the text the try was given states what the task turns on. For a `names` arm the text is the bare declarations. For a `union` arm it is the declarations and the 78 notes.
+As the kept run's readers sorted them, and in the words of `bench/runs/2026-11-15-camera-union`: by whether the text the try was given states what the task turns on. For a `names` arm the text is the bare declarations. For a `union` arm it is the declarations and the 78 notes.
 
 - **The text's.** Nothing in the try's text states what the task turns on. Or a note states it wrongly or too widely, and the answer follows the note.
 - **The subject's.** The text states it, and the answer goes against it or leaves it out. Or the reply gives no answer, and nothing in the request sent it that way: it stops with no file, or it runs in a loop to its limit.
@@ -757,12 +757,12 @@ Any other set of answers is reported as the three answers, and is given no name.
 
 By me, on 2026-11-17, with no model launched and no try made.
 
-- **The tasks.** `box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` printed 67 lines that begin `ok`, and `window: stub; all as they must be`.
+- **The tasks.** `box.py check-tasks bench/sets/camera` printed 67 lines that begin `ok`, and `window: stub; all as they must be`.
 - **The texts and the request.** `texts/union.md` and `request.md` are the kept run's files, byte for byte: sha256 `e604fc54…` and `c5ef8e61…` in both directories. The declarations text is named by its sha256, as in the kept run.
 - **The message.** On a copy of this directory outside the repository I set the tries up and printed the message of try 1 of each task in each of the seven arms with `small.py prompt --message-form 1`: 161 messages. Each is the same as the kept run's `sent.md` for that task in the kept arm of the same kind, once the box's path is put aside. Without `--message-form 1` the line over the files is another one.
-- **No ceiling was ever run for these messages.** `AGENTS.md` says the ceiling comes first: a stronger subject passes every task, with exactly what the arm's subject is given. None did. `runs/babylon-lite/camera/2026-11-15-camera-union`, where these two texts were first run, says of its ceiling: "None is run." The kept run and `runs/babylon-lite/camera/2026-11-16-one-shot` ran none. I could launch no subject, so this run does not mend that. What stands in its place is less than a ceiling.
+- **No ceiling was ever run for these messages.** `AGENTS.md` says the ceiling comes first: a stronger subject passes every task, with exactly what the arm's subject is given. None did. `bench/runs/2026-11-15-camera-union`, where these two texts were first run, says of its ceiling: "None is run." The kept run and `bench/runs/2026-11-16-one-shot` ran none. I could launch no subject, so this run does not mend that. What stands in its place is less than a ceiling.
   - Each task's reference answer passes its check, and its plain answer fails: `check-tasks`, above.
-  - Three subjects have been sent exactly these messages: the 27B and Flash Next in the kept run, and a Haiku model in `runs/babylon-lite/camera/2026-11-16-one-shot`, where the two arms gave 36 and 63 of 69. That is nine tries a task for each message. With the notes, 22 of the 23 tasks were passed at least once. C3 was never passed. With the bare declarations, 19 were passed at least once. A5, C3, G5 and P1 were never passed.
+  - Three subjects have been sent exactly these messages: the 27B and Flash Next in the kept run, and a Haiku model in `bench/runs/2026-11-16-one-shot`, where the two arms gave 36 and 63 of 69. That is nine tries a task for each message. With the notes, 22 of the 23 tasks were passed at least once. C3 was never passed. With the bare declarations, 19 were passed at least once. A5, C3, G5 and P1 were never passed.
 
   So a failure on C3 says nothing about a setting. And nothing shows that the bare declarations hold enough for A5, G5 and P1.
 - **No fresh reader has read one of these messages.** The READMEs of the kept run, of the one-shot run and of the camera-union run name none. What the kept run's replies showed in a reader's place: the request says "Read them first" and speaks of a box, and three replies of `union-27b` were only a call to a tool. This run keeps that form on purpose.
@@ -818,7 +818,7 @@ Written by Claude Fable 5.2, the owning session. The tries are in: `LAUNCH.md` s
 - **`off` changed two things.** Its sampling is the card's for no thinking. The note says so above.
 - **The limit differs from the top's.** The kept tries had 120,000 tokens and these 60,000. The rows "cut at 60,000" are the ones to set beside this run.
 - **K1 in `union-low-b`.** All three tries import from paths under the package, such as `@babylonjs/lite/camera/arc-rotate.js`, where the ask says `@babylonjs/lite`. None loads, so no test ran. `union-low` imported from the package's root and passed three of three. It is 3 of the 5 passes between the two rounds.
-- **Six passes on G1 were hollow.** The check wrote `camera.radius` and `camera.yaw` and read them back. An answer that puts its own accessors on the camera read back right while the camera never moved. `g1-probe` here holds a probe that reads the camera's real values, and its output for every G1 answer of both runs. Hollow: `names-low/G1/1`, `2` and `3`, `union-low/G1/2`, `union-low-b/G1/1`, and the kept `names-27b/G1/1`. On the same day the check got one more test, as `discs/babylon-lite/camera/1.39/drills/camera/README.md` says, and G1 was graded again in both runs. Those six now fail, and no other grade changed. So the passes are now `names-low` 21 of 69, `union-low` 51, `union-low-b` 46, and the kept `names-27b` 29. As first graded they were 24, 52, 47 and 30. (This line first said that `LAUNCH.md` gives those four. It does not. `ladder.py counts` printed them before G1 was graded again.) Rule 8 reads the same on the new grades: `union-low` against `union-27b` is +0.00 (-0.12 to +0.12), "no difference as large as a quarter". The six are not sorted yet.
+- **Six passes on G1 were hollow.** The check wrote `camera.radius` and `camera.yaw` and read them back. An answer that puts its own accessors on the camera read back right while the camera never moved. `g1-probe` here holds a probe that reads the camera's real values, and its output for every G1 answer of both runs. Hollow: `names-low/G1/1`, `2` and `3`, `union-low/G1/2`, `union-low-b/G1/1`, and the kept `names-27b/G1/1`. On the same day the check got one more test, as `bench/sets/camera/README.md` says, and G1 was graded again in both runs. Those six now fail, and no other grade changed. So the passes are now `names-low` 21 of 69, `union-low` 51, `union-low-b` 46, and the kept `names-27b` 29. As first graded they were 24, 52, 47 and 30. (This line first said that `LAUNCH.md` gives those four. It does not. `ladder.py counts` printed them before G1 was graded again.) Rule 8 reads the same on the new grades: `union-low` against `union-27b` is +0.00 (-0.12 to +0.12), "no difference as large as a quarter". The six are not sorted yet.
 - **One passing try wrote the handed text back.** `names-off/I1/5` gave `camera-api.d.ts` again as a file of its own. Its answer is another file, and the pass stands.
 - **Output is not the whole of a try.** A try of `union-low` took 8,148 tokens in and 3,503 out. The kept `union-27b` took 8,160 in and 17,215 out. So the whole of a try is 0.46 of the top's, where the output alone is about a fifth.
 
@@ -918,7 +918,7 @@ Every failure has one sort. `ladder.py sorted` and `box.py tally --strict` pass,
 | `union-low` | 18 | 13 | 5 | 0 | 0 |
 | `union-low-b` | 23 | 14 | 6 | 3 | 0 |
 
-Corrected 2026-11-18, later, by Claude Opus 5.5: a reply cut off by its length limit is now sorted "too long", as `runs/babylon-lite/camera/2026-11-16-small-screen` says in its fourth correction. This run had none. Each kept arm had one, sorted the subject's in the rows above: `names-27b` is now the text's 37, the subject's 2 and too long 1, and `union-27b` the text's 10, the subject's 3, the test's 4 and too long 1. The sentences that set `union-27b`'s 4 of the subject's beside this run's counts, one under "How a failure is sorted" and one below, would now say 3. In the same way, under "How a failure is sorted", a try cut off would now be sorted too long, and the two made-up rows of such tries would read so; under "What is not known", the maintainer has now ruled on a try that ran out of room without looping. `box.py tally --strict` now sees a try cut off, so the lines here that say it does not are no longer true. `ladder.py sorted` does not know "too long": this run has no try cut off, so it needs it not.
+Corrected 2026-11-18, later, by Claude Opus 5.5: a reply cut off by its length limit is now sorted "too long", as `bench/runs/2026-11-16-small-screen` says in its fourth correction. This run had none. Each kept arm had one, sorted the subject's in the rows above: `names-27b` is now the text's 37, the subject's 2 and too long 1, and `union-27b` the text's 10, the subject's 3, the test's 4 and too long 1. The sentences that set `union-27b`'s 4 of the subject's beside this run's counts, one under "How a failure is sorted" and one below, would now say 3. In the same way, under "How a failure is sorted", a try cut off would now be sorted too long, and the two made-up rows of such tries would read so; under "What is not known", the maintainer has now ruled on a try that ran out of room without looping. `box.py tally --strict` now sees a try cut off, so the lines here that say it does not are no longer true. `ladder.py sorted` does not know "too long": this run has no try cut off, so it needs it not.
 
 **`off` cannot be read as a step of reasoning.** 252 of its 263 failures end in a call to a tool, and 249 of those are one sentence and then the call. The subject had no tool. The request says "Read them first" and names each file by its path, and by the rule fixed above that is the request's doing: the test's. One reply says so itself, `union-off/F1/1`: "even though you've pasted their contents, to make sure I'm working from the actual files on disk". Every pass of `off` is among the 23 replies that gave a file: 11 of 19 with the notes, and 2 of 4 without. That is too few to read. `off` also had other sampling. So this run does not say whether the notes help a subject that does not reason.
 
@@ -983,7 +983,7 @@ I read no try's reasoning. I read G1's answers, and the lines of four G3 answers
 
 ## Graded again by mended checks, 2026-11-20
 
-Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `runs/babylon-lite/camera/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
+Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `bench/runs/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
 
 | Arm | Passed as kept | By the checks now | Carried |
 | --- | --- | --- | --- |
@@ -1009,4 +1009,4 @@ Asked as this note's deciding block asks them, each pair from a fresh stream (`a
 
 Today's reader of replies reads two kept failures of `names-low` as passes by the check of that day, `B6/2` and `C5/3`: each put its `FILE:` line in a fence of its own, and the reader then took the wrong block. Their kept grades stand in the counts above.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

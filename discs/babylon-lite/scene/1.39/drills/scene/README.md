@@ -50,6 +50,4 @@ The layout is the camera set's. See `sets/camera/README.md`.
 
 The proofs of the two questions, `S7/proof.test.ts` and `L4/proof.test.ts`, read the expected answer from the path their writers used. Neither path is in this layout. `box.py check-tasks` does not run a proof.
 
-`python3 bench/box.py check-tasks discs/babylon-lite/scene/1.39/drills/scene` grades each reference answer, which must pass, and each plain answer, which must fail.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+`python3 bench/box.py check-tasks bench/sets/scene` grades each reference answer, which must pass, and each plain answer, which must fail.

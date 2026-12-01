@@ -120,7 +120,8 @@ def setup(args):
         box = os.path.join(os.path.abspath(args.work), secrets.token_hex(3))
         if not os.path.exists(box):
             break
-    assert not os.path.abspath(box).startswith(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))), \
+    # The repository is four levels up since the move to discs, 2026-12-01; it was three.
+    assert not os.path.abspath(box).startswith(os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))), \
         "the box is inside this repository"
     os.makedirs(box)
     shutil.copytree(os.path.join(READER, "scaffold", "app"), os.path.join(box, "app"))
@@ -213,7 +214,7 @@ def keep(args):
     before = set(reader.waiting(show=False).values())
     args.pristine = "/nonexistent"  # a try has no checkout, so the reader's keeper compares nothing with it
     reader.keep(args)
-    repository = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    repository = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))  # three levels up until the move to discs, 2026-12-01
     for kept in sorted(before):
         path = os.path.join(kept, "record.json")
         if not os.path.exists(path):

@@ -38,7 +38,7 @@ So every subject can read the library's source, the makers' tests and the makers
 
 - **Which ledgers.** The three that an Opus model wrote in round five: `opus-1`, `opus-2`, `opus-3`. A try numbered n gets the ledger numbered n, and tries 4 to 6 go round again. They are 19,517, 21,153 and 17,577 bytes. The rule was fixed before any task was written.
 - **What is cut.** 3, 5 and 4 rows: eleven notes and one test. `reader.py guides` makes both kinds from round five's ledgers and marks, and prints the names of the rows it cut. Nothing is mended: a cut note's true sentences go with its false one.
-- **Why the plain arm runs twice.** A rule that tells two rounds of one arm apart cannot be trusted to tell two arms apart. `runs/ast-grep/outline/2026-11-13-fourth-a/STUDY.md` found that out.
+- **Why the plain arm runs twice.** A rule that tells two rounds of one arm apart cannot be trusted to tell two arms apart. `bench/studies/fourth.md` found that out.
 
 Two more runs stand beside the arms and are compared with nothing.
 
@@ -410,7 +410,7 @@ Counted after the run. No rule was fixed for it, so this describes and does not 
 
 ## What the test could not hold still
 
-- **The harness told each subject where my session was working.** Each subject's record gives a working directory inside this repository: `runs/babylon-lite/camera/2026-11-15-reader` for 139 of the 165, and the repository's root for 26. One subject put that path into a command, which did nothing. So the path was in front of at least that one, and it has `bench` in it. The request was worded as a user's ask so that the subject would not think of a test. I searched what every subject said and ran for the repository, a benchmark, a grader, or being tested: no report speaks of any, and no call of the 1,866 names the repository's files, another try's directory or a file of mine. I cannot tell what the path changed. It was the same in every arm.
+- **The harness told each subject where my session was working.** Each subject's record gives a working directory inside this repository: `bench/runs/2026-11-15-reader` for 139 of the 165, and the repository's root for 26. One subject put that path into a command, which did nothing. So the path was in front of at least that one, and it has `bench` in it. The request was worded as a user's ask so that the subject would not think of a test. I searched what every subject said and ran for the repository, a benchmark, a grader, or being tested: no report speaks of any, and no call of the 1,866 names the repository's files, another try's directory or a file of mine. I cannot tell what the path changed. It was the same in every arm.
 - **The path of each try's directory named its arm and its task,** as in `reader-work/ledger-cut/P1/5`. That path is in every request, so a subject could read `ledger-cut` or `plain-a` in it. I had not seen this before the run.
 - **Reasoning was not kept.** The records hold 1,350 blocks of reasoning with no text in them. I explain nothing from it.
 - **`ast-grep` was not in the box.** A ledger's rows are commands for it. A call names it in 24 of the 66 tries with a ledger, and 29 of the 66 reports name it. One of them: "ast-grep is not installed here, so I did not re-run the ledger's `run` searches" (`ledger-cut/P1/2`). One subject installed it from npm to run them. So a subject had each row's sentence and count, and could not run the row. A ledger whose rows the reader can run was not tested here.
@@ -444,4 +444,3 @@ Counted after the run. No rule was fixed for it, so this describes and does not 
 
 **What I would run next,** and this is a proposal, not a finding. A guide can only be shown to help where the plain arm fails. This run has one such arm already: with no checkout the subject passed 0 of 9, and five of its seven code answers called methods or constructors of Babylon.js. So give that subject the app, no checkout, and one text: the doc, a ledger, or the package's type declarations. Then count what it passes. That asks what this project set out to ask, which is how small a text teaches a model a library, and it asks it where the answer is not already "everything passes".
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

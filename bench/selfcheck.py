@@ -162,6 +162,12 @@ def main():
     # The task is kept as the subject reads it: the request only names the file.
     assert open(os.path.join(holder, "runs", "check", "open", "T14", "v0", "task.md")).read() == \
         open(os.path.join(there, "task.md")).read()
+    # A run is named by its place under runs/: its target and area, or `_bench`, and its own name.
+    # Each part is a word; `..` is no part. (Added 2026-12-01, with the move to discs.)
+    tool("setup.py", binary, work, "_bench/nested-check", "open", "T14")
+    assert os.path.isfile(os.path.join(holder, "runs", "_bench", "nested-check", "open", "T14", "v0", "request.md"))
+    expect(tool("setup.py", binary, work, "_bench/../escape", "open", "T14", ok=False), "should be letters")
+    assert not os.path.exists(os.path.join(holder, "runs", "escape"))
     wrapper = os.path.join(there, "bin", "ast-grep")
     calls = [
         ["scan", "--inline-rules", "{id: r, language: js, rule: {nthChild: 2}}", "src"],

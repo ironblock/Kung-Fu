@@ -1,6 +1,6 @@
 # 2026-11-13-third-label-a: how often does the stronger model pass T06 with the skill?
 
-This was written before the run. The study is `../2026-11-12-third-a/STUDY.md`, and its sections "After the planning session read the result" and "The go, 2026-11-13" say why this is run. The other two thirds of it are `../2026-11-13-third-label-b` and `-c`: a run holds one try at a variant, so three tries at each variant are three runs.
+This was written before the run. The study is `../../studies/third.md`, and its sections "After the planning session read the result" and "The go, 2026-11-13" say why this is run. The other two thirds of it are `../2026-11-13-third-label-b` and `-c`: a run holds one try at a variant, so three tries at each variant are three runs.
 
 - **What.** The stronger model, as a subject of the kind `bench-subject-closed`, on T06 of the set `outline`, with the official outline skill, `SKILL.md`, 3,436 characters. Variants 0 to 3, three times: 12 tries. A subject gets `task.md` and the skill. It gets no code and can run nothing. The request is the study's, word for word.
 - **Why.** In the study, eleven of twelve tries of the Haiku model failed T06 with the skill, and all eleven wrote one command: `ast-grep outline --items structure --type function src`. They are sorted as the subject's, because a right answer was written from the same text: by the stronger model, once, in the ceiling, and by one try of the Haiku model. The planning session saw that the stronger model's pass adds a `--match` that the skill does not ask for. So it may be care, and it is one try. Twelve tries say how often.
@@ -41,5 +41,3 @@ Written on 2026-11-13, after all twelve tries were kept. Every answer was read w
 - **The eleven failures of the Haiku model on T06 with the long help.** This note said before the run that they would keep the label "the subject's". They rest on one try of the stronger model and one of the Haiku model, as the skill's did, and those twelve tries were not run. After the run they were sorted as not known as well: the reader who checked the study held that one try cannot carry a label once such a try has come to 5 of 12.
 - **What it cost.** 183,393 output tokens of the stronger model, 15,283 for a try. The two guesses were 210,000 and 280,000.
 - **Each subject was what it should be.** Every record names the kind `bench-subject-closed`, and no record holds a sign that a subject left its directory.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

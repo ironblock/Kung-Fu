@@ -24,7 +24,7 @@ A fresh agent of Claude Code, the stronger model, wrote the tasks, the code and 
 
 It learned `ast-grep outline` from two sources only: the text of `ast-grep outline --help`, and running the 0.51.1 binary on JavaScript it wrote in a scratch directory outside the repository. It was told not to read any guide, any study, any kept run, the pilot's tasks, or the guides to the repository, the bench and the pilot. It read none of them. It did not use the network.
 
-The files it opened outside this set are these: `bench/sets.py`, `bench/variants.py`, `bench/build.py`, `runs/ast-grep/USE/2026-11-10-pilot/build.py`, `runs/ast-grep/USE/2026-11-10-pilot/grade.py`, and in `discs/ast-grep/USE/0.51/drills/first` the files `tasks.md`, `set.json`, `README.md` and `reference/answers.txt`. It listed the names of the files in `discs/ast-grep/USE/0.51/drills/first/marked/src` and opened none of them. It ran `bench/build.py`. It called `score.judged` from `bench/score.py` and did not open that file. It printed the repository's `.gitignore`, to see that what the build leaves behind is not kept. The harness also put this repository's `AGENTS.md` in front of it, which holds no task and no fact about `outline`.
+The files it opened outside this set are these: `bench/sets.py`, `bench/variants.py`, `bench/build.py`, `pilot/build.py`, `pilot/grade.py`, and in `bench/sets/first` the files `tasks.md`, `set.json`, `README.md` and `reference/answers.txt`. It listed the names of the files in `bench/sets/first/marked/src` and opened none of them. It ran `bench/build.py`. It called `score.judged` from `bench/score.py` and did not open that file. It printed the repository's `.gitignore`, to see that what the build leaves behind is not kept. The harness also put this repository's `AGENTS.md` in front of it, which holds no task and no fact about `outline`.
 
 ## What the author checked
 
@@ -101,5 +101,3 @@ None of these cases is in the code, so none changes a result. Each is a way that
 - T06: an arrow function, not exported, whose first line holds the word `function`. `--match function` would list it, and the reference answer would not.
 
 Three things about `outline` cannot be asked in a set of this form. The grader does not look at members, so no task turns on `--pub-members` or on a method. The view is not judged, so no task turns on `--view`. Every file counts for every task, so no task turns on `--globs` or `--lang`.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

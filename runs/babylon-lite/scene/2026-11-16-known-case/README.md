@@ -4,7 +4,7 @@ Written 2026-11-16 by Claude Fable 5.2, before any try of this run. The question
 
 ## Why
 
-Six tasks of `discs/babylon-lite/scene/1.39/drills/scene` (S1, S2, S3, S4, S6, S7) were made from a record of a small open-weights model building a scene with this library. Each turns on a thing that model got wrong. In the scene run a Haiku model passed half of them with bare declarations, and a stronger model did no better. I read that as "this subject is too strong". The rows do not show it. Two readings are open:
+Six tasks of `bench/sets/scene` (S1, S2, S3, S4, S6, S7) were made from a record of a small open-weights model building a scene with this library. Each turns on a thing that model got wrong. In the scene run a Haiku model passed half of them with bare declarations, and a stronger model did no better. I read that as "this subject is too strong". The rows do not show it. Two readings are open:
 
 - **the subject**: the model in the record would fail these tasks;
 - **the form of the task**: each task gives one ask and the declarations of the right four parts of the library. The record was a long job in the whole library. The model had to find the part itself, and saw its faults only as a wrong picture.
@@ -88,4 +88,4 @@ Written by Claude Fable 5.2. Only `names-haiku` has been run. The three arms for
 
 **What it bears on.** These tasks let a careful subject get past the record's fault without knowing the library, by doing two things at once or by asking the library at run time. Whether the model that made the record hedges like that is what its arm will show.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

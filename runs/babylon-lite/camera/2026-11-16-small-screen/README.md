@@ -10,7 +10,7 @@ Three earlier runs had no room to show a gain, because no arm with nothing in ha
 
 ## What is run
 
-One message and one reply a try, through `bench/small.py`, as `bench/SMALL-MODEL.md` says. The 23 camera tasks that the check's surroundings do not spoil (all of `discs/babylon-lite/camera/1.39/drills/camera` but C1, C2 and G4). Three tries a task.
+One message and one reply a try, through `bench/small.py`, as `bench/SMALL-MODEL.md` says. The 23 camera tasks that the check's surroundings do not spoil (all of `bench/sets/camera` but C1, C2 and G4). Three tries a task.
 
 | Arm | Files in the message | About how large |
 |---|---|---|
@@ -19,7 +19,7 @@ One message and one reply a try, through `bench/small.py`, as `bench/SMALL-MODEL
 
 The arms ending in `27b` are for the 27B model and those ending in `flash` for Flash Next. The texts are the union run's, byte for byte. Give `--label` the model's name, and `--temperature` and `--max-tokens` on the command line. If the server answers the same message the same way every time, three tries are one try: say so, and one try a task is then enough.
 
-For a Haiku model, in this same form, these two arms gave 36 and 63 of 69 (`runs/babylon-lite/camera/2026-11-16-one-shot`).
+For a Haiku model, in this same form, these two arms gave 36 and 63 of 69 (`bench/runs/2026-11-16-one-shot`).
 
 ## The order
 
@@ -103,7 +103,7 @@ The notes arm passed more tries than the bare arm on 14 tasks and fewer on 3 for
 | when a thing takes effect | 3 | 5 → 8 of 9 | 4 → 9 of 9 |
 | other | 3 | 7 → 7 of 9 | 9 → 6 of 9 |
 
-By what the merged list holds for the task, as judges who knew no result had marked it (`runs/babylon-lite/camera/2026-11-15-camera-notes/coverage`):
+By what the merged list holds for the task, as judges who knew no result had marked it (`bench/runs/2026-11-15-camera-notes/coverage`):
 
 | The list holds | Tasks | 27B | Flash Next |
 |---|---|---|---|
@@ -235,18 +235,18 @@ Three more things this run does not show, which the first form of this note did 
 
 - **That the notes stand in for a larger model.** With the notes the 27B passed 51 tries and the bare Flash Next 43, and the rule says "cannot tell": +0.12 (-0.04 to +0.29). With the notes on both, Flash Next passed 59 to the 27B's 51.
 - **That a shorter or a mended list would do.** Neither was run.
-- **What a try costs at another setting.** No request named a reasoning effort. The chat template of the builds takes its highest of three settings when none is sent. `runs/babylon-lite/camera/2026-11-17-effort-ladder` is written down to try the others.
+- **What a try costs at another setting.** No request named a reasoning effort. The chat template of the builds takes its highest of three settings when none is sent. `bench/runs/2026-11-17-effort-ladder` is written down to try the others.
 
 ### A third correction, 2026-11-18: one pass of the 27B on G1 did not leave a working camera
 
-Written by Claude Fable 5.2. G1's check writes `camera.radius` and `camera.yaw` and reads them back. An answer can put its own accessors on the camera, with its own storage, and then the check reads the right numbers while the camera's own state never changes. `runs/babylon-lite/camera/2026-11-17-effort-ladder/g1-probe` holds a probe that keeps the camera's own accessors from before the answer runs and reads the real values through them. I ran it on every G1 answer of this run that wrote a file. Its output is `out.txt` there.
+Written by Claude Fable 5.2. G1's check writes `camera.radius` and `camera.yaw` and reads them back. An answer can put its own accessors on the camera, with its own storage, and then the check reads the right numbers while the camera's own state never changes. `bench/runs/2026-11-17-effort-ladder/g1-probe` holds a probe that keeps the camera's own accessors from before the answer runs and reads the real values through them. I ran it on every G1 answer of this run that wrote a file. Its output is `out.txt` there.
 
 - **`names-27b/G1/1` passed and is hollow.** After `camera.radius = 700` the camera reports 700, and its real radius is still 4000. The same for the heading.
-- **The other four passes are real:** `names-27b/G1/2`, `names-flash/G1/1`, `union-flash/G1/1` and `union-flash/G1/2`. Each hands the write on to the camera's own setter, and the real values follow. (Corrected 2026-11-18, later, by Claude Opus 5.5: they are not. Each clamps by the new limits object and hands the write on, so the camera still clamps by its own limits as well. A mode wider than the camera's defaults is cut to those defaults. The audit in `discs/babylon-lite/camera/1.39/drills/camera/audit` showed it, and the check does not test such a mode yet.)
+- **The other four passes are real:** `names-27b/G1/2`, `names-flash/G1/1`, `union-flash/G1/1` and `union-flash/G1/2`. Each hands the write on to the camera's own setter, and the real values follow. (Corrected 2026-11-18, later, by Claude Opus 5.5: they are not. Each clamps by the new limits object and hands the write on, so the camera still clamps by its own limits as well. A mode wider than the camera's defaults is cut to those defaults. The audit in `bench/sets/camera/audit` showed it, and the check does not test such a mode yet.)
 - **So the bare 27B passed G1 once of three, not twice,** and 29 of 69 tries, not 30. Every count above that holds that 30 is one too high: its passes, its passes on G1, and each answer of the rule that sets `names-27b` beside another arm. They are left as they were written. The gain of the notes on the 27B, on the new grades, is +0.32 (+0.14 to +0.49), where the second correction gives +0.30 (+0.12 to +0.49).
 - **What it touches.** The second correction says that "a too-wide note is trusted" rests on G1 on the 27B alone. That task's check is now known to pass an answer that breaks the camera, so it carries less than that.
 
-The check was the fault. On the same day it got one more test, as `discs/babylon-lite/camera/1.39/drills/camera/README.md` says, and G1 was graded again in this run: `names-27b/G1/1` now fails, and no other grade changed. Its failure is not sorted yet. I looked at the four G3 answers that also define a property on the camera: each puts an accessor on a private field to learn of a cancelled flight. I did not run them.
+The check was the fault. On the same day it got one more test, as `bench/sets/camera/README.md` says, and G1 was graded again in this run: `names-27b/G1/1` now fails, and no other grade changed. Its failure is not sorted yet. I looked at the four G3 answers that also define a property on the camera: each puts an accessor on a private field to learn of a cancelled flight. I did not run them.
 
 ### A fourth correction, 2026-11-18: a reply cut off is too long
 
@@ -270,7 +270,7 @@ The table under "Whose the failures were" is left as it was written. `names-27b/
 
 ## Graded again by mended checks, 2026-11-20
 
-Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `runs/babylon-lite/camera/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
+Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks passed some wrong answer. The checks were mended twice on 2026-11-19, and every kept try of those tasks was graded again; `bench/runs/2026-11-19-camera-regrade` says how, and sorts each try whose grade changed. No grade kept in this folder was changed: `grade.json` is still the grade by the check as it stood. "Carried" is the count to use from now on: by the checks as they stand, with a try that fails only by words its ask gained on 2026-11-19 kept as a pass.
 
 | Arm | Passed as kept | By the checks now | Carried |
 | --- | --- | --- | --- |
@@ -279,4 +279,4 @@ Added by Claude Fable 5.2. An audit found that each of this set's 15 code checks
 | `names-flash` | 43 | 39 | 39 |
 | `union-flash` | 59 | 52 | 52 |
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

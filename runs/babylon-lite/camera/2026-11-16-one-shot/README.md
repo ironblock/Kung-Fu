@@ -12,7 +12,7 @@ That is another form of test. Before a small model's numbers are set beside the 
 
 A Haiku model, effort `medium`, through `small.py launch --via-claude`: the same message a small model would get, sent through the local program with no tools. The 23 camera tasks of the union run. Two arms, three tries a task, 138 tries:
 
-| Arm | Files in the message | The box form's count, from `runs/babylon-lite/camera/2026-11-15-camera-union` |
+| Arm | Files in the message | The box form's count, from `bench/runs/2026-11-15-camera-union` |
 |---|---|---|
 | `names` | the bare declarations (14,002 bytes) | 35 of 69 |
 | `union` | the bare declarations and the merged notes (15,260 bytes) | 63 of 69 |
@@ -61,7 +61,7 @@ How a small model takes the one-shot form. A subject with tools taken away is no
 
 Written by Claude Fable 5.2 after every try was kept and graded.
 
-*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of this run's 15 code tasks pass some wrong answers. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `runs/babylon-lite/camera/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
+*(Added 2026-11-24 by Claude Opus 5.5: on 2026-11-18 an audit found that the checks of this run's 15 code tasks pass some wrong answers. This run was not graded again by the mended checks, apart from its passes on G2 and F2. Its counts stand as the loose checks gave them. `bench/runs/2026-11-19-camera-regrade/README.md` says what the mends changed.)*
 
 138 tries were kept. None did not run, none did not fit, none was cut off.
 
@@ -70,7 +70,7 @@ Written by Claude Fable 5.2 after every try was kept and graded.
 | `names` | 35 of 69 | 36 of 69 | 23 of 23 |
 | `union` | 63 of 69 | 63 of 69 | 23 of 23 |
 
-**The rule's answer: the one-shot form gives the same picture.** Both counts are within one try of the box form's, and every task agrees in both arms. No task differs by two tries or more in either arm, so no reader was run and no failure of this run is sorted. The 39 failures are on the same tasks as the box form's: all 33 of `names`, and in `union` A5 twice, C3 three times and G3 once. *(Corrected 2026-11-24 by Claude Opus 5.5: this holds for `names` and not for `union`. The box form's six `union` failures were A5 twice, C3 twice, F2 once and G5 once, as `runs/babylon-lite/camera/2026-11-15-camera-union/README.md` says and its kept grades show. So G3 failed here and never in the box. F2 and G5 failed in the box and not here. C3 failed once more here. On each of these four tasks the two forms still agree on whether most tries passed, so the rule's answer stands.)*
+**The rule's answer: the one-shot form gives the same picture.** Both counts are within one try of the box form's, and every task agrees in both arms. No task differs by two tries or more in either arm, so no reader was run and no failure of this run is sorted. The 39 failures are on the same tasks as the box form's: all 33 of `names`, and in `union` A5 twice, C3 three times and G3 once. *(Corrected 2026-11-24 by Claude Opus 5.5: this holds for `names` and not for `union`. The box form's six `union` failures were A5 twice, C3 twice, F2 once and G5 once, as `bench/runs/2026-11-15-camera-union/README.md` says and its kept grades show. So G3 failed here and never in the box. F2 and G5 failed in the box and not here. C3 failed once more here. On each of these four tasks the two forms still agree on whether most tries passed, so the rule's answer stands.)*
 
 **The replies kept to the form.** In 138 replies no path was refused, no path needed mending, no fence was left open and no file line stood without a block. One reply gave one file twice; the last was taken.
 
@@ -86,4 +86,4 @@ For this subject, on these tasks and texts, taking the box and the file tools aw
 
 It does not show how a small model takes the form. This subject kept to the reply's layout 138 times of 138; a smaller one may not, and `record.json` counts each way a reply can miss it. The messages here were about 4,400 and 8,800 tokens by the estimate, far under any limit, so the context limit was not tried on a real subject. And the local program wraps the message in a few thousand tokens of its own, which an endpoint would not.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

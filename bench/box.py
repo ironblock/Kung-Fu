@@ -42,7 +42,7 @@ which git ignores: {"pristine": P, "runner": R, "boxes": "/home/dev", "raw": "/h
 run.json:
 
     {
-      "set": "../../sets/camera",            the task set: a directory, from RUN or absolute
+      "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",   the task set: a directory, from RUN or absolute
       "tasks": ["K1", "P1"],                 optional; all of the set's tasks when left out
       "request": "request.md",               the request form in RUN, with @BOX@, @GUIDE@ and @ASK@
       "window": "stub",                      "stub" or "none": a stand-in `window` in the grader

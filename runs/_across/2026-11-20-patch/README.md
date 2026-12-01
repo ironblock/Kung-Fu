@@ -20,7 +20,7 @@ I have said I doubt that an outline is enough to edit from. This run tests that 
 
 ## The code
 
-New code, written for this run on 2026-11-20 by agents, so that no model has seen it in training. It is plain TypeScript with no library: sixteen modules of one made-up app, each in one file with no import from another. Their sizes are spread from about 150 to about 1,000 lines. They are in `runs/_across/2026-11-20-patch/set/files`. `writers/` in this folder holds the briefs the agents worked to.
+New code, written for this run on 2026-11-20 by agents, so that no model has seen it in training. It is plain TypeScript with no library: sixteen modules of one made-up app, each in one file with no import from another. Their sizes are spread from about 150 to about 1,000 lines. They are in `bench/sets/patch/files`. `writers/` in this folder holds the briefs the agents worked to.
 
 The subject did not write these files. In the case this run stands for, it would have. A model may guess its own code better than another's. This run cannot see that.
 
@@ -60,7 +60,7 @@ All on the 27B as the animation runs had it: reasoning effort `low`, the same se
 - **`region` is not sent the `beside` tasks.** There its text is the outline with the bodies of whatever the ask names, which lies between two arms that are sent.
 - **`whole-b`** is there so that the rule is tried on two rounds of one arm, as `AGENTS.md` asks. It has the tasks of every second file, by the files' order of size.
 
-`bench/holds.py make` writes what each arm's reader holds for each task into `runs/_across/2026-11-20-patch/set/tasks/<task>/holds/`, and `holds.py check` says whether those files are still what the command gives. The machine that sends the tries needs no ast-grep.
+`bench/holds.py make` writes what each arm's reader holds for each task into `bench/sets/patch/tasks/<task>/holds/`, and `holds.py check` says whether those files are still what the command gives. The machine that sends the tries needs no ast-grep.
 
 ## The reply
 
@@ -171,19 +171,19 @@ The same guesses at the size the run now has, changed only in scale, on 2026-11-
 
 ## Before any try
 
-1. **`box.py check-tasks runs/_across/2026-11-20-patch/set --window none`** ends `all as they must be`, and `holds.py check` finds every kept file current.
+1. **`box.py check-tasks bench/sets/patch --window none`** ends `all as they must be`, and `holds.py check` finds every kept file current.
 2. **The checks are attacked.** A fresh agent tries to pass each check with a wrong answer. Each one that passes becomes a hollow answer and the check is mended.
-3. **A ceiling.** A Sonnet model is sent each task once in each of the four kinds of arm, through `small.py --via-claude`, in `runs/_across/2026-11-20-patch-ceiling`. There every arm has every task, so that the ceiling also says what the 27B's arms were not sent. For `whole` it must pass every task, or the task is mended and sent again. For the other arms it says which failures are the arm's.
+3. **A ceiling.** A Sonnet model is sent each task once in each of the four kinds of arm, through `small.py --via-claude`, in `bench/runs/2026-11-20-patch-ceiling`. There every arm has every task, so that the ceiling also says what the 27B's arms were not sent. For `whole` it must pass every task, or the task is mended and sent again. For the other arms it says which failures are the arm's.
 4. **A fresh reader** is given one `outline` message and one `region` message and nothing else. It says what it is asked, in what form, and what is missing.
 5. **The rule is tried on made-up subjects,** which is done above, and the rule that sorts is tried on a made-up failure of each kind.
 
-All five were done by 2026-11-22. `check-tasks` and `holds.py check` are in `runs/_across/2026-11-20-patch/set/README.md`; the attacks and mends in `writers/reports/` and `runs/_across/2026-11-20-patch/set/changes/`; the ceiling in `runs/_across/2026-11-20-patch-ceiling`; the fresh readers and the sorting trial below and in `sorting-trial.md`. `HANDOFF.md` says how the 27B's tries are sent.
+All five were done by 2026-11-22. `check-tasks` and `holds.py check` are in `bench/sets/patch/README.md`; the attacks and mends in `writers/reports/` and `bench/sets/patch/changes/`; the ceiling in `bench/runs/2026-11-20-patch-ceiling`; the fresh readers and the sorting trial below and in `sorting-trial.md`. `HANDOFF.md` says how the 27B's tries are sent.
 
 ## Added 2026-11-22, before any try
 
 By Claude Opus 5.5, after the files were written, attacked and mended, and before the ceiling.
 
-**Who made the set.** Agents of a Fable model wrote the sixteen files and their tasks, and attacked the checks of twelve. Then that model's usage limit stopped four attacks partway, and fifteen of the sixteen menders before they had finished, some before they began. Only the mender of tides finished. Agents of an Opus model did the four attacks again and did the fifteen menders' work, or finished it. Each was told that an agent before it had stopped, and to work out from the files what was done. `runs/_across/2026-11-20-patch/set/changes/<file>.md` says what each mender changed, and where one took over from another. `writers/reports/<file>/` keeps each agent's report. They are kept as the agents wrote them but for one change: each path into the session's scratch directory is written `SCRATCH`, because that path held the session's id.
+**Who made the set.** Agents of a Fable model wrote the sixteen files and their tasks, and attacked the checks of twelve. Then that model's usage limit stopped four attacks partway, and fifteen of the sixteen menders before they had finished, some before they began. Only the mender of tides finished. Agents of an Opus model did the four attacks again and did the fifteen menders' work, or finished it. Each was told that an agent before it had stopped, and to work out from the files what was done. `bench/sets/patch/changes/<file>.md` says what each mender changed, and where one took over from another. `writers/reports/<file>/` keeps each agent's report. They are kept as the agents wrote them but for one change: each path into the session's scratch directory is written `SCRATCH`, because that path held the session's id.
 
 **An outline can be enough for an `inside` task, by a way round.** The menders of twelve files found it in their file's `inside` task: fuel, handover, manifest, moorings, notices, parts, pumpout, rota, stoppages, survey, tides and worklog. In moorings it also needs three right guesses, and in notices one. The other four menders did not report it. The ceiling then showed it in keys too: its `outline` try on PJ2 kept the old body under a new name and passed. So thirteen files are known to have it. The way: keep the named declaration's old body under a new name, then write a new declaration of the old name that calls it and changes what goes in or what comes out. That needs only the first line, and the outline shows it. The check cannot fail such a patch, because it does what the ask says.
 
@@ -224,7 +224,7 @@ Things the rule settles beforehand:
 
 ## What the test takes for granted
 
-Written 2026-11-22, before any try of the 27B, from the ceiling's kept messages: `runs/_across/2026-11-20-patch-ceiling/tries/<arm>/<task>/1/sent.md`. The 27B's messages are built by the same code from the same texts.
+Written 2026-11-22, before any try of the 27B, from the ceiling's kept messages: `bench/runs/2026-11-20-patch-ceiling/tries/<arm>/<task>/1/sent.md`. The 27B's messages are built by the same code from the same texts.
 
 - **The subject cannot see the file except as the arm holds it.** Every held text begins "You cannot open files or run anything from where you are."
 - **Which file.** The ask names it as `src/<file>.ts`, as in "In `src/moorings.ts` I want a new exported function" (`whole/PA1/1/sent.md`, line 5). The held text names it `app/src/<file>.ts`, and the edit line asks for `EDIT: app/<path>`. The subject must join the two.
@@ -255,4 +255,4 @@ On 2026-11-22 two fresh readers, of an Opus model, were each given one message a
 - **A change that must alter text the ask does not name** is left out, as said above.
 - **No patch by line number.** A reader with a shell can replace lines by their numbers. This form cannot.
 
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
+*(On 2026-12-01, for the move to discs, Claude Opus 5.5 rewrote the `set` in its run's `run.json`; this note's words are as they were. A path it names may have moved: `python3 design/move.py new PATH` says where. At commit db4da51ff every path reads as first written.)*

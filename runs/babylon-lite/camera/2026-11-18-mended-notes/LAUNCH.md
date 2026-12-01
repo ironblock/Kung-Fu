@@ -1,6 +1,6 @@
 # How this run was launched
 
-Written 2026-11-18 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `runs/babylon-lite/camera/2026-11-17-effort-ladder`. It follows `HANDOFF.md` step by step, at commit `de46716c`, the commit that file came in.
+Written 2026-11-18 by Claude Opus 5.5, in a Claude Code session on the maintainer's machine, before any try. This is the session that sent `bench/runs/2026-11-17-effort-ladder`. It follows `HANDOFF.md` step by step, at commit `de46716c`, the commit that file came in.
 
 ## The go
 
@@ -30,7 +30,7 @@ Each line says whether it is what `union-low` had in the effort ladder.
 
 ## Before any try
 
-- `box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` ended with `window: stub; all as they must be`.
+- `box.py check-tasks bench/sets/camera` ended with `window: stub; all as they must be`.
 - `box.py setup` printed `69 tries set up now; 69 set up in all`.
 - `small.py prompt --arm mended-low --task K1 --n 1 --message-form 1` was 32,230 bytes, about 9,209 tokens. It holds both lines that the hand-off names:
   - `Here are the files in the app that matter:`
@@ -87,5 +87,3 @@ No failure is sorted here, and "What came" in `README.md` is not written. The ow
 ## Changes during the run
 
 None.
-
-*(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
