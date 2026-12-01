@@ -29,7 +29,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **area** | A part of a target with drills and items of its own, such as `outline` or `camera`. |
 | **USE** | The area every disc has: the basics a model needs before any other area. |
 | **version** | The version of the target that an area's drills and items were written for. |
-| **item** | One thing handed to a model: one note, with an id, what it is about, who wrote it, and, where it has a probe, the probe and its range. Its format is [#5](https://github.com/ironblock/Kung-Fu/issues/5). |
+| **item** | One thing handed to a model: one note, with an id, what it is about, who wrote it, and, where it has a probe, the probe and its range. Its format is under "Items", below. |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
 | **register** | For one disc: which items a model needs, in which setting, at which versions, and the runs that show it. |
@@ -111,6 +111,63 @@ runs = ["2026-11-17-effort-ladder"]
 
 An entry quotes a run's outcome beside the run that made it. A script checks that each named run exists, and that its note holds the quoted words.
 
+## Items
+
+Settled 2026-12-01 by Claude Opus 5.5, for [#5](https://github.com/ironblock/Kung-Fu/issues/5), before the move, so that no item moves twice. It follows the four recommendations of the plan the maintainer agreed to that day, and says where it falls short of one.
+
+**What an item is.** One note, or one recipe, in the words a writer, merger, editor or mender left it. Two lists that hold the same words hold the same item. A note that was rewritten is a new item, which names the one it mends.
+
+**Where items are.** One file per area and version, `discs/<target>/<area>/<version>/items/items.toml`, each item a `[[item]]` block, as a ledger is written. Beside it, `texts.toml` holds each text a run handed over: its title, and the ids of its items in order. `bench/notes.py` renders a text from its items, as it rendered every text a run handed over. The three areas of Babylon Lite are there now. They are new files in their final place, so the move does not move them.
+
+| Field | What it is |
+| --- | --- |
+| `id` | Given once, and never given again. Below says how. |
+| `text` | A note's words. A recipe has `goal`, `steps` and `without` instead. |
+| `about` | The library file its writer said it is about. |
+| `probes` | The tests that stand behind it, by path. A note that nobody tested has none. |
+| `fails_if` | What its writer said the test would show, were the note false. |
+| `seen_at` | Where in the library's code a writer with no tests read it. |
+| `by`, `run`, `on` | Who made it, in which run, on which day. A writer is named as its run names it, as `fw-1` or `an-2`; a merger, editor or mender is that run's. |
+| `mends` | The item it rewrites. |
+| `merged_from` | The writers' notes that a merge or an edit took to say this. Their writers are the ones who found it, and the merge's votes were their count. |
+| `notes` | What the editor of the camera merge wrote of it. |
+
+**Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where two writers' tests share a name, the writer goes in front, and where one writer's two notes share a test, the second gets a number. A mender's rewrite of a writer's note is that note's id and `-mended`. A note that an editor or a mender of a merge made is the pass and its place: `edit-05`, `mend-10`.
+
+This is less than the recommendation, which was a short readable name for each. Only the animation notes have one, from their tests. The 542 items of the camera and the scene have ids made of who made them and a number: naming each by hand would be writing new words about each, and was not done. A readable name can be added beside an id later; the id does not change.
+
+**A note with no test** is kept, with who made it and when, as a Ley Lines definition is: 207 of the camera's and 38 of the scene's. So a register can show which needs rest on tested items and which do not.
+
+**An item becomes a Ley Lines row** once Ley Lines has a row whose command passes or fails ([Ley-Lines#3](https://github.com/ironblock/Ley-Lines/issues/3)). Its `probes` would be that command.
+
+**What was converted, and what was not.** `bench/items.py convert` read every list of notes under `bench/runs`, in the order they were made:
+
+- the six camera writers, and the three mended lists;
+- the camera merge;
+- the editor's pass over it, which no subject was handed;
+- the mender's pass of `2026-11-18-mended-notes`;
+- the four scene writers, and their mended lists;
+- the three animation writers, and their merge.
+
+It did not read the mender's three drafts under `2026-11-18-mended-notes/mend/passes/`, whose outcome is `mend/facts.json`. The ast-grep guides are not notes: each is a guide, with commands its `check.py` runs. They move as they are.
+
+**What the conversion found:**
+
+- **Every note of both merges is a writer's note, word for word:** the camera merge's 78, and the animation merge's 67. So no merge made a new item; it added `merged_from`.
+- **A merge's votes count its distinct writers:** one camera note had six sources, from five writers.
+- **A mender extended the writer's test when it rewrote a note.** So the test file in the repository tests the rewrite: fw-1's `n01.test.ts` tests the pinch that only the rewrite names. The rewrite has the test, and the note as first written has none.
+- **The counts:**
+
+  | Area | Items | With a test |
+  | --- | --- | --- |
+  | camera | 406 | 199 |
+  | scene | 136 | 98 |
+  | animation | 156 | 156 |
+
+**The check.** `bench/items.py check` builds each text from its items and compares it with each file that holds it, byte for byte: 22 texts, in 35 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it.
+
+**Not yet:** an item's range, which comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). After the move, the paths in `probes` and in each text's `files` are rewritten from the same map as every other path.
+
 ## Ranges
 
 Tracked in [#8](https://github.com/ironblock/Kung-Fu/issues/8).
@@ -132,10 +189,10 @@ Finding the true range is a job that comes back: run each item's probe at more v
 | `bench/sets/outline`, `bench/sets/pairs` | `discs/ast-grep/outline/0.51/drills/outline`, `…/drills/pairs` |
 | `bench/guides/outline`, `bench/guides/outline2` | `discs/ast-grep/outline/0.51/items/outline`, `…/items/outline2` |
 | `bench/sets/camera` | `discs/babylon-lite/camera/1.39/drills/camera` |
-| the notes the camera runs gave, as the register cites them | `discs/babylon-lite/camera/1.39/items/` |
+| the notes the camera runs gave | `discs/babylon-lite/camera/1.39/items/`, there since 2026-12-01; the runs keep their own lists and texts |
 | `bench/sets/scene` | `discs/babylon-lite/scene/1.39/drills/scene` |
 | `bench/sets/animation` | `discs/babylon-lite/animation/1.39/drills/animation` |
-| `bench/runs/2026-11-18-animation/notes/merged` and `one.md` | `discs/babylon-lite/animation/1.39/items/` |
+| the notes the animation and scene runs gave | `discs/babylon-lite/animation/1.39/items/` and `…/scene/1.39/items/`, there since 2026-12-01; the runs keep their own lists and texts |
 | `bench/sets/patch` | `runs/_across/2026-11-20-patch/set`, with its run: the patch work is parked |
 | `bench/sets/pair-example` | `bench/fixtures/pair-example`, as the self-check's fixture |
 | `pilot/` | `runs/ast-grep/USE/2026-11-10-pilot` |
@@ -156,7 +213,7 @@ The 51 runs, by their own sets and notes:
 
 ## How the move is done
 
-Tracked in [#6](https://github.com/ironblock/Kung-Fu/issues/6). The item format comes first: [#5](https://github.com/ironblock/Kung-Fu/issues/5).
+Tracked in [#6](https://github.com/ironblock/Kung-Fu/issues/6). The item format is settled first, under "Items" above.
 
 All in one pull request, in this order. Each step is checked before the next.
 

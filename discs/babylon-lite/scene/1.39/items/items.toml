@@ -1,0 +1,1870 @@
+# The items of Babylon Lite's scene code, at 1.39: one note or recipe each.
+# Made by `bench/items.py convert` from the runs' lists; `design/discs.md` says what each field is.
+
+[[item]]
+id = "fw7-n35"
+text = "Material group builders run once, at registerScene. A later addToScene(light), light.shadowGenerator = sg or receiveShadows = true re-runs none of them, even after unregisterScene/registerScene; call rebuildSceneRenderables(scene)."
+about = "scene/scene-rebuild.ts"
+fails_if = "The material group builder would have to run again on its own, or on re-registration, after a light, shadow generator or receiveShadows change."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n02"
+text = "A create*ShadowGenerator result is used only once light.shadowGenerator = sg, the light is in scene.lights and setShadowTaskCasterMeshes(sg, meshes) gave casters. addToScene(scene, sg) adds it to nothing, not even scene.shadowGenerators."
+about = "shadow/shadow-generator.ts"
+fails_if = "The shadow task would have to render a generator that is unlinked, has no casters or whose light is outside scene.lights, or addToScene would have to list or link it."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n03"
+text = "registerScene puts no shadow task in the scene's frame graph; registerSceneWithShadowSupport puts one \"shadow\" task first. That task is what renders the maps of light.shadowGenerator, so register a scene with shadows the second way."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n03.test.ts",
+]
+fails_if = "registerScene would have to add a shadow task, or registerSceneWithShadowSupport would have to add none or not put it first."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n01"
+text = "removeFromScene of a mesh from its last scene queues its disposal (waitForGpuResourceRetirements awaits it); after it, addToScene and cloneTransformNode throw, and a re-add made before it still loses its buffers. Hide with setMeshVisible."
+about = "scene/scene-remove.ts"
+fails_if = "A mesh removed from its last scene would have to stay addable and clonable, keep its buffers when re-added early, or setMeshVisible would have to retire it."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n07"
+text = "Plain writes to a light's intensity, diffuse, specular, range or exponent are not uploaded until something bumps its version: setLightIntensity, setLightDiffuseColor, position/direction set, or a spot angle write."
+about = "light/set-light-intensity.ts"
+fails_if = "The lights UBO would have to pick up a plain field write, or miss a setter, position or spot angle change."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n04"
+text = "node.parent = p keeps the local transform and leaves both children arrays alone, so addToScene, setMeshVisible and cloneTransformNode on p skip that child. setParent(child, p) moves it into p.children and keeps its world transform."
+about = "scene/set-parent.ts"
+fails_if = "The parent setter would have to update p.children, or setParent would have to leave children arrays alone or change the world transform."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n22"
+text = "computeDirectionalLightMatrix spans depth orthoMinZ..orthoMaxZ (defaults 1..10000) ahead of light.position along direction; position starts at [0,0,0], so casters behind it or within 1 unit are outside. X/Y fit casters +10%."
+about = "shadow/shadow-base.ts"
+fails_if = "The directional light matrix would have to fit depth to the casters or ignore light.position, or fit X/Y with other padding."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n11"
+text = "Assigning scene.fog writes no fog uniforms; setFog(scene, config) does. Editing that fog object in place, even with a second setFog of the same object, is not rewritten; call setFog with a new object."
+about = "scene/scene-ubo-extras.ts"
+fails_if = "Plain scene.fog assignment would have to reach the UBO, or an in-place edit of the same fog object would have to be rewritten."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n05"
+text = "addToScene walks entity.children recursively, adds each child and sets its parent to the holder; a TransformNode itself goes in no scene list. Pushing to children alone does not parent the child until addToScene."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n05.test.ts",
+]
+fails_if = "addToScene would have to skip children or leave their parent unset, or pushing into children would have to parent at once."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n06"
+text = "removeFromScene also removes everything in entity.children, recursively, and sets parent to null on the entity and each removed node; the children arrays are not changed."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n06.test.ts",
+]
+fails_if = "Removal would have to leave children in the scene, keep their parent links, or edit the children arrays."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n28"
+text = "Mesh factories take no name: mesh.name is the shape (\"box\", \"sphere\", \"ground\", \"plane\", ...), mesh.id is undefined, material is null and receiveShadows false. boundMin/boundMax are local and ignore position and scaling."
+about = "mesh/mesh-factories.ts"
+fails_if = "A factory would have to give another name, an id, a material or receiveShadows true, or bake transforms into the bounds."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n10"
+text = "A mesh with no id (every factory mesh) is never excluded by excludedMeshIds, and is unlit by a light whose includedOnlyMeshIds is non-empty; set mesh.id or use excludedMeshes/includedOnlyMeshes."
+about = "light/types.ts"
+fails_if = "lightAffectsMesh would have to match an id-less mesh by name or treat it as included by a non-empty includedOnlyMeshIds."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n09"
+text = "includedOnlyMeshes/excludedMeshes are checked before the ID sets, and a mesh in both object sets is unlit; with the ID sets, a mesh in both includedOnlyMeshIds and excludedMeshIds is lit."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n09.test.ts",
+]
+fails_if = "lightAffectsMesh would have to let inclusion beat exclusion for object sets, or exclusion beat inclusion for ID sets, or check ID sets first."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n13"
+text = "addToScene with a camera always makes it scene.camera, replacing the previous one. removeFromScene of the active camera sets scene.camera to null with no fallback; removing another camera leaves it."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n13.test.ts",
+]
+fails_if = "The first camera would have to stay active, or removal would have to fall back to another camera or clear a non-active one."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n12"
+text = "onBeforeRender puts the callback first, so callbacks run newest first. Each gets scene.fixedDeltaMs when it is above 0, else the frame's delta."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n12.test.ts",
+]
+fails_if = "Callbacks would have to run in registration order, or deltaMs would ignore fixedDeltaMs or use it at 0 or below."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n23"
+text = "computeDirectionalLightMatrix fits each caster's boundMin/boundMax under its worldMatrix only, not its thin-instance matrices: instances far from the prototype fall off the map unless boundMin/boundMax are widened to cover them."
+about = "shadow/shadow-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n23.test.ts",
+]
+fails_if = "computeDirectionalLightMatrix would have to include thin-instance placements, or ignore widened boundMin/boundMax."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n18"
+text = "setThinInstances and setThinInstanceColors keep the arrays passed, not copies; capacity is count. addThinInstance past capacity moves to a new doubled array (first one: 16), so later writes to your array are lost."
+about = "mesh/thin-instance.ts"
+fails_if = "The setters would have to copy the arrays, capacity would have to differ, or growth would have to keep the caller's array."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n19"
+text = "Writes made straight into thinInstances.matrices are not uploaded until flushThinInstances(mesh) or another thin-instance setter runs; setThinInstanceMatrix needs no flush."
+about = "mesh/thin-instance.ts"
+fails_if = "The GPU sync would have to notice direct array writes, or skip a setThinInstanceMatrix change."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n17"
+text = "removeThinInstance moves the last instance's matrix into the removed slot (the last index changes) and does not move per-instance colors, so colors no longer match after it."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n17.test.ts",
+]
+fails_if = "removeThinInstance would have to shift the rest down, keep order, or move the colors too."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n27"
+text = "removeFromScene of a light disposes its shadow generator and sets light.shadowGenerator to undefined; re-adding the light brings no shadow back. removeFromScene(sg) unlinks it from its light too."
+about = "scene/scene-remove.ts"
+fails_if = "Removing the light or the generator would have to keep light.shadowGenerator set."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n08"
+text = "Only the first MAX_LIGHTS (16) entries of scene.lights are uploaded or chosen for a mesh; later lights are dropped without error. setMaxLights(n) raises the cap."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n08.test.ts",
+]
+fails_if = "A 17th light would have to be uploaded or selected at the default cap, or still be dropped after setMaxLights(20)."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n31"
+text = "HemisphericLight colors are diffuseColor, specularColor and groundColor (default [0,0,0], direction [0,1,0]); a write to them is uploaded only after light._bumpLightVersion() or setLightIntensity."
+about = "light/hemispheric.ts"
+fails_if = "Writing a hemispheric color would have to upload by itself, or _bumpLightVersion/setLightIntensity would have to leave it stale."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n30"
+text = "Lights use their worldMatrix: a parent's move changes a light's uploaded position at once, and a parent's rotation turns its direction, renormalized under scale."
+about = "light/light-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n30.test.ts",
+]
+fails_if = "Lights would have to upload local position or direction, or keep parent scale in the direction."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n16"
+text = "setMeshVisible(node, v) writes v to every descendant in node.children, so showing a parent also shows children that were hidden on their own."
+about = "scene/visibility.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n16.test.ts",
+]
+fails_if = "setMeshVisible would have to keep a child's own hidden state when its parent is shown."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n15"
+text = "rotation is a live Euler XYZ view of rotationQuaternion, which always exists: a rotation.y write changes rotationQuaternion and the matrix, and setting rotationQuaternion changes what rotation reads."
+about = "scene/scene-node.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n15.test.ts",
+]
+fails_if = "A rotation write would have to leave rotationQuaternion alone, or rotation would have to ignore a quaternion set."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n14"
+text = "worldMatrix is up to date on the next read after any position, rotation, scaling or parent write, also for children of a moved parent, whose worldMatrixVersion is bumped at once; no frame is needed."
+about = "scene/world-matrix-state.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n14.test.ts",
+]
+fails_if = "worldMatrix would have to stay stale until a frame, or a child's version would not change when its parent moves."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n25"
+text = "setShadowGeneratorEnabled(sg, false) makes the generator skip its map render and uploads darkness 1 (no shadow); enabling again renders and restores the configured darkness, default 0 (full shadow)."
+about = "shadow/shadow-enabled.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n25.test.ts",
+]
+fails_if = "Disabling would have to still render the map or upload another darkness, or re-enabling would not restore the configured one."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n24"
+text = "createPcfSpotlightShadowGenerator defaults to mapSize 512, near 1 and far = light.range read at creation (10000 if unbounded). The directional PCF, ESM and CSM generators default to mapSize 1024."
+about = "shadow/pcf-spotlight-shadow-generator.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n24.test.ts",
+]
+fails_if = "The spot generator would have to use another map size, ignore range, or follow later range writes; or directional sizes differ."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n29"
+text = "cloneTransformNode names each copy name + \"_clone\", deep-clones children parented to the copy, shares the mesh's GPU geometry, and adds nothing to any scene."
+about = "scene/transform-node.ts"
+fails_if = "The clone would have to keep the name, skip children, copy geometry, or join a scene by itself."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n20"
+text = "setThinInstanceCount does no checks: it ignores a mesh with no thin instances and accepts a count above capacity. setThinInstanceDrawCount throws until a first GPU sync, and a RangeError above capacity."
+about = "mesh/thin-instance.ts"
+fails_if = "setThinInstanceCount would have to throw or create data, or setThinInstanceDrawCount would have to accept an unsynced pool or a count over capacity."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n33"
+text = "disposeScene empties scene.meshes and scene.lights, sets scene.camera to null and disposes at once every mesh it held last, so those cannot be added to another scene; meshes held by another scene survive."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n33.test.ts",
+]
+fails_if = "disposeScene would have to leave lists or camera set, keep its last-held meshes usable, or dispose meshes another scene holds."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n32"
+text = "addToScene accepts a mesh whose material is null: it is listed in scene.meshes but joins no group; assigning mesh.material afterwards queues it for a build."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n32.test.ts",
+]
+fails_if = "addToScene would have to throw for a null material or group it, or a later material assignment would not queue it."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n21"
+text = "setThinInstanceColor throws until setThinInstanceColors has given a colors array; enableThinInstanceGpuCulling throws on a mesh with no thin instances."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n21.test.ts",
+]
+fails_if = "setThinInstanceColor would have to create the colors array, or enableThinInstanceGpuCulling would have to accept a mesh with no instances."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n34"
+text = "setParent under a parent with a zero scale copies the child's old world position into its local position and does not compensate rotation or scale, so the child moves."
+about = "scene/set-parent.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n34.test.ts",
+]
+fails_if = "setParent would have to keep the world transform under a singular parent, or change rotation or scale there."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n26"
+text = "createCsmDirectionalShadowGenerator caps numCascades at 4 without error; the default is 4."
+about = "shadow/csm-directional-shadow-generator.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n26.test.ts",
+]
+fails_if = "A numCascades above 4 would have to give more cascades or throw."
+by = "fw-7"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n01"
+text = "removeFromScene disposes a mesh that leaves its last scene: once GPU retirements drain (await waitForGpuResourceRetirements(engine)) its buffers are destroyed and addToScene(mesh) throws. To hide a mesh, use setMeshVisible(mesh, false)."
+about = "scene/scene-remove.ts"
+fails_if = "removeFromScene would have to keep the mesh's buffers alive and let addToScene take it back after the retirements drain."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n03"
+text = "addToScene adds a node's descendants by walking its children arrays and sets each child's parent. Assigning child.parent does not push the child into children, so addToScene(parent) skips it; setParent(child, parent) updates both."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n03.test.ts",
+]
+fails_if = "Assigning child.parent would have to add the child to parent.children, or addToScene would have to find children by their parent link."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n09"
+text = "Creating a shadow generator does not attach it, and addToScene(scene, generator) does nothing (scene.shadowGenerators stays empty). Set light.shadowGenerator = generator; the shadow task finds generators only there."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n09.test.ts",
+]
+fails_if = "Creating or adding a generator would have to set light.shadowGenerator or fill scene.shadowGenerators, or the shadow task would have to render generators listed only in scene.shadowGenerators."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n10"
+text = "A shadow generator draws no shadow map until setShadowTaskCasterMeshes(generator, meshes) lists its casters; there is no default caster list, and receiveShadows does not make a mesh cast."
+about = "frame-graph/shadow-inputs.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n10.test.ts",
+]
+fails_if = "The shadow task would have to render a generator with no caster list, for example from the scene's meshes."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n11"
+text = "registerScene installs no shadow pass. A scene with shadows must be registered with registerSceneWithShadowSupport, which adds the frame-graph task named \"shadow\"."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n11.test.ts",
+]
+fails_if = "registerScene would have to add the shadow task too, or registerSceneWithShadowSupport would have to add none."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n12"
+text = "Directional ESM/PCF shadows keep only casters between orthoMinZ and orthoMaxZ (defaults 1 and 10000) along direction from light.position, which defaults to (0,0,0), not -direction as in Babylon.js. Put position behind the casters."
+about = "shadow/shadow-base.ts"
+fails_if = "The fitted depth range would have to cover the casters regardless of light.position, or createDirectionalLight would have to place the light at -direction."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n14"
+text = "Turn fog on with setFog(scene, config). Assigning scene.fog directly never registers the fog uniform writer, so its values never reach the shaders; after setFog, later edits to scene.fog are uploaded."
+about = "scene/scene-ubo-extras.ts"
+fails_if = "A plain scene.fog assignment would have to put the fog values into the scene uniforms without setFog."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n20"
+text = "After upload, plain writes to a light's intensity, diffuse, specular, range, exponent, diffuseColor or groundColor are not sent until its version moves; use setLightIntensity/setLightDiffuseColor. position, direction, angle are tracked."
+about = "light/set-light-intensity.ts"
+fails_if = "The lights refresh would have to notice plain field writes, or the setters, position/direction set() and the spot angle setter would have to upload nothing."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n16"
+text = "rotation is an Euler view of rotationQuaternion (never null) composed as qx*qy*qz, not Babylon.js's yaw-pitch-roll qy*qx*qz; results differ whenever rotation.x and rotation.y are both non-zero. Writing either updates the other."
+about = "scene/scene-node.ts"
+fails_if = "Euler writes would have to compose in Babylon.js's Y-X-Z order, or rotation and rotationQuaternion would have to be stored separately."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n13"
+text = "Shadow receiving is fixed when the scene registers: a light.shadowGenerator or mesh.receiveShadows set after registerSceneWithShadowSupport does not reach Standard meshes until await rebuildSceneRenderables(scene)."
+about = "scene/scene-rebuild.ts"
+fails_if = "Standard renderables would have to pick up a generator or receiveShadows set after registration without a rebuild, or still lack shadow sampling after rebuildSceneRenderables."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n15"
+text = "Call setFog before registerScene: Standard meshes built without fog keep fog-free shaders after a later setFog, until await rebuildSceneRenderables(scene)."
+about = "scene/scene-ubo-extras.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n15.test.ts",
+]
+fails_if = "A setFog after registration would have to recompile Standard shaders with fog by itself, or the rebuild would have to leave them fog-free."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n06"
+text = "onBeforeRender puts the new callback at the front: callbacks run in reverse order of registration, the last registered first."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n06.test.ts",
+]
+fails_if = "onBeforeRender would have to append, so callbacks run in registration order."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n04"
+text = "removeFromScene(node) also removes every descendant reached through children (meshes and lights) and sets parent = null on the node and on each of them, but leaves the children arrays as they were."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n04.test.ts",
+]
+fails_if = "removeFromScene would have to leave descendants in the scene, keep their parent links, or empty the children arrays."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n34"
+text = "removeFromScene(child) does not take the child out of its parent's children, so a later addToScene(parent) adds it again (and throws if it was a mesh already disposed). Call setParent(child, null) first."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n34.test.ts",
+]
+fails_if = "removeFromScene would have to splice the child out of parent.children."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n24"
+text = "Mesh factories take the engine first, name the mesh after its shape (\"box\", \"sphere\", \"ground\", ...) and leave material null; a mesh added without a material sits in scene.meshes but gets no renderable."
+about = "mesh/mesh-factories.ts"
+fails_if = "The factories would have to use another name or assign a default material, or registerScene would have to build a renderable for a mesh without material."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n21"
+text = "All materials share one lights buffer of MAX_LIGHTS = 16 lights per scene (not 4 per material); lights after the 16th in scene.lights are ignored. setMaxLights(n) raises the cap for light buffers built afterwards."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n21.test.ts",
+]
+fails_if = "More than 16 lights would have to be uploaded by default, or setMaxLights would have to leave the cap where it was."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n25"
+text = "removeThinInstance(mesh, i) swap-removes: the last instance's matrix is copied into slot i, so the instance that was last now has index i."
+about = "mesh/thin-instance.ts"
+fails_if = "removeThinInstance would have to shift the later instances down by one, keeping their order."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n18"
+text = "cloneTransformNode names the copy name + \"_clone\" (children too), gives it parent null, and shares material, geometry and the thinInstances object: adding an instance to the clone adds it to the source."
+about = "scene/transform-node.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n18.test.ts",
+]
+fails_if = "The clone would have to keep the source's name or parent, or get its own copy of the thin-instance data."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n19"
+text = "setMeshVisible(node, v) writes v to node.visible and to every descendant, overwriting their own values. It does not switch a light off: a hidden light is still uploaded with the scene's lights."
+about = "scene/visibility.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n19.test.ts",
+]
+fails_if = "setMeshVisible would have to change only the node itself, keep descendants' own values, or drop hidden lights from the lights buffer."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n08"
+text = "addToScene(scene, camera) always makes that camera scene.camera, replacing the active one. removeFromScene of the active camera sets scene.camera to null; it does not fall back to another camera."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n08.test.ts",
+]
+fails_if = "Adding a second camera would have to keep the first active, or removing the active camera would have to select another."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n05"
+text = "addToScene does not check membership: adding the same mesh or light twice lists it twice in scene.meshes or scene.lights, and each removeFromScene takes out one entry."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n05.test.ts",
+]
+fails_if = "addToScene would have to ignore an entity already in the scene, or removeFromScene would have to remove every entry at once."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n23"
+text = "A light is a scene node: its own rotation and its parents' rotations turn its direction, scaling does not, and point and spot positions come from the world matrix, so a parented light moves with its parent."
+about = "light/light-base.ts"
+fails_if = "Light direction would have to ignore the light's rotation and parents, change with scaling, or positions would have to ignore parents."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n02"
+text = "addToScene right after removeFromScene does not throw, but the queued disposal still runs: the mesh stays in scene.meshes with _disposed true and destroyed buffers. Create a new mesh instead of re-adding one."
+about = "scene/scene-remove.ts"
+fails_if = "Re-adding would have to cancel the queued disposal, or addToScene would have to throw at once for a mesh with a pending disposal."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n26"
+text = "setThinInstances(mesh, matrices, count) keeps your array, not a copy. Writing into it later uploads nothing until flushThinInstances(mesh)."
+about = "mesh/thin-instance.ts"
+fails_if = "setThinInstances would have to copy the array, or the GPU sync would have to notice direct writes without flushThinInstances."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n29"
+text = "A mesh mirrored by negative scaling is not marked mirrored and keeps the default winding until await enableMirroredMeshes(scene) has run; after that, a mesh with a negative world determinant gets frontFace \"cw\"."
+about = "mesh/enable-mirrored-meshes.ts"
+fails_if = "Mirrored meshes would have to be detected without enableMirroredMeshes, or not be marked after it."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n22"
+text = "Light filters: a non-empty includedOnlyMeshes lights only those meshes minus excludedMeshes and ignores both ID sets; otherwise excludedMeshes, then includedOnlyMeshIds (beats excludedMeshIds; meshes with no id unlit) apply."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n22.test.ts",
+]
+fails_if = "The ID sets would have to apply alongside includedOnlyMeshes, excludedMeshIds would have to beat includedOnlyMeshIds, or a mesh without id would have to pass includedOnlyMeshIds."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n35"
+text = "onBeforeRender returns nothing and has no remove function: a callback runs every frame until disposeScene, even after what it animates is removed. Take one out by splicing it from scene._beforeRender."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n35.test.ts",
+]
+fails_if = "onBeforeRender would have to return a remover, or removeFromScene or disposeScene would have to leave the callback list as it was."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n07"
+text = "When scene.fixedDeltaMs > 0, every onBeforeRender callback receives fixedDeltaMs instead of the frame's measured delta. It starts at 0, which passes the real delta."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n07.test.ts",
+]
+fails_if = "Callbacks would have to receive the measured delta even when fixedDeltaMs is positive, or fixedDeltaMs would have to start non-zero."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n17"
+text = "worldMatrix is recomputed on read whenever the node or any ancestor changed, so it is current right after a position, rotation, scaling or parent write; no extra call is needed."
+about = "scene/world-matrix-state.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n17.test.ts",
+]
+fails_if = "worldMatrix would have to return a stale value until some update step ran."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n28"
+text = "On a mesh with no thin instances, setThinInstanceCount is a silent no-op, while setThinInstanceMatrix, removeThinInstance, flushThinInstances and setThinInstanceColors throw TypeError. Create them with addThinInstance or setThinInstances."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n28.test.ts",
+]
+fails_if = "setThinInstanceCount would have to create instances or throw, or the other helpers would have to create instances or return quietly."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n27"
+text = "addThinInstance on a mesh without instances allocates 16 slots; when they are full it copies into a new array twice the size, so a reference to thinInstances.matrices taken earlier goes stale."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n27.test.ts",
+]
+fails_if = "addThinInstance would have to start with another capacity, grow in place, or grow by another factor."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n31"
+text = "removeFromScene(light) disposes the light's shadow generator and sets light.shadowGenerator to undefined; removeFromScene(generator) unlinks it from its light, which stays in the scene."
+about = "scene/scene-remove.ts"
+fails_if = "Removing the light would have to keep light.shadowGenerator, or removing the generator would have to leave it on the light or remove the light."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n32"
+text = "setShadowGeneratorEnabled(generator, false) stops rendering its shadow map and uploads darkness 1 (no shadow) for receivers, keeping its resources; true renders again with its own darkness."
+about = "shadow/shadow-enabled.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n32.test.ts",
+]
+fails_if = "A disabled generator would have to keep rendering, or receivers would have to keep its darkness while disabled."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n33"
+text = "A directional ESM/PCF shadow map covers only the box of the caster meshes' bounds seen from the light, padded by 10% on each side; receivers outside that box fall outside the map."
+about = "shadow/shadow-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n33.test.ts",
+]
+fails_if = "The ortho box would have to cover more than the casters plus 10%, for example the receivers or a fixed size."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n36"
+text = "disposeScene disposes at once every mesh that was in no other scene; those meshes can no longer be added to any scene."
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n36.test.ts",
+]
+fails_if = "disposeScene would have to leave its meshes' GPU resources alive, or dispose meshes another scene still holds."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw8-n30"
+text = "removeFromScene on a mesh that is in no scene at all still disposes it; on a mesh held only by other scenes it does nothing."
+about = "scene/scene-remove.ts"
+fails_if = "removeFromScene would have to leave a mesh that was never added untouched, or dispose a mesh another scene holds."
+by = "fw-8"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r01"
+goal = "Get a mesh drawn in a registered scene"
+steps = '''
+const box = createBox(engine, 2);
+box.material = createStandardMaterial();
+addToScene(scene, box);
+createDefaultCamera(scene); // after the meshes are added
+await registerScene(scene);'''
+without = [
+    "Without box.material (factories leave it null) the mesh is added and registered with no error and is never drawn.",
+    "Without any camera the mesh is still drawn but the scene uniforms (view-projection, fog) are never written and stay zero.",
+    "createDefaultCamera called before the meshes are added frames nothing (radius 1 at the origin) and does not refit later.",
+]
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r01.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r02"
+goal = "Make a directional light cast a mesh's shadow onto the ground"
+steps = '''
+const sun = createDirectionalLight([0, -1, 0.3]);
+addToScene(scene, sun);
+const sg = createPcfDirectionalShadowGenerator(engine, sun);
+sun.shadowGenerator = sg;
+setShadowTaskCasterMeshes(sg, [box]);
+ground.receiveShadows = true;
+await registerSceneWithShadowSupport(scene);'''
+without = [
+    "Without sun.shadowGenerator = sg (creating sg does not set it, nor does addToScene(scene, sg)) no shadow map is drawn and the ground draws unshadowed.",
+    "Without setShadowTaskCasterMeshes no shadow pass runs; only meshes in that list cast.",
+    "receiveShadows set after registration is ignored: the ground keeps drawing without shadow.",
+    "With registerScene instead of registerSceneWithShadowSupport no shadow pass runs.",
+]
+about = "shadow/pcf-directional-shadow-generator.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r02.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r04"
+goal = "Group meshes under a node to move, hide and remove them together"
+steps = '''
+const group = createTransformNode("group", 2, 0, 0);
+setParent(box, group); // keeps box's world position
+addToScene(scene, group); // adds box as well
+group.position.x = 4; // box follows
+setMeshVisible(group, false); // hides box too
+removeFromScene(scene, group); // removes box too'''
+without = [
+    "With box.parent = group instead of setParent, box keeps its local position and follows, but is not put in group.children, so addToScene, setMeshVisible and removeFromScene on the group do not reach it.",
+    "Adding box yourself as well as the group puts it in scene.meshes twice and draws it twice.",
+]
+about = "scene/set-parent.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r04.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r03"
+goal = "Hide a mesh for a while and show it again"
+steps = '''
+setMeshVisible(mesh, false);
+// later
+setMeshVisible(mesh, true);'''
+without = [
+    "With removeFromScene instead, the mesh's GPU buffers are destroyed once the next frame is submitted, and addToScene of the same mesh then throws (\"cannot be added: it was disposed\"): it has to be created again.",
+]
+about = "scene/scene-remove.ts"
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r05"
+goal = "Change a light's brightness or colour while the scene runs"
+steps = '''
+setLightIntensity(lamp, 3);
+setLightDiffuseColor(lamp, [1, 0, 0]);'''
+without = [
+    "Plain writes (lamp.intensity = 3, lamp.diffuse[1] = 0, lamp.range = 5) are not uploaded until the light moves, and a later setLightIntensity with the value already written does nothing.",
+    "setLightDiffuseColor on a hemispheric light throws a TypeError: its colour fields are diffuseColor and groundColor, not diffuse.",
+]
+about = "light/set-light-intensity.ts"
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r06"
+goal = "Draw many copies of one mesh with thin instances and edit them"
+steps = '''
+const m = new Float32Array(3 * 16);
+m.set(createTranslationMat4(1, 0, 0), 0); // one 4x4 per 16 floats
+setThinInstances(box, m, 3); // keeps m itself
+setThinInstanceColors(box, new Float32Array(4 * 4).fill(1)); // room for 4
+addToScene(scene, box);
+m[12] = 10; flushThinInstances(box); // after an in-place edit
+removeThinInstance(box, 0);'''
+without = [
+    "Without flushThinInstances an in-place edit of m is never uploaded.",
+    "removeThinInstance(box, i) moves the last instance into slot i, so that instance's index changes.",
+    "setThinInstanceColor before setThinInstanceColors throws a TypeError; instances added beyond the colour array's length get no colour, silently.",
+]
+about = "mesh/thin-instance.ts"
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r08"
+goal = "Add fog and change it while the scene runs (Standard material)"
+steps = '''
+// mode 1 exp, 2 exp2, 3 linear
+setFog(scene, { mode: 3, start: 2, end: 20, density: 0, color: [0.5, 0.5, 0.5] });
+await registerScene(scene);
+setFog(scene, { ...scene.fog!, end: 50 }); // a new object'''
+without = [
+    "scene.fog = {...} instead of setFog builds the fog shader code but leaves the fog uniforms at 0 (mode 0).",
+    "setFog first called after registerScene writes the uniforms, but the meshes' pipelines have no fog code.",
+    "An in-place edit (scene.fog.end = 50) is not uploaded.",
+]
+about = "scene/scene-ubo-extras.ts"
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r09"
+goal = "Keep one light from lighting one mesh"
+steps = '''
+lamp.excludedMeshes = new Set([box]); // before registerScene
+await registerScene(scene);
+// changing it later: set it, then move the mesh
+lamp.excludedMeshes = new Set([box]);
+box.position.z += 0.001;'''
+without = [
+    "Set after registration and the mesh not moved, the exclusion is not applied: the mesh stays lit by that light.",
+]
+about = "light/types.ts"
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r07"
+goal = "Give thin instances to a mesh that is already drawing"
+steps = '''
+addThinInstance(box, createTranslationMat4(1, 0, 0));
+addThinInstance(box, createTranslationMat4(2, 0, 0));
+box.material = createStandardMaterial(); // a new material rebuilds it'''
+without = [
+    "Without assigning a new material object (box.material = box.material is not enough) the mesh keeps drawing one plain copy.",
+    "A new mesh given thin instances before addToScene into a running scene draws them once its build has run, not on the first frame.",
+]
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r07.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r11"
+goal = "Switch shadows off and on while the scene runs"
+steps = '''
+setShadowGeneratorEnabled(sg, false); // no shadow pass, darkness 1
+setShadowGeneratorEnabled(sg, true);'''
+without = [
+    "removeFromScene(scene, sg) instead unlinks it: sun.shadowGenerator becomes undefined and the shadow pass stops.",
+    "A generator first created and linked after registerSceneWithShadowSupport has its map drawn, but receivers built earlier never sample it.",
+]
+about = "shadow/shadow-enabled.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r11.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r12"
+goal = "Make a mesh added later cast a shadow"
+steps = '''
+const casters = [box];
+setShadowTaskCasterMeshes(sg, casters);
+await registerSceneWithShadowSupport(scene);
+addToScene(scene, ball);
+casters.push(ball); // or setShadowTaskCasterMeshes(sg, [box, ball])'''
+without = [
+    "With addToScene alone the new mesh is drawn in colour but not into the shadow map.",
+]
+about = "frame-graph/shadow-inputs.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r12.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw9-r10"
+goal = "Use more than 16 lights in a scene"
+steps = '''
+setMaxLights(20); // before building the scene
+for (const p of spots) addToScene(scene, createPointLight(p));
+await registerScene(scene);'''
+without = [
+    "Without setMaxLights, lights after the 16th in scene.lights are left out of the lights buffer and light nothing, with no error.",
+]
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r10.test.ts",
+]
+by = "fw-9"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r01"
+goal = "Put a mesh on screen, before or after the scene is running"
+steps = '''
+const box = createBox(engine, { size: 2 }); // box.material is null
+box.material = createStandardMaterial();
+addToScene(scene, box);
+await registerScene(scene);
+const late = createBox(engine, 1);
+late.material = createStandardMaterial();
+addToScene(scene, late); // after registerScene: built by the render loop over the next frames'''
+without = [
+    "Without a material (no factory assigns one), addToScene and registerScene succeed and the mesh is in scene.meshes, but nothing is built or drawn for it.",
+    "Assigning the material later, even after registerScene, builds the mesh on the following frames; no second registerScene is needed.",
+]
+about = "mesh/mesh-factories.ts"
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r02"
+goal = "Make a box cast a shadow from a directional light onto the ground"
+steps = '''
+const sun = createDirectionalLight([0, -1, 0]);
+sun.position.set(0, 20, 0); // see shadow coverage
+addToScene(scene, box); addToScene(scene, ground); addToScene(scene, sun);
+const sg = createPcfDirectionalShadowGenerator(engine, sun);
+sun.shadowGenerator = sg;
+setShadowTaskCasterMeshes(sg, [box]);
+ground.receiveShadows = true;
+await registerSceneWithShadowSupport(scene);'''
+without = [
+    "Without sun.shadowGenerator = sg (creating it does not link it; addToScene(scene, sg) neither links nor lists it), no map is drawn or sampled.",
+    "Without setShadowTaskCasterMeshes no map is drawn.",
+    "With registerScene instead there is no shadow task: no map, ever.",
+    "Without receiveShadows = true before registering (setting it later is not picked up), the ground does not sample the map.",
+]
+about = "shadow/pcf-directional-shadow-generator.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r02.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r04"
+goal = "Hide a mesh for a while and show it again"
+steps = '''
+setMeshVisible(crate, false); // also hides everything in crate.children
+setMeshVisible(crate, true);'''
+without = [
+    "With removeFromScene instead, the mesh is retired: its children are removed with it, and after the next frame addToScene(scene, crate) throws \"cannot be added\" (unless another scene still holds the mesh).",
+    "A hidden mesh is left out of createDefaultCamera's framing.",
+]
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r04.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r05"
+goal = "Attach a mesh to a parent so it moves, hides and is removed with it"
+steps = '''
+const pivot = createTransformNode("pivot", 10, 0, 0);
+setParent(wheel, pivot); // keeps wheel's world position, adds it to pivot.children
+// or, keeping wheel's local position: pivot.children.push(wheel) before addToScene
+addToScene(scene, pivot); // adds wheel too and sets wheel.parent'''
+without = [
+    "With only wheel.parent = pivot, the world matrix follows pivot but pivot.children stays empty: addToScene(scene, pivot) does not add wheel, setMeshVisible(pivot, false) does not hide it, and removeFromScene(scene, pivot) leaves it in the scene.",
+    "After children.push alone, wheel.parent is null until addToScene sets it.",
+]
+about = "scene/set-parent.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r05.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r06"
+goal = "Change a light's brightness or color while the scene runs"
+steps = '''
+setLightIntensity(sun, 2);
+setLightDiffuseColor(sun, [1, 0.5, 0]);
+sun.direction.set(1, -1, 0); // position/direction .set() is tracked
+spot.angle = Math.PI / 3; // full cone, radians; tracked
+hemi.groundColor = [0.2, 0.2, 0.2]; // hemispheric: diffuseColor/groundColor
+hemi._bumpLightVersion?.();'''
+without = [
+    "A plain write (sun.intensity = 2, sun.diffuse = [...], sun.diffuse[0] = 1, spot.range = 10) is not uploaded: the shaders keep the old value until a tracked change uploads the lights again.",
+    "Without _bumpLightVersion after writing a hemispheric light's colors, they are not uploaded (setLightDiffuseColor does not fit it: it has diffuseColor, not diffuse).",
+]
+about = "light/set-light-intensity.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r06.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r03"
+goal = "Keep a directional light's shadow map covering all casters, thin instances included"
+steps = '''
+const dir: [number, number, number] = [0.3, -1, 0.2];
+const sun = createDirectionalLight(dir);
+sun.position.set(-dir[0] * 50, -dir[1] * 50, -dir[2] * 50); // back along the light
+// a thin-instanced caster: make its LOCAL bounds enclose every instance
+trees.boundMin = [-0.5, -0.5, -0.5];
+trees.boundMax = [20.5, 0.5, 0.5];'''
+without = [
+    "Without placing it, a directional light sits at (0, 0, 0); the PCF and ESM maps start 1 unit in front of the light, so casters around the origin get light-space depth below 0 and are left out of the map.",
+    "The map is fitted to each caster's boundMin/boundMax through its world matrix only, so thin instances outside those bounds land outside the map; enableThinInstanceWorldBounds does not change that.",
+]
+about = "shadow/shadow-base.ts"
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r07"
+goal = "Draw many copies of a mesh and move, add or remove them"
+steps = '''
+const mats = new Float32Array(16 * n); // column-major, xyz at [12..14]
+setThinInstances(tree, mats, n); // keeps a reference to mats
+mats[16 * i + 12] = 5; flushThinInstances(tree); // after edits
+setThinInstanceMatrix(tree, i, m); // no flush needed
+removeThinInstance(tree, i); // the LAST instance moves into slot i
+const j = addThinInstance(tree, m); // may replace tree.thinInstances.matrices'''
+without = [
+    "Without flushThinInstances, in-place edits are not uploaded.",
+    "After removeThinInstance(i), the former last instance is index i; an index kept for it is stale.",
+    "Once addThinInstance outgrows the pool it copies to a new array; edits to your old array are then not seen, so write to tree.thinInstances.matrices.",
+    "addThinInstance on a mesh without instances starts a pool of 16.",
+]
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r07.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r08"
+goal = "Give a mesh that is already drawing thin instances or per-instance colors"
+steps = '''
+setThinInstances(rock, mats, n); // rock was built by registerScene
+setThinInstanceColors(rock, colors); // RGBA: 4 floats per instance
+markMeshRenderableDirty(rock); // or: await rebuildSceneRenderables(scene)'''
+without = [
+    "Without markMeshRenderableDirty (or rebuildSceneRenderables), a mesh built without instances never gets an instance buffer, and instance colors first set after the build are never uploaded; no error.",
+    "Set before registerScene, or on a new mesh before it is added to a running scene, they need no extra call.",
+]
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r08.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r10"
+goal = "Add fog to the scene and change it later"
+steps = '''
+setFog(scene, { mode: 3, density: 0, start: 10, end: 60, color: [0.5, 0.6, 0.7] }); // 1 exp, 2 exp2, 3 linear
+await registerScene(scene); // fog is compiled into the shaders here
+setFog(scene, { ...scene.fog!, end: 30 }); // later change: a NEW object'''
+without = [
+    "With setFog only after registerScene, no shader has fog until await rebuildSceneRenderables(scene).",
+    "With scene.fog = {...} instead of setFog, fog is compiled in but its uniforms are never written; mode stays 0, which the shader treats as no fog.",
+    "Editing the fog object in place (scene.fog.end = 30) is not uploaded.",
+]
+about = "scene/scene-ubo-extras.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r10.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r13"
+goal = "Let a light reach some meshes and not others"
+steps = '''
+lamp.excludedMeshes = new Set([crate]); // mesh objects
+spot.includedOnlyMeshes = new Set([statue]);
+crate.id = "crate"; // id lists need mesh.id
+hemi.excludedMeshIds = new Set(["crate"]);
+await registerScene(scene);
+// changed at runtime: also move the mesh (any world-matrix change)'''
+without = [
+    "A change to these sets after the scene is built has no effect on a mesh until its world matrix changes.",
+    "mesh.id is unset by default, so includedOnlyMeshIds holding mesh names leaves those meshes unlit by that light.",
+]
+about = "light/types.ts"
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r14"
+goal = "Switch a light's shadows off and on at runtime"
+steps = '''
+setShadowGeneratorEnabled(sg, false);
+setShadowGeneratorEnabled(sg, true);
+// the map is redrawn only when a caster or the light moves; to redraw every frame:
+const sg2 = createPcfDirectionalShadowGenerator(engine, sun, { forceRefreshEveryFrame: true });'''
+without = [
+    "With removeFromScene(scene, sun) instead, the generator is unlinked: sun.shadowGenerator is undefined, and adding the light back does not restore it.",
+]
+about = "shadow/shadow-enabled.ts"
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r12"
+goal = "Use more than 16 lights"
+steps = '''
+setMaxLights(32);
+await registerScene(scene); // call setMaxLights before this'''
+without = [
+    "Without setMaxLights, lights past the 16th stay in scene.lights but are not uploaded, with no error; the cap counts the whole scene, not one material.",
+]
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r12.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r11"
+goal = "Run per-frame logic in a set order"
+steps = '''
+onBeforeRender(scene, (ms) => {
+  // physics first, then the follow camera, in one callback
+});
+scene.fixedDeltaMs = 1000 / 60; // optional: every callback then gets this delta'''
+without = [
+    "Registered as separate callbacks, they run in reverse: the one registered last runs first.",
+    "With fixedDeltaMs at 0 (the default), ms is the frame's delta in milliseconds.",
+]
+about = "scene/scene-core.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r11.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r09"
+goal = "Point a default camera at a thin-instanced field"
+steps = '''
+setThinInstances(trees, mats, n);
+enableThinInstanceWorldBounds(trees);
+addToScene(scene, trees); // add everything to frame first
+const cam = createDefaultCamera(scene); // also sets scene.camera'''
+without = [
+    "Without enableThinInstanceWorldBounds, the camera frames only the prototype's own bounds at the mesh's position.",
+    "It frames what is in scene.meshes at the call, skipping hidden meshes; meshes added later do not reframe it.",
+]
+about = "mesh/enable-thin-instance-world-bounds.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r09.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw10-r15"
+goal = "Make copies of a mesh that can be added and removed on their own"
+steps = '''
+const copy = cloneTransformNode(crate) as Mesh; // "crate_clone", same geometry AND material object
+copy.position.set(3, 0, 0);
+addToScene(scene, copy); // cloning does not add it'''
+without = [
+    "Cloning after the original was removed from its last scene (and a frame passed) throws \"cannot be cloned\"; clone first.",
+    "Removing the original retires only it; the clone keeps the shared buffers until it too leaves its last scene.",
+]
+about = "scene/transform-node.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r15.test.ts",
+]
+by = "fw-10"
+run = "2026-11-15-scene"
+on = 2026-11-15
+
+[[item]]
+id = "fw7-n35-mended"
+text = "A later addToScene(light), light.shadowGenerator = sg or receiveShadows = true re-runs no material group builder that already ran, even after unregisterScene/registerScene; call rebuildSceneRenderables(scene)."
+about = "scene/scene-rebuild.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n35.test.ts",
+]
+fails_if = "The material group builder would have to run again on its own, or on re-registration, after a light, shadow generator or receiveShadows change."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n35"
+
+[[item]]
+id = "fw7-n02-mended"
+text = "A create*ShadowGenerator result renders only once light.shadowGenerator = sg, its light is in scene.lights and setShadowTaskCasterMeshes(sg, list) ran, even with []. addToScene(scene, sg) adds it to nothing, not even scene.shadowGenerators."
+about = "shadow/shadow-generator.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n02.test.ts",
+]
+fails_if = "The shadow task would have to render a generator that is unlinked, has no casters or whose light is outside scene.lights, or addToScene would have to list or link it."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n02"
+
+[[item]]
+id = "fw7-n01-mended"
+text = "removeFromScene from a mesh's last scene queues its disposal (waitForGpuResourceRetirements awaits it); then addToScene and cloneTransformNode throw, and an early re-add loses its buffers unless a clone shares them. Hide: setMeshVisible."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n01.test.ts",
+]
+fails_if = "A mesh removed from its last scene would have to stay addable and clonable, keep its buffers when re-added early, or setMeshVisible would have to retire it."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n01"
+
+[[item]]
+id = "fw7-n07-mended"
+text = "Plain writes to a light's intensity, diffuse, specular, range or exponent wait for the next lights UBO refill: setLightIntensity, setLightDiffuseColor, position/direction set or spot angle write on any light, or a light added or removed."
+about = "light/set-light-intensity.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n07.test.ts",
+]
+fails_if = "The lights UBO would have to pick up a plain field write, or miss a setter, position or spot angle change."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n07"
+
+[[item]]
+id = "fw7-n04-mended"
+text = "node.parent = p keeps the local transform and changes no children array, so addToScene, setMeshVisible and cloneTransformNode on p skip that child. setParent(child, p) adds it to p.children, keeping its world transform, unless parent was p."
+about = "scene/set-parent.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n04.test.ts",
+]
+fails_if = "The parent setter would have to update p.children, or setParent would have to leave children arrays alone or change the world transform."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n04"
+
+[[item]]
+id = "fw7-n22-mended"
+text = "computeDirectionalLightMatrix spans depth orthoMinZ..orthoMaxZ (default 1..10000) ahead of the light's world position along direction (if unparented, light.position: [0,0,0]); casters behind it or within 1 are out. X/Y fit casters +10%."
+about = "shadow/shadow-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n22.test.ts",
+]
+fails_if = "The directional light matrix would have to fit depth to the casters or ignore light.position, or fit X/Y with other padding."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n22"
+
+[[item]]
+id = "fw7-n11-mended"
+text = "Fog uniforms are written only after a first setFog(scene, config); before it, assigning scene.fog writes nothing. After it, a new scene.fog object is written at once, but an in-place edit waits until the camera or aspect changes."
+about = "scene/scene-ubo-extras.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n11.test.ts",
+]
+fails_if = "Plain scene.fog assignment would have to reach the UBO, or an in-place edit of the same fog object would have to be rewritten."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n11"
+
+[[item]]
+id = "fw7-n28-mended"
+text = "createBox, createSphere, createGround, createPlane and other shape factories take no name: mesh.name is the shape, id undefined, material null, receiveShadows false (not so createLines). boundMin/boundMax are local, ignoring transforms."
+about = "mesh/mesh-factories.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n28.test.ts",
+]
+fails_if = "A factory would have to give another name, an id, a material or receiveShadows true, or bake transforms into the bounds."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n28"
+
+[[item]]
+id = "fw7-n10-mended"
+text = "A mesh with no id (every factory mesh) is never excluded by excludedMeshIds, and while includedOnlyMeshes is empty it is unlit by a light whose includedOnlyMeshIds is non-empty; set mesh.id or use excludedMeshes/includedOnlyMeshes."
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n10.test.ts",
+]
+fails_if = "lightAffectsMesh would have to match an id-less mesh by name or treat it as included by a non-empty includedOnlyMeshIds."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n10"
+
+[[item]]
+id = "fw7-n18-mended"
+text = "setThinInstances and setThinInstanceColors keep the passed arrays; capacity is count. addThinInstance past capacity moves to a new doubled array (first: 16), so later writes to your array are lost; at capacity 0 it throws RangeError."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n18.test.ts",
+]
+fails_if = "The setters would have to copy the arrays, capacity would have to differ, or growth would have to keep the caller's array."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n18"
+
+[[item]]
+id = "fw7-n19-mended"
+text = "Writes made straight into thinInstances.matrices are not uploaded until flushThinInstances(mesh). setThinInstanceMatrix(mesh, i, m) needs no flush but marks only slot i, so direct writes to other slots stay stale."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n19.test.ts",
+]
+fails_if = "The GPU sync would have to notice direct array writes, or skip a setThinInstanceMatrix change."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n19"
+
+[[item]]
+id = "fw7-n27-mended"
+text = "removeFromScene of a light, or of its generator, sets light.shadowGenerator to undefined; re-adding the light brings no shadow back. The generator's task resources are disposed only at the next rebuildSceneRenderables or disposeScene."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n27.test.ts",
+]
+fails_if = "Removing the light or the generator would have to keep light.shadowGenerator set."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n27"
+
+[[item]]
+id = "fw7-n31-mended"
+text = "HemisphericLight colors are diffuseColor, specularColor, groundColor (default [0,0,0]; direction [0,1,0]); writes to them wait for a lights UBO refill: _bumpLightVersion, setLightIntensity or direction.set on any light, or a light added."
+about = "light/hemispheric.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n31.test.ts",
+]
+fails_if = "Writing a hemispheric color would have to upload by itself, or _bumpLightVersion/setLightIntensity would have to leave it stale."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n31"
+
+[[item]]
+id = "fw7-n29-mended"
+text = "cloneTransformNode names each copy name + \"_clone\", deep-clones children parented to the copy, shares the mesh's GPU geometry, and adds nothing to any scene. It throws a TypeError if the subtree holds a camera."
+about = "scene/transform-node.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n29.test.ts",
+]
+fails_if = "The clone would have to keep the name, skip children, copy geometry, or join a scene by itself."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n29"
+
+[[item]]
+id = "fw7-n20-mended"
+text = "setThinInstanceCount checks nothing: it ignores a mesh with no thin instances, accepts a count above capacity. setThinInstanceDrawCount throws RangeError above capacity and, for a changed count, an Error until all writes are GPU-synced."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-7/probes/n20.test.ts",
+]
+fails_if = "setThinInstanceCount would have to throw or create data, or setThinInstanceDrawCount would have to accept an unsynced pool or a count over capacity."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw7-n20"
+
+[[item]]
+id = "fw8-n01-mended"
+text = "removeFromScene disposes a mesh that leaves its last scene: after await waitForGpuResourceRetirements(engine), addToScene(mesh) throws and its buffers are destroyed unless a cloneTransformNode clone shares them. Hide with setMeshVisible."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n01.test.ts",
+]
+fails_if = "removeFromScene would have to keep the mesh's buffers alive and let addToScene take it back after the retirements drain."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n01"
+
+[[item]]
+id = "fw8-n12-mended"
+text = "Directional ESM/PCF shadows keep only casters orthoMinZ..orthoMaxZ (defaults 1, 10000) along direction from the light's world position (light.position, default (0,0,0), moved by parents), not -direction. Put it behind the casters."
+about = "shadow/shadow-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n12.test.ts",
+]
+fails_if = "The fitted depth range would have to cover the casters regardless of light.position, or createDirectionalLight would have to place the light at -direction."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n12"
+
+[[item]]
+id = "fw8-n14-mended"
+text = "Turn fog on with setFog(scene, config); a plain scene.fog assignment never reaches the shaders. After setFog, a new object assigned to scene.fog is uploaded, but an in-place edit (scene.fog.start = 7) is not uploaded by itself."
+about = "scene/scene-ubo-extras.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n14.test.ts",
+]
+fails_if = "A plain scene.fog assignment would have to put the fog values into the scene uniforms without setFog."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n14"
+
+[[item]]
+id = "fw8-n20-mended"
+text = "After upload, plain writes to intensity, diffuse, specular, range, exponent, diffuseColor or groundColor wait for the light's next tracked change: setLightIntensity, setLightDiffuseColor (throws on hemispheric), position, direction, angle."
+about = "light/set-light-intensity.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n20.test.ts",
+]
+fails_if = "The lights refresh would have to notice plain field writes, or the setters, position/direction set() and the spot angle setter would have to upload nothing."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n20"
+
+[[item]]
+id = "fw8-n16-mended"
+text = "rotation is an Euler view of rotationQuaternion (never null) composed as qx*qy*qz, not Babylon.js's qy*qx*qz; they agree when rotation.x or rotation.y is 0 and differ e.g. at (0.7, 0.4, 0.2). Writing either updates the other."
+about = "scene/scene-node.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n16.test.ts",
+]
+fails_if = "Euler writes would have to compose in Babylon.js's Y-X-Z order, or rotation and rotationQuaternion would have to be stored separately."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n16"
+
+[[item]]
+id = "fw8-n13-mended"
+text = "Shadow receiving is fixed when a Standard mesh is built: a light.shadowGenerator set after registerSceneWithShadowSupport reaches no mesh, and a receiveShadows change no built mesh, until await rebuildSceneRenderables(scene)."
+about = "scene/scene-rebuild.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n13.test.ts",
+]
+fails_if = "Standard renderables would have to pick up a generator or receiveShadows set after registration without a rebuild, or still lack shadow sampling after rebuildSceneRenderables."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n13"
+
+[[item]]
+id = "fw8-n24-mended"
+text = "Shape factories (createBox, createSphere, createGround, ...) take the engine first, name the mesh after its shape and leave material null (the line factories set a line material); a mesh added without a material gets no renderable."
+about = "mesh/mesh-factories.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n24.test.ts",
+]
+fails_if = "The factories would have to use another name or assign a default material, or registerScene would have to build a renderable for a mesh without material."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n24"
+
+[[item]]
+id = "fw8-n25-mended"
+text = "removeThinInstance(mesh, i) swap-removes: the last instance's matrix is copied into slot i, so the instance that was last now has index i. Colors are not moved: slot i keeps the removed instance's color."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n25.test.ts",
+]
+fails_if = "removeThinInstance would have to shift the later instances down by one, keeping their order."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n25"
+
+[[item]]
+id = "fw8-n23-mended"
+text = "A light is a scene node: its own and its parents' rotations turn its direction, uniform scaling does not but non-uniform scaling does, and point and spot positions come from the world matrix, so a parented light moves with its parent."
+about = "light/light-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n23.test.ts",
+]
+fails_if = "Light direction would have to ignore the light's rotation and parents, change with scaling, or positions would have to ignore parents."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n23"
+
+[[item]]
+id = "fw8-n02-mended"
+text = "addToScene right after removeFromScene does not throw, but the queued disposal still runs: the mesh stays in scene.meshes with _disposed true and its buffers destroyed unless a cloneTransformNode clone shares them. Create a new mesh."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n02.test.ts",
+]
+fails_if = "Re-adding would have to cancel the queued disposal, or addToScene would have to throw at once for a mesh with a pending disposal."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n02"
+
+[[item]]
+id = "fw8-n26-mended"
+text = "setThinInstances(mesh, matrices, count) keeps your array, not a copy. Writing into it later uploads nothing until flushThinInstances(mesh) or setThinInstanceCount; setThinInstanceMatrix(mesh, i, m) uploads only slot i."
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n26.test.ts",
+]
+fails_if = "setThinInstances would have to copy the array, or the GPU sync would have to notice direct writes without flushThinInstances."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n26"
+
+[[item]]
+id = "fw8-n29-mended"
+text = "Negative scaling leaves a mesh's winding as is until enableMirroredMeshes has been awaited for any scene (its first call installs for all scenes); after that a procedural mesh with a negative world determinant gets frontFace \"cw\"."
+about = "mesh/enable-mirrored-meshes.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n29.test.ts",
+]
+fails_if = "Mirrored meshes would have to be detected without enableMirroredMeshes, or not be marked after it."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n29"
+
+[[item]]
+id = "fw8-n31-mended"
+text = "removeFromScene(light) sets light.shadowGenerator to undefined and drops the generator from scene.shadowGenerators, but destroys none of its textures; removeFromScene(generator) unlinks it from its light, which stays in the scene."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n31.test.ts",
+]
+fails_if = "Removing the light would have to keep light.shadowGenerator, or removing the generator would have to leave it on the light or remove the light."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n31"
+
+[[item]]
+id = "fw8-n30-mended"
+text = "removeFromScene on a mesh that is in no scene at all still disposes it. On a mesh held only by other scenes it does not dispose it, but sets its parent to null and also removes its children (disposing those in no scene)."
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-8/probes/n30.test.ts",
+]
+fails_if = "removeFromScene would have to leave a mesh that was never added untouched, or dispose a mesh another scene holds."
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw8-n30"
+
+[[item]]
+id = "fw9-r03-mended"
+goal = "Hide a mesh for a while and show it again"
+steps = '''
+setMeshVisible(mesh, false);
+// later
+setMeshVisible(mesh, true);'''
+without = [
+    "With removeFromScene instead, the mesh is disposed: its GPU buffers are destroyed once the next frame is submitted, and addToScene of it then throws (\"cannot be added: it was disposed\"). Added back sooner, it does not throw, but its buffers are destroyed all the same and it stays in the draw list with them: create it again.",
+]
+about = "scene/scene-remove.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r03.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw9-r03"
+
+[[item]]
+id = "fw9-r05-mended"
+goal = "Change a light's brightness or colour while the scene runs"
+steps = '''
+setLightIntensity(lamp, 3);
+setLightDiffuseColor(lamp, [1, 0, 0]);'''
+without = [
+    "Plain writes (lamp.intensity = 3, lamp.diffuse[1] = 0, lamp.range = 5) are not uploaded until a light in the scene (this one or another) moves or gets a setLight* call, which rewrites the whole lights buffer; a later setLightIntensity with the value already written does nothing.",
+    "setLightDiffuseColor on a hemispheric light throws a TypeError: its colour fields are diffuseColor and groundColor, not diffuse.",
+]
+about = "light/set-light-intensity.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r05.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw9-r05"
+
+[[item]]
+id = "fw9-r06-mended"
+goal = "Draw many copies of one mesh with thin instances and edit them"
+steps = '''
+const m = new Float32Array(3 * 16);
+m.set(createTranslationMat4(1, 0, 0), 0); // one 4x4 per 16 floats
+setThinInstances(box, m, 3); // keeps m, until an add
+setThinInstanceColors(box, new Float32Array(4 * 4).fill(1)); // room for 4
+addToScene(scene, box);
+m[12] = 10; flushThinInstances(box); // after an in-place edit
+removeThinInstance(box, 0);'''
+without = [
+    "Without flushThinInstances an in-place edit of m is not uploaded until the next addThinInstance or removeThinInstance. addThinInstance copies into a new array: edit box.thinInstances.matrices after it, as edits of m are then lost.",
+    "removeThinInstance(box, i) moves the last instance into slot i, so that instance's index changes.",
+    "setThinInstanceColor before setThinInstanceColors throws a TypeError; instances added beyond the colour array's length get no colour, silently.",
+]
+about = "mesh/thin-instance.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r06.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw9-r06"
+
+[[item]]
+id = "fw9-r08-mended"
+goal = "Add fog and change it while the scene runs (Standard material)"
+steps = '''
+// mode 1 exp, 2 exp2, 3 linear
+setFog(scene, { mode: 3, start: 2, end: 20, density: 0, color: [0.5, 0.5, 0.5] });
+await registerScene(scene);
+setFog(scene, { ...scene.fog!, end: 50 }); // a new object'''
+without = [
+    "scene.fog = {...} instead of setFog builds the fog shader code but leaves the fog uniforms at 0 (mode 0).",
+    "setFog first called after registerScene writes the uniforms, but the meshes' pipelines have no fog code.",
+    "An in-place edit (scene.fog.end = 50) is not uploaded while the camera stays still; it is uploaded at the next camera move.",
+]
+about = "scene/scene-ubo-extras.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r08.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw9-r08"
+
+[[item]]
+id = "fw9-r09-mended"
+goal = "Keep one light from lighting one mesh"
+steps = '''
+lamp.excludedMeshes = new Set([box]); // before registerScene
+await registerScene(scene);
+// changing it later: set it, then move the mesh
+lamp.excludedMeshes = new Set([box]);
+box.position.z += 0.001;'''
+without = [
+    "Set after registration, the exclusion is not applied (the mesh stays lit by that light) until the mesh moves or a light is added to or removed from the scene.",
+]
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-9/probes/r09.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw9-r09"
+
+[[item]]
+id = "fw10-r01-mended"
+goal = "Put a mesh on screen, before or after the scene is running"
+steps = '''
+const box = createBox(engine, { size: 2 }); // box.material is null
+box.material = createStandardMaterial();
+addToScene(scene, box);
+await registerScene(scene);
+const late = createBox(engine, 1);
+late.material = createStandardMaterial();
+addToScene(scene, late); // after registerScene: built by the render loop over the next frames'''
+without = [
+    "Without a material, addToScene and registerScene succeed and the mesh is in scene.meshes, but nothing is built or drawn for it; the shape factories (createBox, createSphere, createGround, ...) assign none, while createLines and the other line factories assign a line material themselves.",
+    "Assigning the material later, even after registerScene, builds the mesh on the following frames; no second registerScene is needed.",
+]
+about = "mesh/mesh-factories.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r01.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw10-r01"
+
+[[item]]
+id = "fw10-r03-mended"
+goal = "Keep a directional light's shadow map covering all casters, thin instances included"
+steps = '''
+const dir: [number, number, number] = [0.3, -1, 0.2];
+const sun = createDirectionalLight(dir);
+sun.position.set(-dir[0] * 50, -dir[1] * 50, -dir[2] * 50); // back along the light, beyond every caster
+// a thin-instanced caster: make its LOCAL bounds enclose every instance
+trees.boundMin = [-0.5, -0.5, -0.5];
+trees.boundMax = [20.5, 0.5, 0.5];'''
+without = [
+    "The PCF and ESM maps start 1 unit in front of the light's position ((0, 0, 0) unless placed), so a caster behind it, or under 1 unit in front, gets light-space depth below 0 and is left out of the map; place the light past the farthest caster.",
+    "The map is fitted to each caster's boundMin/boundMax through its world matrix only, so thin instances outside those bounds land outside the map; enableThinInstanceWorldBounds does not change that.",
+]
+about = "shadow/shadow-base.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r03.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw10-r03"
+
+[[item]]
+id = "fw10-r13-mended"
+goal = "Let a light reach some meshes and not others"
+steps = '''
+lamp.excludedMeshes = new Set([crate]); // mesh objects
+spot.includedOnlyMeshes = new Set([statue]);
+crate.id = "crate"; // id lists need mesh.id
+hemi.excludedMeshIds = new Set(["crate"]);
+await registerScene(scene);
+// changed at runtime: also move the mesh, or add/remove a light'''
+without = [
+    "A change to these sets after the scene is built has no effect on a mesh until its world matrix changes or a light is added to or removed from the scene.",
+    "mesh.id is unset by default, so includedOnlyMeshIds holding mesh names leaves those meshes unlit by that light.",
+]
+about = "light/types.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r13.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw10-r13"
+
+[[item]]
+id = "fw10-r14-mended"
+goal = "Switch a light's shadows off and on at runtime"
+steps = '''
+setShadowGeneratorEnabled(sg, false);
+setShadowGeneratorEnabled(sg, true);
+// the map is not redrawn while nothing changes; to redraw every frame:
+const sg2 = createPcfDirectionalShadowGenerator(engine, sun, { forceRefreshEveryFrame: true });'''
+without = [
+    "With removeFromScene(scene, sun) instead, the generator is unlinked: sun.shadowGenerator is undefined, and adding the light back does not restore it.",
+    "With nothing changed the map is not redrawn; a caster's world-matrix or thin-instance change, a light position/direction .set(), setLightIntensity or setLightDiffuseColor redraws it, a plain sun.intensity write does not.",
+]
+about = "shadow/shadow-enabled.ts"
+probes = [
+    "bench/runs/2026-11-15-scene/writers/fw-10/probes/r14.test.ts",
+]
+by = "mender"
+run = "2026-11-15-scene"
+on = 2026-11-15
+mends = "fw10-r14"
