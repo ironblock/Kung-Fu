@@ -1,6 +1,6 @@
 # Discs: how Kung Fu is laid out
 
-Written by Claude Opus 5.5 on 2026-11-26, from the maintainer's design in conversation, for the maintainer's read before anything moves. Nothing here has moved yet.
+Written by Claude Opus 5.5 on 2026-11-26, from the maintainer's design in conversation, for the maintainer's read before anything moved. *(2026-12-01: the move is done, but for the registers. "How the move is done" says what was done, and what is left.)*
 
 ## Why
 
@@ -241,6 +241,23 @@ All in one pull request, in this order. Each step is checked before the next.
 6. **The front pages:** the README, `AGENTS.md`, `FINDINGS.md`, each disc's README and register, and `runs/README.md`.
 
 The patch run is parked, and no try of it is sent.
+
+**Done, 2026-12-01, by Claude Opus 5.5.**
+
+- **The map** is [`move.tsv`](move.tsv), 69 lines. [`move.py`](move.py) checked it before the move: every tracked file under a root that moves is moved once, and none lands on another. Then it did a `git mv` for each line. That commit changes no file's content, so git follows all 57,314 files.
+- **A fault in the first try, mended before it was pushed:** `git mv` puts a directory inside one that is already there. Five runs had had a study, a set or a checks directory put in their place first, so each landed a level too deep. `move.py apply` now moves the shallower line first, and checks after that every file is where the map puts it. Replayed from the commit before the move, it gives the committed tree.
+- **The paths that code reads:**
+  - `bench/sets.py` finds each set where it is now.
+  - The tools that keep runs keep them in the root's `runs/`, so a run is named with its target and area.
+  - Each `run.json`'s `set` is rewritten.
+  - Eight run scripts that reach the bench find it from their new depth, and two scripts of the fourth study's check name the new paths, each with a dated comment.
+  - `bench/items.py` and the items' paths follow, with every id kept.
+- **The notes.** [`relink.py`](relink.py) rewrote 296 paths in 69 notes, from the same map, with a dated line in each note under `runs/` or `discs/`. Records were left as they are: what a subject or an agent was given or wrote, and JSON that agents wrote. The JSON still names old paths, and `python3 design/move.py new PATH` says where one went. `relink.py check` finds every link in every note leads somewhere.
+- **The glossary** is [`ley.toml`](../ley.toml), and `ley check --strict` holds it.
+- **The front pages:** the README, `bench/README.md`, `runs/README.md`, a README for each disc, and `FINDINGS.md`, which holds no finding yet.
+- **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
+
+**Left:** each disc's register. An entry quotes a run's outcome beside the run, so each must be read from its run's note. That is reading, not moving, and it comes in a pull request of its own, with the check that each quote is in its run's note.
 
 ## Tools to promote out
 

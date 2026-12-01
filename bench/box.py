@@ -65,7 +65,7 @@ run.json:
 
 The guide paragraph replaces @GUIDE@. An empty one takes @GUIDE@ out with the blank line after it.
 
-Two things were added on 2026-11-20 for tasks that change a file that is there already (bench/sets/patch).
+Two things were added on 2026-11-20 for tasks that change a file that is there already (runs/_across/2026-11-20-patch/set).
 A task may hold `start.txt`: it names a file, from the set's root, and each box of that task starts with that
 file at the path `file.txt` names. An arm may give "holds": "<name>". bench/small.py then puts the text of the
 task's `holds/<name>.md` in its message in place of the task's files, and `setup` writes that text's sha256 into
@@ -639,7 +639,7 @@ def make_box(run, arm, task, n, box, handed_at_setup=None):
     start = task_file(run.set, task, "start.txt")
     if os.path.exists(start):
         # A task that changes a file that is there already: start.txt names that file, from the set's root, and
-        # it is put at the path file.txt names. Added 2026-11-20, for bench/sets/patch.
+        # it is put at the path file.txt names. Added 2026-11-20, for runs/_across/2026-11-20-patch/set.
         target = os.path.join(box, "app", text_of(task_file(run.set, task, "file.txt")).strip())
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copy(os.path.join(run.set, text_of(start).strip()), target)
@@ -1342,7 +1342,7 @@ def check_tasks(args):
 
     A code task may also hold hollow answers, `hollow.ts` or `hollow-<name>.ts`: answers that do not do on the
     real library what the ask asks, in a way a check might miss. Each must fail, at an assertion. Added
-    2026-11-18, after bench/sets/camera/audit found that every camera code task's check passed one."""
+    2026-11-18, after discs/babylon-lite/camera/1.39/drills/camera/audit found that every camera code task's check passed one."""
     set_dir = os.path.abspath(args.set)
     pristine, modules = option(args, "pristine"), runner_modules(args)
     bad = 0

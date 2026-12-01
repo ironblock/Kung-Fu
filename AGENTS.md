@@ -80,6 +80,7 @@ python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
+ley check --strict                 # the glossary, with ley from Ley Lines
 for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done
 ```
 
