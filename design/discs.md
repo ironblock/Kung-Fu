@@ -269,7 +269,7 @@ The patch run is parked, and no try of it is sent.
 - **The glossary** is [`ley.toml`](../ley.toml), and `ley check --strict` holds it.
 - **The front pages:** the README, `bench/README.md`, `runs/README.md`, a README for each disc, and `FINDINGS.md`, which holds no finding yet.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
-- **`box.py check-tasks`** on the camera and scene drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
+- **`box.py check-tasks`** on the camera, scene and animation drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
 **Left:** each disc's register. An entry quotes a run's outcome beside the run, so each must be read from its run's note. That is reading, not moving, and it comes in a pull request of its own, with the check that each quote is in its run's note.
 
