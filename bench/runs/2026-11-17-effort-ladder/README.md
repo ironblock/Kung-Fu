@@ -978,7 +978,7 @@ I read no try's reasoning. I read G1's answers, and the lines of four G3 answers
 ### Open
 
 - **`off` in other words.** The request would have to drop "Read them first", name the files without a path, and ask for a reply in place of a file. That changes the message for every step.
-- **Two ways an answer is lost before the check.** When a `FILE:` line sits in a fence of its own, `small.py` takes a file that begins with a fence. An import from a path under the package does not load in the grader. Neither is mended.
+- **Two ways an answer is lost before the check.** When a `FILE:` line sits in a fence of its own, `small.py` takes a file that begins with a fence. An import from a path under the package does not load in the grader. Neither is mended. *(Tracked in [#11](https://github.com/ironblock/Kung-Fu/issues/11) since 2026-12-01.)*
 - **The notes that the failures at `low` point to:** 9, 13, 36 and 37, and the three things no note says, on A4, G5 and F5. Notes 56 and 58 are set against each other in C4, and the lines call that the subject's. Note 66 was read two ways on F5.
 
 ## Graded again by mended checks, 2026-11-20

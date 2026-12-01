@@ -29,7 +29,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **area** | A part of a target with drills and items of its own, such as `outline` or `camera`. |
 | **USE** | The area every disc has: the basics a model needs before any other area. |
 | **version** | The version of the target that an area's drills and items were written for. |
-| **item** | One thing handed to a model: a fact or a note, each with a probe that passes or fails. |
+| **item** | One thing handed to a model: one note, with an id, what it is about, its probe where it has one, its range, and who wrote it. Its format is [#5](https://github.com/ironblock/Kung-Fu/issues/5). |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
 | **register** | For one disc: which items a model needs, in which setting, at which versions, and the runs that show it. |
@@ -113,6 +113,8 @@ An entry quotes a run's outcome beside the run that made it. A script checks tha
 
 ## Ranges
 
+Tracked in [#8](https://github.com/ironblock/Kung-Fu/issues/8).
+
 The worthier part of a version is not its name but its range: the versions of the target at which an item is true. Each item carries one.
 
 - **Its earliest known version, and its latest.** Each is the furthest version at which the item's probe was run and passed.
@@ -154,6 +156,8 @@ The 51 runs, by their own sets and notes:
 
 ## How the move is done
 
+Tracked in [#6](https://github.com/ironblock/Kung-Fu/issues/6). The item format comes first: [#5](https://github.com/ironblock/Kung-Fu/issues/5).
+
 All in one pull request, in this order. Each step is checked before the next.
 
 1. **The glossary,** `ley.toml`, and `ley check` holds it.
@@ -166,6 +170,8 @@ All in one pull request, in this order. Each step is checked before the next.
 The patch run is parked, and no try of it is sent.
 
 ## Tools to promote out
+
+Tracked in [#7](https://github.com/ironblock/Kung-Fu/issues/7).
 
 Some of what the bench does is useful beyond Kung Fu. Each of these would move out of a run or a bench tool, into a place other tools can use, once the move is done:
 
