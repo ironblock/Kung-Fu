@@ -2,7 +2,7 @@
 
 ## Read in first
 
-`README.md` says what Kung Fu is for and how a result will be judged. `pilot/README.md` is the guide to the one pilot. It says what the pilot showed, what it does not show, and each claim it has had to take back. `bench/README.md` is the guide to the instrument: how one run goes, and what each number is.
+`README.md` says what Kung Fu is for and how a result will be judged. `runs/ast-grep/USE/2026-11-10-pilot/README.md` is the guide to the one pilot. It says what the pilot showed, what it does not show, and each claim it has had to take back. `bench/README.md` is the guide to the instrument: how one run goes, and what each number is.
 
 This file holds the rules for measuring. The steps under "Before you explain a score" are here because the first pilot was explained without them, and its guide has had to take back a list of claims. The other rules come from the brief this project began with.
 
@@ -16,10 +16,10 @@ A cost is the same. A subject spends a lot on a hard question. It spends as much
 
 So do these steps in order. Write no reason for any number until the last step is done.
 
-1. **Keep what was sent and what came back.** For each pass, keep the request as the subject received it, everything the subject wrote back, and what the record says it spent. They go in the pass's own directory. Copy a subject's files after it has finished, never while it works. `pilot/grade.py` does not grade a pass that has no request beside it, and `bench/keep.py` keeps nothing until the record shows the subject has finished.
+1. **Keep what was sent and what came back.** For each pass, keep the request as the subject received it, everything the subject wrote back, and what the record says it spent. They go in the pass's own directory. Copy a subject's files after it has finished, never while it works. `runs/ast-grep/USE/2026-11-10-pilot/grade.py` does not grade a pass that has no request beside it, and `bench/keep.py` keeps nothing until the record shows the subject has finished.
 2. **Read the request as the subject did.** Read it with nothing else in front of you. Write down what it asks for, in what form, and what is missing from it.
 3. **Read every answer.** Read the ones that passed too. An answer can pass for a reason that has nothing to do with the task.
-4. **Read every line the tool said.** Run each answer that did not pass, and read its output to the last line. Two different faults can share a first line. `pilot/grade.py` prints every line for this reason.
+4. **Read every line the tool said.** Run each answer that did not pass, and read its output to the last line. Two different faults can share a first line. `runs/ast-grep/USE/2026-11-10-pilot/grade.py` prints every line for this reason.
 5. **Ask whether the subject could have passed.** Is everything a right answer needs in the request? Can a right answer be written from the request alone? Show it: write one, or run a stronger subject with exactly what the arm's subject was given. A ceiling that saw more than the arm saw does not answer this.
 6. **Sort each failure.** It is the subject's when the subject had what it needed and got it wrong. It is the test's when the request, the code or the grader made it. It is not known when you cannot tell. A reply cut off by its length limit is too long: that is a failure of its own kind, and the score counts it as a failure. Its line says whether it was in a loop, that is, whether it said one thing or near copies of it over and over until it was cut, and what it had written. Report each count beside the score. Never report the score alone. In the bench, write the line in `whose.txt`: `bench/score.py --strict` fails while a failure is not sorted. For a run set up by `bench/box.py`, `box.py tally --strict` does, and it also stops when a try cut off is sorted any other way.
 7. **Check each sentence against each answer it speaks for.** "All three wrote the same rule" is three claims. Quote what the subject wrote and what the tool said. Put it in your own words only after the quote.
@@ -31,15 +31,15 @@ So do these steps in order. Write no reason for any number until the last step i
 - **The ceiling comes first.** A stronger subject passes every task as it is worded, with exactly what the arm's subject will be given. Run it again when the tasks, the code or the request change. A ceiling from an earlier version was not measured.
 - **Have a fresh reader read one request.** Give it the request and nothing else. It says what it is asked, in what form, and what is missing or does not agree. It also does the task once. The person who wrote the tasks knows what they meant. The subject knows only what it received.
 - **List what the test takes for granted.** The tools the subject has, the form of an answer, what each word in a task refers to. Each one points at words in a kept request. One that points at nothing is a fault in the test.
-- **Turn each belief about the test into a check that runs.** `pilot/build.py` stops unless every reference answer matches exactly the marked lines.
+- **Turn each belief about the test into a check that runs.** `runs/ast-grep/USE/2026-11-10-pilot/build.py` stops unless every reference answer matches exactly the marked lines.
 - **Hand the subject what the task needs, and nothing more.** In the first study each subject was handed 52 tools, and more than half of the weaker subjects called one that had nothing to do with the task. Name the kind of subject with `bench/setup.py --subject`: `bench/keep.py` then keeps no try from another kind.
-- **Fix the size before the run, and try the rule on made-up subjects.** Say how many tries, and do not add tries until an answer comes. Before the run, ask the rule for its answer on subjects whose pass rates you choose. If it cannot tell a difference you care about from none, the run is too small. `bench/studies/second.md` has such a table.
+- **Fix the size before the run, and try the rule on made-up subjects.** Say how many tries, and do not add tries until an answer comes. Before the run, ask the rule for its answer on subjects whose pass rates you choose. If it cannot tell a difference you care about from none, the run is too small. `runs/ast-grep/USE/2026-11-12-second-a/STUDY.md` has such a table.
 - **Run the arm with no guide first, and look at each task.** A task that arm nearly always passes can show nothing for a guide. Size the study on the tasks that are left. In the second study the arm with none passed two of the six tasks nearly every time. That was learned from 360 tries, and one round of that arm is 40.
 - **Fix a rule for each thing the tasks test, not only for their sum.** In the second study one arm was far ahead on one task and behind on another, and one rule over six tasks gave one answer for both.
 - **Give a ladder a step that can fail.** If every text passes, the study has not found where passing stops, and it says nothing about how little text is enough. Cut the lowest steps from the tool by a command, so that they have no author.
 - **Do not run again what one round has settled.** An arm that passes no try, each for a reason that cannot change, is at the floor. Write that rule before the round, and spend the tries elsewhere.
-- **Write a fact no wider than its check.** A check shows that a line holds on the code it ran on. Two lines of `bench/guides/outline/facts.md` say more than their checks ran, and both are wrong outside them.
-- **Try the rule that sorts failures, as you try the rule that compares.** Before the run, sort a made-up failure of each kind you expect by it. A rule that can never say "the subject's" counts nothing, and a rule that two readers apply two ways is not fixed yet. The third study's rule was read three ways after its tries, and its failures were sorted five times: from none to 32 of 146 were the subject's, by the reading and by what had been run. *(Corrected 2026-11-24 by Claude Opus 5.5: this said 46. The five sortings gave none, none, 32, 21 and 10, as `bench/studies/third.md` tells. 46 is what one more reading gives, and no sorting used it.)*
+- **Write a fact no wider than its check.** A check shows that a line holds on the code it ran on. Two lines of `discs/ast-grep/outline/0.51/items/outline/facts.md` say more than their checks ran, and both are wrong outside them.
+- **Try the rule that sorts failures, as you try the rule that compares.** Before the run, sort a made-up failure of each kind you expect by it. A rule that can never say "the subject's" counts nothing, and a rule that two readers apply two ways is not fixed yet. The third study's rule was read three ways after its tries, and its failures were sorted five times: from none to 32 of 146 were the subject's, by the reading and by what had been run. *(Corrected 2026-11-24 by Claude Opus 5.5: this said 46. The five sortings gave none, none, 32, 21 and 10, as `runs/ast-grep/outline/2026-11-12-third-a/STUDY.md` tells. 46 is what one more reading gives, and no sorting used it.)*
 - **Guess the cost from the same kind of try.** Send one group, count its tokens, and say what the whole run will cost before the rest is sent. The second study's guess came from another kind of try, and the run cost 2.2 times the guess.
 
 ## When you read a result
@@ -73,16 +73,18 @@ So do these steps in order. Write no reason for any number until the last step i
 The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names. `holds.py` refuses another. `setup.py` tells a subject the version of the binary it is handed, and notes on its standard error when that is not the one named.
 
 ```sh
-python3 pilot/build.py /path/to/ast-grep
-python3 pilot/check.py /path/to/ast-grep
+python3 runs/ast-grep/USE/2026-11-10-pilot/build.py /path/to/ast-grep
+python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
 for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
-python3 bench/holds.py check bench/sets/patch
+python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
-for check in bench/guides/*/check.py; do python3 $check /path/to/ast-grep; done
+python3 design/relink.py check     # every link leads somewhere; no front page names a path that moved
+ley check --strict                 # the glossary, with ley from Ley Lines
+for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done
 ```
 
-The totals in `pilot/README.md`, and each failed answer it lists, are what the grader prints. `pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the items under `discs/` again from the runs' lists of notes, and fails if they differ. It then builds each text rendered from those lists, and compares it with the runs' files and the sums in their `run.json`. Each guide's `check.py` checks the guide against ast-grep.
+The totals in `runs/ast-grep/USE/2026-11-10-pilot/README.md`, and each failed answer it lists, are what the grader prints. `runs/ast-grep/USE/2026-11-10-pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the items under `discs/` again from the runs' lists of notes, and fails if they differ. It then builds each text rendered from those lists, and compares it with the runs' files and the sums in their `run.json`. Each guide's `check.py` checks the guide against ast-grep.
 
 `.github/workflows/self-checks.yml` runs all of these on every push, to any branch. It does not run `box.py check-tasks` or `notes.py check`, which need the library's source and a runner of their own.

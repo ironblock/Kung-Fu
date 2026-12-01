@@ -14,11 +14,11 @@ Here the subject gets one message and gives one reply. The message holds the req
 
 A model that reasons may give its reasoning in its own field of the reply, or leave it in the content between `<think>` and `</think>`. Sometimes only the closing tag is there, because the opening one was in the prompt. A model often drafts its file inside its reasoning. So `small.py` takes the reasoning out of the content first, and looks for the files in what is left. It keeps the reasoning whole in `steps.json`, under `"reasoning"`. `record.json` says where the reasoning came from, how many blocks and bytes were taken out of the content, and whether the reply ended inside its reasoning.
 
-So a result here is not the same measure as a result in `bench/runs`. The subject cannot read a file twice, cannot look at what it wrote, and has the whole text in its context at once. `small.py launch --via-claude MODEL` sends the same message to a model through the local `claude` program, with no tools. That sets the one-shot form beside the box form for one model on one machine.
+So a result here is not the same measure as a result of a run whose subject read its files one call at a time. The subject cannot read a file twice, cannot look at what it wrote, and has the whole text in its context at once. `small.py launch --via-claude MODEL` sends the same message to a model through the local `claude` program, with no tools. That sets the one-shot form beside the box form for one model on one machine.
 
 The request still names the box's path, as `box.py setup` wrote it. It says "Read them first" and "keep every change inside" that path. The files follow in the same message. In the one try made through `--via-claude` while this was built, the subject said it could not read files from disk and could not write the file. It wrote the file in the reply all the same, and the file passed.
 
-The first thing to run is the known case, `bench/runs/2026-11-16-known-case`: six tasks that were made from a record of one small model going wrong, with the bare declarations, on the model that made that record. Its note says why, and fixes beforehand what each outcome means. If that model passes those tasks, they do not hold its failure, and no text can be tested on them. On any other model, the first run is `bench/runs/2026-11-16-small-screen`: the camera tasks with the bare declarations, and with the merged notes beside them. It shows where the model stands, and its note says what to look at after the first 23 requests. That run is in the repository too, with arms named for two models; for it you also skip step 7.
+The first thing to run is the known case, `runs/babylon-lite/scene/2026-11-16-known-case`: six tasks that were made from a record of one small model going wrong, with the bare declarations, on the model that made that record. Its note says why, and fixes beforehand what each outcome means. If that model passes those tasks, they do not hold its failure, and no text can be tested on them. On any other model, the first run is `runs/babylon-lite/camera/2026-11-16-small-screen`: the camera tasks with the bare declarations, and with the merged notes beside them. It shows where the model stands, and its note says what to look at after the first 23 requests. That run is in the repository too, with arms named for two models; for it you also skip step 7.
 
 ## What you need
 
@@ -44,11 +44,11 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    `box.py` expects the pristine path to be the repository's root, the directory that holds `packages/babylon-lite`.
 
-3. Install the test runner from the package file the reader run keeps, `bench/runs/2026-11-15-reader/runner-package.json`.
+3. Install the test runner from the package file the reader run keeps, `runs/babylon-lite/camera/2026-11-15-reader/runner-package.json`.
 
    ```sh
    mkdir -p /work/runner
-   cp bench/runs/2026-11-15-reader/runner-package.json /work/runner/package.json
+   cp runs/babylon-lite/camera/2026-11-15-reader/runner-package.json /work/runner/package.json
    (cd /work/runner && npm install --ignore-scripts)
    ```
 
@@ -65,7 +65,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 5. Check the tasks. Each reference answer must pass, and each plain answer must fail.
 
    ```sh
-   python3 bench/box.py check-tasks bench/sets/camera
+   python3 bench/box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera
    ```
 
    The last line must say `all as they must be`.
@@ -76,7 +76,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/box.py declarations --out /work/texts --no-comments
    ```
 
-   It writes `/work/texts/declarations-bare.d.ts` and prints its sha256. It must be `6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6`, 14,002 bytes, as in `bench/runs/2026-11-15-camera-union/run.json` under `texts.names`. The tool says whether it is. If it is not, stop: the subject would be handed a different text.
+   It writes `/work/texts/declarations-bare.d.ts` and prints its sha256. It must be `6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6`, 14,002 bytes, as in `runs/babylon-lite/camera/2026-11-15-camera-union/run.json` under `texts.names`. The tool says whether it is. If it is not, stop: the subject would be handed a different text.
 
    `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. A run on such a text must say which it handed over. `box.py`'s docstring says what the cut keeps.
 
@@ -86,13 +86,13 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/box.py declarations --dirs mesh light shadow scene --name scene --no-comments --out /work/texts
    ```
 
-   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup bench/runs/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after.
+   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after.
 
-7. Make the run's directory, for example `bench/runs/2026-11-20-small-bare`. Copy `request.md` from `bench/runs/2026-11-15-camera-union`. Write `run.json`:
+7. Make the run's directory, for example `runs/babylon-lite/camera/2026-11-20-small-bare`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
 
    ```json
    {
-    "set": "../../sets/camera",
+    "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",
     "tasks": ["K1", "P1", "I1", "B1", "B2", "B3", "B4", "B5", "B6"],
     "request": "request.md",
     "window": "stub",
@@ -116,7 +116,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 8. Set the run up.
 
    ```sh
-   python3 bench/box.py setup bench/runs/2026-11-20-small-bare
+   python3 bench/box.py setup runs/babylon-lite/camera/2026-11-20-small-bare
    ```
 
 9. Check that `small.py` reads a reply as it must, then look at one message before you send any.
@@ -125,10 +125,10 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/small.py selfcheck
    ```
 
-   It reads made-up replies, each with the files it must give, and its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`. It exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)* Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line: its closing fence opens nothing, so that file is read as usual. Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept tries came out so: `names-low/B6/2` and `names-low/C5/3` in `bench/runs/2026-11-17-effort-ladder`. They are kept and graded as they were.
+   It reads made-up replies, each with the files it must give, and its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`. It exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)* Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line: its closing fence opens nothing, so that file is read as usual. Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept tries came out so: `names-low/B6/2` and `names-low/C5/3` in `runs/babylon-lite/camera/2026-11-17-effort-ladder`. They are kept and graded as they were.
 
    ```sh
-   python3 bench/small.py prompt bench/runs/2026-11-20-small-bare --arm bare --task K1 --n 1
+   python3 bench/small.py prompt runs/babylon-lite/camera/2026-11-20-small-bare --arm bare --task K1 --n 1
    ```
 
    It prints the message exactly as it would be sent, and then its size in bytes and in tokens. The tokens are an estimate: the bytes divided by 3.5.
@@ -137,7 +137,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
     ```sh
     export MY_KEY=...   # only if the endpoint needs a key
-    python3 bench/small.py launch bench/runs/2026-11-20-small-bare \
+    python3 bench/small.py launch runs/babylon-lite/camera/2026-11-20-small-bare \
        --base-url http://localhost:8000 --model the-name-the-endpoint-knows \
        --api-key-env MY_KEY --context-limit 32000 --max-tokens 8000 --temperature 0.6 \
        --parallel 1 --label "a 27B open-weights model"
@@ -157,22 +157,22 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
     A reply that ended with the finish reason `length` was cut off by its length limit. It is not an answer. It is kept and marked. `tally` leaves it out of its table of passes, counts it in its arm's line as "cut off N", and says in its first line that it left such tries out. `compare` counts it as a failure of its task. To send them again with more room, add `--again-cut-off` and a larger `--max-tokens` to the same command. Each one counts as a relaunch. An arm with more tries cut off is not thereby better. Report its count beside its passes.
 
-    Such a try is a failure of its own kind. Its `whose.txt` begins `too long:`, and the line says whether the reply was in a loop when it was cut off, and what it had written. `tally` lists it with the failures, and `tally --strict` stops if a try cut off is sorted another way, or a try not cut off is sorted `too long`. `compare` counts it as a failure of its task. Up to 2026-11-18 `compare` left such a try out; `ladder.py rule` (block 1) and `mended.py` in `bench/runs` counted it as a failure, as `compare` now does.
+    Such a try is a failure of its own kind. Its `whose.txt` begins `too long:`, and the line says whether the reply was in a loop when it was cut off, and what it had written. `tally` lists it with the failures, and `tally --strict` stops if a try cut off is sorted another way, or a try not cut off is sorted `too long`. `compare` counts it as a failure of its task. Up to 2026-11-18 `compare` left such a try out; `ladder.py rule` (block 1) and `mended.py`, in the effort ladder's and mended-notes runs under `runs/babylon-lite/camera/`, counted it as a failure, as `compare` now does.
 
     A reply that ended inside its reasoning for any other reason is kept. It holds only the files written before its reasoning began, which is usually none, so it fails its check. Its `record.json` says "ended inside its reasoning".
 
 11. Grade, tally and compare.
 
     ```sh
-    python3 bench/box.py grade bench/runs/2026-11-20-small-bare
-    python3 bench/box.py tally bench/runs/2026-11-20-small-bare
-    python3 bench/box.py compare bench/runs/2026-11-20-small-bare
-    python3 bench/box.py answers bench/runs/2026-11-20-small-bare --task K1
+    python3 bench/box.py grade runs/babylon-lite/camera/2026-11-20-small-bare
+    python3 bench/box.py tally runs/babylon-lite/camera/2026-11-20-small-bare
+    python3 bench/box.py compare runs/babylon-lite/camera/2026-11-20-small-bare
+    python3 bench/box.py answers runs/babylon-lite/camera/2026-11-20-small-bare --task K1
     ```
 
     Then read every answer and sort each failure, as `AGENTS.md` says, before you explain any number.
 
-    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's. Three kept tries do this, all on K1 in `bench/runs/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`. *(Corrected 2026-12-01 by Claude Opus 5.5: the grader does not load the package by its root name only. Its alias, in each set's `checks/vitest.config.ts`, also rewrites a path under the package, to `src/index.ts/camera/arc-rotate.js`, and the load fails with `ENOTDIR`. The answer is still at fault: an app that installs 1.39.0 from npm refuses the same import, as Node 22.23.4 and tsc 6.0.3 show. [#15](https://github.com/ironblock/Kung-Fu/issues/15) tracks the grader.)*
+    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's. Three kept tries do this, all on K1 in `runs/babylon-lite/camera/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`. *(Corrected 2026-12-01 by Claude Opus 5.5: the grader does not load the package by its root name only. Its alias, in each set's `checks/vitest.config.ts`, also rewrites a path under the package, to `src/index.ts/camera/arc-rotate.js`, and the load fails with `ENOTDIR`. The answer is still at fault: an app that installs 1.39.0 from npm refuses the same import, as Node 22.23.4 and tsc 6.0.3 show. [#15](https://github.com/ironblock/Kung-Fu/issues/15) tracks the grader.)*
 
 ## What to send back
 

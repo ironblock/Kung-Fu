@@ -10,8 +10,8 @@ permissions:
 jobs:
   self-checks:
     runs-on: ubuntu-24.04
-    # The whole job takes under a minute.
-    timeout-minutes: 10
+    # The whole job took 66 to 83 seconds on 2026-12-01, about 21 of them building ley.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -34,14 +34,14 @@ jobs:
       - name: The pilot, built and graded, against its README
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
-          python3 pilot/build.py "$(command -v ast-grep)"
-          python3 pilot/check.py "$(command -v ast-grep)"
+          python3 runs/ast-grep/USE/2026-11-10-pilot/build.py "$(command -v ast-grep)"
+          python3 runs/ast-grep/USE/2026-11-10-pilot/check.py "$(command -v ast-grep)"
 
       - name: Each set, built, with its reference answers checked
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           status=0
-          for file in bench/sets/*/set.json; do
+          for file in discs/*/*/*/drills/*/set.json bench/fixtures/*/set.json; do
             python3 bench/build.py "$(command -v ast-grep)" --set "$(basename "$(dirname "$file")")" || status=1
           done
           exit $status
@@ -58,15 +58,32 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 bench/items.py check
 
+      - name: Every link in every note, and the front pages' paths
+        if: ${{ !cancelled() }}
+        # The check reads the commit before the move, which a shallow checkout does not hold.
+        run: |
+          git fetch --quiet --depth=1 origin db4da51ff77ca9924b6bee6a5d32c59280596206
+          python3 design/relink.py check
+
       - name: The texts the patch set hands a reader
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: python3 bench/holds.py check bench/sets/patch
+        run: python3 bench/holds.py check runs/_across/2026-11-20-patch/set
+
+      # The glossary is a Ley Lines ledger. `ley` is built from Ley Lines at a fixed commit, and
+      # runs rg, which the runner image does not hold.
+      - name: The glossary, held by ley
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet ripgrep
+          cargo install --locked --git https://github.com/ironblock/Ley-Lines --rev a8b54aa8ec9c5ce151a2f74ed2e584adac55a59b ley-lines
+          ley check --strict
 
       - name: The guides, against ast-grep
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           status=0
-          for check in bench/guides/*/check.py; do
+          for check in discs/*/*/*/items/*/check.py; do
             python3 "$check" "$(command -v ast-grep)" || status=1
           done
           exit $status

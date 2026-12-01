@@ -6,21 +6,23 @@ The pilot gave one subject all 14 tasks at once. So no task had a cost, and noth
 
 ## What is here
 
-- `sets/` holds sets of tasks. `sets/first` is the set of the first study. With no set named, a task is one of the pilot's 14, in `../pilot`. `setup.py` and `build.py` take `--set`.
-- `guides/` holds what an arm of a study gives its subject besides the task.
-- `checks/` holds what an independent check of a write-up made and needs: its own programs, which are not part of the bench.
-- `studies/` holds each study, written down before it runs. `studies/first.md`, `studies/second.md`, `studies/third.md` and `studies/fourth.md` have run, and each says what came.
-- `runs/` holds every run: its note, and for each try the request, the answer, the report, the calls and the record.
+The bench is the instrument: its tools, their self-check, and `fixtures/pair-example`, the fixture the self-check builds. Since the move to discs on 2026-12-01, `design/discs.md` says, the rest is elsewhere:
+
+- **Sets of tasks**, the drill sets, are each under their disc: `../discs/ast-grep/USE/0.51/drills/first` is the set of the first study. With no set named, a task is one of the pilot's 14, in `../runs/ast-grep/USE/2026-11-10-pilot`. `setup.py` and `build.py` take `--set`, with a set's name.
+- **Guides**, what an arm gives its subject besides the task, are under their disc's `items/`: `../discs/ast-grep/USE/0.51/items/facts`.
+- **Each study**, written down before it ran, is beside the run it planned, as `STUDY.md`. The four have run, and each says what came.
+- **Runs** are under `../runs/<target>/<area>/`, each with its note and, for each try, the request, the answer, the report, the calls and the record. The instrument's own runs are under `../runs/_bench/`.
+- **The independent check of the fourth study** is beside that run, in `../runs/ast-grep/outline/2026-11-13-fourth-a-check`: a run's directory holds its arms and nothing else, or `score.py` and `compare.py` cannot read it.
 
 ## How one run goes
 
 One subject gets one task, in one variant of it.
 
-Each command below but `keep.py` takes the path of an ast-grep binary. The bench is checked with the version that `versions.py` names: 0.51.2. The studies of 2026-11-11 to 2026-11-13 ran with 0.51.1, and the guides they were handed, under `guides/`, still say 0.51.1 in their headings: they are kept as they were given. `holds.py` has asked for 0.51.2 since 2026-11-20, and refuses any other. Since 2026-12-01 `setup.py` asks the binary its version, tells the subject that version, keeps it in `setup.json`, and says so when it is not the one `versions.py` names. `build.py`, `score.py` and `compare.py` do not yet check it: [#9](https://github.com/ironblock/Kung-Fu/issues/9).
+Each command below but `keep.py` takes the path of an ast-grep binary. The bench is checked with the version that `versions.py` names: 0.51.2. The studies of 2026-11-11 to 2026-11-13 ran with 0.51.1, and the guides they were handed, in the `items/` of each area of `../discs/ast-grep`, still say 0.51.1 in their headings: they are kept as they were given. `holds.py` has asked for 0.51.2 since 2026-11-20, and refuses any other. Since 2026-12-01 `setup.py` asks the binary its version, tells the subject that version, keeps it in `setup.json`, and says so when it is not the one `versions.py` names. `build.py`, `score.py` and `compare.py` do not yet check it: [#9](https://github.com/ironblock/Kung-Fu/issues/9).
 
 ```sh
 python3 build.py /path/to/ast-grep
-python3 setup.py /path/to/ast-grep /a/work/directory 2026-11-11-check none T08 --variant 1
+python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-12-01-example none T08 --variant 1
 ```
 
 `build.py` makes the variants: the same tasks with other names in them. Variant 0 is the pilot as it stands. In variant 1 the function `pair` is `join`, and so on through the code, the wording of each task and the reference answers. The build stops unless every reference answer still matches exactly the marked lines.
@@ -28,13 +30,13 @@ python3 setup.py /path/to/ast-grep /a/work/directory 2026-11-11-check none T08 -
 `setup.py` writes two things.
 
 - **For the subject**, in the work directory, which is outside this repository: `task.md`, the code under `src`, and `bin/ast-grep`. That `ast-grep` writes down every call the subject makes and then runs the real program. Code that the subject pipes in is written down with the call. With `--closed` the subject gets `task.md` alone, and can run nothing.
-- **For the record**, under `runs/<run>/<arm>/<task>/v<variant>/`: `request.md`, the words to send, made before any subject sees them, and `task.md`, the task as the subject will read it. Runs before 2026-11-12 kept the request alone, and the second study's rounds are among them: their tasks can be built again from the set.
+- **For the record**, under `../runs/<run>/<arm>/<task>/v<variant>/`, where `<run>` is the run's place, as `_bench/2026-12-01-example`: `request.md`, the words to send, made before any subject sees them, and `task.md`, the task as the subject will read it. Runs before 2026-11-12 kept the request alone, and the second study's rounds are among them: their tasks can be built again from the set.
 
 Send `request.md` to a subject. When the subject has finished:
 
 ```sh
-python3 keep.py 2026-11-11-check none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
-python3 score.py /path/to/ast-grep runs/2026-11-11-check
+python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
+python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 ```
 
 `keep.py` copies beside the request: the answer as the subject left it, its report word for word, every call it made to ast-grep, and the output tokens of each message it wrote. It keeps nothing unless the harness's record shows that the subject has finished, and that the request it received is `request.md`, word for word. It also writes down each sign that the subject left its directory.
@@ -42,7 +44,7 @@ python3 score.py /path/to/ast-grep runs/2026-11-11-check
 `score.py` prints every answer and every line ast-grep said about it. The totals come last and cannot be printed alone. For a subject with the tool it judges each call as it judges an answer: a call to `ast-grep outline` by the top-level items it lists, since 2026-11-13. Since that day `keep.py` also keeps how many tokens a subject had in front of it at each message, and `score.py` prints what the subject had read and written when it began, at its first right call, and at its end. For a try kept before, `read_tokens.py` wrote the same numbers beside the record, in `read.json`, from the harness's record of the subject.
 
 ```sh
-python3 compare.py /path/to/ast-grep runs/2026-11-11-first
+python3 compare.py /path/to/ast-grep ../runs/ast-grep/USE/2026-11-11-first
 ```
 
 `compare.py` sets the arms of a run side by side, after the tries have been read. For each group of tasks the set names, it adds up what each arm spent before it was first right, and says of each pair of arms whether one spent half of the other or less. It says "shown" only when the sum and the median agree. A try that never made a right call counts for all it wrote.
@@ -60,12 +62,12 @@ Two kinds of subject are defined in `.claude/agents` of this repository:
 
 `setup.py --subject KIND` writes down which kind a try is for, and `keep.py` then keeps the try only from a subject of that kind. Claude Code writes beside each record what kind of subagent it was and every tool it was handed. `keep.py` puts both in `record.json`, and `score.py` prints them.
 
-Claude Code reads a new directory of definitions when a session starts. `bench-subject-closed` ran in the second and third studies. `bench-subject` first ran on 2026-11-13, in `runs/2026-11-13-third-shell-ceiling` and `runs/2026-11-13-third-shell`.
+Claude Code reads a new directory of definitions when a session starts. `bench-subject-closed` ran in the second and third studies. `bench-subject` first ran on 2026-11-13, in `../runs/ast-grep/outline/2026-11-13-third-shell-ceiling` and `../runs/ast-grep/outline/2026-11-13-third-shell`.
 
 ## A whole run, in Claude Code
 
 ```sh
-python3 claude_code.py 2026-11-11-first --records /path/to/the/session/subagents \
+python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/session/subagents \
     --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" --remove-work
 ```
 
@@ -73,7 +75,7 @@ python3 claude_code.py 2026-11-11-first --records /path/to/the/session/subagents
 
 ## Launching from a second session
 
-A run can be launched from a session made for that and for nothing else, called a runner: a second session of the same harness, on a machine of its own, started on this repository's branch. It sets the tries up, launches the subjects by hand, keeps them with the programs above, pushes, and reports. Two runs on 2026-11-13 tried it, `runs/2026-11-13-runner-check` and `runs/2026-11-13-runner-check-b`, and the second note holds the steps that worked.
+A run can be launched from a session made for that and for nothing else, called a runner: a second session of the same harness, on a machine of its own, started on this repository's branch. It sets the tries up, launches the subjects by hand, keeps them with the programs above, pushes, and reports. Two runs on 2026-11-13 tried it, `../runs/_bench/2026-11-13-runner-check` and `../runs/_bench/2026-11-13-runner-check-b`, and the second note holds the steps that worked.
 
 - **Why.** The session that runs a study then never sees a subject's report before the tries are kept, and does not read its own long memory again at every launch. A runner's requests were about half as large.
 - **A runner starts at the repository's root, so the harness would hand `AGENTS.md` to every subject.** Both kinds of subject in `.claude/agents/` carry `omitClaudeMd: true`, which leaves it out. `start.py` shows whether it worked: no note called `instructions` before the subject's first message.
@@ -83,7 +85,7 @@ A run can be launched from a session made for that and for nothing else, called 
 
 ## What the numbers are
 
-- **Passed.** The answer in `answer.txt` matches exactly the expected pieces of code. `pilot/grade.py` says how that is judged. One answer is one try. An `ast-grep outline` answer is judged the same way: what it matches is the top-level items it lists, in whatever view. A set says in its `set.json` what form its answers take, and `task.md` tells the subject.
+- **Passed.** The answer in `answer.txt` matches exactly the expected pieces of code. `../runs/ast-grep/USE/2026-11-10-pilot/grade.py` says how that is judged. One answer is one try. An `ast-grep outline` answer is judged the same way: what it matches is the top-level items it lists, in whatever view. A set says in its `set.json` what form its answers take, and `task.md` tells the subject.
 - **A task passed on every try.** A subject passes a task when each of its tries passed, and each try is on another variant. An answer learned by heart for one variant names things the next variant does not have. The share of single tries that passed is printed beside it.
 - **Calls.** Each time the subject ran `ast-grep run` or `ast-grep scan` on the task's code: on `src`, on a file under it, or on the directory that holds it. Each call is one of three things. Refused: ast-grep ended it with an error when the subject made it. Not right: it ran, and matched something other than the expected code. Right: it matched exactly the expected code. To see what a call matched, it is run again on the code of its variant.
 - **The first right call.** How many calls the subject made up to and including the first right one. A subject can make a right call and still hand in another answer. So this is not the verdict.
@@ -138,7 +140,7 @@ It plays a subject by hand, with no model: three calls on the task's code, the t
 
 `box.py` runs a study where a subject is given a text in a box. The subject is a headless `claude -p` process. It can read and write files, and it can do nothing else. A run is one directory with a config file, `run.json`, and a request form. The next run needs a new config, not a new script. The config's shape is written at the top of `box.py`.
 
-The tasks come from a set, such as `sets/camera`. The machine's paths are in `box.local.json`, which git ignores: the pristine library, the test runner, where boxes go (`/home/dev`), and where raw streams go (`/home/raw`).
+The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/camera`. The machine's paths are in `box.local.json`, which git ignores: the pristine library, the test runner, where boxes go (`/home/dev`), and where raw streams go (`/home/raw`).
 
 ### How one run goes
 
@@ -147,7 +149,7 @@ The tasks come from a set, such as `sets/camera`. The machine's paths are in `bo
 3. `box.py launch RUN [--parallel 8] [--timeout 900]` starts a subject for each try that has no kept result. When a subject ends, the try is kept. A try whose process failed, timed out, or ended without a result of subtype `success` is not kept. It is listed as "did not run", with the reason. The same command launches it again, in a box made again. Before the box is made again, the sha256 of each text is checked against the one in `setup.json`; a text that changed stops that try. Each launch and each relaunch is counted in `setup.json`, and so is a launch whose launcher was stopped. When the launcher is stopped, it stops the subjects it started. The raw stream of an earlier launch is kept beside the new one.
 4. `box.py grade RUN` runs each kept try's hidden check. In a question task a number in the answer must equal the expected number. It may be written as a string.
 5. `box.py tally RUN [--strict]` gives each arm's passes by task and in sum, the tries kept, not run and spoiled, the output tokens and the cost, and the failures by sort. `--strict` fails while a failure has no `whose.txt`.
-6. `box.py compare RUN` asks the reader test's rule about the pairs in `run.json`. It leaves spoiled tries out, as `tally` does; `--with-spoiled` counts them. `runs/2026-11-15-text-only/text.py compare` counted them unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate RUN` asks the same rule about made-up subjects of the run's size.
+6. `box.py compare RUN` asks the reader test's rule about the pairs in `run.json`. It leaves spoiled tries out, as `tally` does; `--with-spoiled` counts them. `../runs/babylon-lite/camera/2026-11-15-text-only/text.py compare` counted them unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate RUN` asks the same rule about made-up subjects of the run's size.
 
 An arm whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its tries one message and takes one reply, from a model behind an OpenAI-compatible endpoint, and keeps the try in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
@@ -182,7 +184,7 @@ Every file the tool writes here is scanned before it is written: `request.md` an
 
 ### `window` in the grader
 
-The grader runs in node, which has no `window`. With `"window": "stub"`, the default, it sets a small `window` up before the answer is imported: `sets/camera/checks/window-stub.ts`. The stand-in drops every listener. A check that fires a key on the canvas does not reach a listener on `window`, as it would in a browser.
+The grader runs in node, which has no `window`. With `"window": "stub"`, the default, it sets a small `window` up before the answer is imported: `../discs/babylon-lite/camera/1.39/drills/camera/checks/window-stub.ts`. The stand-in drops every listener. A check that fires a key on the canvas does not reach a listener on `window`, as it would in a browser.
 
 ### What a subject is told that the test did not choose
 
@@ -198,5 +200,5 @@ Read one kept request and one raw stream before a run, to see all of it.
 ## Not here yet
 
 - **Variants of every task.** Six of the pilot's 14 tasks turn on a name of their own, and those have four variants. The other eight, such as every call to `console.log`, read the same in every variant. In the set `first`, seven of the ten tasks are worded with a name of their own. A variant changes names only: never what a task asks.
-- **A finding.** The first study has run: `runs/2026-11-11-first`. No arm spent half of what another spent, and every arm passed every task. One study of one model on ten tasks is data, and it is not a finding. The second study has run too: `runs/2026-11-12-second-a`, `-b` and `-c`. By its own rule it cannot tell whether the three facts raise how often a command is right. The third study has run: `runs/2026-11-12-third-a`, `-b` and `-c`, each with a `-control`. On a part of the tool the subject did not know, no try of 20 passed with nothing and 20 of 20 passed with a guide of 925 characters, on five tasks. By the study's rule the guide passes more, by 5 of 20 or more. Over three rounds that guide passed 60 of 60. It is one study of one model on five tasks from one hand, and `studies/third.md` says what it cannot carry. With the tool in hand and no guide the same model then passed 20 tries of 20 on those tasks, `runs/2026-11-13-third-shell`. Each subject had the tool, the code, and the tool's long help, which all 20 asked for: in those 20 tries there was no failure for a guide to prevent. The fourth study then asked what a guide saves such a subject: `runs/2026-11-13-fourth-a`, with its ceiling `runs/2026-11-13-fourth-ceiling`, the first ceiling to give a guide and the tool together. All 60 tries of its one round passed. In that round a try with a guide of 1,099 characters in sentences spent about 2,300 tokens less than a try with none, in what it read and wrote before its first right call, and the tool's help left unread is nearly all of that. By the study's rule it was a saving. Whether it is under a third is not settled: each try holds about 2,700 tokens of the harness's own text, and with those out the rule cannot tell. The same facts as rows were not shown to save. `studies/fourth.md` says what it cannot carry, and what an independent check changed.
+- **A finding.** The first study has run: `../runs/ast-grep/USE/2026-11-11-first`. No arm spent half of what another spent, and every arm passed every task. One study of one model on ten tasks is data, and it is not a finding. The second study has run too: `../runs/ast-grep/USE/2026-11-12-second-a`, `-b` and `-c`. By its own rule it cannot tell whether the three facts raise how often a command is right. The third study has run: `../runs/ast-grep/outline/2026-11-12-third-a`, `-b` and `-c`, each with a `-control`. On a part of the tool the subject did not know, no try of 20 passed with nothing and 20 of 20 passed with a guide of 925 characters, on five tasks. By the study's rule the guide passes more, by 5 of 20 or more. Over three rounds that guide passed 60 of 60. It is one study of one model on five tasks from one hand, and `../runs/ast-grep/outline/2026-11-12-third-a/STUDY.md` says what it cannot carry. With the tool in hand and no guide the same model then passed 20 tries of 20 on those tasks, `../runs/ast-grep/outline/2026-11-13-third-shell`. Each subject had the tool, the code, and the tool's long help, which all 20 asked for: in those 20 tries there was no failure for a guide to prevent. The fourth study then asked what a guide saves such a subject: `../runs/ast-grep/outline/2026-11-13-fourth-a`, with its ceiling `../runs/ast-grep/outline/2026-11-13-fourth-ceiling`, the first ceiling to give a guide and the tool together. All 60 tries of its one round passed. In that round a try with a guide of 1,099 characters in sentences spent about 2,300 tokens less than a try with none, in what it read and wrote before its first right call, and the tool's help left unread is nearly all of that. By the study's rule it was a saving. Whether it is under a third is not settled: each try holds about 2,700 tokens of the harness's own text, and with those out the rule cannot tell. The same facts as rows were not shown to save. `../runs/ast-grep/outline/2026-11-13-fourth-a/STUDY.md` says what it cannot carry, and what an independent check changed.
 - **A subject with a shell and its files only, seen to work.** *(Done on 2026-11-13. Marked so on 2026-11-24 by Claude Opus 5.5.)* The two kinds are defined, and the bench keeps a try only from the kind it is for. The kind with no shell ran in the second study and its ceilings: 390 subjects. The harness wrote down the list of tools for 345 of them, and each list is `Read`, `Write` and the hand-back. The kind with a shell ran on 2026-11-13: 25 subjects, and each list the harness wrote down is `Bash`, `Read`, `Write`, `Edit`, `Glob`, `Grep` and the hand-back. So this is no longer missing.

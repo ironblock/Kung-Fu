@@ -15,7 +15,7 @@ record of that pass to the item, and makes no new one. A note that was rewritten
 names the one it `mends`. A text is a title and a list of item ids, in order; `bench/notes.py`
 renders it, as it rendered every text a run handed over.
 
-`convert` reads the lists under `bench/runs` that SOURCES names, with the checkers' `CHECK.json` beside
+`convert` reads the lists under `runs/` that SOURCES names, with the checkers' `CHECK.json` beside
 the writers' lists and the tests in their `probes/`, and the items already in `--keep`. It keeps the id each
 item in `--keep` already has, and stops rather than lose one. It stops, too, at the first thing it takes
 for granted that is not so: that a mended list holds its writer's notes in order, with only the marked
@@ -46,7 +46,8 @@ import notes  # noqa: E402
 
 DISC = os.path.join(ROOT, "discs", "babylon-lite")
 VERSION = "1.39"
-RUNS = "bench/runs"
+RUNS = "runs"  # bench/runs until the move to discs, 2026-12-01
+CAM, SCN, ANI = f"{RUNS}/babylon-lite/camera", f"{RUNS}/babylon-lite/scene", f"{RUNS}/babylon-lite/animation"
 
 
 def day(text):
@@ -62,8 +63,8 @@ def day(text):
 #   mend     a mender's pass over a merge, with tickets
 # The camera writers who tested each note. The other three only read the code.
 TESTED = ("fw-1", "fw-2", "fw-3")
-CN, CU, MN = f"{RUNS}/2026-11-15-camera-notes", f"{RUNS}/2026-11-15-camera-union", f"{RUNS}/2026-11-18-mended-notes"
-SC, AN = f"{RUNS}/2026-11-15-scene", f"{RUNS}/2026-11-18-animation"
+CN, CU, MN = f"{CAM}/2026-11-15-camera-notes", f"{CAM}/2026-11-15-camera-union", f"{CAM}/2026-11-18-mended-notes"
+SC, AN = f"{SCN}/2026-11-15-scene", f"{ANI}/2026-11-18-animation"
 SOURCES = {
     "camera": (
         [(f"{CN}/writers/fw-{n}/facts.json", f"fw-{n}", CN, day("2026-11-15"), "writer") for n in range(1, 7)]
@@ -91,8 +92,8 @@ TEXTS = {
             [f"{CN}/texts/mended-top10-{n}.md", f"{CU}/texts/mended-top10-{n}.md"]) for n in range(1, 4)]
         + [(f"read-{n}", f"{CN}/writers/fw-{n + 3}/facts.json", None, [f"{CN}/texts/read-{n}.md"]) for n in range(1, 4)]
         + [("union", f"{CU}/merge/facts.json", None,
-            [f"{CU}/texts/union.md", f"{RUNS}/2026-11-16-one-shot/texts/union.md",
-             f"{RUNS}/2026-11-16-small-screen/texts/union.md", f"{RUNS}/2026-11-17-effort-ladder/texts/union.md"]),
+            [f"{CU}/texts/union.md", f"{CAM}/2026-11-16-one-shot/texts/union.md",
+             f"{CAM}/2026-11-16-small-screen/texts/union.md", f"{CAM}/2026-11-17-effort-ladder/texts/union.md"]),
            ("union-top10", f"{CU}/merge/facts.json", 10, [f"{CU}/texts/union-top10.md"]),
            ("union-top25", f"{CU}/merge/facts.json", 25, [f"{CU}/texts/union-top25.md"]),
            ("mended", f"{MN}/mend/facts.json", None, [f"{MN}/texts/mended.md"]),
@@ -100,9 +101,9 @@ TEXTS = {
            ("edited", f"{CU}/edit/facts.json", None, [f"{CU}/edit/edited.md"])]),
     "scene": (
         [(f"notes-{n}", f"{SC}/writers/fw-{n + 6}/facts-mended.json", None,
-          [f"{SC}/texts/notes-{n}.md", f"{RUNS}/2026-11-16-known-case/texts/notes-{n}.md"]) for n in (1, 2)]
+          [f"{SC}/texts/notes-{n}.md", f"{SCN}/2026-11-16-known-case/texts/notes-{n}.md"]) for n in (1, 2)]
         + [(f"recipes-{n}", f"{SC}/writers/fw-{n + 8}/facts-mended.json", None,
-            [f"{SC}/texts/recipes-{n}.md", f"{RUNS}/2026-11-16-known-case/texts/recipes-{n}.md"]) for n in (1, 2)]),
+            [f"{SC}/texts/recipes-{n}.md", f"{SCN}/2026-11-16-known-case/texts/recipes-{n}.md"]) for n in (1, 2)]),
     "animation": [
         ("one", f"{AN}/notes/an-3/facts.json", None, [f"{AN}/notes/one.md"]),
         ("merged", f"{AN}/notes/merged/facts.json", None, [f"{AN}/notes/merged/merged.md"]),
@@ -465,14 +466,15 @@ def check(directory, quiet=False):
                     say(f"WRONG {area}/{item['id']}: its test {path} is not there")
                     wrong += 1
     # Every text a run keeps under texts/ is one of these.
-    kept = {os.path.relpath(p, ROOT) for p in _glob(os.path.join(ROOT, RUNS, "*", "texts", "*.md"))}
+    kept = {os.path.relpath(os.path.join(d, "texts", f), ROOT) for d in run_dirs()
+            if os.path.isdir(os.path.join(d, "texts")) for f in os.listdir(os.path.join(d, "texts")) if f.endswith(".md")}
     for path in sorted(kept - set(built)):
         say(f"WRONG {path}: a run handed it over, and no text here is built to it")
         wrong += 1
     # Each run's run.json says which texts it handed over, with their size and SHA-256 sum: each such
     # text must be one of these, and built to that size and sum.
     recorded = 0
-    for run_json in sorted(_glob(os.path.join(ROOT, RUNS, "*", "run.json"))):
+    for run_json in sorted(os.path.join(d, "run.json") for d in run_dirs() if os.path.isfile(os.path.join(d, "run.json"))):
         handed = json.load(open(run_json)).get("texts")
         for key, said in (handed.items() if isinstance(handed, dict) else []):
             if not (isinstance(said, dict) and str(said.get("file", "")).endswith(".md")):
@@ -494,9 +496,11 @@ def check(directory, quiet=False):
     return 1 if wrong else 0
 
 
-def _glob(pattern):
+def run_dirs():
+    """Every run: `runs/<target>/<area>/<run>`, and `runs/_across/<run>` and `runs/_bench/<run>`."""
     import glob
-    return glob.glob(pattern)
+    found = glob.glob(os.path.join(ROOT, RUNS, "[!_]*", "*", "*")) + glob.glob(os.path.join(ROOT, RUNS, "_*", "*"))
+    return sorted(d for d in found if os.path.isdir(d))
 
 
 def main():

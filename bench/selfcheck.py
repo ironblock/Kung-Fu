@@ -80,12 +80,13 @@ def main():
 
     def sent(arm, leaf, words=None):
         """The line of a record that holds what the subject was sent: the request on file, or other words."""
-        on_file = open(os.path.join(holder, "runs", "check", arm, "T14", leaf, "request.md")).read()
+        on_file = open(os.path.join(holder, "runs", "_bench", "check", arm, "T14", leaf, "request.md")).read()
         return {"type": "user", "message": {"role": "user", "content": words or on_file}}
 
     # The grader reads an answer as a shell would. Inside double quotes, a `$` before a name is refused,
     # and a `$` that begins no name stands for itself. Each case below is what bash does.
-    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "pilot"))
+    import sets
+    sys.path.insert(0, sets.where("pilot"))
     import grade
     assert grade.words("""a "x.$" b""") == ["a", "x.$", "b"]
     assert grade.words("""--inline-rules "{regex: '^.\\./p\\.js.$'}" src""") == \
@@ -148,19 +149,27 @@ def main():
     assert right[0] != right[1], "variant 1 of T14 has the names of variant 0"
 
     # ---- variant 0, with the tool: three calls, the third one right
-    tool("setup.py", binary, work, "check", "open", "T14")
-    expect(tool("setup.py", binary, work, "check", "open", "T14", ok=False), "A try is set up once")
-    there = os.path.join(work, "check", "open", "T14", "v0")
+    tool("setup.py", binary, work, "_bench/check", "open", "T14")
+    expect(tool("setup.py", binary, work, "_bench/check", "open", "T14", ok=False), "A try is set up once")
+    there = os.path.join(work, "_bench", "check", "open", "T14", "v0")
     # A subject that stopped half way leaves things behind. Made anew, the directory is as at first.
     open(os.path.join(there, "left-behind.txt"), "w").write("x")
     open(there + ".calls.jsonl", "w").write("{}\n")
-    request = open(os.path.join(holder, "runs", "check", "open", "T14", "v0", "request.md")).read()
-    tool("setup.py", binary, work, "check", "open", "T14", "--again")
+    request = open(os.path.join(holder, "runs", "_bench", "check", "open", "T14", "v0", "request.md")).read()
+    tool("setup.py", binary, work, "_bench/check", "open", "T14", "--again")
     assert sorted(os.listdir(there)) == ["bin", "src", "task.md"] and not os.path.exists(there + ".calls.jsonl")
-    assert open(os.path.join(holder, "runs", "check", "open", "T14", "v0", "request.md")).read() == request
+    assert open(os.path.join(holder, "runs", "_bench", "check", "open", "T14", "v0", "request.md")).read() == request
     # The task is kept as the subject reads it: the request only names the file.
-    assert open(os.path.join(holder, "runs", "check", "open", "T14", "v0", "task.md")).read() == \
+    assert open(os.path.join(holder, "runs", "_bench", "check", "open", "T14", "v0", "task.md")).read() == \
         open(os.path.join(there, "task.md")).read()
+    # A run is named by its place under runs/: its target and area, or `_bench`, and its own name.
+    # Each part is a word; `..` is no part. (Added 2026-12-01, with the move to discs.)
+    tool("setup.py", binary, work, "_bench/nested-check", "open", "T14")
+    assert os.path.isfile(os.path.join(holder, "runs", "_bench", "nested-check", "open", "T14", "v0", "request.md"))
+    expect(tool("setup.py", binary, work, "_bench/../escape", "open", "T14", ok=False), "should be letters")
+    assert not os.path.exists(os.path.join(holder, "runs", "escape"))
+    for place in ("2026-12-01-flat", "ast-grep/2026-12-01-two", "_bench/a/b", "ast-grep/USE/x/y"):
+        expect(tool("setup.py", binary, work, place, "open", "T14", ok=False), "is not a run's place under runs/")
     wrapper = os.path.join(there, "bin", "ast-grep")
     calls = [
         ["scan", "--inline-rules", "{id: r, language: js, rule: {nthChild: 2}}", "src"],
@@ -204,16 +213,16 @@ def main():
         time.sleep(0.02)
     # The subject has written no report yet: nothing is kept.
     open(os.path.join(there, "answer.txt"), "w").write(right[0] + "\n")
-    expect(tool("keep.py", "check", "open", "T14", "--claude-code", transcript, ok=False), "has not finished")
+    expect(tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "has not finished")
     write(transcript, [message("m3", 50, "Grep", given={"pattern": "finish"}),
                        message("m3", 50, "SubagentHandback", "A. Calls to finish whose last argument is done.\nB. sure")])
-    tool("keep.py", "check", "open", "T14", "--claude-code", transcript, "--model-as", "a model")
-    expect(tool("keep.py", "check", "open", "T14", "--claude-code", transcript, ok=False), "A try is kept once")
-    expect(tool("setup.py", binary, work, "check", "open", "T14", "--again", ok=False), "A kept try is not made anew")
+    tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, "--model-as", "a model")
+    expect(tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "A try is kept once")
+    expect(tool("setup.py", binary, work, "_bench/check", "open", "T14", "--again", ok=False), "A kept try is not made anew")
 
     # ---- variant 1, with the tool: the answer that was right on variant 0
-    tool("setup.py", binary, work, "check", "open", "T14", "--variant", "1")
-    there = os.path.join(work, "check", "open", "T14", "v1")
+    tool("setup.py", binary, work, "_bench/check", "open", "T14", "--variant", "1")
+    there = os.path.join(work, "_bench", "check", "open", "T14", "v1")
     task = open(os.path.join(there, "task.md")).read()
     assert "`close`" in task and "`finish`" not in task, task
     transcript = os.path.join(holder, "open1.jsonl")
@@ -224,26 +233,26 @@ def main():
                    cwd=there, capture_output=True)
     open(os.path.join(there, "answer.txt"), "w").write(right[0] + "\n")
     write(transcript, [message("m1", 20, "SubagentHandback", "A. Calls to close.\nB. sure")])
-    tool("keep.py", "check", "open", "T14", "--variant", "1", "--claude-code", transcript, "--model-as", "a model")
+    tool("keep.py", "_bench/check", "open", "T14", "--variant", "1", "--claude-code", transcript, "--model-as", "a model")
 
     # ---- variant 0, with no tool and a wrong answer: a failure that somebody has to sort
-    tool("setup.py", binary, work, "check", "shut", "T14", "--closed")
-    shut = os.path.join(work, "check", "shut", "T14", "v0")
+    tool("setup.py", binary, work, "_bench/check", "shut", "T14", "--closed")
+    shut = os.path.join(work, "_bench", "check", "shut", "T14", "v0")
     assert not os.path.exists(os.path.join(shut, "src")) and not os.path.exists(os.path.join(shut, "bin"))
     open(os.path.join(shut, "answer.txt"), "w").write("T14: ast-grep run -p 'finish($$$A, done)' src\n")
     done = message("m0", 900, "SubagentHandback", "A. Calls to finish.\nB. guess")
     other = os.path.join(holder, "other.jsonl")
     write(other, [sent("shut", "v0", "Write an ast-grep command, please."), done])
-    expect(tool("keep.py", "check", "shut", "T14", "--claude-code", other, ok=False), "was sent other words")
+    expect(tool("keep.py", "_bench/check", "shut", "T14", "--claude-code", other, ok=False), "was sent other words")
     transcript = os.path.join(holder, "shut.jsonl")
     write(transcript, [sent("shut", "v0"), done])
-    tool("keep.py", "check", "shut", "T14", "--claude-code", transcript, "--model-as", "a model")
+    tool("keep.py", "_bench/check", "shut", "T14", "--claude-code", transcript, "--model-as", "a model")
 
     # ---- a second try with no tool, by a subject that has only its files, kept through claude_code.py
-    tool("setup.py", binary, work, "check", "shut2", "T14", "--closed", "--subject", "bench-subject-closed",
-         "--material", os.path.join(HERE, "guides", "facts", "facts.md"))
-    shut2 = os.path.join(work, "check", "shut2", "T14", "v0")
-    sent2 = open(os.path.join(holder, "runs", "check", "shut2", "T14", "v0", "request.md")).read()
+    tool("setup.py", binary, work, "_bench/check", "shut2", "T14", "--closed", "--subject", "bench-subject-closed",
+         "--material", os.path.join(os.path.dirname(HERE), "discs", "ast-grep", "USE", "0.51", "items", "facts", "facts.md"))
+    shut2 = os.path.join(work, "_bench", "check", "shut2", "T14", "v0")
+    sent2 = open(os.path.join(holder, "runs", "_bench", "check", "shut2", "T14", "v0", "request.md")).read()
     assert "It contains task.md and facts.md. Read both." in sent2 and "read or write any file outside" in sent2, sent2
     assert sorted(os.listdir(shut2)) == ["facts.md", "task.md"]
     open(os.path.join(shut2, "answer.txt"), "w").write(right[0] + "\n")
@@ -257,7 +266,7 @@ def main():
                          "content": [{"type": "text", "text": "A. Calls to finish whose last argument is done.\nB. unsure"}]}}
     write(record2, [sent("shut2", "v0"), message("w0", 600, "Write", given={"file_path": shut2 + "/answer.txt"}), words])
     json.dump({"state": {"toolNames": ["Read", "Write"]}}, open(os.path.join(records, "agent-a1.prefix.json"), "w"))
-    batch = ("claude_code.py", "check", "--records", records)
+    batch = ("claude_code.py", "_bench/check", "--records", records)
     # No word yet from the harness that it has finished: nothing is kept.
     expect(tool(*batch), "0 of 1 tries that are not kept have a subject that has finished", "0 kept now, 1 not kept yet")
     # Finished, and of another kind than the try is for: not kept.
@@ -270,12 +279,12 @@ def main():
     expect(tool(*batch, "--model-starts", "b-", ok=False), "Nothing was kept")
     expect(tool(*batch, "--model-starts", "a-", "--model-as", "a model", "--remove-work"), "1 kept now, 0 not kept yet")
     assert not os.path.exists(shut2), "the kept subject's directory should be gone"
-    kept2 = os.path.join(holder, "runs", "check", "shut2", "T14", "v0")
+    kept2 = os.path.join(holder, "runs", "_bench", "check", "shut2", "T14", "v0")
     assert open(os.path.join(kept2, "report.md")).read() == "A. Calls to finish whose last argument is done.\nB. unsure\n"
     assert json.load(open(os.path.join(kept2, "record.json")))["subject"] == \
         {"type": "bench-subject-closed", "tools": ["Read", "Write"]}
 
-    runs = os.path.join(holder, "runs", "check")
+    runs = os.path.join(holder, "runs", "_bench", "check")
     printed = tool("score.py", binary, runs)
     if show:
         print(printed)
@@ -414,9 +423,9 @@ def main():
     expect(faults({"P01": ["T01"]}, dict(oracle, T01=first)),
            "T01 is passed by a plain command: ast-grep outline --type function src")
     # A try on such a set is handed the code of its task's own body.
-    tool("setup.py", binary, work, "check-pair", "none", "T02", "--set", "pair-example")
-    assert os.listdir(os.path.join(work, "check-pair", "none", "T02", "v0", "src")) == ["shapes.js"]
-    assert "exported arrow function" in open(os.path.join(work, "check-pair", "none", "T02", "v0", "task.md")).read()
+    tool("setup.py", binary, work, "_bench/check-pair", "none", "T02", "--set", "pair-example")
+    assert os.listdir(os.path.join(work, "_bench", "check-pair", "none", "T02", "v0", "src")) == ["shapes.js"]
+    assert "exported arrow function" in open(os.path.join(work, "_bench", "check-pair", "none", "T02", "v0", "task.md")).read()
 
     # The version a subject is told is the binary's own, read from the very file the wrapper runs, and
     # setup.json keeps it. A binary of another version gets a note on standard error. One that cannot be run,
@@ -430,21 +439,21 @@ def main():
         return path
     older = script("older-ast-grep", f'if [ "$1" = "--version" ]; then echo "ast-grep 0.0.1"; exit 0; fi\n'
                                      f'exec "{binary}" "$@"\n')
-    expect(tool("setup.py", older, work, "check-v", "older", "T14"), "note: the binary is ast-grep 0.0.1")
-    there = os.path.join(work, "check-v", "older", "T14", "v0")
-    kept_v = os.path.join(holder, "runs", "check-v", "older", "T14", "v0")
+    expect(tool("setup.py", older, work, "_bench/check-v", "older", "T14"), "note: the binary is ast-grep 0.0.1")
+    there = os.path.join(work, "_bench", "check-v", "older", "T14", "v0")
+    kept_v = os.path.join(holder, "runs", "_bench", "check-v", "older", "T14", "v0")
     expect(open(os.path.join(there, "task.md")).read(), "It will be run with ast-grep 0.0.1")
     expect(open(os.path.join(kept_v, "request.md")).read(), "bin/ast-grep (ast-grep 0.0.1)")
     assert json.load(open(os.path.join(kept_v, "setup.json")))["ast-grep"] == "0.0.1"
     # Made anew with a binary of another version, the task would differ, and nothing is changed.
-    expect(tool("setup.py", binary, work, "check-v", "older", "T14", "--again", ok=False), "Nothing was changed")
+    expect(tool("setup.py", binary, work, "_bench/check-v", "older", "T14", "--again", ok=False), "Nothing was changed")
     expect(open(os.path.join(there, "task.md")).read(), "It will be run with ast-grep 0.0.1")
     silent = script("silent-ast-grep", "exit 3\n")
     for bad, says in ((os.path.join(holder, "no-such-binary"), "cannot be run"),
                       (silent, "exited 3 and printed ``")):
-        expect(tool("setup.py", bad, work, "check-v", "bad", "T14", ok=False), says)
-        assert not os.path.exists(os.path.join(work, "check-v", "bad")), bad
-        assert not os.path.exists(os.path.join(holder, "runs", "check-v", "bad")), bad
+        expect(tool("setup.py", bad, work, "_bench/check-v", "bad", "T14", ok=False), says)
+        assert not os.path.exists(os.path.join(work, "_bench", "check-v", "bad")), bad
+        assert not os.path.exists(os.path.join(holder, "runs", "_bench", "check-v", "bad")), bad
 
     shutil.rmtree(holder)
     print("the instrument does what it says")

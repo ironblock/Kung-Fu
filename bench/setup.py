@@ -46,7 +46,7 @@ sys.path.insert(0, HERE)
 import sets  # noqa: E402
 import versions  # noqa: E402  the ast-grep version, in one place (added 2026-12-01)
 # Where runs are kept. The self-check keeps its own somewhere else.
-RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
+RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 
 WRAPPER = '''#!/usr/bin/env python3
 # Every call is written down. Then the real program runs, and its answer is passed on.
@@ -119,7 +119,7 @@ def main():
     parser = argparse.ArgumentParser(description="Make ready one run of one subject on one task.")
     parser.add_argument("binary", help="the real ast-grep program")
     parser.add_argument("work", help="a directory outside this repository, for the subject's files")
-    parser.add_argument("run", help="a name for this run, such as 2026-11-11-check")
+    parser.add_argument("run", help="the run's place under runs/, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
     parser.add_argument("arm", help="a name for what the subject is given, such as none")
     parser.add_argument("task", help="a task of the set, such as T08")
     parser.add_argument("--set", default="pilot", help="which set of tasks: the pilot's, with none named")
@@ -132,9 +132,16 @@ def main():
                         help="the kind of subject this try is for, as the harness names it: keep.py keeps no other")
     args = parser.parse_args()
 
-    for word in (args.run, args.arm):
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", word):
-            sys.exit(f"setup.py: `{word}` should be letters, digits, `.`, `_` and `-`")
+    # A run is named by where it sits under runs/, its target and area and its own name, as
+    # `ast-grep/USE/2026-11-11-first`, or `_bench/2026-11-11-check`. (Changed 2026-12-01, by the move to
+    # discs: a run was one word.) Each part is a word, so no part is `..` and the run stays under runs/.
+    parts = args.run.split("/")
+    for word in parts + [args.arm]:
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", word):
+            sys.exit(f"setup.py: `{word}` should be letters, digits, `.`, `_` and `-`, and not begin with `.` or `-`")
+    if not ((len(parts) == 2 and parts[0] in ("_bench", "_across")) or (len(parts) == 3 and not parts[0].startswith("_"))):
+        sys.exit(f"setup.py: `{args.run}` is not a run's place under runs/: give `<target>/<area>/<run>`, "
+                 "as `ast-grep/USE/2026-11-11-first`, or `_bench/<run>` or `_across/<run>`")
     built = sets.built(args.set, args.variant)
     try:
         all_tasks = json.load(open(os.path.join(built, "tasks.json"), encoding="utf-8"))

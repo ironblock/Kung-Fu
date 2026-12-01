@@ -32,7 +32,7 @@ Another harness needs a program of its own in this one's place.
 import argparse, collections, glob, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(HERE, "runs")
+RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 _seen = {}
 
 
