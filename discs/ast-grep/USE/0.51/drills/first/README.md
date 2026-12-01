@@ -1,5 +1,7 @@
 # The task set of the first study
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `discs/ast-grep/USE/0.51/drills/first`, and `python3 bench/build.py /path/to/ast-grep --set first` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 Ten tasks about JavaScript code, for ast-grep 0.51.1. Every file under `src` counts, and each task says what counts and what does not.
 
 | tasks | what they turn on |

@@ -1,5 +1,7 @@
 # The patch set
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `runs/_across/2026-11-20-patch/set`, and `python3 bench/holds.py check runs/_across/2026-11-20-patch/set` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 Sixteen files of a made-up app, and three tasks on each, that each ask for one change to one file. `bench/runs/2026-11-20-patch` says what the set is for. `bench/box.py` reads this directory, and a run names it in its `run.json`.
 
 ## Where each part came from

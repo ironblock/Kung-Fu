@@ -1,5 +1,7 @@
 # The camera set
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `discs/babylon-lite/camera/1.39/drills/camera`, and `python3 bench/box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 Tasks about the camera code of Babylon Lite 1.39.0, commit `2dddc888f6695e433ab29ae5918bee221375d86f`. `bench/box.py` reads this directory. A run names it in its `run.json`.
 
 ## Where each part came from

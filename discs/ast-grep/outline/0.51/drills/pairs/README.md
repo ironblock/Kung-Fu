@@ -1,5 +1,7 @@
 # Tasks in pairs, on behaviours the makers of the tool test
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `discs/ast-grep/outline/0.51/drills/pairs`, and `python3 bench/build.py /path/to/ast-grep --set pairs` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 This is the record of the writer of this set. The writer is Claude, a model, started for this one job on 2026-11-14 with `WRITER.md` as its whole brief. The tool is `ast-grep` 0.51.1, subcommand `outline`, on JavaScript.
 
 The set holds five pairs: ten tasks, T01 to T10, on five bodies of code, P01 to P05. `python3 bench/build.py BINARY --set pairs` passes and prints `pairs, variant 0: 10 tasks, 59 expected matches, 0 tasks worded with other names`.

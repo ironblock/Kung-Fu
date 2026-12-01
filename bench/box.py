@@ -1254,7 +1254,7 @@ def grade_one(set_dir, kept, task, pristine, modules, window, write=True):
             shutil.rmtree(os.path.join(app, "checks"), ignore_errors=True)
             os.makedirs(os.path.join(app, "checks"))
             shutil.copy(os.path.join(set_dir, "checks", "helpers.ts"), os.path.join(app, "checks", "helpers.ts"))
-            # A set may keep more helpers beside helpers.ts, such as sets/scene's scene-helpers-s.ts.
+            # A set may keep more helpers beside helpers.ts, such as the scene set's scene-helpers-s.ts.
             for name in sorted(os.listdir(os.path.join(set_dir, "checks"))):
                 if name != "helpers.ts" and "helpers" in name and name.endswith(".ts"):
                     shutil.copy(os.path.join(set_dir, "checks", name), os.path.join(app, "checks", name))

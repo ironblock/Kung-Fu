@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that this run's README.md, the pilot's, says what the grader finds.
+"""Check that this run's README.md, the pilot's, says what the grader finds. (This line said `pilot/README.md` until the
+move to discs, 2026-12-01.)
 
 Usage: check.py <ast-grep binary>
 

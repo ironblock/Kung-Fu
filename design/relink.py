@@ -3,7 +3,8 @@
 
     relink.py plan      say which notes would change, and how many paths in each
     relink.py apply     rewrite them; a note under runs/ or discs/ gets one dated line saying so
-    relink.py check     every link in every note leads somewhere, and no front page names a path that moved
+    relink.py check     every link in every note leads somewhere; no front page names a path gone since
+                        the move: from the root, relative in backticks, or in a GitHub link to a branch
 
 Two kinds of note are rewritten, in two ways.
 
@@ -12,7 +13,8 @@ Two kinds of note are rewritten, in two ways.
     link, a path from the root such as `bench/runs/...` or `pilot/...`, a path in backticks relative
     to the page such as `../...`, and a link to this repository on GitHub that names a branch.
   - A note under `runs/` or `discs/` is evidence: a run's note, a launch note, a study, a set's
-    README or change log. Only the targets of its links are rewritten, never its words, so what it
+    README or change log. (A set's README is source as well; it keeps its words, and opens with a
+    dated line, written by hand, that says where the set is now and the command that checks it.) Only the targets of its links are rewritten, never its words, so what it
     says reads as it was written, and a quote or a command recorded as run is left as it was.
     It gets one dated line saying so. `python3 design/move.py new PATH` says where a path it names went.
 
@@ -47,6 +49,9 @@ ROOTED = re.compile(r"(?<![\w./-])((?:bench/(?:runs|sets|guides|studies|checks)|
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
 TICKED = re.compile(r"(`)(\.\.?/[^`\s]+)(`)")
 GITHUB = re.compile(r"(https://github\.com/ironblock/Kung-Fu/(?:blob|tree)/)([^/\s)]+)/([^\s)#]+)")
+# For the check: a path from the root, bare or not; and any word in backticks, read relative to the page.
+NAMED = re.compile(r"(?<![\w./-])(bench/(?:runs|sets|guides|studies|checks)(?:/[\w.@+/-]*)?|pilot/[\w.@+/-]*)")
+BACKTICKED = re.compile(r"`([\w.][\w./@+-]*)`")
 
 
 def front(note):
@@ -191,7 +196,12 @@ def changes():
     return out
 
 
+OLDS = None
+
+
 def check():
+    global OLDS
+    OLDS = old_paths()
     wrong = 0
     for note in notes():
         text = open(os.path.join(ROOT, note), encoding="utf-8").read()
@@ -201,17 +211,28 @@ def check():
             targets += [m.group(2) for m in TICKED.finditer(text)]
         for target in targets:
             path = target.split("#", 1)[0]
-            if not path or path.startswith(("http:", "https:", "mailto:")):
+            # A pattern, as `../runs/<target>/<area>/`, names no one path.
+            if not path or path.startswith(("http:", "https:", "mailto:")) or "<" in path or "*" in path:
                 continue
             if not os.path.exists(os.path.normpath(os.path.join(ROOT, here, path))):
                 print(f"WRONG {note}: {target} leads nowhere")
                 wrong += 1
         if front(note):
-            for m in ROOTED.finditer(text):
-                path = split_tail(m.group(1))[0].rstrip("/")
-                if not os.path.exists(os.path.join(ROOT, path)) and move.new(path) is not None:
-                    print(f"WRONG {note}: names {path}, which moved")
-                    wrong += 1
+            # A front page names no path that was there before the move and is gone now: from the root,
+            # as `bench/runs` with or without what follows; relative to the page, in backticks, with or
+            # without `./`; or in a link to this repository on GitHub that names a branch. A line that
+            # quotes what the page said before ("this said ...") is let be.
+            for line in text.split("\n"):
+                if "this said" in line:
+                    continue
+                named = [m.group(1) for m in NAMED.finditer(line)]
+                named += [os.path.normpath(os.path.join(here, m.group(1))) for m in BACKTICKED.finditer(line)]
+                named += [split_tail(m.group(3))[0] for m in GITHUB.finditer(line) if not re.fullmatch(r"[0-9a-f]{7,40}", m.group(2))]
+                for path in named:
+                    path = split_tail(path)[0].rstrip("/")
+                    if path in OLDS and not os.path.exists(os.path.join(ROOT, path)):
+                        print(f"WRONG {note}: names {path}, which is gone since the move")
+                        wrong += 1
     print("every link in every note leads somewhere, and no front page names a path that moved"
           if not wrong else f"{wrong} WRONG")
     return 1 if wrong else 0

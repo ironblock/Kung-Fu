@@ -11,8 +11,8 @@ The bench is the instrument: its tools, their self-check, and `fixtures/pair-exa
 - **Sets of tasks**, the drill sets, are each under their disc: `../discs/ast-grep/USE/0.51/drills/first` is the set of the first study. With no set named, a task is one of the pilot's 14, in `../runs/ast-grep/USE/2026-11-10-pilot`. `setup.py` and `build.py` take `--set`, with a set's name.
 - **Guides**, what an arm gives its subject besides the task, are under their disc's `items/`: `../discs/ast-grep/USE/0.51/items/facts`.
 - **Each study**, written down before it ran, is beside the run it planned, as `STUDY.md`. The four have run, and each says what came.
-- **Runs** are under `runs/<target>/<area>/` at the root, each with its note and, for each try, the request, the answer, the report, the calls and the record. The instrument's own runs are under `../runs/_bench/`.
-- **The independent check of the fourth study** is beside that run, in `runs/ast-grep/outline/2026-11-13-fourth-a-check`: a run's directory holds its arms and nothing else, or `score.py` and `compare.py` cannot read it.
+- **Runs** are under `../runs/<target>/<area>/`, each with its note and, for each try, the request, the answer, the report, the calls and the record. The instrument's own runs are under `../runs/_bench/`.
+- **The independent check of the fourth study** is beside that run, in `../runs/ast-grep/outline/2026-11-13-fourth-a-check`: a run's directory holds its arms and nothing else, or `score.py` and `compare.py` cannot read it.
 
 ## How one run goes
 
@@ -22,7 +22,7 @@ Each command below but `keep.py` takes the path of an ast-grep binary. The bench
 
 ```sh
 python3 build.py /path/to/ast-grep
-python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-11-11-check none T08 --variant 1
+python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-12-01-example none T08 --variant 1
 ```
 
 `build.py` makes the variants: the same tasks with other names in them. Variant 0 is the pilot as it stands. In variant 1 the function `pair` is `join`, and so on through the code, the wording of each task and the reference answers. The build stops unless every reference answer still matches exactly the marked lines.
@@ -30,13 +30,13 @@ python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-11-11-check non
 `setup.py` writes two things.
 
 - **For the subject**, in the work directory, which is outside this repository: `task.md`, the code under `src`, and `bin/ast-grep`. That `ast-grep` writes down every call the subject makes and then runs the real program. Code that the subject pipes in is written down with the call. With `--closed` the subject gets `task.md` alone, and can run nothing.
-- **For the record**, under `runs/<run>/<arm>/<task>/v<variant>/`: `request.md`, the words to send, made before any subject sees them, and `task.md`, the task as the subject will read it. Runs before 2026-11-12 kept the request alone, and the second study's rounds are among them: their tasks can be built again from the set.
+- **For the record**, under `../runs/<run>/<arm>/<task>/v<variant>/`, where `<run>` is the run's place, as `_bench/2026-12-01-example`: `request.md`, the words to send, made before any subject sees them, and `task.md`, the task as the subject will read it. Runs before 2026-11-12 kept the request alone, and the second study's rounds are among them: their tasks can be built again from the set.
 
 Send `request.md` to a subject. When the subject has finished:
 
 ```sh
-python3 keep.py _bench/2026-11-11-check none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
-python3 score.py /path/to/ast-grep ../runs/_bench/2026-11-11-check
+python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
+python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 ```
 
 `keep.py` copies beside the request: the answer as the subject left it, its report word for word, every call it made to ast-grep, and the output tokens of each message it wrote. It keeps nothing unless the harness's record shows that the subject has finished, and that the request it received is `request.md`, word for word. It also writes down each sign that the subject left its directory.
@@ -85,7 +85,7 @@ A run can be launched from a session made for that and for nothing else, called 
 
 ## What the numbers are
 
-- **Passed.** The answer in `answer.txt` matches exactly the expected pieces of code. `runs/ast-grep/USE/2026-11-10-pilot/grade.py` says how that is judged. One answer is one try. An `ast-grep outline` answer is judged the same way: what it matches is the top-level items it lists, in whatever view. A set says in its `set.json` what form its answers take, and `task.md` tells the subject.
+- **Passed.** The answer in `answer.txt` matches exactly the expected pieces of code. `../runs/ast-grep/USE/2026-11-10-pilot/grade.py` says how that is judged. One answer is one try. An `ast-grep outline` answer is judged the same way: what it matches is the top-level items it lists, in whatever view. A set says in its `set.json` what form its answers take, and `task.md` tells the subject.
 - **A task passed on every try.** A subject passes a task when each of its tries passed, and each try is on another variant. An answer learned by heart for one variant names things the next variant does not have. The share of single tries that passed is printed beside it.
 - **Calls.** Each time the subject ran `ast-grep run` or `ast-grep scan` on the task's code: on `src`, on a file under it, or on the directory that holds it. Each call is one of three things. Refused: ast-grep ended it with an error when the subject made it. Not right: it ran, and matched something other than the expected code. Right: it matched exactly the expected code. To see what a call matched, it is run again on the code of its variant.
 - **The first right call.** How many calls the subject made up to and including the first right one. A subject can make a right call and still hand in another answer. So this is not the verdict.

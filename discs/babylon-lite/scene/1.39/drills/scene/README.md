@@ -1,5 +1,7 @@
 # The scene set
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `discs/babylon-lite/scene/1.39/drills/scene`, and `python3 bench/box.py check-tasks discs/babylon-lite/scene/1.39/drills/scene` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 Tasks about the mesh, light, shadow and scene code of the library. The library is the release and commit that `sets/camera/README.md` names. `bench/box.py` reads this directory. A run names it in its `run.json`.
 
 ## Where the tasks came from

@@ -1,5 +1,7 @@
 # The outline set
 
+*(2026-12-01, by Claude Opus 5.5: with the move to discs this set is at `discs/ast-grep/outline/0.51/drills/outline`, and `python3 bench/build.py /path/to/ast-grep --set outline` checks it now. The words below are as they were, and the paths they name are as they were then: `python3 design/move.py new PATH` says where one went.)*
+
 Six tasks about JavaScript code, for `ast-grep outline` in ast-grep 0.51.1. An answer is one command of the form `ast-grep outline ... src`. It is graded on the top-level items it lists. Every file under `src` counts, and each task says what counts and what does not.
 
 | task | what it asks for | what it turns on |
