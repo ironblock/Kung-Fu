@@ -4,7 +4,7 @@ Every run, as it was written down and done: its note, its config, its tries. A r
 
 A run sits under the disc and area its drills belong to: `runs/<target>/<area>/<run>`. A run that spans discs is under `_across/`, and a run that tests the instrument is under `_bench/`. Each run's name begins with the day it was written down. The layout is in [`design/discs.md`](../design/discs.md); every run moved here on 2026-12-01, by [`design/move.tsv`](../design/move.tsv).
 
-Each row gives the title of the run's own note. What each run's rule answered will be quoted, beside the run, in its disc's register.
+Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is not a run: it is an independent check of the fourth study's write-up, kept beside the run, since a run's directory holds its arms and nothing else. What each run's rule answered will be quoted, beside the run, in its disc's register.
 
 ## ast-grep, the basics (`USE`)
 
@@ -33,6 +33,7 @@ Each row gives the title of the run's own note. What each run's rule answered wi
 | [`2026-11-12-third-c-control`](ast-grep/outline/2026-11-12-third-c-control) | 2026-11-12-third-c-control: the third study, round three, the control tasks |
 | [`2026-11-12-third-ceiling`](ast-grep/outline/2026-11-12-third-ceiling) | 2026-11-12-third-ceiling: can each `outline` task be done from its wording and a guide? |
 | [`2026-11-13-fourth-a`](ast-grep/outline/2026-11-13-fourth-a) | 2026-11-13-fourth-a: what a guide saves a subject that has the tool |
+| [`2026-11-13-fourth-a-check`](ast-grep/outline/2026-11-13-fourth-a-check) | The check's own programs |
 | [`2026-11-13-fourth-ceiling`](ast-grep/outline/2026-11-13-fourth-ceiling) | 2026-11-13-fourth-ceiling: the five `outline` tasks with a guide and the tool, by the stronger model |
 | [`2026-11-13-third-label-a`](ast-grep/outline/2026-11-13-third-label-a) | 2026-11-13-third-label-a: how often does the stronger model pass T06 with the skill? |
 | [`2026-11-13-third-label-b`](ast-grep/outline/2026-11-13-third-label-b) | 2026-11-13-third-label-b: the same four tries again |
