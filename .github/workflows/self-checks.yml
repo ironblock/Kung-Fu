@@ -60,7 +60,10 @@ jobs:
 
       - name: Every link in every note, and the front pages' paths
         if: ${{ !cancelled() }}
-        run: python3 design/relink.py check
+        # The check reads the commit before the move, which a shallow checkout does not hold.
+        run: |
+          git fetch --quiet --depth=1 origin db4da51ff77ca9924b6bee6a5d32c59280596206
+          python3 design/relink.py check
 
       - name: The texts the patch set hands a reader
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}

@@ -70,8 +70,11 @@ def dated_line(links, run_json_changed):
 
 
 def old_paths():
-    names = subprocess.run(["git", "ls-tree", "-r", "--name-only", "-z", BEFORE], cwd=ROOT,
-                           capture_output=True, check=True).stdout.decode().split("\0")[:-1]
+    listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", "-z", BEFORE], cwd=ROOT, capture_output=True)
+    if listed.returncode:
+        sys.exit(f"relink.py: this clone does not hold {BEFORE[:9]}, the commit before the move; "
+                 f"fetch it with `git fetch --depth=1 origin {BEFORE}`")
+    names = listed.stdout.decode().split("\0")[:-1]
     paths = set(names)
     for name in names:
         parts = name.split("/")
