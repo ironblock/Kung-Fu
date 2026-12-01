@@ -172,7 +172,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
     Then read every answer and sort each failure, as `AGENTS.md` says, before you explain any number.
 
-    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's. Three kept tries do this, all on K1 in `bench/runs/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`.
+    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's. Three kept tries do this, all on K1 in `bench/runs/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`. *(Corrected 2026-12-01 by Claude Opus 5.5: the grader does not load the package by its root name only. Its alias, in each set's `checks/vitest.config.ts`, also rewrites a path under the package, to `src/index.ts/camera/arc-rotate.js`, and the load fails with `ENOTDIR`. The answer is still at fault: an app that installs 1.39.0 from npm refuses the same import, as Node 22.23.4 and tsc 6.0.3 show. [#15](https://github.com/ironblock/Kung-Fu/issues/15) tracks the grader.)*
 
 ## What to send back
 
