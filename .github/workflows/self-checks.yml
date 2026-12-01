@@ -1,0 +1,68 @@
+name: self-checks
+
+# Every push, to any branch, as issue #10 asks: a run's branch is checked as well as main.
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  self-checks:
+    runs-on: ubuntu-24.04
+    # The whole job takes under a minute.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # Python is pinned to its patch release. The actions and the runner image are not
+      # pinned: their tags and images move.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13.18"
+
+      # ast-grep at the version bench/versions.py names. This step fails if the two differ.
+      - name: Install ast-grep
+        id: tools
+        run: |
+          npm install --global @ast-grep/cli@0.51.2
+          ast-grep --version
+          python3 -c "import sys; sys.path.insert(0, 'bench'); import versions; assert versions.AST_GREP == '0.51.2', versions.AST_GREP"
+
+      # The steps below do not depend on one another, so each runs even when one before it
+      # failed, and each loop runs to its end before it fails.
+      - name: The pilot, built and graded, against its README
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          python3 pilot/build.py "$(command -v ast-grep)"
+          python3 pilot/check.py "$(command -v ast-grep)"
+
+      - name: Each set, built, with its reference answers checked
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          status=0
+          for file in bench/sets/*/set.json; do
+            python3 bench/build.py "$(command -v ast-grep)" --set "$(basename "$(dirname "$file")")" || status=1
+          done
+          exit $status
+
+      - name: The bench's self-check
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python3 bench/selfcheck.py "$(command -v ast-grep)"
+
+      - name: Reading replies and edits
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python3 bench/small.py selfcheck
+
+      - name: The texts the patch set hands a reader
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python3 bench/holds.py check bench/sets/patch
+
+      - name: The guides, against ast-grep
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          status=0
+          for check in bench/guides/*/check.py; do
+            python3 "$check" "$(command -v ast-grep)" || status=1
+          done
+          exit $status
