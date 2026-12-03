@@ -88,14 +88,14 @@ runs/                the evidence, in the shape of discs/
 
 Four rules of the tree:
 
-1. **A folder for each axis that owns files: target, area, version.** The other axes, the model, its setting and the items' own versions, are keys in the register, not folders. This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
+1. **A folder for each axis that owns files: target, area, version.** The other axes are not folders: the model and its setting are keys in the register, and the items' own versions will be their ranges ([#8](https://github.com/ironblock/Kung-Fu/issues/8)). This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
 2. **A version folder is made only when something changes,** and it is named as generally as is true: for the minor version it was written for, as `0.51` or `1.39`. What an item holds for is not its folder's name. It is the item's range, below.
 3. **A run goes where its drills are.** A run that spans discs goes under `runs/_across/`, and a run that tests the instrument under `runs/_bench/`.
 4. **An item a register cites lives in its disc.** The run that used it keeps its own copy, which is the evidence of what was given.
 
 ## The register
 
-One file per disc. An entry is one model, in one setting, at one version, given some items, measured in named runs. For example:
+One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule, fixed before its tries, answered. For example:
 
 ```toml
 [[need]]
@@ -103,13 +103,18 @@ area = "camera"
 version = "1.39"
 model = "Qwen 3.8 27B at 3.00 bits a weight"
 setting = "one message, reasoning effort low"
+gives = "the merged notes of six writers, with the library's declarations"
 texts = ["camera/union"]
 against = "the library's declarations alone"
-outcome = "shown: passes more, +0.43 (+0.28 to +0.59); +0.39 by the mended checks"
+arms = ["union-low", "names-low"]
+measure = "pass rate"
+outcome = "shown"
+way = "for"
+says = "| Does the gain survive, rule 6 | `union-low` against `names-low` | +0.43 (+0.28 to +0.59), 15 tasks up and none down: shown: the first passes more |"
 runs = ["2026-11-17-effort-ladder"]
 ```
 
-An entry quotes a run's outcome beside the run that made it. A script checks that each named run exists, and that its note holds the quoted words.
+`outcome` is what the run's rule answered: shown, no difference, or cannot tell. `way` says whether a shown difference favours what the arm gives. `says` is the run's own words for that answer, quoted from its note. `gives`, `against` and `setting` are the register writer's words for what the run's note says; the answer is the run's own, in its own words. `bench/register.py` holds each register to what it can: each run is there and holds each arm, the quoted words are in a note of the run, and each text is in its area's `texts.toml`. Its docstring gives every key. *(2026-12-03, by Claude Opus 5.5: the example and these keys replace the first sketch, which had no `gives`, `arms`, `measure` or `way`, and put the answer and the run's words in one free `outcome`.)*
 
 ## Items
 
@@ -272,7 +277,7 @@ The patch run is parked, and no try of it is sent.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
 - **`box.py check-tasks`** on the camera, scene and animation drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
-**Left:** each disc's register. An entry quotes a run's outcome beside the run, so each must be read from its run's note. That is reading, not moving, and it comes in a pull request of its own, with the check that each quote is in its run's note.
+**Left, and done 2026-12-03:** each disc's register. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 72. Four agents read the runs' notes: one to each of ast-grep's two areas, one to the camera, and one to the scene and the animation. Claude Opus 5.5 read each entry against its note, dropped what a register cannot hold, a one-sided rule where it did not fire and an answer the note does not give in words, and said in each register which runs have no entry and why. A review then found two headers false and a reason wrong, which were mended. `bench/register.py check` holds each entry to its runs as far as a program can, and CI runs it.
 
 ## Tools to promote out
 
