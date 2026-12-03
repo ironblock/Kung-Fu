@@ -95,7 +95,7 @@ Four rules of the tree:
 
 ## The register
 
-One file per disc. An entry is one model, in one setting, at one version, given some items, measured in named runs. For example:
+One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule, fixed before its tries, answered. For example:
 
 ```toml
 [[need]]
@@ -103,13 +103,18 @@ area = "camera"
 version = "1.39"
 model = "Qwen 3.8 27B at 3.00 bits a weight"
 setting = "one message, reasoning effort low"
+gives = "the merged notes of six writers, with the library's declarations"
 texts = ["camera/union"]
 against = "the library's declarations alone"
-outcome = "shown: passes more, +0.43 (+0.28 to +0.59); +0.39 by the mended checks"
+arms = ["union-low", "names-low"]
+measure = "pass rate"
+outcome = "shown"
+way = "for"
+says = "| Does the gain survive, rule 6 | `union-low` against `names-low` | +0.43 (+0.28 to +0.59), 15 tasks up and none down: shown: the first passes more |"
 runs = ["2026-11-17-effort-ladder"]
 ```
 
-An entry quotes a run's outcome beside the run that made it. A script checks that each named run exists, and that its note holds the quoted words.
+`outcome` is what the run's rule answered: shown, no difference, or cannot tell. `way` says whether a shown difference favours what the arm gives. `says` is the run's own words for that answer, quoted from its note. `gives`, `against` and `setting` are the register writer's words for what the run's note says; the answer is the run's own, in its own words. `bench/register.py` holds each register to what it can: each run is there and holds each arm, the quoted words are in a note of the run, and each text is in its area's `texts.toml`. Its docstring gives every key. *(2026-12-03, by Claude Opus 5.5: the example and these keys replace the first sketch, which had no `gives`, `arms`, `measure` or `way`, and put the answer and the run's words in one free `outcome`.)*
 
 ## Items
 
