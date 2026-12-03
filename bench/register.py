@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each disc's register: comparisons from its runs, each with the outcome a rule fixed before the tries gave. And its check.
+"""Each disc's register: comparisons from its runs, each with the run's own words for what its rule answered. And its check.
 
     register.py check [FILE ...] [--target NAME]
 
@@ -37,8 +37,8 @@ The check stops at nothing and reports everything:
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
 later line of the note took the quote back, or that a text is the one the arm handed; a reader does that. Written 2026-12-03 by Claude Opus 5.5,
-for issue #6, and mended that day after a review. The same day a register's tables were renamed from `[[need]]`:
-a comparison and its outcome do not say what a model needs.
+for issue #6, and mended that day after a review. The same day `[[need]]` was renamed `[[comparison]]`, since a comparison and
+its answer do not say what a model needs.
 """
 import argparse
 import glob
@@ -187,7 +187,7 @@ def main():
         count += n
     for line in wrong:
         print(f"WRONG {line}")
-    print(f"{count} comparisons in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
+    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
 

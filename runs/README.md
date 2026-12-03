@@ -4,7 +4,7 @@ Every run, as it was written down and done: its note, its config, its tries. A r
 
 A run sits under the disc and area its drills belong to: `runs/<target>/<area>/<run>`. A run that spans discs is under `_across/`, and a run that tests the instrument is under `_bench/`. Each run's name begins with the day it was written down. The layout is in [`design/discs.md`](../design/discs.md); every run moved here on 2026-12-01, by [`design/move.tsv`](../design/move.tsv).
 
-Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is not a run: it is an independent check of the fourth study's write-up, kept beside the run, since a run's directory holds its arms and nothing else. What each run's rule answered will be quoted, beside the run, in its disc's register.
+Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is not a run: it is an independent check of the fourth study's write-up, kept beside the run, since a run's directory holds its arms and nothing else. A disc's register, `discs/<target>/register.toml`, holds comparisons from its runs, each with the run's own words for what its rule answered. Its header says which comparisons it leaves out.
 
 ## ast-grep, the basics (`USE`)
 
