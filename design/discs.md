@@ -88,7 +88,7 @@ runs/                the evidence, in the shape of discs/
 
 Four rules of the tree:
 
-1. **A folder for each axis that owns files: target, area, version.** The other axes, the model, its setting and the items' own versions, are keys in the register, not folders. This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
+1. **A folder for each axis that owns files: target, area, version.** The other axes are not folders: the model and its setting are keys in the register, and the items' own versions will be their ranges ([#8](https://github.com/ironblock/Kung-Fu/issues/8)). This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
 2. **A version folder is made only when something changes,** and it is named as generally as is true: for the minor version it was written for, as `0.51` or `1.39`. What an item holds for is not its folder's name. It is the item's range, below.
 3. **A run goes where its drills are.** A run that spans discs goes under `runs/_across/`, and a run that tests the instrument under `runs/_bench/`.
 4. **An item a register cites lives in its disc.** The run that used it keeps its own copy, which is the evidence of what was given.
@@ -277,7 +277,7 @@ The patch run is parked, and no try of it is sent.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
 - **`box.py check-tasks`** on the camera, scene and animation drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
-**Left, and done 2026-12-03:** each disc's register. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 71. Four agents read the runs' notes, one to an area. Claude Opus 5.5 read each entry against its note, dropped what a register cannot hold (a gate, a harm rule, an answer the note does not give in words), and said in each register which runs have no entry and why. `bench/register.py check` holds each entry to its runs, and CI runs it.
+**Left, and done 2026-12-03:** each disc's register. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 72. Four agents read the runs' notes: one to each of ast-grep's two areas, one to the camera, and one to the scene and the animation. Claude Opus 5.5 read each entry against its note, dropped what a register cannot hold, a one-sided rule where it did not fire and an answer the note does not give in words, and said in each register which runs have no entry and why. A review then found two headers false and a reason wrong, which were mended. `bench/register.py check` holds each entry to its runs as far as a program can, and CI runs it.
 
 ## Tools to promote out
 

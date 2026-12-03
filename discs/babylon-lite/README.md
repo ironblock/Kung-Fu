@@ -12,4 +12,4 @@ Each area's `items/` holds `items.toml`, every note and recipe the runs' writers
 
 This disc has no `USE` area yet.
 
-The runs that used these drills and items are under `runs/babylon-lite/`, listed in [`runs/README.md`](../../runs/README.md). [`register.toml`](register.toml) is the disc's register: each comparison its runs made, and what each run's own rule answered, in the run's words.
+The runs that used these drills and items are under `runs/babylon-lite/`, listed in [`runs/README.md`](../../runs/README.md). [`register.toml`](register.toml) is the disc's register: each comparison its runs' rules answered in words, with the run's own words for the answer. Its header says what it leaves out, and why.
