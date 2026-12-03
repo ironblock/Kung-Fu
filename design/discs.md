@@ -32,7 +32,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **item** | One thing handed to a model: one note or recipe, with an id, what it is about, who wrote it, and the tests kept for it. Its range comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). Its format is under "Items", below. |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
-| **register** | For one disc: which items a model needs, in which setting, at which versions, and the runs that show it. |
+| **register** | For one disc: each comparison its runs made of what a model was given against something else, in which setting and at which version, and what each run's own rule answered. *(Changed 2026-12-03 by Claude Opus 5.5. This said "which items a model needs". Of the 98 entries the registers hold, 17 show a difference in favour of what was given, so the entries do not show what a model needs.)* |
 | **operator** | Whatever puts items in front of a model: the bench, a harness, later Ley Lines' delivery. |
 | **subject** | The model under test, in a run. |
 | **arm** | One way of running drills, which differs from the others in what the subject is given. |
@@ -98,7 +98,7 @@ Four rules of the tree:
 One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule, fixed before its tries, answered. For example:
 
 ```toml
-[[need]]
+[[comparison]]
 area = "camera"
 version = "1.39"
 model = "Qwen 3.8 27B at 3.00 bits a weight"
