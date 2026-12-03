@@ -277,7 +277,7 @@ The patch run is parked, and no try of it is sent.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
 - **`box.py check-tasks`** on the camera, scene and animation drill sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
-**Left:** each disc's register. An entry quotes a run's outcome beside the run, so each must be read from its run's note. That is reading, not moving, and it comes in a pull request of its own, with the check that each quote is in its run's note.
+**Left, and done 2026-12-03:** each disc's register. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 71. Four agents read the runs' notes, one to an area. Claude Opus 5.5 read each entry against its note, dropped what a register cannot hold (a gate, a harm rule, an answer the note does not give in words), and said in each register which runs have no entry and why. `bench/register.py check` holds each entry to its runs, and CI runs it.
 
 ## Tools to promote out
 
