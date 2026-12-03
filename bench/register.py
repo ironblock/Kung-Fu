@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Each disc's register: which items a model needs, and the runs that show it. And its check.
+"""Each disc's register: comparisons from its runs, each with the run's own words for what its rule answered. And its check.
 
     register.py check [FILE ...] [--target NAME]
 
 With no file, it checks `discs/<target>/register.toml` for every disc, and that every disc with runs has
 one. Files named on the line, such as drafts, need `--target` to say which disc they are for.
 
-A register is a list of `[[need]]` entries. An entry is one comparison a run made: one model, in one
+A register is a list of `[[comparison]]` tables. Each is one comparison a run made: one model, in one
 setting, given something, against something else, on one area of the target at one version, and what
 the run's own rule answered. Its keys:
 
@@ -27,17 +27,18 @@ the run's own rule answered. Its keys:
                   run that holds one of the arms, when the two arms were sent in two runs
 
 The check stops at nothing and reports everything:
-  - the register holds `[[need]]` entries and nothing else, and no entry twice;
+  - the register holds `[[comparison]]` tables and nothing else, and no comparison twice;
   - each key is there and of its kind, and none is unknown; the area, version and runs are single words;
   - the area and version are there; each run is there, and each arm is in one of them: under the run's
     `tries/`, or a directory of the run that holds tasks;
   - the quote is at least 20 characters, and in the note of one of the runs (`README.md` or `STUDY.md`),
     with runs of spaces counted as one;
-  - each text is of the entry's area, and in its texts.toml.
+  - each text is of the comparison's area, and in its texts.toml.
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
 later line of the note took the quote back, or that a text is the one the arm handed; a reader does that. Written 2026-12-03 by Claude Opus 5.5,
-for issue #6, and mended that day after a review.
+for issue #6, and mended that day after a review. The same day `[[need]]` was renamed `[[comparison]]`, since a comparison and
+its answer do not say what a model needs.
 """
 import argparse
 import glob
@@ -78,86 +79,86 @@ def check_file(path, target):
         whole = tomllib.load(open(path, "rb"))
     except (OSError, tomllib.TOMLDecodeError) as err:
         return [f"{name}: cannot be read: {err}"], 0
-    for key in set(whole) - {"need"}:
-        wrong.append(f"{name}: `{key}` is not a key a register has; an entry is a `[[need]]`")
-    needs = whole.get("need", [])
-    if not isinstance(needs, list) or not all(isinstance(n, dict) for n in needs):
-        return wrong + [f"{name}: `need` should be a list of `[[need]]` tables"], 0
-    if not needs:
-        wrong.append(f"{name}: it holds no `[[need]]`")
+    for key in set(whole) - {"comparison"}:
+        wrong.append(f"{name}: `{key}` is not a key a register has; a register is a list of `[[comparison]]` tables")
+    entries = whole.get("comparison", [])
+    if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+        return wrong + [f"{name}: `comparison` should be a list of `[[comparison]]` tables"], 0
+    if not entries:
+        wrong.append(f"{name}: it holds no `[[comparison]]`")
     texts, seen = {}, {}
-    for n, need in enumerate(needs, 1):
-        at = f"{name}, need {n}"
-        for key in set(need) - set(KEYS):
-            wrong.append(f"{at}: `{key}` is not a key a need has")
-        for key in sorted(NEEDED - set(need)):
+    for n, entry in enumerate(entries, 1):
+        at = f"{name}, comparison {n}"
+        for key in set(entry) - set(KEYS):
+            wrong.append(f"{at}: `{key}` is not a key a comparison has")
+        for key in sorted(NEEDED - set(entry)):
             wrong.append(f"{at}: it has no `{key}`")
         bad = False
         for key, kind in KEYS.items():
-            if key not in need:
+            if key not in entry:
                 continue
-            if not isinstance(need[key], kind) or (kind is list and not all(isinstance(v, str) for v in need[key])):
+            if not isinstance(entry[key], kind) or (kind is list and not all(isinstance(v, str) for v in entry[key])):
                 wrong.append(f"{at}: `{key}` should be a {'list of words' if kind is list else kind.__name__}")
                 bad = True
-        if bad or NEEDED - set(need):
+        if bad or NEEDED - set(entry):
             continue
         for key in ("area", "version"):
-            if not WORD.fullmatch(need[key]):
+            if not WORD.fullmatch(entry[key]):
                 wrong.append(f"{at}: `{key}` should be one word, as the folder is named")
-        for run in need["runs"]:
+        for run in entry["runs"]:
             if not WORD.fullmatch(run):
                 wrong.append(f"{at}: `{run}` should be a run's name, with no `/`")
-        if any(not WORD.fullmatch(need[k]) for k in ("area", "version")) or any(not WORD.fullmatch(r) for r in need["runs"]):
+        if any(not WORD.fullmatch(entry[k]) for k in ("area", "version")) or any(not WORD.fullmatch(r) for r in entry["runs"]):
             continue
-        area_dir = os.path.join(ROOT, "discs", target, need["area"], need["version"])
+        area_dir = os.path.join(ROOT, "discs", target, entry["area"], entry["version"])
         if not os.path.isdir(area_dir):
-            wrong.append(f"{at}: discs/{target}/{need['area']}/{need['version']} is not there")
-        if need["outcome"] not in OUTCOMES:
-            wrong.append(f"{at}: outcome `{need['outcome']}` is not one of {', '.join(OUTCOMES)}")
-        if need["outcome"] == "shown" and need.get("way") not in ("for", "against"):
+            wrong.append(f"{at}: discs/{target}/{entry['area']}/{entry['version']} is not there")
+        if entry["outcome"] not in OUTCOMES:
+            wrong.append(f"{at}: outcome `{entry['outcome']}` is not one of {', '.join(OUTCOMES)}")
+        if entry["outcome"] == "shown" and entry.get("way") not in ("for", "against"):
             wrong.append(f"{at}: a shown outcome needs `way`, for or against")
-        if need["outcome"] == "cannot tell" and "way" in need:
+        if entry["outcome"] == "cannot tell" and "way" in entry:
             wrong.append(f"{at}: a cannot-tell outcome has no `way`")
-        if "way" in need and need["way"] not in ("for", "against"):
+        if "way" in entry and entry["way"] not in ("for", "against"):
             wrong.append(f"{at}: `way` is for or against")
-        if len(need["arms"]) != 2 or need["arms"][0] == need["arms"][1]:
+        if len(entry["arms"]) != 2 or entry["arms"][0] == entry["arms"][1]:
             wrong.append(f"{at}: `arms` should be two names, not the same")
-        if len(flat(need["says"]).strip()) < SHORTEST:
+        if len(flat(entry["says"]).strip()) < SHORTEST:
             wrong.append(f"{at}: the quote is too short to be found in one note and no other")
-        if not need["runs"]:
+        if not entry["runs"]:
             wrong.append(f"{at}: it names no run")
-        key = (need["area"], tuple(need["runs"]), tuple(need["arms"]), need["measure"], need["says"])
+        key = (entry["area"], tuple(entry["runs"]), tuple(entry["arms"]), entry["measure"], entry["says"])
         if key in seen:
-            wrong.append(f"{at}: it is need {seen[key]} again")
+            wrong.append(f"{at}: it is comparison {seen[key]} again")
         seen.setdefault(key, n)
         quoted = False
         held = set()
-        for run in need["runs"]:
-            run_dir = os.path.join(ROOT, "runs", target, need["area"], run)
+        for run in entry["runs"]:
+            run_dir = os.path.join(ROOT, "runs", target, entry["area"], run)
             if not os.path.isdir(run_dir):
-                wrong.append(f"{at}: runs/{target}/{need['area']}/{run} is not there")
+                wrong.append(f"{at}: runs/{target}/{entry['area']}/{run} is not there")
                 continue
-            held |= {arm for arm in need["arms"] if is_arm(run_dir, arm)}
+            held |= {arm for arm in entry["arms"] if is_arm(run_dir, arm)}
             for note in NOTES:
                 note_path = os.path.join(run_dir, note)
-                if os.path.isfile(note_path) and flat(need["says"]) in flat(open(note_path, encoding="utf-8").read()):
+                if os.path.isfile(note_path) and flat(entry["says"]) in flat(open(note_path, encoding="utf-8").read()):
                     quoted = True
-        for arm in need["arms"]:
+        for arm in entry["arms"]:
             if arm not in held:
                 wrong.append(f"{at}: no run it names holds the arm {arm}")
-        if need["runs"] and not quoted:
-            wrong.append(f"{at}: no note of {', '.join(need['runs'])} holds the words it quotes")
-        for text in need.get("texts", []):
+        if entry["runs"] and not quoted:
+            wrong.append(f"{at}: no note of {', '.join(entry['runs'])} holds the words it quotes")
+        for text in entry.get("texts", []):
             area, _, text_name = text.partition("/")
-            if area != need["area"]:
-                wrong.append(f"{at}: the text {text} is not of this entry's area, {need['area']}")
+            if area != entry["area"]:
+                wrong.append(f"{at}: the text {text} is not of this comparison's area, {entry['area']}")
                 continue
             if area not in texts:
                 found = os.path.join(area_dir, "items", "texts.toml")
                 texts[area] = {t["name"] for t in tomllib.load(open(found, "rb")).get("text", [])} if os.path.isfile(found) else set()
             if text_name not in texts[area]:
-                wrong.append(f"{at}: {text} is no text in discs/{target}/{area}/{need['version']}/items/texts.toml")
-    return wrong, len(needs)
+                wrong.append(f"{at}: {text} is no text in discs/{target}/{area}/{entry['version']}/items/texts.toml")
+    return wrong, len(entries)
 
 
 def main():
@@ -186,7 +187,7 @@ def main():
         count += n
     for line in wrong:
         print(f"WRONG {line}")
-    print(f"{count} needs in {len(pairs)} registers, each as it must be" if not wrong else f"{len(wrong)} WRONG")
+    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
 
