@@ -21,10 +21,11 @@ the run's own rule answered. Its keys:
   outcome         what the run's own rule answered: "shown", "no difference" or "cannot tell"
   way             when shown: "for" if the difference favours what the arm gives, "against" if not
   says            the run's own words for that answer, quoted exactly from its note
-  runs            the runs, by name, under `runs/<target>/<area>/`
+  runs            the runs, by name, under `runs/<target>/<area>/`: the run that asked the rule, and any
+                  run that holds one of the arms, when the two arms were sent in two runs
 
 The check stops at nothing and reports everything: each key is there and of its kind, and none is
-unknown; the area and version are there; each run is there, and holds each arm; the quote is in the
+unknown; the area and version are there; each run is there, and each arm is in one of them; the quote is in the
 note of one of the runs (`README.md` or `STUDY.md`), with runs of spaces counted as one; each text is
 in its area's texts.toml. It exits with 1 when anything is wrong. Written 2026-12-03 by Claude Opus 5.5,
 for issue #6.
@@ -82,18 +83,22 @@ def check_file(path, target):
         if not need["runs"]:
             wrong.append(f"{at}: it names no run")
         quoted = False
+        held = set()
         for run in need["runs"]:
             run_dir = os.path.join(ROOT, "runs", target, need["area"], run)
             if not os.path.isdir(run_dir):
                 wrong.append(f"{at}: runs/{target}/{need['area']}/{run} is not there")
                 continue
             for arm in need["arms"]:
-                if not (os.path.isdir(os.path.join(run_dir, arm)) or os.path.isdir(os.path.join(run_dir, "tries", arm))):
-                    wrong.append(f"{at}: the run {run} holds no arm {arm}")
+                if os.path.isdir(os.path.join(run_dir, arm)) or os.path.isdir(os.path.join(run_dir, "tries", arm)):
+                    held.add(arm)
             for note in NOTES:
                 note_path = os.path.join(run_dir, note)
                 if os.path.isfile(note_path) and flat(need["says"]) in flat(open(note_path, encoding="utf-8").read()):
                     quoted = True
+        for arm in need["arms"]:
+            if arm not in held:
+                wrong.append(f"{at}: no run it names holds the arm {arm}")
         if need["runs"] and not quoted:
             wrong.append(f"{at}: no note of {', '.join(need['runs'])} holds the words it quotes")
         for text in need.get("texts", []):
