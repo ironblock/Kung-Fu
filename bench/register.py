@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Each disc's register: each comparison its runs made, and what each run's own rule answered. And its check.
+"""Each disc's register: comparisons from its runs, each with the outcome a rule fixed before the tries gave. And its check.
 
     register.py check [FILE ...] [--target NAME]
 
 With no file, it checks `discs/<target>/register.toml` for every disc, and that every disc with runs has
 one. Files named on the line, such as drafts, need `--target` to say which disc they are for.
 
-A register is a list of `[[comparison]]` entries. An entry is one comparison a run made: one model, in one
+A register is a list of `[[comparison]]` tables. Each is one comparison a run made: one model, in one
 setting, given something, against something else, on one area of the target at one version, and what
 the run's own rule answered. Its keys:
 
@@ -27,18 +27,18 @@ the run's own rule answered. Its keys:
                   run that holds one of the arms, when the two arms were sent in two runs
 
 The check stops at nothing and reports everything:
-  - the register holds `[[comparison]]` entries and nothing else, and no entry twice;
+  - the register holds `[[comparison]]` tables and nothing else, and no comparison twice;
   - each key is there and of its kind, and none is unknown; the area, version and runs are single words;
   - the area and version are there; each run is there, and each arm is in one of them: under the run's
     `tries/`, or a directory of the run that holds tasks;
   - the quote is at least 20 characters, and in the note of one of the runs (`README.md` or `STUDY.md`),
     with runs of spaces counted as one;
-  - each text is of the entry's area, and in its texts.toml.
+  - each text is of the comparison's area, and in its texts.toml.
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
 later line of the note took the quote back, or that a text is the one the arm handed; a reader does that. Written 2026-12-03 by Claude Opus 5.5,
-for issue #6, and mended that day after a review. The same day its entries were renamed from `[[need]]`: of
-the 98 entries, 17 show a difference in favour of what was given, so the name said more than they do.
+for issue #6, and mended that day after a review. The same day a register's tables were renamed from `[[need]]`:
+a comparison and its outcome do not say what a model needs.
 """
 import argparse
 import glob
@@ -80,7 +80,7 @@ def check_file(path, target):
     except (OSError, tomllib.TOMLDecodeError) as err:
         return [f"{name}: cannot be read: {err}"], 0
     for key in set(whole) - {"comparison"}:
-        wrong.append(f"{name}: `{key}` is not a key a register has; an entry is a `[[comparison]]`")
+        wrong.append(f"{name}: `{key}` is not a key a register has; a register is a list of `[[comparison]]` tables")
     entries = whole.get("comparison", [])
     if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
         return wrong + [f"{name}: `comparison` should be a list of `[[comparison]]` tables"], 0
@@ -151,7 +151,7 @@ def check_file(path, target):
         for text in entry.get("texts", []):
             area, _, text_name = text.partition("/")
             if area != entry["area"]:
-                wrong.append(f"{at}: the text {text} is not of this entry's area, {entry['area']}")
+                wrong.append(f"{at}: the text {text} is not of this comparison's area, {entry['area']}")
                 continue
             if area not in texts:
                 found = os.path.join(area_dir, "items", "texts.toml")
@@ -187,7 +187,7 @@ def main():
         count += n
     for line in wrong:
         print(f"WRONG {line}")
-    print(f"{count} comparisons in {len(pairs)} registers, each as it must be" if not wrong else f"{len(wrong)} WRONG")
+    print(f"{count} comparisons in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
 

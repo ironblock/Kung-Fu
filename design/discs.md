@@ -32,7 +32,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **item** | One thing handed to a model: one note or recipe, with an id, what it is about, who wrote it, and the tests kept for it. Its range comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). Its format is under "Items", below. |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
-| **register** | For one disc: each comparison its runs made of what a model was given against something else, in which setting and at which version, and what each run's own rule answered. *(Changed 2026-12-03 by Claude Opus 5.5. This said "which items a model needs". Of the 98 entries the registers hold, 17 show a difference in favour of what was given, so the entries do not show what a model needs.)* |
+| **register** | For one disc: comparisons from its runs, each with the outcome that a rule fixed before the tries gave, quoted from the run's note. Its header says which comparisons it leaves out. *(Changed 2026-12-03 by Claude Opus 5.5. This said: "For one disc: which items a model needs, in which setting, at which versions, and the runs that show it." A comparison and its outcome do not say what a model needs, and 70 of the registers' 98 find no difference as large as the one that would matter, or cannot tell.)* |
 | **operator** | Whatever puts items in front of a model: the bench, a harness, later Ley Lines' delivery. |
 | **subject** | The model under test, in a run. |
 | **arm** | One way of running drills, which differs from the others in what the subject is given. |
@@ -114,7 +114,7 @@ says = "| Does the gain survive, rule 6 | `union-low` against `names-low` | +0.4
 runs = ["2026-11-17-effort-ladder"]
 ```
 
-`outcome` is what the run's rule answered: shown, no difference, or cannot tell. `way` says whether a shown difference favours what the arm gives. `says` is the run's own words for that answer, quoted from its note. `gives`, `against` and `setting` are the register writer's words for what the run's note says; the answer is the run's own, in its own words. `bench/register.py` holds each register to what it can: each run is there and holds each arm, the quoted words are in a note of the run, and each text is in its area's `texts.toml`. Its docstring gives every key. *(2026-12-03, by Claude Opus 5.5: the example and these keys replace the first sketch, which had no `gives`, `arms`, `measure` or `way`, and put the answer and the run's words in one free `outcome`.)*
+`outcome` is what the run's rule answered: shown, no difference, or cannot tell. `way` says which arm a difference favours: `for` the first, which gives what the entry names, or `against` it. A "no difference" carries one too when the rule's own answer names a direction smaller than the size that matters. `says` is the run's own words for that answer, quoted from its note. `gives`, `against` and `setting` are the register writer's words for what the run's note says; the answer is the run's own, in its own words. `bench/register.py` holds each register to what it can: each run is there and holds each arm, the quoted words are in a note of the run, and each text is in its area's `texts.toml`. Its docstring gives every key. *(2026-12-03, by Claude Opus 5.5: the example and these keys replace the first sketch, which had no `gives`, `arms`, `measure` or `way`, and put the answer and the run's words in one free `outcome`.)*
 
 ## Items
 
