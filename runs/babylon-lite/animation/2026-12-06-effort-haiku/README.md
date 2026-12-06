@@ -174,3 +174,12 @@ Written by Claude Fable 5.2 on 2026-12-06. No Haiku try had been sent when this 
 - **Rule 15 holds from here.** The drills, the checks, the texts and the request are as they were when the plan was committed.
 
 One guess can be read already: the ceiling passed 22 at the first try, and the guess was 22 or more.
+
+## The first group, 2026-12-06
+
+Written by Claude Fable 5.2 on 2026-12-06, when the 48 tries of the first group were kept. None was graded or read when this was written. The numbers are from `effort.py first` and from the tries' records.
+
+- **Rule 7.** The 24 tries of `names-low` wrote a median of 1,842 output tokens, and the 24 of `names-max` a median of 47,239. That is 25.65 times as much, so the setting is not taken as doing nothing. The run goes on.
+- **Rule 13.** 192 tries are still to send at `low` and 120 at `max`. At the first group's means, 1,918 and 49,289 output tokens a try, that is about 0.4 million and 5.9 million output tokens: about 6.3 million in all, if a try with the notes writes what a try without them writes. The records give the first group's cost as 0.09 dollars at `low` and 0.97 at `max`.
+- A try took 11 seconds at `low` and 211 at `max`, as a mean. Seconds decide nothing.
+- Every record names one model, "a Haiku model". None of the 48 is spoiled, and none was sent twice.
