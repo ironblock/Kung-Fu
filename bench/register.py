@@ -34,6 +34,19 @@ The check stops at nothing and reports everything:
   - the quote is at least 20 characters, and in the note of one of the runs (`README.md` or `STUDY.md`),
     with runs of spaces counted as one;
   - each text is of the comparison's area, and in its texts.toml.
+With no file named it also checks the front page, `README.md`, where its Status names the runs behind a
+finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them:
+  - each row links a run that is there, and gives a number;
+  - each number in a row, written with its sign and two decimals, is in a note of that run;
+  - the row's first number, with its interval where the row gives one as "+0.26 (+0.08 to +0.44)", is what
+    the `says` of a comparison of that run begins its numbers with, and that comparison is shown, for.
+    Where the row names two arms before the number, they are that comparison's arms. A row that holds
+    more, after a `;`, is held the same way for each part that names two arms;
+  - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
+This is a search for the same characters, and no more. It cannot tell that a number is the answer the
+row says it is, or that the row's words are true: "fixed before it ran" is not checked by anything here.
+(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask.)
+
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
 later line of the note took the quote back, or that a text is the one the arm handed; a reader does that. Written 2026-12-03 by Claude Opus 5.5,
@@ -53,6 +66,10 @@ KEYS = {"area": str, "version": str, "model": str, "setting": str, "gives": str,
 NEEDED = set(KEYS) - {"texts", "way"}
 OUTCOMES = ("shown", "no difference", "cannot tell")
 NOTES = ("README.md", "STUDY.md")
+FRONT = "README.md"
+NUMBER = re.compile(r"[+-]\d+\.\d\d")
+LEAD = re.compile(r"([+-]\d+\.\d\d)(?: \(([+-]\d+\.\d\d) to ([+-]\d+\.\d\d)\))?")
+COUNT = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
 
 
 def flat(text):
@@ -161,12 +178,76 @@ def check_file(path, target):
     return wrong, len(entries)
 
 
+def check_front(path):
+    """The table under the front page's Status, against the registers and the notes of the runs it names."""
+    name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError as err:
+        return [f"{name}: cannot be read: {err}"], 0
+    found = re.search(r"^## Status\n(.*?)^((?:\|[^\n]*\n)+)", text, re.S | re.M)
+    if not found or "\n## " in found.group(1):
+        return [f"{name}: no table under `## Status`; if the finding's runs are named another way now, change check_front"], 0
+    above, rows = found.group(1).strip().split("\n\n")[-1], found.group(2).strip().split("\n")[2:]
+    wrong = []
+    for word in re.findall(r"\b(\w+) runs\b", above):
+        said = COUNT.get(word.lower(), int(word) if word.isdigit() else None)
+        if said is not None and said != len(rows):
+            wrong.append(f"{name}: it says \"{word} runs\" above a table of {len(rows)}")
+    registers = {}
+    for n, row in enumerate(rows, 1):
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        at = f"{name}, row {n} of the table under Status"
+        link = re.search(r"\]\((runs/([^/)]+)/([^/)]+)/([^/)]+))/?\)", cells[0])
+        if not link:
+            wrong.append(f"{at}: its first cell links no run, as `runs/<target>/<area>/<run>`")
+            continue
+        run_path, target, area, run = link.groups()
+        if not os.path.isdir(os.path.join(ROOT, run_path)):
+            wrong.append(f"{at}: {run_path} is not there")
+            continue
+        numbers = NUMBER.findall(cells[-1])
+        if not numbers:
+            wrong.append(f"{at}: its last cell gives no number, as +0.26")
+            continue
+        notes = " ".join(open(os.path.join(ROOT, run_path, note), encoding="utf-8").read()
+                         for note in NOTES if os.path.isfile(os.path.join(ROOT, run_path, note)))
+        for number in sorted(set(numbers), key=numbers.index):
+            if number not in notes:
+                wrong.append(f"{at}: {number} is in no note of {run}")
+        if target not in registers:
+            try:
+                registers[target] = tomllib.load(open(os.path.join(ROOT, "discs", target, "register.toml"), "rb")).get("comparison", [])
+            except (OSError, tomllib.TOMLDecodeError):
+                registers[target] = []
+        shown = [e for e in registers[target] if isinstance(e, dict) and e.get("area") == area and run in e.get("runs", [])
+                 and e.get("outcome") == "shown" and e.get("way") == "for"]
+        if not shown:
+            wrong.append(f"{at}: discs/{target}/register.toml holds no comparison of {run} that is shown, for")
+        for k, claim in enumerate(cells[-1].split(";")):
+            # A claim is a part of the cell between `;`. The first is held to the register, and so is any
+            # that names two arms. A later one that names none, as "+0.39 by the mended checks", is held
+            # to the note alone.
+            lead = LEAD.search(claim)
+            arms = re.findall(r"`([^`]+)`", claim[:lead.start()]) if lead else []
+            if not shown or not lead or (k and len(arms) != 2):
+                continue
+            lead = [g for g in lead.groups() if g]
+            if not any(NUMBER.findall(str(e.get("says", "")))[:len(lead)] == lead
+                       and (len(arms) != 2 or e.get("arms") == arms) for e in shown):
+                wrong.append(f"{at}: no comparison of {run} that is shown, for"
+                             f"{', of ' + arms[0] + ' against ' + arms[1] + ',' if len(arms) == 2 else ','} has a `says` whose "
+                             f"first number{'s are' if len(lead) > 1 else ' is'} {', '.join(lead)}")
+    return wrong, len(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("check")
     one.add_argument("files", nargs="*")
     one.add_argument("--target")
+    one.add_argument("--front", help="a front page to check in place of README.md, such as a draft")
     args = parser.parse_args()
     if args.files:
         if not args.target:
@@ -185,9 +266,14 @@ def main():
         found, n = check_file(path, target)
         wrong += found
         count += n
+    rows = None
+    if not args.files or args.front:
+        found, rows = check_front(os.path.abspath(args.front) if args.front else os.path.join(ROOT, FRONT))
+        wrong += found
     for line in wrong:
         print(f"WRONG {line}")
-    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
+    front = "" if rows is None else f"; the front page's {rows} rows, each held to its run's notes and comparisons"
+    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be{front}" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
 
