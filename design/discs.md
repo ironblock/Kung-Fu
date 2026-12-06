@@ -95,7 +95,7 @@ Four rules of the tree:
 
 ## The register
 
-One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule, fixed before its tries, answered. For example:
+One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule answered. The rule was fixed before the run's tries, save where the comment above an entry says what was fixed later ([#21](https://github.com/ironblock/Kung-Fu/issues/21)). *(Changed 2026-12-06 by Claude Fable 5.2. This said: "and what the run's own rule, fixed before its tries, answered." Four comparisons had a part fixed later.)* For example:
 
 ```toml
 [[comparison]]
