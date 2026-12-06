@@ -1,0 +1,8 @@
+I added `src/hand-over.ts` in `/home/dev/e5694b/app`. It drives the two groups' weights with a per-frame task on the manager, so `from` and `to` share the object at weights that always sum to 1, and both groups keep playing. Calling it again in reverse, or mid-way, continues from the current share instead of jumping. I have not compiled or run it, because the library isn't here.
+
+Things I'm not sure of:
+- **Exports:** I assumed `createAnimationTask`, `addAnimationTask`, `removeAnimationTask`, `setAnimationWeight` and the types are exported from the `@babylonjs/lite` root. The `.d.ts` file only shows the module files, so the import path may need changing.
+- **Task ordering:** I assumed `updateAnimationManager` runs tasks each frame, and that calling `removeAnimationTask` on the task while it is running is safe.
+- **Reversal:** A reversed call starts `to` at its current share, not at 0, so the first frame after a reversal isn't "from alone". I chose smoothness over that. The first frame of a fresh call does show `from` alone.
+- **Weights:** I set both weights to sum to 1, so I don't rely on the mixer normalising them, but I haven't confirmed how the mixer treats the weights.
+- **Other writers:** The code assumes nothing else calls `setAnimationWeight` or `fadeAnimationWeight` on these two groups during a hand-over.

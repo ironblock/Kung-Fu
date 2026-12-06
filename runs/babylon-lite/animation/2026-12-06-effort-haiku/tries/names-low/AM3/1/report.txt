@@ -1,0 +1,8 @@
+I added `app/src/skip-ahead.ts`, which exports `skipAhead(manager, ms)`. It temporarily sets `manager.fixedDeltaMs` to 0, runs one `updateAnimationManager(manager, ms)`, and restores the original value in a `finally`. I could not run or type-check it, because the library isn't on this machine (the tsconfig path `../babylon-lite/...` doesn't exist) and I only had the `.d.ts` declarations to go on.
+
+Things I'm not sure of:
+- **`fixedDeltaMs = 0` meaning "no fixed step"** is a guess. The declarations don't document it, so please confirm in the library source.
+- **`updateAnimationManager` as the right entry point**, and whether it's exported from the `@babylonjs/lite` root, are also assumptions.
+- **Hidden fixed-step state**: if the fixed-step code keeps an accumulator that the declarations don't show, I'm relying on this single variable-step call leaving it alone.
+- **Side effects of the update**: `onUpdate` and `_preUpdate` probably fire once during the skip, and I didn't touch `_lastTime`, `running` or `_rafId`.
+- **Input handling**: `ms` of 0 is a no-op, and negative or non-finite values throw a `RangeError`.

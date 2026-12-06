@@ -1,0 +1,12 @@
+I wrote `/home/dev/6294a2/app/notes/am8-order.json` with the values below, but they are inferred from the type declarations, not confirmed against Babylon Lite's behaviour, since the library isn't here to run.
+
+```json
+{ "xAtStart": 30, "xAfterReAddingA": 10, "indexOfAAfterReAddingA": 1, "xAfterClearThenBThenA": 10, "xAfterNewGroupForA": 10 }
+```
+
+The declarations only give signatures, so the values rest on these assumptions:
+- **`xAtStart: 30`**: groups are applied in list order, so B (added last) writes last and wins.
+- **Re-adding and clear+add**: `addAnimationGroup` appends to the end of the list. The `_animationOrder` field hints at order being tracked at add time, which supports this, but nothing in the types confirms it.
+- **`xAfterNewGroupForA: 10`**: this is the least certain value. I assumed `createPropertyAnimationGroup(manager, …)` adds the new group to the manager, so it lands last. If it doesn't, the answer would be 30.
+
+Before building on this, check the real behaviour of `addAnimationGroup` ordering and whether `createPropertyAnimationGroup` registers the group with the manager.

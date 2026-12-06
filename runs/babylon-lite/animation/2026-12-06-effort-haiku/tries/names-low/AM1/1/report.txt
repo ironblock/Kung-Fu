@@ -1,0 +1,8 @@
+I added `app/src/hand-over.ts`, which exports `handOver`. It sets the two groups' weights each frame through a task on the manager: `from` gets `1 - t` and `to` gets `t`, where `t` is 0 on the first frame and then grows linearly to 1 over `durationMs`. A new call replaces any earlier hand-over that involves either group, and both groups are left playing.
+
+I had no way to run or type-check this, since the library isn't installed here. Please check these before relying on it:
+
+- **Import path:** I assumed `createAnimationTask`, `addAnimationTask`, `removeAnimationTask`, `setAnimationWeight` and `playAnimation` are exported from the `@babylonjs/lite` root. The `.d.ts` file doesn't show the package entry point.
+- **Frame ordering:** The weights are set inside a manager task. They only take effect on the frame if that task runs before the groups are evaluated. I couldn't confirm the order.
+- **Existing helper not used:** The declarations include `crossFadeAnimationGroups`, but they don't say whether it is linear or how it handles a reversed call mid-fade, so I wrote my own.
+- **Other handovers on the same property:** Hand-overs on different groups that target the same property will fight over the weights. Only overlaps on the same group are handled.

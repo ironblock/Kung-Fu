@@ -1,0 +1,8 @@
+I added `/home/dev/c5e7a5/app/src/skip-ahead.ts` and changed nothing else. `skipAhead` makes one `updateAnimationManager(manager, ms)` call, so clips, tasks and fades advance together by `ms`. For a manager with a positive `fixedDeltaMs`, it sets that to 0 for the call and restores the original in a `finally`, so the skip is never quantized and later frames keep their step. It throws on negative or non-finite `ms` and does nothing for 0.
+
+I haven't compiled or run it. The library isn't on this machine (the tsconfig alias `../babylon-lite/...` points at nothing), so this rests on the declarations alone. I'm not sure of these points:
+
+- `updateAnimationManager` reads the live `fixedDeltaMs` field, and 0 means "no fixed step". If it caches the step at creation, skips on fixed managers would still be quantized.
+- It doesn't clamp large deltas internally. The declarations show no clamp, but they can't rule one out.
+- The package root re-exports `updateAnimationManager`.
+- During a skip, `onUpdate` fires once with `ms`, and any callback that reads `fixedDeltaMs` sees 0.

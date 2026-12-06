@@ -1,0 +1,8 @@
+I added `src/set-share.ts` with `setShareNow`, which pins the group's `weight` to `share` by replacing it with a getter/setter whose setter ignores writes. I also added `releaseShare(group)`, which you must call before starting a new library fade on that group, because otherwise the fade's writes are ignored.
+
+I'm not fully sure of a few things, since the `.d.ts` only declares types and I couldn't run the library:
+- The declarations show no way to cancel a fade in progress, and I couldn't see how `fadeAnimationWeight` stores its state. So I pinned the property instead of cancelling the fade. The fade keeps running but has no effect on this group.
+- Your requirement that a later fade "must work as usual" isn't fully met. It only works if `releaseShare` runs first. A call-site wrapper would be needed to make that automatic.
+- I haven't confirmed that `@babylonjs/lite` exports `AnimationGroup` and `AnimationManager` from its root, or that `weight` is a plain configurable property on the group object. If it is defined on a prototype or is non-configurable, the `defineProperty` call will misbehave.
+- `manager` is currently unused (it's voided), since the declarations don't show anything that needs it here.
+- I couldn't list the `app` directory with the tools I have, so I didn't check for existing fade wrappers or a loop that might conflict with the pin.

@@ -1,0 +1,9 @@
+I wrote `app/src/pulse.ts`. `createPulse` adds one animation task to the manager and returns a function that restarts the pulse from zero on each press, so a press during a pulse restarts it. The scale rises linearly from 1 to 1.5 over 0.2 s, falls back over the next 0.2 s, and then sets the scale to exactly 1 and stops. Nothing happens until the first press.
+
+I'm not sure about these points, since the declarations don't settle them:
+- I assumed `@babylonjs/lite` re-exports `addAnimationTask` and `createAnimationTask`. The file I read only covers the internal module, not the package entry point.
+- I assumed the manager calls a task's update only when `active` is true, or at least that a task left inactive does no harm. My code also checks its own pulse state, so it works either way. I did not check whether the manager skips inactive tasks.
+- The task stays in `manager.animations` after a pulse ends. I did not verify how `clearAnimationManager` or `removeAnimationTask` interact with that.
+- I assumed `deltaMs` is the frame time in milliseconds and that the manager passes it through unchanged. If `fixedDeltaMs` changes it, the 0.2 s timing would shift.
+
+Nothing was compiled or run, since the library isn't on this machine.

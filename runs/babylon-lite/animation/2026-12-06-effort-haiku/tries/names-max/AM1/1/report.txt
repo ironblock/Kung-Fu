@@ -1,0 +1,10 @@
+I added `/home/dev/1a76c7/app/src/hand-over.ts`, the only file I changed. `handOver` sets the two weights with `setAnimationWeight`, and one task per manager steps each ramp by the manager's `deltaMs`; a new call supersedes any hand-over still running on either group. I wrote the ramp myself rather than using `crossFadeAnimationGroups`, because the typings don't say whether that starts at the call or what it does to `from` at the end.
+
+Things I'm not sure of:
+
+- **Reversing mid-blend jumps.** Your rule that the next frame shows `from` alone applies to every call, so a reverse call jumps to the new `from` alone before blending. That conflicts with "smoothly". I followed the explicit rule. If you want the reverse to start from the current mix instead, that's a small change.
+- **Nothing was compiled or run.** I only had file read and write here, and `@babylonjs/lite` isn't on this machine (the tsconfig path points at a missing `../babylon-lite` checkout). I worked from `animation-api.d.ts` alone. I assumed the package root exports these functions and that a group at weight 0 still advances its time.
+- **Timing.** The ramp is timed from the first frame after the call, since that frame has to show `from` alone. If the manager mixes before its tasks run in each update, the picture lags one frame. I couldn't check that order.
+- **`from` must be the group on screen.** If it isn't, for example because it was handed away from earlier, the group that is showing keeps its weight and the shares stop adding up to the whole.
+
+Small choices you may want to know about: `handOver` starts `to` if it isn't playing, adds either group to the manager if it's missing, and throws for `from === to`, a non-positive or non-finite duration, or a group owned by another manager.

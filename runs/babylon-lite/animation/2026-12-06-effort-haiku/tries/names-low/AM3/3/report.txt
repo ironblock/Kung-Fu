@@ -1,0 +1,8 @@
+I added `app/src/skip-ahead.ts`, which exports `skipAhead(manager, ms)`. It temporarily sets `fixedDeltaMs` to 0, makes one `updateAnimationManager(manager, ms)` call, and restores the original value in a `finally`. I could not check this against the library, so it is untested.
+
+Things I'm not sure of:
+- **Whether `fixedDeltaMs = 0` disables fixed stepping.** The type declarations don't say. If 0 means something else, the skip will be wrong for fixed-step managers. Please confirm in the library source.
+- **Hidden fixed-step state.** If the library keeps a leftover-time accumulator that the types don't expose, a skip could change it, which would break the "behaves exactly as before" requirement.
+- **Side effects of the single update.** It will probably fire `onUpdate` once with `ms`, and it may run `_preUpdate` and the category handlers. I did not check this.
+- **Per-frame fades and loops.** The declarations don't show whether a single large step gives the same result as many small steps for fades or looping clips. The spec asks for one step, so I followed it.
+- **Nothing was run.** There is no test suite beyond a `vitest` script in `package.json`, and I did not write tests.

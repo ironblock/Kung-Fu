@@ -1,0 +1,7 @@
+I wrote `/home/dev/9427f6/app/src/release.ts`. `releaseProperty` finds every group on the manager that has a targeted animation with the given `target` and exact `path`, and calls `stopAnimation` on each. Nothing else is touched.
+
+I could not check several things, since the library isn't here:
+- **Mixed groups:** if a group animates both the requested property and another property (for example `position.x` and `position.y`), the whole group stops, so the other property stops too. I took "stops every group that animates that property" literally. If you need per-property stopping, that needs a different mechanism.
+- **Stop semantics:** I assumed `stopAnimation` removes the group from the weighted property mixer, so it no longer writes to the property. I didn't confirm this, and the `.d.ts` doesn't say. Stopped groups also remain on the manager; I didn't call `removeAnimationGroup`.
+- **Imports:** I assumed `getAnimationGroups`, `stopAnimation`, and `AnimationManager` are exported from the `@babylonjs/lite` root. The declarations only show the internal module files.
+- **Path matching:** I compare `path` as an exact string, so `"position.x"` matches only that spelling.

@@ -1,0 +1,10 @@
+I added `/home/dev/2fc9cb/app/src/set-share.ts` with `setShareNow`. It throws a `RangeError` for `share` outside 0–1 or NaN (it doesn't clamp; tell me if you'd prefer clamping), and sets the weight at once with `setAnimationWeight`. It doesn't step the manager, installs no state, and leaves other groups' fades alone.
+
+**The fade requirement is not met.** The declarations have no way to find or stop one group's running fade: `fadeAnimationWeight` returns nothing, `removeAnimationTask` needs the task itself, and `clearAnimationManager` would hit everything on the manager. So a fade already running on the group will likely overwrite `share` on the next frame. `manager` is in the signature for that cancellation and is unused for now.
+
+I'm not sure of:
+- Whether `setAnimationWeight` is exported from the package root. The declarations only show the types you named.
+- Whether the mixer reads `group.weight` at update time or from a cached copy. I used the library's own setter instead of assigning the field, but I couldn't confirm it covers that.
+- Whether the code compiles. I couldn't type-check or run it: there's no shell here, and the tsconfig path for `@babylonjs/lite` (`../babylon-lite/packages/babylon-lite/src/index.ts`) doesn't exist.
+
+To finish the fade part, I need the library's fade source (`animation-weight-fade` in 1.39.0) or a function that cancels a group's fade.
