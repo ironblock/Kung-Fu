@@ -81,7 +81,7 @@ python3 bench/small.py selfcheck
 python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-up arms
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
-python3 bench/register.py check      # each register's runs, arms, quotes and texts are there
+python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
 python3 design/relink.py check     # every link leads somewhere; no front page names a path that moved
 ley check --strict                 # the glossary, with ley from Ley Lines
 for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done

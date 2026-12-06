@@ -2,6 +2,7 @@
 """Each disc's register: comparisons from its runs, each with the run's own words for what its rule answered. And its check.
 
     register.py check [FILE ...] [--target NAME]
+    register.py check --front FILE
 
 With no file, it checks `discs/<target>/register.toml` for every disc, and that every disc with runs has
 one. Files named on the line, such as drafts, need `--target` to say which disc they are for.
@@ -34,6 +35,37 @@ The check stops at nothing and reports everything:
   - the quote is at least 20 characters, and in the note of one of the runs (`README.md` or `STUDY.md`),
     with runs of spaces counted as one;
   - each text is of the comparison's area, and in its texts.toml.
+With no file named it also checks the front page, `README.md`, where its Status names the runs behind a
+finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them.
+`--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
+or a number written another way fails, where this check can see it:
+  - the page has one `## Status`, which holds one table. Each of its lines starts with `|`. Its heading,
+    its line of dashes and each row have three cells. No run is in it twice;
+  - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
+    in backticks as its words. Its second cell holds no number with a sign;
+  - its last cell is one claim, or more with `;` between. A claim holds one number, as +0.26, or one
+    with its interval, as "+0.26 (+0.08 to +0.44)". Every number has its sign and two decimals, and a
+    claim holds no other digit outside backticks. Before the number a claim names two arms in
+    backticks, or none, and it has no backticks after;
+  - each number is in a note of the run, as a number of its own and not a part of a longer one;
+  - the target has a register;
+  - a claim that names two arms: a comparison of that run, of those arms in that order, is shown, for,
+    and the numbers of its `says` begin with the claim's. "Of that run" means the run is the first in
+    the comparison's `runs`;
+  - a row's first claim, if it names no arms: the run has one comparison that is shown, for, and no
+    more, and the numbers of its `says` begin with the claim's;
+  - a later claim that names no arms, as "+0.39 by the mended checks", is held to the note alone;
+  - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
+    Only the first such count is read, and only as one word up to twenty, or in digits.
+It cannot tell that a row's words are true, that a claim with no arms is about the pair its words
+describe, or that a comparison is of the kind the table's heading names. Where a run has several
+comparisons of the same two arms that are shown, for, as on all tasks and on one kind of task, any of
+them satisfies a claim. It does not see a table written as HTML, or what a comment hides, or a number
+in words. "Fixed before it ran", above the table, is checked by nothing here. A finding whose
+comparison is shown, against, or whose `says` gives no number of this form, or whose runs are under
+`runs/_across`, cannot be in the table until check_front is changed.
+(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review.)
+
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
 later line of the note took the quote back, or that a text is the one the arm handed; a reader does that. Written 2026-12-03 by Claude Opus 5.5,
@@ -53,6 +85,13 @@ KEYS = {"area": str, "version": str, "model": str, "setting": str, "gives": str,
 NEEDED = set(KEYS) - {"texts", "way"}
 OUTCOMES = ("shown", "no difference", "cannot tell")
 NOTES = ("README.md", "STUDY.md")
+FRONT = "README.md"
+SIGNS = "+\\-\u2212"  # the notes write a minus as U+2212, and a row may write either
+NUMBER = re.compile(rf"(?<![\d.{SIGNS}])[{SIGNS}]\d+\.\d\d(?!\d|\.\d)")
+NUMBER_LIKE = re.compile(rf"[{SIGNS}]?\d+\.\d+")
+RUN_LINK = re.compile(r"\[`([^`\]]+)`\]\((runs/([^/)\s#]+)/([^/)\s#]+)/([^/)\s#]+))/?\)")
+COUNT = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                    "fifteen sixteen seventeen eighteen nineteen twenty".split(), 1)}
 
 
 def flat(text):
@@ -161,13 +200,152 @@ def check_file(path, target):
     return wrong, len(entries)
 
 
+def plain(number):
+    return number.replace("\u2212", "-")
+
+
+def numbers_of(text):
+    return [plain(n) for n in NUMBER.findall(text)]
+
+
+def check_front(path):
+    """The table under the front page's Status, against the registers and the notes of the runs it names."""
+    name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except (OSError, ValueError) as err:
+        return [f"{name}: cannot be read: {err}"], 0
+    change = "if the finding's runs are named another way now, change check_front"
+    heads = [n for n, line in enumerate(lines) if line.rstrip() == "## Status"]
+    if len(heads) != 1:
+        return [f"{name}: it should have one `## Status` heading, and has {len(heads)}; {change}"], 0
+    end = next((n for n in range(heads[0] + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+    # A table is the lines from one that starts with `|` to the next empty line. Markdown also takes a
+    # line with no `|` at its start as a row of the table above it, so such a line is refused below.
+    tables, n = [], heads[0] + 1
+    while n < end:
+        if lines[n].lstrip().startswith("|"):
+            start = n
+            while n < end and lines[n].strip():
+                n += 1
+            tables.append((start, lines[start:n]))
+        else:
+            n += 1
+    if len(tables) != 1:
+        return [f"{name}: `## Status` should hold one table, and holds {len(tables)}; {change}"], 0
+    start, table = tables[0]
+    loose = [line for line in table if not line.startswith("|")]
+    if loose:
+        return [f"{name}: each line of the table under `## Status` should start with `|`; this one does not: {loose[0][:60]}"], 0
+    if len(table) < 3 or len(table[0].strip().strip("|").split("|")) != 3 or not re.fullmatch(r"\|(\s*:?-+:?\s*\|){3}", table[1].rstrip()):
+        return [f"{name}: the table under `## Status` should have a heading of three cells, a line of dashes for three, and a row or more"], 0
+    rows = table[2:]
+    wrong = []
+    above = []
+    for line in reversed(lines[heads[0] + 1:start]):
+        if line.strip():
+            above.insert(0, line)
+        elif above:
+            break
+    for word in re.findall(r"(?<![\w-])([A-Za-z]+|[0-9]+) runs\b", " ".join(above)):
+        said = COUNT.get(word.lower(), int(word) if word.isdigit() else None)
+        if said is not None:
+            if said != len(rows):
+                wrong.append(f"{name}: it says \"{word} runs\" above a table of {len(rows)}")
+            break
+    registers, seen = {}, set()
+    for n, row in enumerate(rows, 1):
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        at = f"{name}, row {n} of the table under Status"
+        if len(cells) != 3:
+            wrong.append(f"{at}: it should have three cells: the run, the reader, and what the run showed; it has {len(cells)}")
+            continue
+        link = RUN_LINK.fullmatch(cells[0])
+        if not link:
+            wrong.append(f"{at}: its first cell should be one link, to `runs/<target>/<area>/<run>`, with the run's name in backticks as its words")
+            continue
+        words, run_path, target, area, run = link.groups()
+        if {target, area, run} & {".", ".."} or not os.path.isdir(os.path.join(ROOT, run_path)):
+            wrong.append(f"{at}: {run_path} is not there")
+            continue
+        if words != run:
+            wrong.append(f"{at}: its link is named {words}, and leads to {run}")
+            continue
+        if run_path in seen:
+            wrong.append(f"{at}: {run} is in the table twice")
+        seen.add(run_path)
+        if re.search(rf"[{SIGNS}]\s*[\d.]", cells[1]):
+            wrong.append(f"{at}: its second cell holds a number with a sign; such numbers go in the last cell, where they are checked")
+        notes = plain(" ".join(open(os.path.join(ROOT, run_path, note), encoding="utf-8", errors="replace").read()
+                               for note in NOTES if os.path.isfile(os.path.join(ROOT, run_path, note))))
+        if target not in registers:
+            register = os.path.join(ROOT, "discs", target, "register.toml")
+            if not os.path.isfile(register):
+                wrong.append(f"{at}: discs/{target}/register.toml is not there, so no row of {target} can be held to it")
+            try:
+                found = tomllib.load(open(register, "rb")).get("comparison", [])
+            except (OSError, ValueError):
+                found = None  # where the file is there, the check of the register itself says so
+            registers[target] = found if isinstance(found, list) else None
+        entries = registers[target]
+        shown = None if entries is None else [
+            e for e in entries if isinstance(e, dict) and e.get("area") == area and e.get("outcome") == "shown"
+            and e.get("way") == "for" and isinstance(e.get("runs"), list) and e["runs"][:1] == [run]
+            and isinstance(e.get("says"), str) and isinstance(e.get("arms"), list)]
+        for k, claim in enumerate(cells[2].split(";"), 1):
+            part = at if ";" not in cells[2] else f"{at}, claim {k}"
+            numbers = numbers_of(claim)
+            if [plain(x) for x in NUMBER_LIKE.findall(claim)] != numbers:
+                wrong.append(f"{part}: write each number with its sign and two decimals, as +0.26, and apart from other numbers")
+                continue
+            first = NUMBER.search(claim)
+            if not first:
+                wrong.append(f"{part}: it gives no number, as +0.26; if the finding's numbers are written another way now, change check_front")
+                continue
+            words = NUMBER.sub(" ", re.sub(r"`[^`]*`", " ", claim))
+            if any(ch.isnumeric() for ch in words):
+                wrong.append(f"{part}: outside its arms' names it holds a digit that is no part of a number written as +0.26")
+                continue
+            if len(numbers) != 1 and (len(numbers) != 3 or "{} ({} to {})".format(*numbers) not in plain(claim)):
+                wrong.append(f"{part}: a claim holds one number, or one with its interval, as +0.26 (+0.08 to +0.44)")
+                continue
+            arms = re.findall(r"`([^`]+)`", claim)
+            if arms != re.findall(r"`([^`]+)`", claim[:first.start()]) or len(arms) not in (0, 2):
+                wrong.append(f"{part}: before its number it should name two arms in backticks, or none, and none after")
+                continue
+            for number in numbers:
+                if not re.search(rf"(?<![\d.+-]){re.escape(number)}(?!\d|\.\d)", notes):
+                    wrong.append(f"{part}: {number} is in no note of {run}")
+            if shown is None or (k > 1 and not arms):
+                continue
+            if arms:
+                fits = [e for e in shown if e["arms"] == arms]
+                what = f"of {arms[0]} against {arms[1]}"
+            else:
+                fits = shown
+                what = "and only one, since the row names no arms"
+                if not shown:
+                    wrong.append(f"{part}: discs/{target}/register.toml holds no comparison of {run} that is shown, for")
+                    continue
+                if len(shown) > 1:
+                    wrong.append(f"{part}: {run} has {len(shown)} comparisons that are shown, for; name the two arms in backticks")
+                    continue
+            if not any(numbers_of(e["says"])[:len(numbers)] == numbers for e in fits):
+                wrong.append(f"{part}: discs/{target}/register.toml should hold a comparison of {run}, {what}, that is shown, for, "
+                             f"with a `says` whose numbers begin {', '.join(numbers)}")
+    return wrong, len(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("check")
     one.add_argument("files", nargs="*")
     one.add_argument("--target")
+    one.add_argument("--front", help="a front page to check in place of README.md, such as a draft")
     args = parser.parse_args()
+    if args.files and args.front is not None:
+        sys.exit("register.py: --front goes with no FILE: the front page is held to the registers in discs/")
     if args.files:
         if not args.target:
             sys.exit("register.py: say which disc the files are for, with --target")
@@ -185,9 +363,14 @@ def main():
         found, n = check_file(path, target)
         wrong += found
         count += n
+    rows = None
+    if not args.files:
+        found, rows = check_front(os.path.join(ROOT, FRONT) if args.front is None else os.path.abspath(args.front))
+        wrong += found
     for line in wrong:
         print(f"WRONG {line}")
-    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be" if not wrong else f"{len(wrong)} WRONG")
+    front = "" if rows is None else f"; the front page's table, {rows} row{'' if rows == 1 else 's'}, each held to its run's notes and comparisons"
+    print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be{front}" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
 
