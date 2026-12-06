@@ -76,6 +76,8 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | [`2026-11-19-doc-lint`](babylon-lite/animation/2026-11-19-doc-lint) | The makers' animation document, linted |
 | [`2026-11-19-notes-at-pins`](babylon-lite/animation/2026-11-19-notes-at-pins) | The animation notes at several commits |
 | [`2026-11-19-probe-payload`](babylon-lite/animation/2026-11-19-probe-payload) | One short probe a note |
+| [`2026-12-06-effort-haiku`](babylon-lite/animation/2026-12-06-effort-haiku) | Does low effort keep Haiku's passes on the animation drills, when it has the notes? |
+| [`2026-12-06-effort-haiku-ceiling`](babylon-lite/animation/2026-12-06-effort-haiku-ceiling) | The ceiling for the second effort ladder |
 
 ## Across discs (`_across`)
 
