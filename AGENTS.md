@@ -54,8 +54,8 @@ So do these steps in order. Write no reason for any number until the last step i
 - **What the subject did is measured in every run.** Its tries, its reasoning where that is kept, what it said about its own answers. Decide before the run what will be kept.
 - **Two numbers, never one.** A pass rate stands beside the count behind it. A score stands beside the test's share.
 - **Count cost in tokens and tries.** Seconds are written down and decide nothing.
-- **The task is the unit, and a try is not.** Tries at one task rise and fall together, and a round adds tries and no task. Give each task's passes in each arm first. Draw the tasks again, and not only the pairs, before a sum is believed: `bench/compare.py` prints both.
-- **Try the rule that compares on two rounds of one arm.** Run the arm with nothing twice, with nothing changed, and give both to the rule. If it tells them apart, its interval is too narrow to set one round beside another, and an answer that small means nothing. On 2026-11-13 a rule called two such rounds a saving.
+- **The task is the unit, and a try is not.** Tries at one task rise and fall together, and a round adds tries and no task. Give each task's passes in each arm first. Draw the tasks again, and not only the pairs, before a sum is believed: `bench/compare.py` prints both. For passing, `bench/rule.py compare` does both for any two arms, from one JSON file and with nothing else of the bench. *(The last sentence was added 2026-12-06 by Claude Fable 5.2.)*
+- **Try the rule that compares on two rounds of one arm.** Run the arm with nothing twice, with nothing changed, and give both to the rule. If it tells them apart, its interval is too narrow to set one round beside another, and an answer that small means nothing. On 2026-11-13 a rule called two such rounds a saving. Before the run, `bench/rule.py simulate` asks the rule about made-up subjects at the run's number of tasks and tries. *(The last sentence was added 2026-12-06 by Claude Fable 5.2.)*
 - **Know what a measure holds before a share is taken of it.** Read one whole record of a subject, step by step, and account for every token it grew by. What the harness adds is not the test's, and a share of a sum that holds it is a share of something else. On 2026-11-13 every try held about 2,700 tokens that no note had named.
 - **One tool, one model and one set of tasks show nothing about any other.**
 - **Keep the held-out scores before the first mend.** A score of a text on a set of tasks is held out only while nothing in the text was written or mended with those tasks in view. Keep each such score, for each subject, with its sorts, before any failure is turned into a mend. After the first mend the set is a development set for that text: its scores say whether a mend landed, and not whether the text helps on tasks it was not mended for. Name each score by its kind when you report it.
@@ -78,6 +78,7 @@ python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
 for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
+python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-up arms
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there

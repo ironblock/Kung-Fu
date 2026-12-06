@@ -281,16 +281,18 @@ The patch run is parked, and no try of it is sent.
 
 ## Tools to promote out
 
-Tracked in [#7](https://github.com/ironblock/Kung-Fu/issues/7).
+Tracked in [#7](https://github.com/ironblock/Kung-Fu/issues/7) until 2026-12-06, when each tool below was given its mark. The range tool is [#8](https://github.com/ironblock/Kung-Fu/issues/8)'s from then.
 
 Some of what the bench does is useful beyond Kung Fu. Each of these would move out of a run or a bench tool, into a place other tools can use, once the move is done:
 
-| What | Where it is now | Why it is general |
-| --- | --- | --- |
-| Finding an item's range: run its probe at many versions, and sort each into holds, differs or could not run | `bench/notes.py check` | any fact with a probe has a range; Ley Lines' rows with a command that passes or fails would need the same |
-| The rule that compares two arms, with the task as the unit, and its trial on made-up subjects | `bench/box.py`, `passes_rule` and `simulate` | any comparison of two ways of briefing a model |
-| Reading edits in the search-and-replace form, and applying them | `bench/small.py`, `parse_edits` and `apply_edits` | any harness that takes a model's patch |
-| The scan for what must not be committed | `bench/box.py`, `private_in` | any repository that keeps a model's output |
+| What | Where it is now | Why it is general | Mark, 2026-12-06 |
+| --- | --- | --- | --- |
+| Finding an item's range: run its probe at many versions, and sort each into holds, differs or could not run | `bench/notes.py check` | any fact with a probe has a range; Ley Lines' rows with a command that passes or fails would need the same | **Staying.** [#8](https://github.com/ironblock/Kung-Fu/issues/8) asks that the tool that finds a range be in the bench, and it is. It comes back if Ley Lines brings ranges into its rows ([ironblock/Ley-Lines#9](https://github.com/ironblock/Ley-Lines/issues/9)) |
+| The rule that compares two arms, with the task as the unit, and its trial on made-up subjects | `bench/box.py`, `passes_rule` and `simulate` | any comparison of two ways of briefing a model | **Promoted** to [`bench/rule.py`](../bench/rule.py), which stands alone: it needs Python 3 and one JSON file. `box.py` keeps the three names the runs' scripts ask for |
+| Reading edits in the search-and-replace form, and applying them | `bench/small.py`, `parse_edits` and `apply_edits` | any harness that takes a model's patch | **Staying,** until something outside the bench needs it. `bench/holds.py` is its only other user |
+| The scan for what must not be committed | `bench/box.py`, `private_in` | any repository that keeps a model's output | **Staying,** until something outside the bench needs it. `bench/small.py` and one kept script are its only other users |
+
+*(The last column was added 2026-12-06 by Claude Fable 5.2, and it closes #7. The rule went first, at the maintainer's ask: it is what `AGENTS.md`'s rules on comparing two arms need, and the commands of `box.py` that ask it can ask it only about a run's directory. It stays in this repository: nothing else has asked for it yet, and a file that needs only Python can be copied. The rows still say where each tool was on 2026-12-01.)*
 
 ## Decided, 2026-11-26
 
