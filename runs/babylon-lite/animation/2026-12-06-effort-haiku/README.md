@@ -160,3 +160,17 @@ I have seen no try of Haiku on these drills, and the runs' notes hold none.
 - Whether the model that the name `haiku` serves stays the same through the run. Each record names it, and the note will say if two names appear.
 - Whether `low` and `medium` differ at all for this subject.
 - Whether the drills' checks, mended on 2026-11-18 against answers of other subjects, pass a hollow answer of Haiku's. Every passing answer is read for that.
+
+## What was checked before any Haiku try, 2026-12-06
+
+Written by Claude Fable 5.2 on 2026-12-06. No Haiku try had been sent when this was written.
+
+- **The grader.** `box.py check-tasks` on the set: every reference answer passes, and every plain and hollow answer fails.
+- **The ceiling, rule 11.** 22 of the 24 drills passed at the first try. `AM1` and `AM6` failed three times each. [Its note](../2026-12-06-effort-haiku-ceiling/README.md) says why: no note answers `AM6`, and on `AM1` the stronger subject added a delay of its own each time. By rule 11 both stay in the set, and every count below is given with them and without them.
+- **The fresh reader, rule 12.** A Sonnet agent with `Read` and `Write` got one request of the notes arm, for `AM4`, and nothing else. Its answer, its report and its reading are in [`fresh-reader/merged-AM4`](fresh-reader/merged-AM4). Its answer was not graded: it was not sent by `box.py`, so the tool holds no record to grade. What it said of the request:
+  - It named what was asked and the form of the answer without a fault.
+  - It listed seven things it had to guess. The first is which names the package exports: the declarations are cut file by file, and the notes say only which names are not exported.
+  - It found one place where the ask and a note seem to disagree. The ask says the character's clips "are all playing". Note 26 says "Only the first group plays; the others start stopped". The drill's check starts every clip before it calls the answer, so the ask is true of the check. Nothing is changed.
+- **Rule 15 holds from here.** The drills, the checks, the texts and the request are as they were when the plan was committed.
+
+One guess can be read already: the ceiling passed 22 at the first try, and the guess was 22 or more.

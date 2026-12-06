@@ -1,0 +1,11 @@
+I added `/home/dev/0ee197/app/src/hand-over.ts`. When you call `handOver`, it sets `from` to weight 1 and `to` to weight 0 straight away. During the next frame, which shows `from` alone, a one-time task on the manager starts two opposite linear `fadeAnimationWeight` fades, so the weights then follow the manager's time until `to` is alone. Calling it again replaces both a hand-over that hasn't started yet and one already in progress, and it never plays, pauses, stops or removes either group.
+
+Nothing has been compiled or run, since the library isn't on this machine. What I wasn't sure of:
+
+- **Timing depends on your notes being right.** The design relies on notes 13 and 23: a fade's first value applies immediately, fades step before the groups are evaluated, and a task added now first runs on the next update. If those are wrong, the first frame may not be `from` alone.
+- **Cancelling an old hand-over.** I stop it by starting a new fade on the same group that holds the weight steady (1 to 1, or 0 to 0). I'm assuming such a fade still replaces the old one, as note 13 says new fades do.
+- **Rounding.** The two weights come from two separate fades, so they add up to 1 only to floating-point accuracy. Depending on how the library adds up elapsed time, `to` may be fully alone one frame after `durationMs` rather than exactly at it.
+- **Choices I made that you didn't specify:**
+  - A `durationMs` of 0 shows `from` on the next frame and `to` alone on the frame after.
+  - A negative, NaN or infinite `durationMs` throws a `RangeError`, and passing the same group as `from` and `to` throws an `Error`.
+  - It handles one pair and reversals only. Switching to a third group in the middle of a hand-over would leave the earlier group's fade running.

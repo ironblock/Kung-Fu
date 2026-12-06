@@ -1,0 +1,9 @@
+I wrote `/home/dev/70de01/app/notes/am6-weights.json` with all four values set to `null`. The declarations and notes don't say how the skeletal blender mixes weights, so I couldn't get the numbers from what Babylon Lite actually does, and you'd have been making the fade-out decision on a guess.
+
+- **What the notes cover:** Notes 12, 32, 44 and 62 give the mixing rules, but only for the other blending mode, `enablePropertyAnimationBlending`. Note 25 says that mode and the skeletal one are separate and overwrite each other. The only note about weighted skeletal groups is 35, which says they need an engine and don't write node targets. Nothing says whether leftover weight goes to the rest pose or whether weights are rescaled when they add up to more than 1.
+- **Two possible answers:**
+  - If the skeletal blender works like full Babylon.js (fills leftover weight with the rest pose and rescales totals above 1), the values would be 3, 45, 4, 4. A lone clip could then fade out to the rest pose.
+  - If it works like Lite's property blending (adds value × weight, with no rest pose), they would be 1, 90, 4, 6. You would need an idle clip to cross-fade into.
+- **Only one value matches in both:** `bothHalfY` comes out as 4 either way, but that's still my inference, not documented, so I left it `null` too.
+
+If you can run 1.39.0 somewhere, play A alone at weight 0.5 and read `Spine` after one update: a y of 3 means it fades to the rest pose, and a y of 1 means it doesn't. I can then fill in the real numbers.

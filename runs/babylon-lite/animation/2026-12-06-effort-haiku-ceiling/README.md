@@ -9,3 +9,21 @@ The question: can each drill be passed as it is worded, from what the arms with 
 A drill it fails is tried twice more. A drill failed three times stays in the set, is named in both notes, and is given apart in every count of the ladder.
 
 What came is written below when the tries are kept.
+
+## What came
+
+Written by Claude Fable 5.2 on 2026-12-06, before any Haiku try. Every number is from `box.py tally`.
+
+28 tries were sent and kept. None was spoiled, and none had to be sent twice.
+
+- **The first try of each drill:** 22 of 24 passed. `AM1` and `AM6` failed.
+- **Those two, twice more,** in the arm `ceiling-merged-again`: 0 of 4 passed. So each failed three times, and by rule 11 each stays in the set and is given apart in every count of the ladder.
+
+The six failures, as their `whose.txt` sorts them:
+
+- **`AM6`, three tries: the text's.** The drill asks how weights mix on a skinned character. No note says. Each reply said so: one wrote no number for three of the four values, one for all four, and one took the rule of the full Babylon.js and was wrong. The earlier ceiling with these notes, [`2026-11-19-animation-docs-ceiling`](../2026-11-19-animation-docs-ceiling/README.md), failed it for the same reason. So no arm of the ladder is expected to pass `AM6` from what it is handed.
+- **`AM1`, three tries: not known.** Each reply started its fades one update late, by a task of its own, to make sure the next frame shows the first clip alone. The check then finds every share one update behind. The notes give what the reference answer uses without that delay. The 27B passed this drill with the same notes in 5 of its 6 kept tries, in the two earlier runs. So the drill can be passed from the notes. I cannot tell whether three failures of a stronger subject are its fault or the ask's wording, "On the next frame, however short, it shows `from` alone".
+
+The tries wrote 314,073 output tokens: 230,708 in the first 24 and 83,365 in the four more.
+
+**What I did not read.** I read the six failures: each report, each answer's file for `AM1`, and what the check said. I did not read the 22 answers that passed. A passing answer of the ceiling is taken on its check's word.
