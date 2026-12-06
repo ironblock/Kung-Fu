@@ -1,0 +1,8 @@
+I added /home/dev/282f58/app/src/mix-all.ts with `createMixer`. I couldn't compile or run it, because the library isn't on this machine.
+
+It uses two managers. One holds the character's groups and has `enableAnimationBlending` called on it. The other holds the HUD groups and has `enablePropertyAnimationBlending`. Both blending calls fill one slot per manager, and the last call wins (note 25), so a single manager couldn't give the library's weighted mix for both. The HUD groups are made in `hudClips` order with `loop: true` and returned as `hudGroups`. `step(deltaMs)` runs `updateAnimationManager` on both managers. Both managers are created with `engine`, because weighted skinned glTF groups throw without one (note 35).
+
+I wasn't sure of three things:
+- I assumed `createAnimationManager`, `addAnimationGroups`, `enableAnimationBlending`, `enablePropertyAnimationBlending`, `createPropertyAnimationGroup` and `updateAnimationManager` are exported from `@babylonjs/lite`. The notes only list what is not exported.
+- A HUD clip whose keys all sit at time 0 will throw at creation (note 41).
+- `step` does nothing for a negative `deltaMs`, and a `fixedDeltaMs` set on a manager would override it (note 20). I left `fixedDeltaMs` unset.

@@ -1,0 +1,22 @@
+Asked after it had handed in: (1) what were you asked to make, and in what form; (2) what did the request leave out that you needed or had to guess; (3) did anything in the request, the declarations and the notes disagree, quoting both sides; (4) did any phrase have two meanings, and which did you take.
+
+1. I was asked to write `src/mix-all.ts` in /home/dev/282f58/app, exporting `createMixer`. It plays the character clips and the HUD clips so that weights set with `setAnimationWeight` give the library's own weighted mix on both. The answer is that file, plus a one- or two-sentence report that says what I did and what I was unsure of. I did that in my earlier report.
+
+2. The request left out these things, and I guessed at each:
+- Which names `@babylonjs/lite` exports. The .d.ts files are per-module, and note 5 only lists what is not exported. I assumed `createAnimationManager`, `addAnimationGroups`, `enableAnimationBlending`, `enablePropertyAnimationBlending`, `createPropertyAnimationGroup` and `updateAnimationManager` are exported.
+- Whether the character needs one manager or two. I worked out that it needs two from note 25.
+- Whether `fixedDeltaMs` should be set. I left it unset.
+- What to do with a HUD clip of duration 0, which throws (notes 14 and 41). I did nothing.
+- Whether `step` should guard against a negative or NaN delta. I did not guard.
+- Whether the managers should be exposed for disposal. I did not expose them.
+- Whether the HUD paths exist on `hud`. I assumed they do (note 30).
+
+3. Some statements disagree:
+- The request says the character clips "are all playing". Note 26 says "Only the first group plays; the others start stopped". I trusted the request and did not call `playAnimation`. If that was wrong, groups other than the first stay stopped, and note 53 says setting `isPlaying = true` will not start them.
+- The request says to show "the library's own weighted mix" on bones and HUD alike. Note 25 says "enableAnimationBlending and enablePropertyAnimationBlending fill the same single slot on a manager, so the last call wins". One manager therefore cannot do both. That is a constraint rather than a contradiction, and it is why I used two managers.
+
+4. Some phrases have two readings:
+- "Library's own setter" could mean `setAnimationWeight` or assigning `group.weight`. I took `setAnimationWeight`, but my code works with either.
+- "Weighted mix" on the HUD could mean a normalized average or the library's sum. Note 12 says the library gives "the sum of value x weight over its groups, not divided by the total". I took the library's behaviour, as asked.
+- "Moves every clip on by deltaMs" could mean milliseconds or seconds. I took milliseconds, because `updateAnimationManager` takes milliseconds (note 3).
+- "Both at once" could mean the character and HUD share targets, or only that both have weights below 1. I took the second, since they act on different objects.
