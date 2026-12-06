@@ -1,0 +1,8 @@
+I wrote `/home/dev/86a0f1/app/src/pose-mode.ts`. Freezing pauses the clip and swaps in an include-nothing `mask`, so the clip should stop writing to nodes; `resume` restores the mask and the saved time, then plays again without touching `speedRatio`.
+
+I could not verify it:
+- Nothing was compiled or run. The library isn't on this machine, and the tsconfig path it maps to (`../babylon-lite/...`) is missing too. I also assumed the package root exports the functions and enum I import.
+- The freeze depends on the glTF evaluation path honoring `group.mask`. I chose the mask because the declarations export `animationGroupMaskRetainsTarget`, but I couldn't see the implementation to confirm it.
+- The mask matches by name, so unnamed targets may keep animating. The function logs a warning when it finds any.
+- Other groups or fades that drive the same nodes will still overwrite the edits.
+- Please test on the model: freeze, edit a node, render a few frames, and confirm it holds. Then resume and check that the clip continues from the same moment at the same speed.

@@ -1,0 +1,9 @@
+I wrote `src/pose-mode.ts` with `freezeForPosing`, but I haven't verified it against the library, which isn't on this machine.
+
+It pauses the group with `pauseAnimation`, saves `currentTime`, and sets a `mask` in Exclude mode listing every named target the group drives, so the clip shouldn't overwrite node transforms while frozen. `resume` restores the previous mask, sets `currentTime` back to the frozen value, and calls `playAnimation`. `speedRatio` is never touched, so the clip keeps its own speed.
+
+Things I'm not sure of:
+- **The mask may not be enough.** I inferred from the `.d.ts` that an Exclude mask stops a group from writing nodes, but I haven't confirmed the scene honours it while paused. `disabled` could also change how the mask behaves.
+- **Targets without a name aren't excluded.** The mask works by name, so any target with no `targetName` (for example, one addressed only by `nodeIndex`) will still be driven by the clip.
+- **Imports and enum value.** I'm assuming `pauseAnimation` and `playAnimation` are exported from `@babylonjs/lite`'s root, and I hard-coded `1` for `AnimationGroupMaskMode.Exclude` rather than importing it.
+- **Restoring the time.** I'm assuming setting `currentTime` after `playAnimation` won't be reset by the play call, and that `currentTime` is in the same units the play logic uses.

@@ -1,0 +1,11 @@
+I created `/home/dev/eddd8f/app/src/pose-mode.ts`. `freezeForPosing` pauses the clip, records its current time, and removes it from its animation manager so no frame writes its pose over your node transforms. `resume` adds the group back, plays it, and restores the recorded time. It doesn't touch `speedRatio`, so the clip plays at whatever speed it has when you resume.
+
+I'm not sure of several things, and I couldn't compile or run anything:
+
+- The library isn't on this machine, so the design rests on assumptions about its behaviour. It assumes that removing a group from its manager stops every node write the group makes, and that re-adding it doesn't reset the nodes or the clip. I didn't check whether pausing alone would have been enough.
+- I couldn't confirm that `@babylonjs/lite` exports `addAnimationGroup`, `getAnimationGroupOwner`, `pauseAnimation`, `playAnimation` or `removeAnimationGroup`. The declarations only cover the animation module.
+- The tsconfig maps `@babylonjs/lite` to `../babylon-lite/...`, which doesn't exist here, so nothing has been type-checked. I also couldn't find your scene setup, so I don't know how the groups get ticked.
+- The function throws if the group has no owning manager. If your render loop ticks the group directly instead of through its manager, removing it won't stop that.
+- Other groups that drive the same nodes will still overwrite your edits.
+
+To check it, freeze the clip, set a node's position, render a few frames, and confirm the value holds. Then resume and confirm the clip continues from the same moment.

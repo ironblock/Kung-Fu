@@ -1,0 +1,7 @@
+I added `/home/dev/b87494/app/src/skip-to-end.ts`. `skipToEnd` turns looping off, sets `currentTime` to `duration`, applies the pose with a zero-length tick, pauses the clip, and then restores the loop setting. Nothing else in the project changed.
+
+I'm not sure of a few things:
+
+- **Not compiled or run.** The library isn't on this machine (the `../babylon-lite` path in the tsconfig and `node_modules` are both missing), and I only had file read and write tools. I also assumed the package root exports these functions.
+- **Time units.** The declarations don't say whether times are in seconds or how frames map to time when `frameRate` is unset. That's why I avoided `goToFrame`, which takes frame numbers, and used a zero-length tick.
+- **Holding the pose.** I haven't confirmed that the tick applies the pose to a paused clip, or that the renderer leaves a paused looping clip alone. If it re-evaluates paused clips each frame and that wraps, the pose would jump back to the start. To check, call it on a looping clip, render a few frames, and confirm the pose and `currentTime` stay at the end.
