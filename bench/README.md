@@ -213,6 +213,98 @@ python3 rule.py selfcheck
 
 `box.py compare` and the runs' own scripts ask the same function. Until 2026-12-06 it was in `box.py`, where the two commands that ask it, `compare` and `simulate`, can ask it only about a run's directory. For the first pair `box.py compare` asks about in a run, `rule.py compare` gives the same interval. For a later pair an end can differ, since `box.py` draws all of a run's pairs from one stream: by 0.02 in runs of 23 tasks, and by more with fewer. `box.passes_rule`, `box.interval` and `box.DRAWS` are still there, since six scripts kept in runs ask `box` for them by those names, and each now passes to `rule.py`. The move changed no output: fourteen commands of `box.py` and of those six scripts printed the same bytes before it and after. One more kept script, `reader.py`, holds a copy of the rule of its own, and `text.py` asks that copy. Neither was touched.
 
+## Finding each item's range (`ranges.py`)
+
+Written 2026-12-06 by Claude Fable 5.2.
+
+An item is one note about a library. Some items name a probe: a vitest file that runs the library and asserts what the item says. An item's range is the releases of the library at which its probe holds. `../design/discs.md` says, under "Ranges", why an item carries one. `ranges.py` finds the range of each item of Babylon Lite that names a probe. It asks no model anything.
+
+The releases are in `../discs/babylon-lite/versions.toml`, with the commit of each. A range needs an order, and the order is the order of that file. `ranges.py` reads the order there and nowhere else. A release with `left_out` is not in the order and is never run.
+
+### How to run it, from nothing
+
+It needs git, node and npm. Each command below is run from this directory. The clone, the library and the runner go in a place of your own, outside this repository.
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/BabylonJS/babylon-lite /a/place/clone
+python3 ranges.py export --clone /a/place/clone --out /a/place/lib
+
+mkdir /a/place/runner
+cp ../discs/babylon-lite/animation/1.39/drills/animation/checks/runner-package.json /a/place/runner/package.json
+(cd /a/place/runner && npm install)
+
+for area in animation camera scene; do
+    python3 ranges.py run $area --lib /a/place/lib --runner /a/place/runner \
+        --out ../runs/babylon-lite/$area/2026-12-06-ranges/results.json
+done
+python3 ranges.py table ../runs/babylon-lite/*/2026-12-06-ranges/results.json
+python3 ranges.py check
+```
+
+- **The clone** holds the library's history and none of its files. Made this way on 2026-12-06 it was 5 MB, and it held the commit of every release in `versions.toml`.
+- **`export`** writes the library as it was at each release: its `src`, its `shaders` and its `package.json`, into `/a/place/lib/<commit>`. It fetches only those files. The library reads its shaders when it is loaded, so `src` alone is not enough. It does not use `git archive`. A trial of 2026-12-06, before this tool, used `git archive` in such a clone for 1.39.0, and reported that git fetched 4,342 files, 125 MB. The three paths hold 1,363 files, 8 MB. A commit that is already there is left as it is. `--release` names the releases to write.
+- **The runner** is a directory with vitest and the library's own dependencies. The three areas' `runner-package.json` files are the same file. That file gives ranges of versions, so two installs can differ. `run` writes the installed versions into the results file.
+- **`run`** runs every probe of one area at every release, in the order of `versions.toml`. `--release` names the releases to run. It writes the results file again after each commit. So a run that was stopped goes on with the same command: a release already in the file is not run again, unless `--again`. It does not go on with another runner.
+- **`table`** makes `../discs/babylon-lite/<area>/1.39/items/ranges.toml` from each results file. The table names its results file in its key `results`, by its path from the repository's root. So a results file must be in the repository before `table` reads it.
+- **`check`** holds each `ranges.toml` to its results file. It needs no library and no runner.
+
+One release took about 25 to 45 seconds for animation, 35 to 65 for camera and 20 to 45 for scene, on 2026-12-06 on one machine, at four releases. The oldest of the four, 1.3.0, was the fastest.
+
+### What `run` does at one release
+
+A commit is run once. Releases that share a commit get the same outcome, and naming one of them runs and records all of them.
+
+The probes were written in their writers' boxes, and they import helper files in more than one way. So `run` makes a layout for each directory of probes, as its writer had it, in a temporary directory outside the repository. The layout holds the probes that the items name, the helper files beside them, and links to the library and to the runner. Set `TMPDIR` to choose where. `run` removes each layout when its probes have run, and vitest's cache goes with it.
+
+`run` runs vitest once in each layout. It reads `@babylonjs/lite` from the library's `src/index.ts`, with the config that `notes.py check` writes. Nothing is built.
+
+Two paths can hold the same probe, byte for byte: the animation merge's probes are copies of its writers'. Such a probe is run once. It is run in both places if a helper file it imports differs between the two.
+
+`run` loads `webgpu-flags.mjs` into node before vitest. That file defines the WebGPU constants, which node does not have. Without it every animation probe could not run at releases 1.3.0 to 1.7.0. `--no-shim` leaves it out. The results file says, for each command, whether it was loaded.
+
+### What each outcome means
+
+A probe file gets one of three outcomes. The rule is the rule of `notes.py check`, and `ranges.py` asks that same function. `notes.py` calls an outcome a state. `python3 ranges.py run --help` prints the whole rule.
+
+- **holds:** the file has a test, and every test in it passed.
+- **differs:** a test failed, and its first error is a failed assertion. The probe ran, and the library did something other than what the probe asserts.
+- **could not run:** anything else. The file did not load, or a test died of an error that is not a failed assertion, or a test was skipped, or vitest gave no report.
+
+An item with several probe files holds when every one of them holds. If not, it differs when any of them differs. If not, it could not run.
+
+Where vitest gives no report in a layout, or does not finish in time, every probe of that layout could not run. `run` then prints a line that starts with `NOTE`. Read it: the cause is then not the library.
+
+Where an item does not hold, the results file keeps the probe file, the name of the first failing test, and the first line of the failure. Paths of the machine are cut from that line. The top of `ranges.py` gives every key of the results file.
+
+### What a range's keys mean
+
+`ranges.toml` has one `[[range]]` for each item that names a probe. An item with no probe has no range.
+
+- `id`: the item.
+- `earliest`, `latest`: the first and the last release, in the order, at which the item holds.
+- `before`: the outcome at the release just before `earliest`. It is `"differs"`, `"could not run"`, or `"not run"` when that release was not run. It is `"nothing earlier"` when `earliest` is the first release of the order.
+- `after`: the same for the release just after `latest`, or `"nothing later"`.
+- `checked`: how many releases the item was run at.
+- `holes`: each stretch between `earliest` and `latest` where the item does not hold, as its first release, its last release and the outcome. A stretch that was not run is listed too, as `"not run"`. The key is left out when there is no such stretch.
+- `holds = "nowhere"`: the item holds at no release it was run at. It stands in place of `earliest`, `latest`, `before` and `after`.
+
+An end of a range is seen only where `before` or `after` is `"differs"`: the probe ran at the next release and the library did something else there. With any other word, the end is as far as anyone has looked.
+
+### What `check` and `selfcheck` hold
+
+`python3 ranges.py check` reads `versions.toml`. Then, for each area: `ranges.toml` is, byte for byte, what `table` makes from the results file it names. Every item that names a probe has a range, and no other id has one. Every release a range names is in the order. The results file's releases are in the order of `versions.toml`, each with the commit that file gives, and the releases of one commit have one outcome. While no area has a `ranges.toml`, it says so and passes. Once one area has one, every area with probes must have one.
+
+`python3 ranges.py selfcheck` tries the rules on made-up outcomes, with no library: how a range follows from outcomes, how an item's outcome follows from its probes' outcomes, which copies are run once, how the results file is written and read, and whether `check` catches a fault of each kind in a made-up tree.
+
+### What it cannot tell
+
+- **Whether a probe tests its item.** A probe can test more than its item says, or less. A range is the range of the probe.
+- **Why a probe could not run.** Often the library changed: a name the probe calls is not exported yet, and the call throws before any assertion. The item may then be false at that release, or true in other words. The probe's own set-up can also be what fails. The first line of the failure is kept, and a reader sorts these.
+- **Whether `differs` means the library did something else.** A failed `expect(() => f()).not.toThrow()` is a failed assertion even when `f` is missing. So such a probe differs where it could not run. The failure's first line shows it.
+- **What a release needs installed.** One runner serves every release. An older release may want other versions of the library's dependencies than the runner holds.
+- **Anything between two releases.** Commits between releases are not run. An end is known to the release, and not to the commit.
+- **An item with no probe.** Nothing shows at which releases it is true.
+
 ## Not here yet
 
 - **Variants of every task.** Six of the pilot's 14 tasks turn on a name of their own, and those have four variants. The other eight, such as every call to `console.log`, read the same in every variant. In the set `first`, seven of the ten tasks are worded with a name of their own. A variant changes names only: never what a task asks.
