@@ -26,4 +26,4 @@ The six failures, as their `whose.txt` sorts them:
 
 The tries wrote 314,073 output tokens: 230,708 in the first 24 and 83,365 in the four more.
 
-**What I did not read.** I read the six failures: each report, each answer's file for `AM1`, and what the check said. I did not read the 22 answers that passed. A passing answer of the ceiling is taken on its check's word.
+**What I did not read.** I read the six failures: each report, what the check said, and one of the three answer files for `AM1`. I did not read the 22 answers that passed. A passing answer of the ceiling is taken on its check's word.
