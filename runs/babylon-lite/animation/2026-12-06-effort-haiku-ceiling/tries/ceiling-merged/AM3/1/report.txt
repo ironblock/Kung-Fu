@@ -1,0 +1,6 @@
+I added `src/skip-ahead.ts`. It runs the manager's normal update once with the full `ms`, so clips, tasks and weight fades all move forward together. A fixed-step manager normally ignores the time it's given and steps its fixed amount, so the function turns the fixed step off for that one update and then puts it back, even if the update throws. Nothing else in the app was changed, and none of this has been run or type-checked, since the library isn't on this machine.
+
+Things I wasn't sure of:
+- **Fixed step:** this only works if the library reads `manager.fixedDeltaMs` on every update rather than keeping its own copy from creation time. The type file shows the field as writable, but neither file confirms that changing it takes effect.
+- **Bad `ms` values:** a zero, negative or non-finite `ms` throws an error rather than silently doing nothing. That was my choice, so tell me if you'd prefer it to just return.
+- **`onUpdate`:** the skip doesn't call the manager's `onUpdate` callback. Your loop's regular `updateAnimationManager` calls don't trigger it either; only the library's own built-in frame loop does.

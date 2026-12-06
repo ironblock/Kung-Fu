@@ -1,0 +1,13 @@
+I wrote `/home/dev/b55076/app/src/release.ts`. `releaseProperty` calls `stopAnimation` on every group on the manager that writes the property, then returns. I couldn't compile or run it, because the library isn't on this machine.
+
+To find the right groups it compares objects, not path text. The notes say a group's `targetedAnimations` gives each track's owning object and last part: `"position.x"` gives `position` and `"x"`. So it also finds groups that were created on a holder object, like `{ a, b }` with `"a.position.x"`. It also stops groups that write the property indirectly:
+- A group animating all of `position` is stopped when you release `"position.x"`, because it writes x as well.
+- A group animating `"position.x"` is stopped when you release `"position"`.
+
+It uses `stopAnimation` rather than pausing, because when weights are being blended a paused group with a weight below 1 still writes its weighted value every frame. A stopped group writes nothing and stays on the manager. If the path doesn't lead to a property, the function throws.
+
+Things I wasn't sure of:
+- **Internal field:** it also reads `_propertyMixer`, which the library declares but doesn't document. This catches a group whose path now leads to a different object, for example if `mesh.position` was replaced after the group was made. I guessed what that field holds, and if the guess is wrong that check just finds nothing.
+- **Deeper nesting:** if you release a property that holds an object, it catches tracks on that object's own fields (`"material.alpha"` when releasing `"material"`), but not tracks nested further down (`"material.diffuseColor.r"`).
+- **Whole groups stop:** a group that also animates other properties, or other objects, stops entirely. You can't stop just one of its tracks.
+- **Shared objects:** if two meshes share an object such as a material, releasing a property of it on one mesh also stops groups animating it through the other.

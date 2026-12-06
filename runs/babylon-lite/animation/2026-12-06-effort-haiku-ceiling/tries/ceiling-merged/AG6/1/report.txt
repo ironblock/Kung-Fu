@@ -1,0 +1,8 @@
+I wrote `/home/dev/32c732/app/notes/seek-stopped.json` with `{ "neverPlayedPosed": false, "neverPlayedCurrentTime": 0.5, "stoppedPosed": false, "withEnginePosed": true, "playThenSeekPosed": true }`. The answers come only from the notes, since I couldn't run the library:
+
+- **Never played and stopped clips:** clip 1 starts stopped (note 26), and so does clip 0 after `stopAnimation` (note 7). On a stopped glTF clip, `goToFrame` sets `currentTime` but only poses the node if you pass the engine (note 49). So it's false without the engine and true with it. The time is 30 / 60 = 0.5 seconds (note 38).
+- **Play, then seek:** `playAnimation` clears the stopped state (note 53). After that, `goToFrame` pauses the clip and poses the node, and an animation with no skin or morph targets needs no engine (note 48).
+
+There are two things I'm not sure of:
+- **`playThenSeekPosed` is an inference.** The notes never say outright that `goToFrame` poses a glTF clip that isn't stopped. I took it from note 49 limiting the "engine only" rule to stopped clips.
+- **The 0.5 assumes clip 1 is at least 0.5 seconds long.** If it's shorter, `goToFrame` wraps the time on a looping clip and clamps it on a non-looping one (notes 49 and 59). I also assumed its first keyframe is at time 0.

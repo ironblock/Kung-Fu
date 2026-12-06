@@ -1,0 +1,7 @@
+I added `/home/dev/0f0122/app/src/hand-over.ts`. It sets the weights straight away (`from` 1, `to` 0, which matters because a group created just now starts at weight 1). It then waits until the next step of the manager has shown `from` alone, and only then fades `from` down and `to` up together over `durationMs`. Nothing is paused, stopped or removed, and a new call stops any hand-over still running on those groups before it starts.
+
+Things I wasn't sure of:
+- **Not checked at all:** the library isn't here, so this hasn't been run or type-checked. It depends on what the notes say about `fadeAnimationWeight`: a new fade replaces the old one and its starting weight applies at once. To stop a fade that's still running, I start a "fade" from a weight to that same weight. I'm assuming the library treats that as a real fade that replaces the old one, not as something it skips.
+- **Timing:** the `durationMs` count starts at the next frame, not when you call `handOver`.
+- **Turning back halfway:** as you described, the next frame shows the new `from` alone. So if you reverse at 70%, the object jumps to 100% of that clip and then fades from there.
+- **Things I added:** a `durationMs` that is negative, infinite or NaN throws a `RangeError`, and 0 switches to `to` on the frame after next. If you hand over A→B and then B→C, A is set to 0 so that `from` really is alone. Passing the same group as both `from` and `to` just keeps it at weight 1.

@@ -1,0 +1,7 @@
+I added `/home/dev/ee1137/app/src/restore-mask.ts`. It never hands the saved object to the library directly: each call builds a new mask with `createAnimationGroupMask`, using a copy of the names, the saved mode and the `disabled` flag, and sets that on the group. I did this because your notes say a clip misses a change to the names list that is edited in place at the same length. A new copy every time means each restore is picked up, and two clips never end up sharing one list.
+
+None of this was compiled, run or tested, since the library isn't on this machine. Things I wasn't sure of:
+- **Exports:** I assumed `@babylonjs/lite` exports `AnimationGroupMaskMode` and `createAnimationGroupMask`. Your notes don't list them as missing, but I couldn't confirm it.
+- **Masked-out nodes:** I'm relying on your notes that the library puts masked-out nodes back in their rest pose every frame, so my code doesn't reset them itself.
+- **Bad saved data:** a mode other than Exclude is treated as Include, a missing `disabled` counts as false, and a missing names list counts as empty. An Include mask with no names lets no node move.
+- **Two clips at once:** if two clips with different masks play at the same time, a clip may still put a node back in its rest pose after the other clip has moved it. That comes from how the library handles masks, and this function can't prevent it.
