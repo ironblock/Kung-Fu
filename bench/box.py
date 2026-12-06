@@ -101,6 +101,8 @@ import tempfile
 import threading
 import time
 
+import rule
+
 BENCH = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(BENCH)
 LOCAL = os.path.join(BENCH, "box.local.json")
@@ -1511,33 +1513,16 @@ def tally(args):
 
 # ----------------------------------------------------------------------------------------------- compare
 # The reader test's rule, as reader.py has it. `matters` is its quarter; 0.25 gives the same answers.
+# Since 2026-12-06 the rule is in rule.py, which stands alone (#7). The three names below stay here, since the
+# runs' own scripts ask for them as `box.passes_rule`, `box.interval` and `box.DRAWS`, and some set `box.DRAWS`.
 
-DRAWS = 10000
-
-
-def interval(values):
-    values = sorted(values)
-    return values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]
+DRAWS = rule.DRAWS
+interval = rule.interval
 
 
 def passes_rule(first, second, rng, matters=0.25):
     """first, second: task -> list of True/False. The tasks both hold are the units."""
-    names = sorted(set(first) & set(second))
-    diffs = [sum(first[t]) / len(first[t]) - sum(second[t]) / len(second[t]) for t in names]
-    mean = sum(diffs) / len(diffs)
-    drawn = []
-    for _ in range(DRAWS):
-        pick = [diffs[rng.randrange(len(diffs))] for _ in diffs]
-        drawn.append(sum(pick) / len(pick))
-    low, high = interval(drawn)
-    size = "a quarter" if matters == 0.25 else f"{matters:g}"
-    if abs(mean) >= matters and (low > 0 or high < 0):
-        answer = "shown: the first passes more" if mean > 0 else "shown: the first passes less"
-    elif low > -matters and high < matters:
-        answer = f"no difference as large as {size}"
-    else:
-        answer = "cannot tell"
-    return mean, low, high, answer, sum(d > 0 for d in diffs), sum(d < 0 for d in diffs)
+    return rule.passes_rule(first, second, rng, matters, DRAWS)
 
 
 def compare(args):
@@ -1576,33 +1561,8 @@ def simulate(args):
     run = Run(args.run)
     global DRAWS
     DRAWS = 1000
-    rng = random.Random(1)
-    count_tasks = len(run.tasks())
     tries = max([int(a.get("tries", 1)) for a in run.arms.values()] or [3])
-    names = [f"T{i}" for i in range(1, count_tasks + 1)]
-
-    def run_pass(a, b, times=400):
-        count = {}
-        for _ in range(times):
-            first = {t: [rng.random() < p for _ in range(tries)] for t, p in zip(names, a)}
-            second = {t: [rng.random() < p for _ in range(tries)] for t, p in zip(names, b)}
-            answer = passes_rule(first, second, random.Random(rng.random()), run.matters)[3].split(":")[0]
-            count[answer] = count.get(answer, 0) + 1
-        return "; ".join(f"{k} {round(100 * v / times)}%" for k, v in sorted(count.items()))
-
-    k = count_tasks
-    third = max(1, k // 3)
-    print(f"Passing, {k} tasks, {tries} tries each in each arm; how often each answer comes in 400 made-up runs")
-    for label, a, b in [
-        ("both pass every task 9 times in 10", [0.9] * k, [0.9] * k),
-        ("both pass every task half the time", [0.5] * k, [0.5] * k),
-        ("first 0.9, second 0.6, on every task", [0.9] * k, [0.6] * k),
-        ("first 0.9, second 0.4, on every task", [0.9] * k, [0.4] * k),
-        (f"first 1.0 and second 0.0 on {third} tasks, both 0.9 on the rest",
-         [1] * third + [0.9] * (k - third), [0] * third + [0.9] * (k - third)),
-        ("first 1.0 and second 0.0 on one task, both 0.9 on the rest", [1] + [0.9] * (k - 1), [0] + [0.9] * (k - 1)),
-    ]:
-        print(f"  {label}: {run_pass(a, b)}")
+    rule.made_up(len(run.tasks()), tries, run.matters, random.Random(1), DRAWS)
 
 
 # ----------------------------------------------------------------------------------------------- answers

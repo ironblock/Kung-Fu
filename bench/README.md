@@ -197,6 +197,20 @@ The brief for this tool lists these, from a headless try on 2026-11-15. The tool
 
 Read one kept request and one raw stream before a run, to see all of it.
 
+## The rule that compares, alone (`rule.py`)
+
+`rule.py` holds the rule that sets two arms against each other, and nothing else. It needs Python, and no run, no config and no other file of the bench. So a comparison made anywhere can ask it.
+
+```sh
+python3 rule.py compare tries.json
+python3 rule.py simulate --tasks 15 --tries 3
+python3 rule.py selfcheck
+```
+
+`compare` reads one JSON file: each arm, each of its tasks, and for each try `true` or `false`. It prints each task's passes in each arm, then the difference, its interval, and one of the three answers. `simulate` asks the rule about made-up subjects whose pass rates are chosen, at a number of tasks and tries, and prints how often each answer comes: do this before a run, to see whether the run is large enough for the rule. `selfcheck` gives the rule eight made-up cases whose answers are known. The top of the file says what the rule is and why the task is its unit.
+
+`box.py compare` and the runs' own scripts ask the same function. Until 2026-12-06 it was in `box.py`, which needs a run's directory. `box.passes_rule`, `box.interval` and `box.DRAWS` are still there, since six scripts kept in runs ask `box` for them by those names, and each now passes to `rule.py`. The move changed no output: thirteen commands of `box.py` and of those six scripts printed the same bytes before it and after. Two more kept scripts, `reader.py` and `text.py`, hold a copy of the rule of their own and were not touched.
+
 ## Not here yet
 
 - **Variants of every task.** Six of the pilot's 14 tasks turn on a name of their own, and those have four variants. The other eight, such as every call to `console.log`, read the same in every variant. In the set `first`, seven of the ten tasks are worded with a name of their own. A variant changes names only: never what a task asks.
