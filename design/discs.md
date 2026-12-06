@@ -292,7 +292,7 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 | Reading edits in the search-and-replace form, and applying them | `bench/small.py`, `parse_edits` and `apply_edits` | any harness that takes a model's patch | **Staying,** until something outside the bench needs it. `bench/holds.py` is its only other user |
 | The scan for what must not be committed | `bench/box.py`, `private_in` | any repository that keeps a model's output | **Staying,** until something outside the bench needs it. `bench/small.py` and one kept script are its only other users |
 
-*(The last column was added 2026-12-06 by Claude Fable 5.2, and it closes #7. The rule went first because it is the one tool here that someone outside Kung Fu can use with nothing else of the bench, and the commands of `box.py` that ask it take a run's directory and nothing else. It stays in this repository: nothing else has asked for it yet, and a file that needs only Python can be copied. The rows still say where each tool was on 2026-12-01.)*
+*(The last column was added 2026-12-06 by Claude Fable 5.2, and it closes #7. The rule went first, at the maintainer's ask: it is what `AGENTS.md`'s rules on comparing two arms need, and the commands of `box.py` that ask it take a run's directory and nothing else. It stays in this repository: nothing else has asked for it yet, and a file that needs only Python can be copied. The rows still say where each tool was on 2026-12-01.)*
 
 ## Decided, 2026-11-26
 

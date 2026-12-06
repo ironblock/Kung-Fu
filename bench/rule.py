@@ -23,7 +23,7 @@ the tasks are drawn again, with replacement, `--draws` times, and the middle 95%
 `--matters` is the size of difference that would matter: fix it before the run. Then:
 
 - "shown": the mean is as large as the size that matters, and the interval does not hold 0.
-- "no difference as large as" that size: the whole interval lies inside it, on both sides of 0.
+- "no difference as large as" that size: the whole interval lies between minus that size and that size.
 - "cannot tell": anything else.
 
 **The task is the unit, and a try is not.** Tries at one task rise and fall together, so a test that
@@ -31,31 +31,35 @@ counts each try as a unit says more than the tries can carry. The rule sees a ta
 share: the same shares from ten times the tries give the same answer, and `selfcheck` holds it to that.
 More tries do make each task's share steadier, and so the interval narrower, but only down to how much
 the true difference changes from task to task. Past that, only more tasks help.
-*(Mended 2026-12-06, after a review: this said more tries do not make the interval narrower. They do.
+*(Mended 2026-12-06 by Claude Fable 5.2, after a review: this said more tries do not make the interval narrower. They do.
 With 15 tasks and both arms at one half, `simulate` says "cannot tell" 54 times in 100 at 3 tries, and
 never at 30.)*
 
 **Try the rule before the run.** `simulate` asks it about made-up subjects at your number of tasks and
 tries, and prints how often each answer comes. Their pass rates are six pairs fixed in this file: two
-where the arms are the same, and four where they differ. If two arms with the same rates are often told
+where the arms are the same, and four where they differ. (Under six tasks the last two are one pair.) If two arms with the same rates are often told
 apart, or two arms far apart are often not, the run is too small for the rule. Run one arm twice as
 well, with nothing changed, and give both rounds to `compare`.
 
-`compare` starts its draws from the seed `box.py compare` starts from. For the first pair of a run it
-gives the same interval. `box.py compare` draws a run's later pairs from the same stream, so for those
-an end of the interval can differ by 0.02, as the camera regrade's `allpairs.py` says.
+`compare` starts its draws from the seed `box.py compare` starts from. For the first pair that
+`box.py compare` asks about in a run (the arm run twice, where the run has one) it gives the same
+interval. `box.py compare` draws a run's later pairs from the same stream, so for those an end of the
+interval can differ: by 0.02 in runs of 23 tasks, as the camera regrade's `allpairs.py` says, and by
+more with fewer tasks.
 
 A try that was cut off, or lost, is not left out by this file: decide before the run whether it is a
 failure, and write it as one.
 """
 import argparse
+import contextlib
+import io
 import json
 import os
 import random
 import sys
 
 DRAWS = 10000
-FEWEST_DRAWS = 1000  # what `simulate` draws; with under 40 the interval's ends are not where they should be
+FEWEST_DRAWS = 1000  # what `simulate` draws. With few draws the interval's ends are coarse: under 40, the low end is the least value
 SEED = 20261115  # the seed `box.py compare` starts its draws from
 
 
@@ -123,8 +127,8 @@ def no_key_twice(pairs):
 
 
 def sizes(args):
-    if not args.matters > 0:
-        sys.exit("--matters must be more than 0")
+    if not 0 < args.matters <= 1:
+        sys.exit("--matters must be more than 0, and no more than 1: it is a difference between two shares")
     if args.draws < FEWEST_DRAWS:
         sys.exit(f"--draws must be {FEWEST_DRAWS} or more")
 
@@ -133,7 +137,7 @@ def arms_of(path):
     try:
         with open(path) as file:
             whole = json.load(file, object_pairs_hook=no_key_twice)
-    except (OSError, ValueError) as err:
+    except (OSError, ValueError, RecursionError) as err:
         sys.exit(f"{path}: cannot be read as JSON: {err}")
     if not isinstance(whole, dict) or not whole:
         sys.exit(f"{path}: the file must hold an object with an entry for each arm")
@@ -174,7 +178,7 @@ def compare(args):
     counts = sorted({len(arm[t]) for arm in (first, second) for t in both})
     uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} tries; this takes the fewest)"
     print(f"\nThe task is the unit: {len(both)} tasks. To see what the rule can tell at this size{uneven}:"
-          f"\n  python3 rule.py simulate --tasks {len(both)} --tries {counts[0]} --matters {args.matters:g}")
+          f"\n  python3 rule.py simulate --tasks {len(both)} --tries {counts[0]} --matters {args.matters!r}")
 
 
 def simulate(args):
@@ -204,6 +208,9 @@ def selfcheck(args):
             sys.exit(f"selfcheck: {what}: got {got!r}, expected {want!r}")
         checked.append(what)
 
+    def rounded(result):
+        return tuple(round(v, 4) if isinstance(v, float) else v for v in result)
+
     def arm(passes, tries):
         """A task for each count of passes, each with that many tries."""
         return {f"T{i}": [True] * p + [False] * (tries - p) for i, p in enumerate(passes, 1)}
@@ -229,6 +236,26 @@ def selfcheck(args):
     split_a, split_b = arm([3, 3, 3, 0, 3, 3], 3), arm([0, 0, 0, 3, 3, 3], 3)
     mean, low, high, answer, up, down = ask(split_a, split_b)
     same((round(mean, 4), low < 0, up, down, answer), (0.3333, True, 3, 1, "cannot tell"), "a third, with a task the other way")
+
+    # The ends of the interval, exactly at a line. Two tasks of six pass all against none: the low end is 0,
+    # so the interval holds 0, and a mean of a third is not shown.
+    same(rounded(ask(arm([3, 3, 0, 0, 0, 0], 3), none)), (0.3333, 0.0, 0.6667, "cannot tell", 2, 0),
+         "an interval whose low end is 0")
+    # With a half as the size that matters, one task of six gives a high end of exactly a half: not inside it.
+    same(rounded(ask(every, dict(every, T1=[False] * 3), 0.5)), (0.1667, 0.0, 0.5, "cannot tell", 1, 0),
+         "an interval whose high end is the size that matters")
+    # Shown, with a low end between 0 and a quarter: the interval need only stay clear of 0.
+    same(rounded(ask(arm([10, 10, 10, 6, 6, 6], 10), arm([5] * 6, 10))), (0.3, 0.1667, 0.4333, "shown: the first passes more", 6, 0),
+         "shown, with the low end under a quarter")
+    # No difference, with a high end past half of a quarter.
+    same(rounded(ask(arm([7, 7, 7, 5, 5, 5], 10), arm([5] * 6, 10))), (0.1, 0.0333, 0.1667, "no difference as large as a quarter", 3, 0),
+         "no difference, with the high end near the size")
+    # Eight tasks that differ every way, from this file's seed: the mean and both ends, as the draws give them.
+    same(rounded(ask(arm([9, 7, 4, 8, 2, 6, 5, 3], 10), arm([5, 6, 5, 3, 4, 1, 5, 2], 10))), (0.1625, -0.0125, 0.3375, "cannot tell", 5, 2),
+         "eight tasks that differ, from the seed")
+    # With no size given, a quarter: 0.2 on every task is under it.
+    same(passes_rule(arm([7] * 6, 10), arm([5] * 6, 10), random.Random(SEED))[3], "no difference as large as a quarter",
+         "the size that matters when none is given")
 
     # One task of six carries the whole difference. The mean is 1/6, under a quarter, and the draws can
     # hold that task twice or more, so the interval reaches past a quarter: the rule cannot tell.
@@ -259,20 +286,39 @@ def selfcheck(args):
     passes_rule(every, one, stream)
     same(stream.asked, 10000 * len(tasks), "the draws when none are asked for")
 
-    # The interval: the middle 95% of 1,000 values.
+    # The interval: the middle 95% of 1,000 values, and of 10,000.
     same(interval(list(range(1000))), (25, 974), "the interval of 0 to 999")
+    same(interval(list(range(10000))), (250, 9749), "the interval of 0 to 9,999")
+
+    # The trial on made-up subjects, small: 4 tasks, 2 tries, 0.3 as the size, 40 runs, from the stream `simulate` uses.
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        made_up(4, 2, 0.3, random.Random(1), 1000, 40)
+    same(printed.getvalue().split("\n")[1:7], [
+        "  both pass every task 9 times in 10: cannot tell 75%; no difference as large as 0.3 25%",
+        "  both pass every task half the time: cannot tell 88%; shown 12%",
+        "  first 0.9, second 0.6, on every task: cannot tell 90%; shown 10%",
+        "  first 0.9, second 0.4, on every task: cannot tell 38%; shown 62%",
+        "  first 1.0 and second 0.0 on 1 tasks, both 0.9 on the rest: cannot tell 100%",
+        "  first 1.0 and second 0.0 on one task, both 0.9 on the rest: cannot tell 95%; shown 5%",
+    ], "the trial on made-up subjects")
 
     # In Kung Fu, box.py is beside this file, and the runs' scripts ask the rule through it. Some set
-    # `box.DRAWS` first, so box must hand its own DRAWS on. Anywhere else there is no box.py, and no check.
+    # `box.DRAWS` first, so box must hand its own DRAWS on, with the arms and the size as they were given.
+    # Anywhere else there is no such box.py, and no check.
     here = os.path.dirname(os.path.abspath(__file__))
-    if os.path.isfile(os.path.join(here, "box.py")):
+    beside = os.path.join(here, "box.py")
+    if os.path.isfile(beside) and "rule.passes_rule(" in open(beside, encoding="utf-8").read():
         sys.path.insert(0, here)
         import box
+        first, second = arm([7, 8, 7, 6, 7, 7], 10), arm([5] * 6, 10)  # shown at 0.1, and not at a quarter
         kept, box.DRAWS = box.DRAWS, 70
         stream = Counted(SEED)
-        box.passes_rule(every, one, stream)
+        through = box.passes_rule(first, second, stream, 0.1)
         box.DRAWS = kept
-        same(stream.asked, 70 * len(tasks), "box.py hands its own DRAWS on")
+        same(stream.asked, 70 * len(first), "box.py hands its own DRAWS on")
+        same(through, passes_rule(first, second, random.Random(SEED), 0.1, 70), "box.py hands the arms and the size on")
+        same((box.interval(list(range(1000))), box.DRAWS), ((25, 974), DRAWS), "box.py's interval and DRAWS are this file's")
     print(f"the rule does what it must in {len(checked)} checks on made-up arms")
 
 
@@ -289,7 +335,7 @@ def main():
     one = sub.add_parser("simulate")
     one.add_argument("--tasks", type=int, required=True), one.add_argument("--tries", type=int, required=True)
     one.add_argument("--matters", type=float, default=0.25)
-    one.add_argument("--runs", type=int, default=400), one.add_argument("--draws", type=int, default=1000)
+    one.add_argument("--runs", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
     one.set_defaults(go=simulate)
     one = sub.add_parser("selfcheck")
     one.set_defaults(go=selfcheck)
