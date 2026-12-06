@@ -37,15 +37,18 @@ The check stops at nothing and reports everything:
   - each text is of the comparison's area, and in its texts.toml.
 With no file named it also checks the front page, `README.md`, where its Status names the runs behind a
 finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them.
-`--front FILE` checks a draft in place of `README.md`. The table must be written in one form, so that
-what cannot be read fails, and is not passed over:
-  - `## Status` holds one table, of three cells a row. No run is in it twice;
+`--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
+or a number written another way fails, where this check can see it:
+  - the page has one `## Status`, which holds one table. Each of its lines starts with `|`. Its heading,
+    its line of dashes and each row have three cells. No run is in it twice;
   - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
-    as its words. Its second cell holds no number;
+    in backticks as its words. Its second cell holds no number with a sign;
   - its last cell is one claim, or more with `;` between. A claim holds one number, as +0.26, or one
-    with its interval, as "+0.26 (+0.08 to +0.44)". Every number has its sign and two decimals. Before
-    the number a claim names two arms in backticks, or none;
+    with its interval, as "+0.26 (+0.08 to +0.44)". Every number has its sign and two decimals, and a
+    claim holds no other digit outside backticks. Before the number a claim names two arms in
+    backticks, or none, and it has no backticks after;
   - each number is in a note of the run, as a number of its own and not a part of a longer one;
+  - the target has a register;
   - a claim that names two arms: a comparison of that run, of those arms in that order, is shown, for,
     and the numbers of its `says` begin with the claim's. "Of that run" means the run is the first in
     the comparison's `runs`;
@@ -53,13 +56,14 @@ what cannot be read fails, and is not passed over:
     more, and the numbers of its `says` begin with the claim's;
   - a later claim that names no arms, as "+0.39 by the mended checks", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
-    Only the first such count is read.
+    Only the first such count is read, and only as one word up to twenty, or in digits.
 It cannot tell that a row's words are true, that a claim with no arms is about the pair its words
 describe, or that a comparison is of the kind the table's heading names. Where a run has several
 comparisons of the same two arms that are shown, for, as on all tasks and on one kind of task, any of
-them satisfies a claim. A count of runs it cannot read, as one over twenty, is not checked. "Fixed before it ran", above
-the table, is checked by nothing here. A finding whose comparison is shown, against, or whose `says`
-gives no number of this form, cannot be in the table until check_front is changed.
+them satisfies a claim. It does not see a table written as HTML, or what a comment hides, or a number
+in words. "Fixed before it ran", above the table, is checked by nothing here. A finding whose
+comparison is shown, against, or whose `says` gives no number of this form, or whose runs are under
+`runs/_across`, cannot be in the table until check_front is changed.
 (Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review.)
 
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
@@ -216,11 +220,13 @@ def check_front(path):
     if len(heads) != 1:
         return [f"{name}: it should have one `## Status` heading, and has {len(heads)}; {change}"], 0
     end = next((n for n in range(heads[0] + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+    # A table is the lines from one that starts with `|` to the next empty line. Markdown also takes a
+    # line with no `|` at its start as a row of the table above it, so such a line is refused below.
     tables, n = [], heads[0] + 1
     while n < end:
-        if lines[n].startswith("|"):
+        if lines[n].lstrip().startswith("|"):
             start = n
-            while n < end and lines[n].startswith("|"):
+            while n < end and lines[n].strip():
                 n += 1
             tables.append((start, lines[start:n]))
         else:
@@ -228,8 +234,11 @@ def check_front(path):
     if len(tables) != 1:
         return [f"{name}: `## Status` should hold one table, and holds {len(tables)}; {change}"], 0
     start, table = tables[0]
-    if len(table) < 3 or not re.fullmatch(r"\|[\s:|-]+", table[1]):
-        return [f"{name}: the table under `## Status` should have a heading, a line of dashes, and a row or more"], 0
+    loose = [line for line in table if not line.startswith("|")]
+    if loose:
+        return [f"{name}: each line of the table under `## Status` should start with `|`; this one does not: {loose[0][:60]}"], 0
+    if len(table) < 3 or len(table[0].strip().strip("|").split("|")) != 3 or not re.fullmatch(r"\|(\s*:?-+:?\s*\|){3}", table[1].rstrip()):
+        return [f"{name}: the table under `## Status` should have a heading of three cells, a line of dashes for three, and a row or more"], 0
     rows = table[2:]
     wrong = []
     above = []
@@ -238,7 +247,7 @@ def check_front(path):
             above.insert(0, line)
         elif above:
             break
-    for word in re.findall(r"\b([A-Za-z]+|[0-9]+) runs\b", " ".join(above)):
+    for word in re.findall(r"(?<![\w-])([A-Za-z]+|[0-9]+) runs\b", " ".join(above)):
         said = COUNT.get(word.lower(), int(word) if word.isdigit() else None)
         if said is not None:
             if said != len(rows):
@@ -256,7 +265,7 @@ def check_front(path):
             wrong.append(f"{at}: its first cell should be one link, to `runs/<target>/<area>/<run>`, with the run's name in backticks as its words")
             continue
         words, run_path, target, area, run = link.groups()
-        if not os.path.isdir(os.path.join(ROOT, run_path)):
+        if {target, area, run} & {".", ".."} or not os.path.isdir(os.path.join(ROOT, run_path)):
             wrong.append(f"{at}: {run_path} is not there")
             continue
         if words != run:
@@ -265,15 +274,18 @@ def check_front(path):
         if run_path in seen:
             wrong.append(f"{at}: {run} is in the table twice")
         seen.add(run_path)
-        if NUMBER_LIKE.search(cells[1]):
-            wrong.append(f"{at}: its second cell holds a number; numbers go in the last cell, where they are checked")
-        notes = plain(" ".join(open(os.path.join(ROOT, run_path, note), encoding="utf-8").read()
+        if re.search(rf"[{SIGNS}]\s*[\d.]", cells[1]):
+            wrong.append(f"{at}: its second cell holds a number with a sign; such numbers go in the last cell, where they are checked")
+        notes = plain(" ".join(open(os.path.join(ROOT, run_path, note), encoding="utf-8", errors="replace").read()
                                for note in NOTES if os.path.isfile(os.path.join(ROOT, run_path, note))))
         if target not in registers:
+            register = os.path.join(ROOT, "discs", target, "register.toml")
+            if not os.path.isfile(register):
+                wrong.append(f"{at}: discs/{target}/register.toml is not there, so no row of {target} can be held to it")
             try:
-                found = tomllib.load(open(os.path.join(ROOT, "discs", target, "register.toml"), "rb")).get("comparison", [])
-            except (OSError, tomllib.TOMLDecodeError):
-                found = None  # the check of the register itself says so
+                found = tomllib.load(open(register, "rb")).get("comparison", [])
+            except (OSError, ValueError):
+                found = None  # where the file is there, the check of the register itself says so
             registers[target] = found if isinstance(found, list) else None
         entries = registers[target]
         shown = None if entries is None else [
@@ -289,6 +301,10 @@ def check_front(path):
             first = NUMBER.search(claim)
             if not first:
                 wrong.append(f"{part}: it gives no number, as +0.26; if the finding's numbers are written another way now, change check_front")
+                continue
+            words = NUMBER.sub(" ", re.sub(r"`[^`]*`", " ", claim))
+            if any(ch.isnumeric() for ch in words):
+                wrong.append(f"{part}: outside its arms' names it holds a digit that is no part of a number written as +0.26")
                 continue
             if len(numbers) != 1 and (len(numbers) != 3 or "{} ({} to {})".format(*numbers) not in plain(claim)):
                 wrong.append(f"{part}: a claim holds one number, or one with its interval, as +0.26 (+0.08 to +0.44)")
@@ -308,7 +324,10 @@ def check_front(path):
             else:
                 fits = shown
                 what = "and only one, since the row names no arms"
-                if len(shown) != 1:
+                if not shown:
+                    wrong.append(f"{part}: discs/{target}/register.toml holds no comparison of {run} that is shown, for")
+                    continue
+                if len(shown) > 1:
                     wrong.append(f"{part}: {run} has {len(shown)} comparisons that are shown, for; name the two arms in backticks")
                     continue
             if not any(numbers_of(e["says"])[:len(numbers)] == numbers for e in fits):
@@ -350,7 +369,7 @@ def main():
         wrong += found
     for line in wrong:
         print(f"WRONG {line}")
-    front = "" if rows is None else f"; the front page's {rows} rows, each held to its run's notes and comparisons"
+    front = "" if rows is None else f"; the front page's table, {rows} row{'' if rows == 1 else 's'}, each held to its run's notes and comparisons"
     print(f"{count} comparison{'' if count == 1 else 's'} in {len(pairs)} register{'' if len(pairs) == 1 else 's'}, each as it must be{front}" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
