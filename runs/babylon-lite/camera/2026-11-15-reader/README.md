@@ -428,6 +428,8 @@ Counted after the run. No rule was fixed for it, so this describes and does not 
 3. A ledger, read first, did not help it pass and did not save reading. It cost more: about three tenths as written, about a quarter with the false rows cut, and at the least about a seventh.
 4. A false note that the request called unchecked led no subject to a wrong answer on the question it speaks to.
 
+*(Added 2026-12-06 by Claude Fable 5.2, for [#21](https://github.com/ironblock/Kung-Fu/issues/21). Two things in this list say more than the rules did. Items 2 and 3 say that a guide "did not help it pass". That is true of the counts, but the run could not have shown a guide helping, as "Not shown" says below. Item 3 puts the ledger's cost under "Shown". The spending rule's answer for the ledger was "the first spends more, by less than half", which the rule names as smaller and not as shown, and "What the rules said" gives it as a direction and not as a size. The disc's register enters it as "no difference", with `way = "against"`. The list above is left as it was written.)*
+
 **Not shown:**
 
 - **Whether a guide helps a reader pass.** The plain arm left nothing to gain. I ran the plain arm first, saw 27 of 27, and went on for the cost and for the false note. The tasks were too easy for this subject to show the first thing, and that is a fault of how I chose them: I asked for traps that only reading shows, and this subject reads.
