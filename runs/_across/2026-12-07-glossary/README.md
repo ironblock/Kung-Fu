@@ -51,6 +51,8 @@ Each message is about four of the twelve things. It names two of them by a liste
 
 An agent that has seen neither the project's names nor any glossary writes the 24 messages, from the drawn words and facts. A program then checks each message: every drawn word and fact is in it, and no project name or other word of the table is.
 
+*(Corrected 2026-12-07, when the set was built and before any message was written: the writer does see the project's names. Its brief for each message ends with one list of 44 words not to use: the twelve names and the table's other words that were not drawn, mixed in the order of the alphabet and not told apart. It is told nothing else of the project, and sees no page and no glossary. Without the list, a natural message would use words such as "hold" and "desk", and the check of the message would refuse it.)*
+
 ## How an entry is checked
 
 A program checks `log/entry.md`. It is a vitest file, made for each drill from the table above, so the instrument's own grader runs it. It has these cases:

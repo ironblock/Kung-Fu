@@ -1,0 +1,9 @@
+I wrote `/home/dev/530abb/app/src/restore-mask.ts`. `restoreMask` checks the saved `mode`, `names` and `disabled` and throws on bad values. It then replaces `group.mask` with a new object holding a copied `names` array, because your notes (item 34) say the library misses in-place edits to `names`.
+
+I couldn't compile or run anything, since I only had file read/write tools and the library isn't on this machine. The file is unverified, and I added no tests.
+
+I'm not sure about these:
+- I assumed `disabled: true` means the mask has no effect, so every node moves. The notes don't say.
+- Rest pose depends on the library resetting masked-out nodes on each tick. As far as your notes say, a stopped clip doesn't write on updates, so nodes it left posed stay posed until it plays again. I didn't add an immediate reset, since it would need private fields.
+- Masks match node names only, and I believe rest pose is local. So a masked-out child of an animated node still moves with its parent in world space.
+- If two masked clips tick at once, including paused ones, their resets can fight over shared nodes. `restoreMask` only changes the clip it's given.
