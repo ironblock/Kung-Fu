@@ -78,7 +78,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    It writes `/work/texts/declarations-bare.d.ts` and prints its sha256. It must be `6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6`, 14,002 bytes, as in `runs/babylon-lite/camera/2026-11-15-camera-union/run.json` under `texts.names`. The tool says whether it is. If it is not, stop: the subject would be handed a different text.
 
-   `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. A run on such a text must say which it handed over. `box.py`'s docstring says what the cut keeps.
+   `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. `box.py setup` refuses such a text unless the run's `run.json` names those values; `bench/README.md`, step 2 under "Runs with headless subjects", says how. `box.py`'s docstring says what the cut keeps. *(Changed 2026-12-07 by Claude Opus 5.5. This said: "A run on such a text must say which it handed over." The check now holds that rule.)*
 
    For the known case, cut the scene parts' declarations too:
 
@@ -86,7 +86,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/box.py declarations --dirs mesh light shadow scene --name scene --no-comments --out /work/texts
    ```
 
-   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after.
+   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after. As the run stands on 2026-12-07, setup refuses it: the scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(That sentence was added 2026-12-07 by Claude Opus 5.5.)*
 
 7. Make the run's directory, for example `runs/babylon-lite/camera/2026-11-20-small-bare`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
 
@@ -118,6 +118,8 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    ```sh
    python3 bench/box.py setup runs/babylon-lite/camera/2026-11-20-small-bare
    ```
+
+   As step 7 writes it, this is refused: the bare camera text offers 12 values the package does not export, and setup prints them. *(That sentence was added 2026-12-07 by Claude Opus 5.5.)*
 
 9. Check that `small.py` reads a reply as it must, then look at one message before you send any.
 
