@@ -143,3 +143,11 @@ Written after the four checks below and before any Haiku try was sent.
 - **Length.** The ask says "under 200 words" and the check allows up to 260. Six ceiling entries have 201 to 218 words by `wc -w`.
 
 **The sorting rule on made-up failures:** `python3 set/build.py sort-trial` sorts ten made-up failures as the rule says.
+
+## After the first arm, 2026-12-07
+
+Written when the `pages` arm was kept and graded, and before any other arm was sent.
+
+- **`pages`:** 40 of 72 tries right on listed, 44 of 72 on unlisted, 20 of 72 whole. My guess was under a fifth on each of the first two. It was wrong.
+- **The arm run twice** stays `pages`, as `pages-b`. The plan changes it to `defs` only if `pages` has fewer than 4 of 72 on both measures.
+- **The cost.** The 72 tries cost $0.19 and 178,892 output tokens, as the stream reports them. The other five arms are the same size with a longer request, so I guess under $1.50 for the 360 tries still to send.
