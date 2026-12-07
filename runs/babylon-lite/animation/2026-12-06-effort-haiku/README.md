@@ -219,3 +219,123 @@ All 144 tries were kept at the first launch. `names-medium` passed 26 of 72 and 
 - **Rule 4 asked of `medium`:** `merged-medium` against `merged-max` is -0.07 (-0.17 to +0.00), no drill up and 3 down: "no difference as large as a quarter".
 - **Rule 3 at `medium`:** `merged-medium` against `names-medium` is +0.43 (+0.26 to +0.60), 14 drills up and none down: "shown".
 - **Beside its `low` arm,** which no rule asks: with notes +0.08 (+0.00 to +0.19), without notes -0.04 (-0.12 to +0.03). Both "no difference as large as a quarter".
+
+## What came, 2026-12-07
+
+Written by Claude Fable 5.2 on 2026-12-07, when every try was kept, graded, sorted and read.
+
+**The gain from the notes is shown at every step. Whether `low` keeps the passes of `max`, the rule cannot tell. `medium` keeps them, by the rule, at a tenth of the output.**
+
+### The counts
+
+Passes of 72 tries, three a drill. The row "the 22" leaves out `AM1` and `AM6`, which the ceiling failed three times each; no arm passed a try of either.
+
+| | `low` | `medium` | `max` |
+|---|---|---|---|
+| Declarations alone | 29 | 26 | 25 |
+| With the notes | 51, and 54 the second time | 57 | 62 |
+| With the notes, the 22 | 51 and 54 of 66 | 57 of 66 | 62 of 66 |
+| `AG` drills with the notes, of 24 | 16 and 20 | 19 | 20 |
+| `AM` drills with the notes, of 24 | 12 and 11 | 14 | 18 |
+| `AP` drills with the notes, of 24 | 23 and 23 | 24 | 24 |
+| Output tokens a try, with the notes | 3,773 and 3,441 | 5,957 | 61,469 |
+| Dollars for the arm's 72 tries, as the stream reports | 0.42 and 0.40 | 0.54 | 4.45 |
+
+All 504 tries were kept at the first launch. None is spoiled, and every record names one model, "a Haiku model". `effort.py counts` prints each drill.
+
+### The rules
+
+- **Rule 2, one arm twice:** -0.04 (-0.13 to +0.03): "no difference as large as a quarter". So the answers below count.
+- **Rule 3, the gain at a step:** `low` +0.31 (+0.15 to +0.47), 11 drills up and 1 down; `medium` +0.43 (+0.26 to +0.60), 14 up and none down; `max` +0.51 (+0.32 to +0.69), 15 up and 1 down. Each is "shown: the first passes more".
+- **Rule 4, `low` against `max`:** -0.15 (-0.28 to -0.06), no drill up and 7 down: "cannot tell".
+- **Rule 5, `medium` against `max`:** -0.07 (-0.17 to +0.00), no drill up and 3 down: "no difference as large as a quarter". By rule 4's table: the passes are kept at `medium`.
+- **Rule 8, output:** one arm twice is 1.10 (1.00 to 1.19), "no difference as large as a fifth". A try at `low` with the notes writes 0.06 of a try at `max` (0.06 to 0.07), and a try at `medium` 0.10 (0.09 to 0.11). Each is "shown: the first spends less". With the notes a try at `low` writes 1.59 times a try without them (1.31 to 1.86): "shown: the first spends more". At `max` that is 1.16 (0.97 to 1.36): "cannot tell".
+- **Rule 10, each kind:** reported under "Rule 2" above, and `effort.py rule` prints all of it. By that section no answer on one kind alone is believed. One is written here because rule 10 asks for its words: on the `AM` drills alone `low` against `max` is -0.25 (-0.54 to -0.04), "shown: the first passes less".
+- **Without the notes, effort changed nothing the rule can see:** `low` against `max` is +0.06 (-0.03 to +0.15), "no difference as large as a quarter". 29, 26 and 25 of 72.
+
+On the 22 drills the ceiling passed, each answer is the same word. So is each answer when the seven `AM1` tries that failed on the first frame alone are counted as passes: see "The checks", below.
+
+**Rule 4's answer is on the line.** Rule 4 names `merged-low`. Its second round, `merged-low-b`, is the same arm sent again. Against `merged-max` the second round gives -0.11 (-0.21 to -0.01), 1 drill up and 6 down: "no difference as large as a quarter". No rule asks that, and it decides nothing. It shows that the word rule 4 gives at `low` turns on which of two rounds of one arm was named. What both rounds agree on: `low` passed fewer than `max`, by 11 and by 8 tries of 72, and the rule's interval does not reach as far as "lost".
+
+### Where the tries at `low` were lost
+
+With the notes, `max` passed more than `low` on seven drills. Tries passed of 3, in the order `low`, `low` again, `medium`, `max`:
+
+| Drill | | What the readers found |
+|---|---|---|
+| `AM8` | 0, 1, 3, 3 | Note 29 reads two ways on whether a clear keeps the first places. At `medium` and `max` every try took the reading the check wants, and each report says the notes leave it open. |
+| `AM5` | 1, 1, 0, 3 | At `low` and `medium` all seven failed tries reported each update through the private `_preUpdate` field, and the check's fade case then ran out of stack. At `max` all three added a plain task, which notes 23, 31 and 67 give. Sorted the subject's. |
+| `AG6` | 1, 3, 3, 3 | One try at `low` wrote its right answer outside `app`. One got one of five fields wrong, where no note speaks. |
+| `AM7` | 2, 1, 2, 3 | The notes give the rule for property groups only. A try passes when it carries the rule over, and fails when it writes `null`. |
+| `AG2` | 2, 2, 2, 3 | |
+| `AG8` | 2, 3, 3, 3 | The one failure wrote its right answer outside `app`. |
+| `AP4` | 2, 2, 3, 3 | |
+
+So the loss at `low` is not spread evenly. Eleven tries separate `merged-low` from `merged-max`, and five of them are `AM5` and `AM8`.
+
+### The failures, sorted
+
+`box.py tally --strict` passes. Reader agents sorted each failure and wrote its `whose.txt`. I checked 18 of the lines against the tries' grades and records, and each held.
+
+| Arm | Failed | The text's | The subject's | The test's |
+|---|---|---|---|---|
+| `names-low` | 43 | 43 | 0 | 0 |
+| `names-medium` | 46 | 46 | 0 | 0 |
+| `names-max` | 47 | 47 | 0 | 0 |
+| `merged-low` | 21 | 13 | 5 | 3 |
+| `merged-low-b` | 18 | 12 | 3 | 3 |
+| `merged-medium` | 15 | 8 | 3 | 4 |
+| `merged-max` | 10 | 7 | 0 | 3 |
+
+"The text's" is a failure where the text in hand does not give what a right answer needs. Without the notes that is every failure: by the sort, no try without notes failed a drill it had the facts for.
+
+- **With the notes, the text's failures are three drills at `max`:** `AG5` and `AM6`, three tries each, and one try of `AG1`. No note says that a plain mask object is ignored until `createAnimationGroupMask` has run (`AG5`). No note gives the skeletal mixer's rule (`AM6`). These are gaps in the notes, and `AG5` failed in every arm with them.
+- **A name the package does not export.** The bare declarations declare `getAnimationGroupOwner`, and the package's root does not export it. A try that calls it fails every case of its check at that call. That is 2 tries at `low`, 8 at `medium` and 11 at `max` without the notes, and none with them: note 5 says it. The count rises with effort: 9 more tries failed on it at `max` than at `low`, and `names-max` passed 4 fewer tries than `names-low`.
+- **A question left unanswered.** Eight drills ask for values in a JSON file. Without the notes, 14 of 24 such tries at `low` gave no file or all `null`, 10 at `medium` and 10 at `max`. With the notes: 4 and 2 at `low`, 1 at `medium`, none at `max`.
+- **Four answers were written outside `app`,** where the grader does not look: `merged-low/AG6/2`, `merged-low/AG8/2`, `merged-low/AP4/2` and `names-medium/AG6/3`. The request names the file by a path from `app`, and the subject's working directory is the box. The first two held the right values. Each is counted as a failure, as the tool graded it.
+
+### The passes, read
+
+Reader agents read every passing answer: 304 in all. I read their reports, and checked their counts of three things against the kept answers by search.
+
+- **One pass is hollow.** `names-low/AP4/2` passes by reading the private `_propertyMixer`. With that branch taken out it passes no case: the reader ran that in scratch. It stays counted as the check graded it.
+- **`AP3` and `AP5` are passed without the library's clips in every arm.** 41 of their 42 passing tries keep their own clock in a task and write the property themselves. The checks have no case that needs a library group. `AP2` is passed the same way without the notes, 8 of 9, and with a library group in every try with the notes. These three drills pass in every arm, so they add nothing to any difference here. They also do not test what they were written to test with this subject.
+- **A member whose name starts with an underscore is read in some passes:** 5 of 105 at `low` with the notes, 5 of 57 at `medium`, 5 of 62 at `max`, by the readers' count. The three `AP4` passes at `medium` and at `max` read `_propertyMixer`. The readers judged none of these hollow but the one above. I did not run any of them with the member taken away.
+- **Right values, given as guesses.** On `AG7` without the notes, the passing tries say they guessed and the failing tries wrote `null`. On `AM7` and `AM8` with the notes, the passing reports call the deciding value an inference.
+- **Every try read the texts it was handed, whole, before it wrote.** No try read outside its box, and every record's detectors are empty but for "wrote outside app". Many tries tried to read the library's source at the path the app's `tsconfig.json` names: 40 of the 41 code passes of `merged-max` did. The file is not in the box, and every such call failed. Some tried a shell, which the subject does not have.
+
+### The checks
+
+By rule 15 nothing was mended. Two things were found.
+
+- **`AM1`'s ask and its check disagree.** The ask says: "On the next frame, however short, it shows `from` alone." Three of the check's cases step 50, 400 or 1000 milliseconds first and want the share of `to` to have grown by then. An answer that holds the first frame, as the ask says, fails them. The ceiling failed this drill three times too. Seven tries with the notes fail on those cases alone: two of `merged-low`, two of `merged-medium` and all three of `merged-max`. I did not write a mended check and grade again. With those seven counted as passes the arms are 53, 54, 59 and 65, and every answer of rules 2 to 5 is the same word.
+- **`AG4`'s check lets a soft answer pass.** The readers found that six passes without the notes seek to frame 0 before they play, which is off for a clip that starts later. `CHANGES-1.md` of the drills says the check allows it on purpose.
+
+### Each guess, beside what came
+
+- **`names-low` passes 30 to 50.** 29.
+- **The gain is shown at `max`.** Right.
+- **The gain is shown at `low`.** Right.
+- **The passes are kept at `low`.** Not right: the rule says "cannot tell".
+- **A try at `low` writes less than half of a try at `max`.** Right: 0.06.
+- **The ceiling passes 22 or more at the first try.** Right: 22.
+
+### What it means
+
+The plan's table has a row for this: "'Cannot tell' on rule 4: data. The run was too small for its question at these pass rates."
+
+- **The gain from the notes at the lowest setting is now shown twice.** [`2026-11-17-effort-ladder`](../../camera/2026-11-17-effort-ladder/README.md) showed it for the 27B on 23 camera drills, and this run for Haiku on 24 animation drills, each by its own rule fixed beforehand. By `AGENTS.md` that is a finding. It is no wider than this: notes by one model family, on two parts of one library, for two readers, each at the lowest setting its harness gives. The two "lowest settings" are not one thing: the 27B's is a reasoning switch, and Haiku's is a word passed to the harness.
+- **"The passes are kept at the lowest setting" is not shown a second time.** The first ladder's answer stands alone. Here `low` passed fewer than `max` in both rounds, and the rule's word turns on the round.
+- **Without the notes, more reasoning bought nothing.** 29, 26 and 25. With them it bought 8 to 11 tries of 72 for sixteen times the output. That is this run alone, and "seen, not yet tested": no rule here was fixed to ask whether effort helps more with notes than without.
+- **`medium` is the cheap step that the rule calls kept.** One run.
+
+**What size would settle rule 4.** The interval's half-width at 24 drills is about 0.11. If the true loss at `low` is the 0.11 to 0.15 seen here, an interval that stays inside a quarter needs a half-width near 0.08, and so about twice the drills. More tries a drill would not do it: the drill is the unit. That is my arithmetic from this run's two intervals. I did not try it on made-up subjects.
+
+### What was not done, and what is not known
+
+- **Why.** A record keeps no reasoning. Nothing here is explained from what a subject reasoned.
+- **I read no answer whole myself,** but the ones I opened to check the readers: the `AM1` ask and check, and 18 sorted lines against their grades. The readers were agents of this session.
+- **The close calls.** The readers named them in the `whose.txt` lines: `AG1` (the text's or the subject's), `AG2/1` at `medium` (the test's or the subject's), and the eight name failures at `medium` (the text's or the test's). Another reader could move a handful of lines between columns. None would move a pass.
+- **Whether the passes that read a private member would pass without it.** One was run. The others were judged by reading.
+- **Whether `low` and `medium` differ in passes.** +0.08 with the notes and -0.04 without, both "no difference as large as a quarter".
+- **Any other model, drill set or kind of text.**

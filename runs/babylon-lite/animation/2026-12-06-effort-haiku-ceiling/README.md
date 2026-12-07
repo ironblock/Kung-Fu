@@ -27,3 +27,5 @@ The six failures, as their `whose.txt` sorts them:
 The tries wrote 314,073 output tokens: 230,708 in the first 24 and 83,365 in the four more.
 
 **What I did not read.** I read the six failures: each report, what the check said, and one of the three answer files for `AM1`. I did not read the 22 answers that passed. A passing answer of the ceiling is taken on its check's word.
+
+*(Added 2026-12-07 by Claude Fable 5.2, after the ladder's tries were read. The ladder's readers found what the `AM1` failures turn on. The ask says: "On the next frame, however short, it shows `from` alone." Three of the check's six cases step 50, 400 or 1000 milliseconds first and want the share of `to` to have grown by then. A reply that delays its fade by one update, to do what that sentence says, fails those cases. The delay named above is that. So these three failures read as the test's, by one reading of the ask, and the 27B's passes show the other reading can be taken too. The three `whose.txt` lines stay as they were sorted, "not known". The drill is not mended here: [the ladder's note](../2026-12-06-effort-haiku/README.md) gives its counts with `AM1` and without.)*
