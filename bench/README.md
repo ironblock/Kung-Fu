@@ -237,6 +237,10 @@ for area in animation camera scene; do
     python3 ranges.py run $area --lib /a/place/lib --runner /a/place/runner \
         --out ../runs/babylon-lite/$area/2026-12-06-ranges/results.json
 done
+for area in animation camera scene; do    # the second sweep: the same command, with another --out
+    python3 ranges.py run $area --lib /a/place/lib --runner /a/place/runner \
+        --out ../runs/babylon-lite/$area/2026-12-06-ranges/results-again.json
+done
 python3 ranges.py table ../runs/babylon-lite/*/2026-12-06-ranges/results.json \
     --again ../runs/babylon-lite/*/2026-12-06-ranges/results-again.json
 python3 ranges.py check
@@ -290,7 +294,9 @@ Where an item does not hold, the results file keeps the probe file, the name of 
 - `holds = "nowhere"`: the item holds at no release it was run at. It stands in place of `earliest`, `latest`, `before` and `after`.
 - `unsteady`: the releases at which a second sweep gave the item another outcome than the first. The key is left out when there is none, and when there was no second sweep.
 
-`table --again` takes the results file of a second sweep: the same probes at the same releases, run again. The table then names that file in its key `again`. Every other key is still made from the first results file alone. The second sweep is there to mark what did not come out the same twice. It is not there to choose the better of two outcomes, and two sweeps that agree do not show that an outcome is steady. A probe that waits by the clock can give two outcomes at one release: in the run of 2026-12-06, two of 457 items did.
+`table --again` takes the results file of a second sweep: the same probes at the same releases, run again. The table then names that file in its key `again`. Every other key is still made from the first results file alone. The second sweep is there to mark what did not come out the same twice. It is not there to choose the better of two outcomes, and two sweeps that agree do not show that an outcome is steady. A probe that waits by the clock can give two outcomes at one release: in the run of 2026-12-06, two of 457 items did. Where `before` or `after` is `"differs"` at a release that is in the item's `unsteady`, that end is not seen.
+
+A second sweep must be of the same releases at the same commits, the same items and the same number of probes, with the same runner and the shim loaded the same way. `table` refuses another file, and the first file given as its own second. `check` refuses them too. It also fails when a `results-again.json` of the area lies beside the results file and the table does not name it.
 
 An end of a range is seen only where `before` or `after` is `"differs"`: the probe ran at the next release and the library did something else there. With any other word, the end is as far as anyone has looked.
 

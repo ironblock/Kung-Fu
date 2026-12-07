@@ -85,6 +85,8 @@ the repository. The file names its results file in `results` and its day in `mad
 run again. The table then names it in `again`. Every key above is still made from the first results file
 alone. The second is there to mark what did not come out the same twice, and is not there to choose the
 better of two outcomes. Two sweeps that agree do not show that an outcome is steady.
+`table` and `check` refuse a second sweep that is not of the same releases, items and probes, with the
+same runner and shim, or that is the first file itself. An end whose release is in `unsteady` is not seen.
 
 An end of a range is seen only where `before` or `after` is "differs". With any other word it is as far
 as anyone has looked. `design/discs.md`, under "Ranges", says what a range is.
@@ -678,12 +680,12 @@ def table_text(area, results, made, data, order, again=None, data_again=None):
     """ranges.toml for one area, from its opened results, and from a second sweep's where there is one."""
     versions = [r["version"] for r in order]
     out = [f"# The range of each item of Babylon Lite's {area} code that names a probe: the releases at which the probe holds.",
-           f"# Made by `bench/ranges.py table {results}` on {made}, from that results file.",
+           f"# Made by `bench/ranges.py table {results}" + (f" --again {again}" if again is not None else "")
+           + f"` on {made}, from " + ("those results files." if again is not None else "that results file."),
            "# Do not edit it by hand: `bench/ranges.py check` makes it again and compares.",
            f"# The order of the releases is in `{VERSIONS}`. The top of `bench/ranges.py` says what each key is.",
            "", f"results = {as_json(results)}"]
     if again is not None:
-        out[1] += f" The second sweep is `{again}`."
         out.append(f"again = {as_json(again)}")
     out.append(f"made = {made}")
     for item, at in data["items"].items():
@@ -705,6 +707,26 @@ def table_text(area, results, made, data, order, again=None, data_again=None):
     if [r["id"] for r in back.get("range", [])] != list(data["items"]) or back["results"] != results:
         sys.exit(f"ranges.py: the TOML written for {area}'s ranges does not read back the same")
     return text
+
+
+def not_a_second(results, data, again, data_again):
+    """Why the results file `again` is no second sweep of `results`: the same probes at the same releases, run the
+    same way. An empty list when it is one."""
+    wrong = []
+    if again == results:
+        wrong.append("it is the results file itself")
+    if data_again["releases"] != data["releases"]:
+        wrong.append("it is not of the same releases, each at the same commit")
+    if set(data_again["items"]) != set(data["items"]):
+        wrong.append("it is not of the same items")
+    if data_again["probes"] != data["probes"]:
+        wrong.append("it did not run the same number of probes")
+    if data_again["runner"] != data["runner"]:
+        wrong.append("it was run with another runner")
+    shims = [{c.get("shim") for c in d["commands"] if isinstance(c, dict) and c.get("releases")} for d in (data, data_again)]
+    if shims[0] != shims[1]:
+        wrong.append("the shim was not loaded as in the first sweep")
+    return [f"{again}: it is no second sweep of {results}: {fault}" for fault in wrong]
 
 
 def load_for_table(root, results, order):
@@ -756,6 +778,10 @@ def table(args):
     for area, results, data in firsts:
         if area in made:
             sys.exit(f"ranges.py: two results files are of {area}; nothing was written")
+        if area in second:
+            wrong = not_a_second(results, data, *second[area])
+            if wrong:
+                sys.exit("ranges.py: nothing was written: " + "\nranges.py: ".join(wrong))
         made[area] = (table_text(area, results, done, data, order, *second.get(area, (None, None))), data)
     for area, (text, data) in made.items():
         with open(os.path.join(root, ranges_path(area)), "w", encoding="utf-8") as handle:
@@ -805,8 +831,11 @@ def check_tree(root):
         for item in sorted({i for i in ids if ids.count(i) > 1}, key=str):
             wrong.append(f"{name}: {item} has two ranges")
         for r in held["range"]:
-            named = ([r.get(k) for k in ("earliest", "latest") if k in r] + [v for hole in r.get("holes", []) for v in hole[:2]]
-                     + list(r.get("unsteady", [])))
+            holes, moved = r.get("holes", []), r.get("unsteady", [])
+            if not (isinstance(holes, list) and all(isinstance(hole, list) for hole in holes) and isinstance(moved, list)):
+                wrong.append(f"{name}: {r.get('id')}: `holes` and `unsteady` should be lists")
+                continue
+            named = [r.get(k) for k in ("earliest", "latest") if k in r] + [v for hole in holes for v in hole[:2]] + list(moved)
             for version in named:
                 if version not in versions:
                     wrong.append(f"{name}: {r.get('id')} names {version}, which is not in the order of {VERSIONS}")
@@ -828,6 +857,20 @@ def check_tree(root):
                 continue
             if again_area != area:
                 wrong.append(f"{name}: its second sweep is of {again_area}")
+                continue
+            faults = not_a_second(results, data, again, data_again)
+            wrong += [f"{name}: {fault}" for fault in faults]
+            if faults:
+                continue
+        else:
+            beside = os.path.dirname(results) + "/results-again.json"
+            try:
+                with open(os.path.join(root, beside), encoding="utf-8") as handle:
+                    its_area = json.load(handle).get("area")
+            except (OSError, ValueError, AttributeError):
+                its_area = None
+            if its_area == area:
+                wrong.append(f"{name}: {beside} is there, a second sweep of {area}, and the table does not name it in `again`")
                 continue
         if found_area != area:
             wrong.append(f"{name}: its results file is of {found_area}")
@@ -1011,6 +1054,23 @@ def selfcheck(args):
         faults("a mark changed by hand", "it is not what")
         write(ranges_path("one"), twice.replace(f'again = "{second}"', 'again = "runs/babylon-lite/one/a-run/two.json"'))
         faults("a second sweep of another area", "its second sweep is of two")
+        write(ranges_path("one"), twice.replace('unsteady = ["r3"]', 'unsteady = 5'))
+        faults("a mark of another kind", "should be lists")
+        write(ranges_path("one"), made)
+        faults("a second sweep beside the results that the table does not name", "does not name it in `again`")
+        # What is no second sweep: the file itself, other releases, other items, another runner, another shim.
+        again_ = read_results(results_text(data_again))[0]
+        must("a second sweep as it must be", not_a_second(results, opened, second, again_), [])
+        for what, other_, word in (
+                ("the results file itself", (results, opened), "the results file itself"),
+                ("a second sweep that was stopped", (second, dict(again_, releases=again_["releases"][:2])), "same releases"),
+                ("a second sweep of other items", (second, dict(again_, items={"wide": again_["items"]["wide"]})), "same items"),
+                ("a second sweep with another runner", (second, dict(again_, runner={"vitest": "9.9.9"})), "another runner"),
+                ("a second sweep with the shim another way",
+                 (second, dict(again_, commands=[dict(c, shim=not c.get("shim")) for c in again_["commands"]])), "shim")):
+            got = not_a_second(results, opened, *other_)
+            must(what + " is refused", bool(got) and any(word in line for line in got), True)
+        os.remove(os.path.join(root, second))
         write(ranges_path("one"), made)
         write(ranges_path("one"), made.replace('before = "differs"', 'before = "could not run"'))
         faults("a range changed by hand", "it is not what")

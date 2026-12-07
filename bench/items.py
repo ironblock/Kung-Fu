@@ -465,19 +465,24 @@ def check(directory, quiet=False):
                 if not os.path.isfile(os.path.join(ROOT, path)):
                     say(f"WRONG {area}/{item['id']}: its test {path} is not there")
                     wrong += 1
-    # A run may hand over a text that is not about a disc's target, as a glossary of a made-up project. Its
-    # run.json then says what made it, in the text's key "made". Such a text is built from no items. It is
-    # held to the size and sum its run.json records, and to nothing else.
-    own = {}
+    # A run that is of no one target, under runs/_across or runs/_bench, may hand over a text that is not about
+    # a disc's target, as a glossary of a made-up project. Its run.json then says what made it, in the text's
+    # key "made". Such a text is built from no items. It is held to the size and sum its run.json records, and
+    # to nothing else. A run of a target has no such leave: its texts are built from the target's items.
+    own, by_made = {}, set()
+    apart = tuple(os.path.join(ROOT, RUNS, name) + os.sep for name in ("_across", "_bench"))
     for run_json in sorted(os.path.join(d, "run.json") for d in run_dirs() if os.path.isfile(os.path.join(d, "run.json"))):
         handed = json.load(open(run_json)).get("texts")
         for key, said in (handed.items() if isinstance(handed, dict) else []):
-            if isinstance(said, dict) and said.get("made") and str(said.get("file", "")).endswith(".md"):
-                path = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"])), ROOT)
-                if path in built:
+            if (isinstance(said, dict) and isinstance(said.get("made"), str) and said["made"].strip()
+                    and str(said.get("file", "")).endswith(".md") and os.path.abspath(run_json).startswith(apart)):
+                full = os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"]))
+                path = os.path.relpath(full, ROOT)
+                if path in built or not os.path.abspath(full).startswith(apart):
                     continue
                 name = os.path.relpath(run_json, ROOT)
                 own[path] = name
+                by_made.add((name, key))
                 if not os.path.isfile(os.path.join(ROOT, path)):
                     say(f"WRONG {name}: its text {key}, {path}, is not there")
                     wrong += 1
@@ -502,7 +507,7 @@ def check(directory, quiet=False):
                 continue
             path = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"])), ROOT)
             name = os.path.relpath(run_json, ROOT)
-            if path in own:
+            if (name, key) in by_made:
                 continue
             if path not in built:
                 say(f"WRONG {name}: its text {key}, {path}, is built from no items here")
