@@ -40,9 +40,10 @@ With no file named it also checks the front page, `README.md`, where its Status 
 finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them.
 `--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
 or a number written another way fails, where this check can see it:
-  - the page has one `## Status`, which holds one table. Each of its lines starts with `|`, and no line
-    outside it holds `|`, as a table's lines do. Its heading, its line of dashes and each row have three
-    cells. No run is in it twice;
+  - the page has one `## Status`, which holds one table, with a blank line or the heading above it. Each
+    of its lines starts with `|`, and no other line of the section is a line of dashes that holds `|`, as
+    a second table's would be. Its heading, its line of dashes and each row have three cells. No run is in
+    it twice;
   - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
     in backticks as its words. Its second cell holds no number with a sign;
   - its last cell is one claim, or more with `;` between. A claim holds one number, as +0.26, or one
@@ -56,7 +57,7 @@ or a number written another way fails, where this check can see it:
     the comparison's `runs`;
   - a row's first claim, if it names no arms: the run has one comparison that is shown, for, and no
     more, and the numbers of its `says` begin with the claim's;
-  - a later claim that names no arms, as "+0.39 by the mended checks", is held to the note alone;
+  - a later claim that names no arms, as "+0.39 carried", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
     Only the first such count is read, and only as one word up to twenty, or in digits;
   - a claim that names its arms, and a row's first claim if it names none: its comparison is of the kind
@@ -254,6 +255,8 @@ FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \([\
 MEASURES = ("pass rate", "harm", "output tokens")
 # A dated change note under Status: it may quote words taken out, so it names nothing.
 NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) (\d{4}-\d\d-\d\d)\b")
+# A table's line of dashes, which GFM needs under a table's heading; a second table must have one.
+DASHES = re.compile(r" {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*")
 CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b.*?\)\*", re.S)
 
 
@@ -376,6 +379,9 @@ def check_front(path):
         return [f"{name}: the table under `## Status` should have a heading of three cells, a line of dashes for three, and a row or more"], 0
     rows = table[2:]
     wrong = []
+    if start - 1 != heads[0] and lines[start - 1].strip():
+        wrong.append(f"{name}, line {start + 1}: the table under `## Status` should have a blank line above it; Markdown "
+                     f"reads a table under a line of prose as part of that prose, or takes that line as the table's heading")
     above = []
     for line in reversed(lines[heads[0] + 1:start]):
         if line.strip():
@@ -473,14 +479,14 @@ def check_front(path):
                 wrong.append(f"{part}: its comparison is not of the kind the finding is about, {KIND}: in "
                              f"discs/{target}/register.toml {not_of_the_kind(matching[0])}")
     # The section is prose, a table and dated change notes. HTML, a block of code, a heading or a break, a quote,
-    # a list or a link definition would hide words from a reader, or show them another way or under another
+    # a list, a link definition or a second table would hide words from a reader, or show them another way or under another
     # heading, and this check would have to read them as Markdown does; so they are refused. Other Markdown that
     # shows words another way is not, as the docstring says.
     section = lines[heads[0] + 1:end]
     for k, line in enumerate(section, heads[0] + 2):
         fault = unread_line(line)
-        if not fault and "|" in line and not start < k <= start + len(table):
-            fault = "a \"|\" outside the table, as a table's lines hold"
+        if not fault and "|" in line and DASHES.fullmatch(line) and not start < k <= start + len(table):
+            fault = "a table's line of dashes outside the table"
         if fault:
             wrong.append(f"{name}, line {k}: `## Status` holds {fault}; the section is prose, a table and change notes, "
                          f"and this check reads its words as prose")
@@ -619,8 +625,13 @@ FRONTS = [
     (False, made_front(after=("- " + TWO, NOTE)), "a pair named only in a bulleted list item", "holds a line that begins as a list item"),
     (False, made_front(after=(TWO, "Other\n=====", NOTE)), "a heading over a line of equals signs",
      "line 15: `## Status` holds a line that may be read as a heading"),
+    (False, made_front(after=(TWO, "Other\n--", NOTE)), "a heading over a line of two dashes",
+     "line 15: `## Status` holds a line that may be read as a heading"),
     (False, made_front(after=("x | y\n--- | ---\nx | y | " + TWO, NOTE)), "a second table, whose lines do not start with |",
-     "line 12: `## Status` holds a \"|\" outside the table"),
+     "line 13: `## Status` holds a table's line of dashes outside the table"),
+    (True, made_front(after=(TWO + " It reads `a | b`.", NOTE)), "a \"|\" in a code span", ""),
+    (False, made_front(heading="Runs: a | b\n| Run | Subject | Claim |"), "a table under a line of prose",
+     "line 8: the table under `## Status` should have a blank line above it"),
     (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "line 14: `## Status` holds \"]:\""),
