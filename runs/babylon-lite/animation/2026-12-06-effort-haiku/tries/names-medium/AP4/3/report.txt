@@ -1,0 +1,7 @@
+I wrote `/home/dev/87de17/app/src/release.ts`. `releaseProperty` finds every group on the manager that writes to the given path on `target`, either through `targetedAnimations` or through the `_propertyMixer` tracks used for weighted blending. It calls `stopAnimation` and then `removeAnimationGroup` on each one, and leaves all other groups alone.
+
+Things I'm not sure of:
+- I couldn't check the import. The declarations are internal module paths, so I assumed `getAnimationGroups`, `stopAnimation`, `removeAnimationGroup`, and the types are exported from `"@babylonjs/lite"`. If they aren't, the imports need changing.
+- I removed the group from the manager as well as stopping it, because I don't know whether a stopped group still takes part in the weighted mixer. Removal is the safer way to guarantee nothing writes, but it means the group is no longer on the manager afterwards.
+- I treat parent and child paths as overlapping, so releasing `"position"` also stops a group that animates `"position.x"`, and the reverse. `"position.x"` and `"position.y"` stay independent. This is my interpretation of "animates that property"; if you want exact matches only, change `pathsOverlap`.
+- I haven't compiled or run this, since the library isn't on this machine.

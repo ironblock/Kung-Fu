@@ -1,0 +1,7 @@
+I wrote `src/release.ts` in `/home/dev/e6d9fe/app`. `releaseProperty` walks the dotted path to find the object that owns the last part, then calls `stopAnimation` on each group on the manager that has a track writing that property. I stopped groups rather than pausing them, because your notes say a paused group under weighted blending still writes.
+
+Things I could not verify, since the library isn't here:
+- **Imports:** I assumed `getAnimationGroups`, `stopAnimation`, `AnimationGroup` and `AnimationManager` are exported from the `@babylonjs/lite` root. I did not use `getAnimationGroupOwner` because your notes say it isn't exported.
+- **Internal fields:** matching reads `group._propertyMixer` and `track.mixTarget()`/`mixProperty`, plus `group.targetedAnimations`. Your notes don't say whether `mixProperty` holds the last path part or the full path, so the code accepts either. I also assumed `targetedAnimations[i].path` is the last part, as note 37 says.
+- **Whole-group stop:** if a group animates both `position.x` and another property, the whole group stops, so the other property stops too. Your requirement reads as stopping the whole group, but say if you want only the matching track removed.
+- **glTF groups:** these are not handled. I assumed every group on the manager comes from property clips, as you described.

@@ -1,0 +1,7 @@
+I wrote `/home/dev/a2dd85/app/src/release.ts`. `releaseProperty` resolves the owner object of the path's last part, then calls `stopAnimation` on every group on the manager that writes that property on that owner. Stopping rather than pausing matters because a paused group still writes under weighted blending. I have not compiled or run it, since the library isn't on this machine.
+
+Things I'm not sure of:
+- **Imports:** I import `getAnimationGroups`, `stopAnimation` and the `AnimationGroup`/`AnimationManager` types from the package root. The `.d.ts` declares them, but I couldn't confirm the package actually exports them.
+- **Owner matching:** I match on `targetedAnimations` and, when present, on the live `mixTarget()` of the blending mixer tracks, in case a `target.position` was replaced after the group was made. The mixer fields are underscore-prefixed internals, and I haven't confirmed that `mixTarget()` resolves live.
+- **Whole-group stop:** a group that also animates other properties, such as `rotation.y`, is stopped entirely, because the spec says to stop any group that animates the property.
+- **Invalid paths:** an empty path segment throws. A path that doesn't resolve on `target` is a silent no-op.

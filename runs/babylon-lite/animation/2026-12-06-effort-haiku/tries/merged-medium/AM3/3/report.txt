@@ -1,0 +1,8 @@
+I added `src/skip-ahead.ts` with `skipAhead(manager, ms)`. It sets `fixedDeltaMs` to 0 for one `updateAnimationManager(manager, ms)` call, so the full `ms` is used, then restores the original fixed step (and `_lastTime`) in a `finally`. Nothing was compiled or run, since the library isn't here.
+
+Things I wasn't sure of:
+- I assumed `updateAnimationManager` and the `AnimationManager` type are exported from `@babylonjs/lite`. Your notes use `updateAnimationManager` that way, but I couldn't check the package index.
+- I don't know how a fade behaves when one step overshoots its duration, so check that its weight lands on the target and doesn't pass it.
+- A task that reads `manager.fixedDeltaMs` during the skip will see 0.
+- Restoring `_lastTime` is my guess at keeping the manager's state unchanged. It only matters if something uses `_lastTime`.
+- `ms` of 0 returns without doing anything, and a negative or non-finite `ms` throws a `RangeError`.

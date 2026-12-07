@@ -3,7 +3,7 @@
 
     ranges.py export --clone DIR --out LIB [--release V ...]
     ranges.py run AREA --lib LIB --runner RUNNER --out FILE [--release V ...] [--no-shim] [--again]
-    ranges.py table RUNFILE ...
+    ranges.py table RUNFILE ... [--again RUNFILE ...]
     ranges.py check
     ranges.py selfcheck
 
@@ -78,12 +78,19 @@ the repository. The file names its results file in `results` and its day in `mad
                [first, last, outcome]. A stretch that was not run is listed, as "not run". The key is
                left out when there is none
     holds      "nowhere", in place of `earliest`, `latest`, `before` and `after`, when it holds at no release
+    unsteady   the releases at which a second sweep gave the item another outcome than the first. The key
+               is left out when there is none, and when there was no second sweep
+
+`table --again` takes the results file of a second sweep of an area: the same probes at the same releases,
+run again. The table then names it in `again`. Every key above is still made from the first results file
+alone. The second is there to mark what did not come out the same twice, and is not there to choose the
+better of two outcomes. Two sweeps that agree do not show that an outcome is steady.
 
 An end of a range is seen only where `before` or `after` is "differs". With any other word it is as far
 as anyone has looked. `design/discs.md`, under "Ranges", says what a range is.
 
 `check` needs no library and no runner. It reads versions.toml. Then, for each area: ranges.toml is,
-byte for byte, what `table` makes from the results file it names; every item that names a probe has a
+byte for byte, what `table` makes from the results file it names, and from the second it names in `again`; every item that names a probe has a
 range and no other id has one; every release a range names is in the order; the results file's releases
 are in the order of versions.toml with the commits it gives, and releases of one commit have one
 outcome. While no area has a ranges.toml it says so and passes. Once one area has one, every area with
@@ -667,21 +674,30 @@ def run(args):
 
 # ---- table, and check
 
-def table_text(area, results, made, data, order):
-    """ranges.toml for one area, from its opened results."""
+def table_text(area, results, made, data, order, again=None, data_again=None):
+    """ranges.toml for one area, from its opened results, and from a second sweep's where there is one."""
     versions = [r["version"] for r in order]
     out = [f"# The range of each item of Babylon Lite's {area} code that names a probe: the releases at which the probe holds.",
            f"# Made by `bench/ranges.py table {results}` on {made}, from that results file.",
            "# Do not edit it by hand: `bench/ranges.py check` makes it again and compares.",
            f"# The order of the releases is in `{VERSIONS}`. The top of `bench/ranges.py` says what each key is.",
-           "", f"results = {as_json(results)}", f"made = {made}"]
+           "", f"results = {as_json(results)}"]
+    if again is not None:
+        out[1] += f" The second sweep is `{again}`."
+        out.append(f"again = {as_json(again)}")
+    out.append(f"made = {made}")
     for item, at in data["items"].items():
         found = derive(versions, {version: outcome[0] for version, outcome in at.items()})
+        if again is not None:
+            other = data_again["items"].get(item, {})
+            moved = [v for v in versions if v in at and v in other and at[v][0] != other[v][0]]
+            if moved:
+                found["unsteady"] = moved
         out += ["", "[[range]]", f"id = {as_json(item)}"]
         for key, value in found.items():
-            if key == "holes":
-                value = "[" + ", ".join(as_json(hole) for hole in value) + "]"
-                out.append(f"holes = {value}")
+            if key in ("holes", "unsteady"):
+                value = "[" + ", ".join(as_json(one) for one in value) + "]"
+                out.append(f"{key} = {value}")
             else:
                 out.append(f"{key} = {as_json(value)}")
     text = "\n".join(out) + "\n"
@@ -716,7 +732,8 @@ def table(args):
     if wrong:
         sys.exit("ranges.py: " + "\nranges.py: ".join(wrong))
     made, done = {}, datetime.date.today().isoformat()
-    for file in args.runfiles:
+
+    def opened(file):
         results = os.path.relpath(os.path.realpath(os.path.abspath(file)), os.path.realpath(root))
         if results.startswith(".."):
             sys.exit(f"ranges.py: {file} is not in {root}; a table names its results file by its path from there")
@@ -724,9 +741,22 @@ def table(args):
         area, data, wrong = load_for_table(root, results, order)
         if wrong:
             sys.exit("ranges.py: nothing was written: " + "\nranges.py: ".join(wrong[:20]))
+        return area, results, data
+
+    second = {}
+    for file in args.again or []:
+        area, results, data = opened(file)
+        if area in second:
+            sys.exit(f"ranges.py: two second sweeps are of {area}; nothing was written")
+        second[area] = (results, data)
+    firsts = [opened(file) for file in args.runfiles]
+    for area in second:
+        if area not in [a for a, _, _ in firsts]:
+            sys.exit(f"ranges.py: a second sweep is of {area}, and no results file is; nothing was written")
+    for area, results, data in firsts:
         if area in made:
             sys.exit(f"ranges.py: two results files are of {area}; nothing was written")
-        made[area] = (table_text(area, results, done, data, order), data)
+        made[area] = (table_text(area, results, done, data, order, *second.get(area, (None, None))), data)
     for area, (text, data) in made.items():
         with open(os.path.join(root, ranges_path(area)), "w", encoding="utf-8") as handle:
             handle.write(text)
@@ -734,7 +764,8 @@ def table(args):
         every = sum(1 for r in ranges if r.get("earliest") == order[0]["version"] and r.get("latest") == order[-1]["version"]
                     and "holes" not in r)
         say(f"{ranges_path(area)}: {len(ranges)} ranges from {len(data['releases'])} releases: {every} hold at every release "
-            f"of the order, {sum(1 for r in ranges if 'holds' in r)} hold nowhere, {sum(1 for r in ranges if 'holes' in r)} have a hole")
+            f"of the order, {sum(1 for r in ranges if 'holds' in r)} hold nowhere, {sum(1 for r in ranges if 'holes' in r)} have a hole"
+            + (f", {sum(1 for r in ranges if 'unsteady' in r)} did not come out the same in the second sweep" if area in second else ""))
 
 
 def check_tree(root):
@@ -774,7 +805,8 @@ def check_tree(root):
         for item in sorted({i for i in ids if ids.count(i) > 1}, key=str):
             wrong.append(f"{name}: {item} has two ranges")
         for r in held["range"]:
-            named = [r.get(k) for k in ("earliest", "latest") if k in r] + [v for hole in r.get("holes", []) for v in hole[:2]]
+            named = ([r.get(k) for k in ("earliest", "latest") if k in r] + [v for hole in r.get("holes", []) for v in hole[:2]]
+                     + list(r.get("unsteady", [])))
             for version in named:
                 if version not in versions:
                     wrong.append(f"{name}: {r.get('id')} names {version}, which is not in the order of {VERSIONS}")
@@ -785,10 +817,23 @@ def check_tree(root):
         wrong += faults
         if faults:
             continue
+        again, data_again = held.get("again"), None
+        if again is not None:
+            if not isinstance(again, str) or os.path.isabs(again) or again.startswith(".."):
+                wrong.append(f"{name}: `again` should be a path from the repository's root")
+                continue
+            again_area, data_again, faults = load_for_table(root, again, order)
+            wrong += faults
+            if faults:
+                continue
+            if again_area != area:
+                wrong.append(f"{name}: its second sweep is of {again_area}")
+                continue
         if found_area != area:
             wrong.append(f"{name}: its results file is of {found_area}")
-        elif table_text(area, results, made.isoformat(), data, order) != text:
-            wrong.append(f"{name}: it is not what `ranges.py table {results}` makes")
+        elif table_text(area, results, made.isoformat(), data, order, again, data_again) != text:
+            command = f"ranges.py table {results}" + (f" --again {again}" if again else "")
+            wrong.append(f"{name}: it is not what `{command}` makes")
         count += len(ids)
     return wrong, (f"{count} ranges in {len(have)} areas, each as `table` makes it from the results file it names; every item "
                    f"with a probe has one; {said}")
@@ -949,6 +994,24 @@ def selfcheck(args):
         write(ranges_path("two"), made_two)
         faults("every area has its ranges")
         must("what `check` says", check_tree(root)[1].startswith("6 ranges in 2 areas"), True)
+        # A second sweep marks what did not come out the same twice, and changes no range.
+        second = "runs/babylon-lite/one/a-run/results-again.json"
+        data_again = dict(data, items=dict(data["items"], late={v: ([h] if v == "r6" else fail) for v in ran}))
+        write(second, results_text(data_again))
+        twice = table_text("one", results, "2026-01-08", opened, order_, second, read_results(results_text(data_again))[0])
+        ranges_twice = {r["id"]: r for r in tomllib.loads(twice)["range"]}
+        must("a second sweep: the range is still the first sweep's, and the release that moved is marked", ranges_twice["late"],
+             dict(ranges["late"], unsteady=["r3"]))
+        must("a second sweep: an item that came out the same has no mark", (ranges_twice["wide"], ranges_twice["never"]),
+             (ranges["wide"], ranges["never"]))
+        must("a second sweep is named in the table", tomllib.loads(twice)["again"], second)
+        write(ranges_path("one"), twice)
+        faults("a table with a second sweep")
+        write(ranges_path("one"), twice.replace('unsteady = ["r3"]', 'unsteady = ["r4"]'))
+        faults("a mark changed by hand", "it is not what")
+        write(ranges_path("one"), twice.replace(f'again = "{second}"', 'again = "runs/babylon-lite/one/a-run/two.json"'))
+        faults("a second sweep of another area", "its second sweep is of two")
+        write(ranges_path("one"), made)
         write(ranges_path("one"), made.replace('before = "differs"', 'before = "could not run"'))
         faults("a range changed by hand", "it is not what")
         write(ranges_path("one"), made + '\n[[range]]\nid = "no-probe"\nholds = "nowhere"\nchecked = 6\n')
@@ -1010,6 +1073,8 @@ def main():
     two.add_argument("--keep", action="store_true", help="keep each layout, and print where it is")
     three = sub.add_parser("table", help="make each area's ranges.toml from its results file")
     three.add_argument("runfiles", nargs="+", metavar="RUNFILE")
+    three.add_argument("--again", nargs="+", action="extend", metavar="RUNFILE",
+                       help="the results file of a second sweep of an area: marks the releases where its outcome is another")
     three.add_argument("--root", default=ROOT, help="a tree to use in place of the repository, for a trial")
     four = sub.add_parser("check", help="hold each ranges.toml to its results file, the items and versions.toml")
     four.add_argument("--root", default=ROOT, help="a tree to use in place of the repository, for a trial")

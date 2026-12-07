@@ -18,3 +18,5 @@ I read all 24 entries, each whole. What I saw:
 - **Names in a second sense.** One entry writes "Shedkeeper holds a mend for it", where "holds" is the verb and not the project's name. That drill has no `hold` among its four things, so no case read it. In the Haiku arms the same verb could make a case for `hold` pass with no hold named. The plan's reading of every entry looks for that.
 
 What this ceiling shows and does not: with the fullest glossary, the stronger model can do every drill, so no drill asks for something the pages and the glossary do not give. It does not show that the check never judges wrongly. It was not run with the smaller glossaries.
+
+*(Added 2026-12-07, after a review of the glossary run. The first lines of this note say it was written before any try. It was, and it was first committed after them: the tries were kept from 00:39 and the commit is of 00:45. So the repository's history cannot show the order. And this ceiling answers only for the `examples` glossary: it does not show that a drill can be done with a smaller one.)*

@@ -1,0 +1,7 @@
+I wrote `src/release.ts` in `/home/dev/2fa459/app`. `releaseProperty` finds every group on the manager whose targeted animations or property-mixer tracks touch that property of that target, calls `stopAnimation` on it, and removes it with `removeAnimationGroup`. Other groups are left alone.
+
+I could not check this against the library, so these are unverified:
+- I assumed `@babylonjs/lite` re-exports the functions from the `.d.ts` files, and I did not compile it.
+- I remove the groups as well as stop them, because I could not confirm that stopping alone keeps the mixer from writing. The cost is that a released group is detached and must be re-added to play again.
+- I treat a parent or child path as overlapping, so releasing `"position"` also stops a group animating `"position.x"`, and the reverse. Siblings like `"position.x"` and `"position.y"` do not overlap. Tell me if you want exact matches only.
+- Groups that target nodes by name only, with no `target` object, are not matched.

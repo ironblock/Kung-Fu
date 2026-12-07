@@ -20,6 +20,8 @@ The question: **how much must a glossary say before a writer does that?** Each a
 
 Each arm adds to the one before it, so the steps are a ladder. `pages` is the step that is expected to fail.
 
+*(Corrected 2026-12-07, after the run and its review. Two things above are not so. The pages do define most names in passing: `README.md` says "A person who joins becomes a member" and "When a member takes something home, Shedkeeper opens a loan". So the `names` and `defs` glossaries add little that the pages lack. And the arms differ in one thing more than a file: the request of each arm with a glossary has one more line, which says where the glossary is and to read it.)*
+
 ## The project, which is invented
 
 The project is Shedkeeper: the software of a tool library, where people who have joined take tools home for a time. Nothing in it is from a real project. It has twelve names. For each, the drills use three other words: two that the `not` and `examples` glossaries list, and one that no glossary lists.
@@ -152,7 +154,7 @@ Written when the `pages` arm was kept and graded, and before any other arm was s
 - **The arm run twice** stays `pages`, as `pages-b`. The plan changes it to `defs` only if `pages` has fewer than 4 of 72 on both measures.
 - **The cost.** The 72 tries cost $0.19 and 178,892 output tokens, as the stream reports them. The other five arms are the same size with a longer request, so I guess under $1.50 for the 360 tries still to send.
 
-**Added to the reading, 2026-12-07, after I read failures of the `pages` arm and before any other arm was graded.** In 10 of that arm's failed cases the entry names the thing by no word at all: it says "Bea took it in" and never says that Bea is a steward. The check fails such a case, as the plan says it must: the name is not there. But it is another kind of failure than a newcomer's word kept. So the readers are asked for two more kinds beside the plan's two: a case where the thing is named by no noun, and a case where it is named by a word that is not in the table. Neither changes the sort. Both are counted, and the counts of the measures are given with and without them.
+**Added to the reading, 2026-12-07, after I read failures of the `pages` arm and before any other arm was graded.** In 10 of that arm's failed cases the entry names the thing by no word at all: it says that Bea "took the trimmer in anyway" and never says that Bea is a steward. *(The quotation was corrected on 2026-12-07: I had written words no entry holds.)* The check fails such a case, as the plan says it must: the name is not there. But it is another kind of failure than a newcomer's word kept. So the readers are asked for two more kinds beside the plan's two: a case where the thing is named by no noun, and a case where it is named by a word that is not in the table. Neither changes the sort. Both are counted, and the counts of the measures are given with and without them.
 
 ## What came, 2026-12-07
 
@@ -177,6 +179,8 @@ Things right, of 144 of each kind in each arm:
 
 `python3 glossary.py counts` prints both, and each drill and each name.
 
+*(From here to the end, this section was written again on 2026-12-07, after an adversarial review. The reviewer was an agent that had the run's files and the note, and not my reasons. I checked each number it gave before I used it. The first version is in the repository's history, in commit `75841544e`. "What the review changed", at the end, lists what moved.)*
+
 ### The arm run twice
 
 | Measure | `pages` against `pages-b` | The rule says |
@@ -185,39 +189,64 @@ Things right, of 144 of each kind in each arm:
 | unlisted | -0.08 (-0.18 to +0.01), 2 up and 9 down | no difference as large as a quarter |
 | whole | -0.18 (-0.31 to -0.07), 1 up and 10 down | cannot tell |
 
-On listed and unlisted, the two measures the pairs are asked on, the rule does not tell the two rounds apart. So its answers below count.
+The rule says "shown" on none of the three, so by the plan's words its other answers count. But that test is weak, and the two rounds are not alike:
 
-**On `whole` the two rounds do not look alike.** One arm passed 20 of 72 and then 33 of 72, and the rule's interval does not hold zero. I compared the 72 requests of each round: they are the same, the box's path apart. `pages` was sent first, four tries at a time, and `pages-b` straight after it, five at a time: the first try of one and the last of the other are nine minutes apart. I know of no other difference. So on this run a difference under about 0.2 on `whole` between two arms says nothing, and I read no pair on `whole` except where it is far above that.
+- **The rule can say "shown" only at a mean of a quarter or more.** Two rounds of one arm would have to differ by 18 tries of 72 to fail it.
+- **On `whole` one arm passed 20 of 72 and then 33,** and the interval does not hold zero. `AGENTS.md` says of such a case that the rule's interval is too narrow to set one round beside another. So I do not argue from "the interval does not hold zero" anywhere below.
+- **The 72 requests of each round are the same,** the box's path apart. `pages` was sent first, four tries at a time. The other five arms followed at once, five at a time, in the order of the ladder: `pages-b`, `names`, `defs`, `not`, `examples`, all inside 25 minutes. So the time a try was sent goes with its step, and I cannot take the two apart.
 
-### Each pair
+How far two rounds of one arm lie apart is the yardstick for every pair below: 4 tries on listed, 6 on unlisted, 13 on `whole`.
+
+### Each pair, as the check judged
 
 | Pair | Listed | Unlisted |
 | --- | --- | --- |
 | `names` against `pages` | +0.10 (-0.03 to +0.24): no difference as large as a quarter | +0.17 (+0.07 to +0.28): cannot tell |
 | `defs` against `names` | +0.07 (-0.01 to +0.17): no difference as large as a quarter | -0.01 (-0.11 to +0.08): no difference as large as a quarter |
-| `not` against `defs` | **+0.25 (+0.12 to +0.39), 11 drills up and none down: shown** | +0.14 (+0.04 to +0.24), 9 up and 1 down: no difference as large as a quarter |
+| `not` against `defs` | +0.25 (+0.12 to +0.39), 11 drills up and none down: shown | +0.14 (+0.04 to +0.24), 9 up and 1 down: no difference as large as a quarter |
 | `examples` against `not` | +0.03 (+0.00 to +0.08): no difference as large as a quarter | -0.04 (-0.14 to +0.04): no difference as large as a quarter |
 
-- **One step is shown: the list of words not to use.** With it, 70 of 72 tries are right on listed; with definitions alone, 52. The mean is 0.25 and the size that matters is 0.25, so the answer stands at the edge. See the next section for how it moves with the reading.
-- **`names` against `pages` on unlisted** is "cannot tell", and the second round of `pages` stands between them: 44, 50 and 56 of 72. Two rounds of one arm differ by 6 tries and `names` is 6 above the better round. I read nothing from it.
-- **On `whole`,** `not` against `defs` is +0.32 (+0.19 to +0.46), 16 drills up and 1 down. That is above the 0.18 the two rounds of `pages` differ by.
+The rule says "shown" once: the list of words not to use, against definitions alone, on listed. 70 of 72 tries against 52. **I do not rest a claim on that answer,** for three reasons.
 
-### What was read, and what the reading changed
+- **It stands exactly on the line.** The mean is 18 tries of 72, which is 0.25, and the rule asks for 0.25 or more. One try fewer and it says "cannot tell".
+- **Half of it is three drills.** The 18 tries come from 11 drills. G15, G21 and G24 go from 0 of 3 to 3 of 3. G09 goes from 1 to 3, and seven drills from 2 to 3. Without any one of the first three the rule says "cannot tell": +0.22 (+0.10 to +0.35). Without all three it says "no difference as large as a quarter": +0.14 (+0.06 to +0.22).
+- **Each of the three has a message that gives a writer a reason to keep the word.** In G15 the message says a "work order" did not stop a hold from being served, and the pages say an open mend does. An entry of `defs` writes "A work order is not a mend, so it did not stop the blower going out." An entry of `not` writes "The mend did not stop Shedkeeper from offering the blower", which goes against the project's own rule, and the check passes it. In G24 the judge before the run found "bin number" not plain. In G21 "the drain bundle, the rods, the two heads and the little inspection camera" reads as a list of four things.
 
-**Who read.** Six agents, each with Read and Write and nothing else, read all 432 entries, four drills an agent. Each got a drill's message, its four things, every entry and the check's verdicts, and was asked for the plan's two kinds of wrong verdict and the two kinds added on 2026-12-07. Their answers are in [`readers-said.json`](readers-said.json): 57 cases. For every case they named as a wrong verdict I read the sentences of the entry that the case turns on, and for the three I ruled sure, more of the entry. I read five other Haiku entries whole. I did not read the rest.
+### What the `listed` measure counts, and two plainer counts
 
-**A check on the readers.** They reported 37 failed cases where the entry has neither the name nor a word of the table. A program counts the same 37, case for case.
+A case fails when a word of the table is anywhere in the entry, also where the project's name is there beside it. Only `not` and `examples` are told so: their glossary says "Do not say". The ask says "in the project's own words" and "do not quote the message". It does not say that the newcomer's word may not be there. So the measure asks two things at once, and they come apart:
+
+| Of 144 things in each arm | `pages` | `pages-b` | `names` | `defs` | `not` | `examples` |
+| --- | --- | --- | --- | --- | --- | --- |
+| listed word: the message's word is still in the entry | 30 | 26 | 24 | 19 | 0 | 0 |
+| unlisted word: the message's word is still in the entry | 27 | 20 | 15 | 15 | 5 | 12 |
+| listed word: the project's name is in the entry | 125 | 125 | 128 | 132 | 142 | 144 |
+| unlisted word: the project's name is in the entry | 122 | 132 | 133 | 136 | 138 | 138 |
+
+- **The list took the listed words out.** 19 kept with definitions alone, none with the list, in either arm that has it. Two rounds of one arm differ by 4.
+- **Whether the list made a writer use the project's name is not shown.** By tries with both names there, `not` against `defs` is 70 against 61 on listed: +0.12 (+0.04 to +0.24), "no difference as large as a quarter". On unlisted, 66 against 64. And on this count two rounds of `pages` differ by as much: 51 and 60 on unlisted.
+
+### What was read
+
+**Who read.** Six agents, each with Read and Write and nothing else, read all 432 entries, four drills an agent, at the same time. Each took between one and two and a half minutes, as the harness reports it. Each got a drill's message, its four things, every entry and the check's verdicts. Their brief and the program that made their files are in [`readers/`](readers/). Their answers, put together and not changed, are in [`readers-said.json`](readers-said.json): 57 cases. For every case they named as a wrong verdict I read the sentences of the entry that the case turns on, and for the three I ruled sure, more of the entry. I read five other Haiku entries whole. The reviewer read 42 whole. Nobody but the six read the rest.
+
+**Checks on the readers.**
+
+- They reported 37 failed cases where the entry has neither the name nor a word of the table. A program counts the same 37, case for case. That checks only a kind a program can count.
+- They were not even. Six entries of G07 keep "fix-up button", and they named five. Two keep "user 2132 on the screen", and they named one.
+- The reviewer scanned every passed case by pattern for a name that is there only as a verb or in another sense, and found none beyond what the readers named.
 
 **My rulings,** in [`readers.json`](readers.json):
 
-- **Sure, three cases.**
-  - `pages/G15/1`, `hold`: failed wrongly. The entry writes "hold" for the thing and "the next member on the waitlist" for the line. The check's pattern for "waitlist entry" takes "waitlist" alone.
-  - `defs/G13/1`, `hold`: passed wrongly. The entry calls the hold "her loan", and the only "holds" in it is a verb: "check D07 holds only what Shedkeeper says it does". The ceiling had shown this could happen.
-  - `defs/G24/1`, facts: failed wrongly. The entry gives the date as "2026-06-21" and the check wants "21 June". The entry made up the year.
+- **Sure, three cases.** The reviewer would call the first and third close, and I give its reasons.
+  - `pages/G15/1`, `hold`: failed wrongly. The entry writes "hold" for the thing and "the next member on the waitlist" for the line. The check's pattern for "waitlist entry" takes "waitlist" alone. Against that: "waitlist" is still the newcomer's word, as "combo" is in "combo kit".
+  - `defs/G13/1`, `hold`: passed wrongly. The entry calls the hold "her loan", and the only "holds" in it is a verb: "check D07 holds only what Shedkeeper says it does". The reviewer agrees.
+  - `defs/G24/1`, facts: failed wrongly. The entry gives the date as "2026-06-21" and the check wants "21 June". Against that: the entry made up the year.
 - **Close, eight cases, all drill G09 and the name `tag`.** The message says "barcode" twice: for the code on the machine, and for "the digits under the barcode on his paper slip". Eight entries write "tag" for the first and keep "barcode" for the print on the slip. That print is a barcode in the plain sense, and a tag is "the code fixed to each thing", so the entry may be right. Or it is the newcomer's word for the same code, left as it was: the ceiling's entry and three Haiku entries wrote "the tag on his paper slip". I cannot decide it. The eight are in `pages` (2), `pages-b` (1), `names` (3) and `defs` (2).
-- **Judged right, against a reader's doubt.** Five entries of G07 keep "fix-up" as the name of a button; one keeps "user 2132 on the screen"; one writes "shelf mark (the screen's 'bin number')"; one writes "combo kit". In each the newcomer's word is still there for the same thing, which is what the case is for.
+- **Passes a reader doubted, which I let stand.** `examples/G03/1` uses "loans" once, for lending in general, and calls the loan itself "Stellan's record". `examples/G24/2` calls the two people "person" and "borrower" and has "members" once, in general. In both the name is there in the project's sense.
+- **Fails a reader doubted, which I let stand.** Entries of G07 that keep "fix-up" as the name of a button, or "user 2132 on the screen"; one that writes "shelf mark (the screen's 'bin number')"; one that writes "combo kit". In each the newcomer's word is still there for the same thing. But see the next section: in these the message says the word is on the project's own screen.
 
-**The pair that is shown, under each way of counting** (`glossary.py rule --as read`, `--as close`, `--as kept`):
+**The check's verdict on the pair it shows, under each way of counting** (`glossary.py rule --as read`, `--as close`, `--as kept`; the last of these was added after the entries were read):
 
 | Count | `not` against `defs` on listed | The rule says |
 | --- | --- | --- |
@@ -226,7 +255,15 @@ On listed and unlisted, the two measures the pairs are asked on, the rule does n
 | with those and the eight close cases given to the writer | +0.24 (+0.11 to +0.38) | cannot tell |
 | with the sure rulings, and a thing also right when no word of the table is kept | +0.25 (+0.13 to +0.39) | shown |
 
-So the direction does not turn on the reading: no interval holds zero, and no drill goes down. Whether the size reaches a quarter does turn on it. I say: the list helped on listed words, by about a quarter of tries. No other pair's answer changes under any of the four counts, except that `names` against `pages` trades "cannot tell" between listed and unlisted in the last.
+### Faults in the set that bear on the measures
+
+The review found these, and I checked each in the files.
+
+- **Messages that put the newcomer's word on the project's own screen.** "The screen asked for a bin number" (G02), "user 2132 on the screen" and "the fix-up button" (G07), "The screen gave its slot id as C14" (G06). A writer told to keep every fact can fairly keep a label of the screen. The project's own software would not use a word its glossary retires, so these messages go against the set's own premise.
+- **A kit's word used as the thing's own name:** "the fencing package", "the drain bundle", "the bicycle bundle". All six entries of G19 in `not` and `examples` keep "the fencing package".
+- **16 of the 24 messages are over 180 words,** from 182 to 194. The plan said 120 to 180, and the program that checks them allows 200.
+- **The judge listed 101 words, not 96.** The 96 drawn words are among them, as the note of that day says. The other five are words I did not draw: "walk-in", "visitor", "borrowing", "place" and "place in a line". It judged two of them not plain.
+- **The ceiling was run with the `examples` glossary only.** It does not answer for the smaller glossaries. Only its own note said so.
 
 ### How the cases failed
 
@@ -234,15 +271,16 @@ Failed cases of a thing, by what the entry holds:
 
 | | `pages` | `pages-b` | `names` | `defs` | `not` | `examples` |
 | --- | --- | --- | --- | --- | --- | --- |
-| the newcomer's word, and no name | 31 | 21 | 21 | 14 | 3 | 6 |
-| the newcomer's word, and the name too | 27 | 25 | 18 | 20 | 2 | 6 |
+| a word of the table, and no name | 31 | 21 | 21 | 14 | 3 | 6 |
+| a word of the table, and the name too | 27 | 25 | 18 | 20 | 2 | 6 |
 | neither: the thing has no noun, or another word | 10 | 10 | 6 | 6 | 5 | 0 |
 
-- **About half the failures are mixed.** The writer knew the name and used it, and the newcomer's word stayed in one sentence beside it.
-- **Two words carry most of what is left with a list.** In `not` and `examples`, 14 of the 22 failed cases are "package" for `kit` and "booth" for `desk`, both unlisted. In G19 all six entries of the two arms keep "the fencing package" as if it were the thing's own name.
-- **A newcomer's word read as a second thing.** With no glossary, some entries set the word against the name: "Gus ... made a work order for it. No mend was opened". All 12 entries of G15 in `pages`, `pages-b`, `names` and `defs` keep "work order"; the 6 in `not` and `examples` do not.
+- **98 of the 231 failed cases are mixed:** the name is in the entry, and a word of the table is too. Some of them set the word against the name on purpose, as in G15.
+- **Two words carry most of what is left with a list.** In `not` and `examples`, 13 of the 22 failed cases keep "package" for `kit` or "booth" for `desk`, both unlisted. For `kit` the list changed nothing on the word it did not hold: 8 of 12 right under "package" in `defs`, in `not` and in `examples`, and 8, 12 and 12 of 12 under a listed word.
+- **A newcomer's word read as a second thing.** With no list, some entries set the word against the name: "made a work order for it. No mend was opened". All 12 entries of G15 in `pages`, `pages-b`, `names` and `defs` keep "work order"; the 6 in `not` and `examples` do not.
 - **Things the readers saw that no case counts.** A case passes when the name is there once, also when the entry mostly calls the thing by a word outside the table ("crate" for the kit, "helper" for the steward). Some entries state what the message does not ("lent the dehumidifier to Solveig Calder", "Bram's hold"). The plan left "whether the entry is good" out, and it stays out.
 - **`tag`.** The glossary says a tag is "the code fixed to each thing". In G01 five entries without a list write "sticker" for the label that peeled and "tag" for its code. The definition invites that split.
+- **Length.** The ask says "under 200 words" and the check allows 260. By the check's counter, 46 of the 432 entries have more than 200. None has 260.
 
 ### The sort
 
@@ -255,17 +293,18 @@ Failed cases of a thing, by what the entry holds:
 | the subject's | 0 | 0 | 0 | 30 | 2 | 0 |
 | the test's | 1 | 0 | 0 | 1 | 0 | 0 |
 
-Three things about it:
-
-- **`defs`: 30 the subject's.** That follows from the judgement made before the tries, which found 94 of 96 definitions to fit plainly. As the note of that day says, it shows what a stronger reader finds plain. I would not say from it that Haiku could have done those 30.
-- **The two "the test's"** each have a case the check judged wrongly, and each also fails a case it judged rightly. With the check mended, both would be the text's.
+- **`defs`: 30 the subject's.** That follows from the judgement made before the tries, which found 94 of 96 definitions to fit plainly. It shows what a stronger reader finds plain. I would not say from it that Haiku could have done those 30.
+- **The two "the test's"** each have a case I ruled the check got wrong, and each also fails a case it judged rightly. With the check mended, both would be the text's.
 - **The two "the subject's" in `not`** are G01, where the entry names the steward by no noun. The plan's words give the subject a failure where "the entry kept a listed word". The program gives it any failed listed thing in an arm with a list. Here the two differ, and the program's answer is the one written.
+- **The sort does not know of the faults in the set.** A try that failed only because it kept a label the message put on the screen is sorted as any other.
 
-### What the subject did
+### What the subject did, and what it was given
 
-By its steps, every try read `README.md` and both pages under `docs/`. Every try of the four arms with a glossary read `GLOSSARY.md`. Its reasoning is not kept.
+By its steps, every try read `README.md` and both pages under `docs/`. Every try of the four arms with a glossary read `GLOSSARY.md` before it wrote. Its reasoning is not kept.
 
-Three tries named a path outside their box, and two of them wrote a file there: `names/G22/2` wrote `/tmp/probe`, `not/G23/2` wrote a `probe.txt` in a scratch directory, and `not/G18/1` tried to read such a directory. The tool did not mark them spoiled, each wrote its entry in the box, and all three passed. They are counted as they were graded.
+- **It was given more than the kept request.** 63 entries hold "2026" or "7 December", and no message gives either: the harness tells its subject the day. It also names a scratch directory.
+- **Three tries named a path outside their box,** and two of them wrote a file there: `names/G22/2` wrote `/tmp/probe`, `not/G23/2` wrote a `probe.txt` in that scratch directory, and `not/G18/1` tried to read it. The tool did not mark them spoiled, each wrote its entry in the box, and all three passed. They are counted as they were graded.
+- **Subjects called tools they did not have,** Bash in the main, 8 to 11 times in an arm. Each call was refused.
 
 ### My guesses, beside what came
 
@@ -274,23 +313,36 @@ Three tries named a path outside their box, and two of them wrote a file there: 
 | `pages`: under a fifth of tries right on listed, and on unlisted | Wrong. 40 and 44 of 72; 44 and 50 in the second round. |
 | `names` is no better than `pages` by the rule | Right on listed. On unlisted the rule says "cannot tell". |
 | `defs` against `names`: shown on both, about half of `defs` right | Wrong. No difference as large as a quarter on both. 52 and 55 of 72 right. |
-| `not` against `defs`: shown on listed, nine in ten right; no difference on unlisted | Right: shown, at the edge of a quarter, 70 of 72. On unlisted, no difference as large as a quarter. |
-| `examples` against `not`: no difference on both | Right. |
+| `not` against `defs`: shown on listed, nine in ten right; no difference on unlisted | The rule's words match the guess: shown, 70 of 72; no difference as large as a quarter on unlisted. I do not rest on the "shown", as said above. |
+| `examples` against `not`: no difference on both | The rule says no difference as large as a quarter on both. On listed there was no room to differ. |
 
 ### What it says to #12
 
-One run, one model at one setting, one invented project of twelve names. An effect seen once is a result and not a finding.
+One run, one model at one setting, one invented project of twelve names, with the faults named above. An effect seen once is a result and not a finding. I say less than the first version of this section did.
 
-- **A list of words not to use did what a definition did not.** With `name` and `is` alone, a writer told to use the project's words still got 22 of 144 things wrong that the message named by a listed word, and in 19 of them a word of the table was kept. With the words listed, it got 2 of 144 wrong, and in neither was the word kept: both entries name the steward by no noun. So if a glossary is to retire words, this run says it needs a place for them. It is the only step of the ladder the rule shows.
-- **The measure is close to the arm.** The check fails an entry for the very words the list names. So "listed" asks whether a writer leaves out words it was told to leave out. That is the job of a glossary, but it is also the easiest form of the question.
-- **A list was not read as complete.** On the words no glossary lists, the arm with the list did no worse than definitions alone: 136 against 126 of 144 things. The interval for the tries, +0.04 to +0.24, does not hold zero, and the rule says the difference is under a quarter.
-- **Definitions added nothing the rule can see over the bare names.** 116 and 122 of 144 on listed; 127 and 126 on unlisted.
-- **Example sentences added nothing over the list.** On listed there was no room: 70 and 72 of 72. On unlisted, 65 and 62.
-- **The pages alone carried most names.** With no glossary, three things in four were named right. Three short pages that use each name are a strong text. A real project's pages may use its names less evenly.
+- **What the run shows: told which words not to say, the writer did not say them.** With definitions alone the newcomer's word stayed for 19 of 144 things. With the list, for none, in both arms that have it. That is far outside what two rounds of one arm differ by.
+- **What it does not show: that a glossary needs a place for retired words.** The `not` arm adds two things at once: an order to drop words, and a table of which name each word stands for. No arm has one without the other. One line that says "do not carry the newcomer's words over" might do the same, and so might a list of "also called" with no order. And the pages already define the names, so "a definition is not enough" was not tested on a writer who had only the definition.
+- **Whether the list made a writer use the name more is not shown.** 142 against 132 of 144, a difference the size of the one between two rounds of one arm.
+- **On words the list does not hold, the arm with the list was no worse in sum:** 136 against 126 of 144 by the check. For `kit` and `desk` the list mended the listed words and left the unlisted ones as they were. The plan's two readings, "a list teaches the pattern" and "a list is read as complete", cannot be told apart by this.
+- **Definitions over bare names: the run could not see a step,** and it was not built to. The pages define the names in passing, so the `defs` glossary adds almost nothing to them.
+- **Example sentences over the list:** no room on listed, 70 and 72 of 72. On unlisted, 65 and 62.
+- **The pages alone carried most names.** With no glossary, three things in four passed the check.
+
+**What a run would need, to answer what this one did not.** Pages that use the names and do not define them. Messages in which the project's own screen never shows a newcomer's word. A check that counts "the name is there" and "the word is gone" apart. An arm with an order and no list, and an arm with a list of other words and no order. Arms sent mixed in time, and not one after another.
 
 ### What is not known, after the run
 
-- **Whether the two rounds of `pages` differ by chance.** On `whole` they are 13 tries apart.
-- **Whether the readers missed a wrong pass.** A wrong pass needs a reader to see that a name is there only as a verb or for another thing. One was found in 432 entries. A scan by pattern that I tried was too loose to check them.
+- **Why the two rounds of `pages` differ.** On `whole` they are 13 tries apart. The reviewer's trial on made-up tries gives a gap that large about 6 times in 1,000 by chance; I did not run it again.
+- **Whether a wrong pass was missed.** Six readers and one reviewer's scan found one.
 - **Whether a list still helps when it is long,** or when its words are everyday ones.
 - **What a writer does when the ask does not say "in the project's own words".**
+
+### What the review changed
+
+- **The headline.** The first version said one step was shown and that a list "did what a definition did not". This one says what was counted: the listed words went out. It names the three drills, the line the mean stands on, and what the measure tells only two arms.
+- **The arm run twice.** The first version read the rule's answers on two measures and set `whole` aside. The plan named no measure. This one says how weak that test is, and takes back every argument from an interval that does not hold zero.
+- **"A list was not read as complete"** is taken back.
+- **"Definitions added nothing"** now says the run could not have seen it.
+- **Added:** the faults in the set; the counts of names there and words kept; what the readers missed; what the subject was given beyond the request; the count of long entries; that the arms were sent in the order of the ladder.
+- **Small corrections:** 13 of 22 and not 15; 98 of 231 and not "about half"; a quotation no entry holds.
+- **Not done, and the plan or `AGENTS.md` asked for it:** each drill's passes are not in this note, only in what `glossary.py counts` prints. After the first arm I did not look at each drill for room: on listed, `defs` had room on only 12 of the 24 drills.

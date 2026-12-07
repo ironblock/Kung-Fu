@@ -1,0 +1,8 @@
+I wrote `/home/dev/fad9d1/app/src/release.ts`. `releaseProperty` resolves the object that owns the property from `target` along the path, then calls `stopAnimation` on each group on the manager whose property track writes that same object and key. Groups for other properties or other objects are not touched.
+
+I could not compile or run this, since the library isn't on the machine. Things I was not sure of:
+
+- **Exports:** I assumed `getAnimationGroups`, `stopAnimation` and the `AnimationGroup` type are exported from the package root. The notes don't list them as missing, but I haven't confirmed it.
+- **Track fields:** I read `_propertyMixer` and `mixProperty` as the last path segment, and accept either that or the full path to be safe. If the mixer isn't built yet, I fall back to `targetedAnimations`, which the notes say gives the owner and last segment.
+- **Exact match only:** A group animating a parent like `"position"` (which writes `position.x` as part of a whole vector) or a child like `"position.x"` when releasing `"position"` is not stopped. Matching those would need the full path of each track, which the group doesn't expose. Tell me if you want that handled.
+- **Stopped, not paused:** `stopAnimation` resets each matched group's `currentTime` to its start, and a later `playAnimation` on that group would resume it. Nothing else in the code should call that for released properties.

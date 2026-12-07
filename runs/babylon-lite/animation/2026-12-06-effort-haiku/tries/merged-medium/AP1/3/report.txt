@@ -1,0 +1,7 @@
+I wrote `src/fade-in.ts`, which sets `panel.alpha` to 0 and then creates a non-looping property animation group on `manager` that takes alpha linearly from 0 to 1 over `durationMs`. The group is returned, so `isPlaying` goes false once the fade ends. I could not compile or run it, because the library isn't on this machine.
+
+Things I'm not sure of:
+- **Root exports:** I'm not certain `createPropertyAnimationClip` and `createPropertyAnimationGroup` are re-exported from the `@babylonjs/lite` root. The declarations are in `property-animation.d.ts`, but I couldn't confirm the package index exposes them.
+- **Invalid duration:** a `durationMs` that is zero, negative or non-finite throws a `RangeError`. I chose that over a silent no-op.
+- **Finished groups:** they stay attached to the manager after they end, so many fades will accumulate in its task list. I didn't remove them because I don't know whether removal affects `isPlaying`.
+- **Timing:** the first alpha write happens on the first update, at one frame's worth of progress rather than 0. The group may also end one update after the time sum reaches the end, because of float accumulation. Both are based on the notes, not on testing.
