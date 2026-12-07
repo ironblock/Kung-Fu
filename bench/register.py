@@ -41,8 +41,8 @@ finding in a table. A front page is written by hand, after the runs, and nothing
 `--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
 or a number written another way fails, where this check can see it:
   - the page has one `## Status`, which holds one table, with a blank line or the heading above it. Each
-    of its lines starts with `|`, and no other line of the section is a line of dashes that holds `|`, as
-    a second table's would be. Its heading, its line of dashes and each row have three cells. No run is in
+    of its lines starts with `|`, and no other line of the section is a line of dashes, as a second
+    table's would be. Its heading, its line of dashes and each row have three cells. No run is in
     it twice;
   - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
     in backticks as its words. Its second cell holds no number with a sign;
@@ -379,9 +379,9 @@ def check_front(path):
         return [f"{name}: the table under `## Status` should have a heading of three cells, a line of dashes for three, and a row or more"], 0
     rows = table[2:]
     wrong = []
-    if start - 1 != heads[0] and lines[start - 1].strip():
-        wrong.append(f"{name}, line {start + 1}: the table under `## Status` should have a blank line above it; Markdown "
-                     f"reads a table under a line of prose as part of that prose, or takes that line as the table's heading")
+    if start - 1 != heads[0] and lines[start - 1].strip(" \t"):
+        wrong.append(f"{name}, line {start + 1}: the table under `## Status` should have a blank line above it; some "
+                     f"renderers, as pandoc, read a table under a line of prose as part of that prose")
     above = []
     for line in reversed(lines[heads[0] + 1:start]):
         if line.strip():
@@ -485,7 +485,7 @@ def check_front(path):
     section = lines[heads[0] + 1:end]
     for k, line in enumerate(section, heads[0] + 2):
         fault = unread_line(line)
-        if not fault and "|" in line and DASHES.fullmatch(line) and not start < k <= start + len(table):
+        if not fault and DASHES.fullmatch(line) and not start < k <= start + len(table):
             fault = "a table's line of dashes outside the table"
         if fault:
             wrong.append(f"{name}, line {k}: `## Status` holds {fault}; the section is prose, a table and change notes, "
@@ -630,8 +630,15 @@ FRONTS = [
     (False, made_front(after=("x | y\n--- | ---\nx | y | " + TWO, NOTE)), "a second table, whose lines do not start with |",
      "line 13: `## Status` holds a table's line of dashes outside the table"),
     (True, made_front(after=(TWO + " It reads `a | b`.", NOTE)), "a \"|\" in a code span", ""),
+    (False, made_front(after=("x |\n:--\ny | " + TWO, NOTE)), "a one-column table whose line of dashes holds no |",
+     "line 13: `## Status` holds a table's line of dashes outside the table"),
+    (False, made_front(after=("x | y\n:-|-:\nx | y | " + TWO, NOTE)), "a second table whose line of dashes has colons and single dashes",
+     "line 13: `## Status` holds a table's line of dashes outside the table"),
     (False, made_front(heading="Runs: a | b\n| Run | Subject | Claim |"), "a table under a line of prose",
      "line 8: the table under `## Status` should have a blank line above it"),
+    (False, made_front(heading="Runs: a | b\n\u00a0\n| Run | Subject | Claim |"), "a table under a line that holds only a no-break space",
+     "line 9: the table under `## Status` should have a blank line above it"),
+    (True, made_front().replace("## Status\n\n**A made-up finding.** The runs behind it:\n\n", "## Status\n"), "a table right under the heading", ""),
     (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "line 14: `## Status` holds \"]:\""),
