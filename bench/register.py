@@ -70,12 +70,14 @@ or a number written another way fails, where this check can see it:
     comparison's first run the last run whose name is in backticks before it. A pair whose rule answered
     "shown", for, is named in a row. The table's heading and its line of dashes name nothing. One naming
     covers every comparison of the pair, on all tasks and on one kind of task;
-  - the section is prose, a table and change notes. No line in it holds an HTML tag or comment, or a
-    fence (``` or ~~~), and none is indented by four columns or more, or begins as a quote, a list item or
-    a link definition. Each "*(" in it, and so each "**(", opens a change note that begins "*(Changed", "*(Added",
-    "*(Corrected" or "*(Written" and then a date, as 2026-12-07, and closes with ")*" before the next
-    opens. Each ")*" closes one. A change note names nothing, since it may quote words taken out.
-    Each fault here is given with its line.
+  - the section is prose, a table and change notes. No line in it holds a "<" followed by a letter, "/",
+    "!" or "?", which may open HTML, in a code span too; or a fence (``` or ~~~); or "]:", as a link
+    definition does. None is indented by four columns or more, or is a heading, a heading's underline or a
+    break, or begins as a quote or a list item, even inside a paragraph. Each "*(" in it, and so each "**(",
+    opens a change note that begins "*(Changed", "*(Added", "*(Corrected" or "*(Written" and then a real
+    date, as 2026-12-07, and closes with ")*" before the next opens. Each ")*" closes one. A change note
+    names nothing, since it may quote words taken out. Each fault it gives names its line. Of the change
+    notes it gives only the first fault.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
 each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
 wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
@@ -92,7 +94,7 @@ ran", above the table, is checked by nothing here. A finding whose comparison is
 `says` gives no number of this form, or whose runs are under `runs/_across`, cannot be in the table until
 check_front is changed.
 `selfcheck` tries both checks on made-up registers and front pages. Some must pass. Each of the others
-holds one fault, and the check must name it. They cover only some of the faults above: the forms of an
+holds a fault, and the check must name it. They cover only some of the faults above: the forms of an
 entry with `texts`, each part of the kind, the naming of pairs and the table's heading, the refusals in
 the section, the change notes, and a number in no note of its run.
 (Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review. The kind,
@@ -108,6 +110,7 @@ for issue #6, and mended that day after a review. The same day `[[need]]` was re
 its answer do not say what a model needs.
 """
 import argparse
+import datetime
 import glob
 import os
 import re
@@ -249,25 +252,35 @@ MORE = re.compile(r"the bare declarations and (?!nothing\b|no\b).+|the same .+ b
 FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \([\d,.]+ (?:bytes|KB)\))?")
 MEASURES = ("pass rate", "harm", "output tokens")
 # A dated change note under Status: it may quote words taken out, so it names nothing.
-NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b")
+NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) (\d{4}-\d\d-\d\d)\b")
 CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b.*?\)\*", re.S)
 
 
 def unread_line(line):
     """What in a line under Status this check would have to read as Markdown, or None."""
     if re.search(r"<[A-Za-z/!?]", line):
-        return "an HTML tag or comment"
+        return "a \"<\" that may open HTML"
     if "```" in line or "~~~" in line:
         return "a fence"
-    if line.strip() and len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip()) >= 4:
+    if "]:" in line:
+        return "\"]:\", as a link definition does"
+    if line.strip() and len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip(" ")) >= 4:
         return "a line indented by four columns or more"
     if re.match(r" {0,3}>", line):
         return "a quote"
+    if re.match(r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:=+|-+)[ \t]*$|([-*_])(?:[ \t]*\1){2,}[ \t]*$)", line):
+        return "a heading, a heading's underline or a break"
     if re.match(r" {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)", line):
         return "a list item"
-    if re.match(r" {0,3}\[[^\]]+\]:", line):
-        return "a link definition"
     return None
+
+
+def real_date(text):
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def unread_forms(entry):
@@ -333,7 +346,7 @@ def check_front(path):
     """The table under the front page's Status, against the registers and the notes of the runs it names."""
     name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
     try:
-        lines = open(path, encoding="utf-8").read().splitlines()
+        lines = open(path, encoding="utf-8").read().split("\n")  # as Markdown and grep count lines
     except (OSError, ValueError) as err:
         return [f"{name}: cannot be read: {err}"], 0
     change = "if the finding's runs are named another way now, change check_front"
@@ -458,10 +471,10 @@ def check_front(path):
             elif not any(of_the_kind(e) for e in matching):
                 wrong.append(f"{part}: its comparison is not of the kind the finding is about, {KIND}: in "
                              f"discs/{target}/register.toml {not_of_the_kind(matching[0])}")
-    # The section is prose, a table and dated change notes. HTML, a block of code, a quote, a list or a link
-    # definition would hide words from a reader, or show them another way, and this check would have to read them
-    # as Markdown does; so they are refused. Other Markdown that shows words another way is not, as the docstring
-    # says.
+    # The section is prose, a table and dated change notes. HTML, a block of code, a heading or a break, a quote,
+    # a list or a link definition would hide words from a reader, or show them another way or under another
+    # heading, and this check would have to read them as Markdown does; so they are refused. Other Markdown that
+    # shows words another way is not, as the docstring says.
     section = lines[heads[0] + 1:end]
     for k, line in enumerate(section, heads[0] + 2):
         fault = unread_line(line)
@@ -481,6 +494,8 @@ def check_front(path):
         elif not NOTE_OPEN.match(joined, m.start()):
             fault = ("a \"*(\" that opens no change note; a change note begins \"*(Changed\", \"*(Added\", \"*(Corrected\" "
                      "or \"*(Written\" and then a date, as 2026-12-07")
+        elif not real_date(NOTE_OPEN.match(joined, m.start()).group(1)):
+            fault = f"a change note whose date, {NOTE_OPEN.match(joined, m.start()).group(1)}, is no date"
         else:
             open_at = k
             continue
@@ -585,16 +600,28 @@ FRONTS = [
      "a pair that showed the gain named only in the table's heading", "should name `notes` against `names` of 2026-01-01-one"),
     (False, made_front(after=(NOTE,), heading="| Run, as `2026-01-02-two` | Subject | `notes` against `names` |"),
      "a pair named only in the table's heading", "should name `notes` against `names` of 2026-01-02-two"),
-    (False, made_front(after=("<!-- " + TWO + " -->", NOTE)), "a pair named only in a comment", "holds an HTML tag or comment"),
+    (False, made_front(after=("<!-- " + TWO + " -->", NOTE)), "a pair named only in a comment", "holds a \"<\" that may open HTML"),
     (False, made_front(after=("<a title=\"" + TWO.replace("`", "&#96;") + "\"></a>" + TWO, NOTE)), "a line with an HTML tag",
-     "holds an HTML tag or comment"),
+     "holds a \"<\" that may open HTML"),
+    (False, made_front(after=(TWO + " It reads `Map<K, V>`.", NOTE)), "a \"<\" in a code span", "holds a \"<\" that may open HTML"),
     (False, made_front(after=("```", TWO, "```", NOTE)), "a pair named only in a fenced block", "holds a fence"),
-    (False, made_front(after=("- ```", "  " + TWO, "  ```", NOTE)), "a fence in a list item", "holds a fence"),
+    (False, made_front(after=("- ```", "  " + TWO, "  ```", NOTE)), "a fence in a list item", "line 12: `## Status` holds a fence"),
     (False, made_front(after=("    " + TWO, NOTE)), "a pair named only in an indented block", "indented by four columns"),
     (False, made_front(after=("  \t" + TWO, NOTE)), "a line indented by spaces and a tab", "indented by four columns"),
-    (False, made_front(after=("> " + TWO, NOTE)), "a pair named only in a quote", "holds a quote"),
-    (False, made_front(after=("1. " + TWO, NOTE)), "a pair named only in a list item", "holds a list item"),
-    (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "holds a link definition"),
+    (True, made_front(after=("\u00a0" * 4 + TWO, NOTE)), "a line that begins with four no-break spaces", ""),
+    (False, made_front(after=("> " + TWO, NOTE)), "a pair named only in a quote", "line 12: `## Status` holds a quote"),
+    (False, made_front(after=(TWO + "\u2028", "> " + TWO, NOTE)), "a quote after a line that holds U+2028",
+     "line 14: `## Status` holds a quote"),
+    (False, made_front(after=("1. " + TWO, NOTE)), "a pair named only in a numbered list item", "holds a list item"),
+    (False, made_front(after=("- " + TWO, NOTE)), "a pair named only in a bulleted list item", "holds a list item"),
+    (False, made_front(after=(TWO, "Other\n-----", NOTE)), "a heading over a line of dashes", "line 15: `## Status` holds a heading"),
+    (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a heading"),
+    (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a heading"),
+    (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "line 14: `## Status` holds \"]:\""),
+    (False, made_front(after=(TWO, "[a\nnote]: # \"" + TWO + "\"", NOTE)), "a link definition whose label spans two lines",
+     "line 15: `## Status` holds \"]:\""),
+    (False, made_front(after=(TWO, "[a\\]note]: # \"" + TWO + "\"", NOTE)), "a link definition with an escaped bracket",
+     "holds \"]:\""),
     (False, made_front(after=(TWO.replace("`2026-01-02-two`,", "`2026-01-02-two` and `2026-01-01-one`,"), NOTE)),
      "another run named between the pair and its run", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(rows=(ROW_THREE,), after=(TWO, "In `2026-01-01-one`, `notes` against `names` gave +0.30.", NOTE)),
@@ -608,6 +635,8 @@ FRONTS = [
     (False, made_front(after=(TWO + " *A made-up word (in brackets)* follows.", NOTE)), "a \")*\" that closes no change note",
      "closes no change note"),
     (False, made_front(after=(TWO, NOTE[:-2])), "a change note that does not close", "does not close"),
+    (False, made_front(after=(TWO, NOTE.replace("2026-01-04", "2026-02-30"))), "a change note whose date is no date",
+     "2026-02-30, is no date"),
     (False, made_front(rows=(ROW_ONE, ROW_THREE.replace("`names`: +0.40 (+0.20 to +0.60)", "`types`: +0.35 (+0.15 to +0.55)"))),
      "a row whose comparison is not of the finding's kind by its `against`", "its `against` is not the bare declarations alone"),
     (False, made_front(), "a row whose comparison is not of the finding's kind by its `texts`", "its `texts` is empty",
@@ -628,6 +657,9 @@ REGISTERS = [
                        against="the same declarations with the comments removed"), "an `against` in an unknown form", "its `against` is in no form"),
     (False, made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more",
                        against="the bare declarations and nothing more"), "an `against` that gives nothing more", "its `against` is in no form"),
+    (False, made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more",
+                       against="the declarations with the makers' comments (the second round)"),
+     "an `against` with words in the brackets for a size", "its `against` is in no form"),
     (False, made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more", measure="passing: tries passed"),
      "a `measure` in an unknown form", "its `measure` begins with none"),
     (False, made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more",
