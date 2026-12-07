@@ -40,8 +40,9 @@ With no file named it also checks the front page, `README.md`, where its Status 
 finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them.
 `--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
 or a number written another way fails, where this check can see it:
-  - the page has one `## Status`, which holds one table. Each of its lines starts with `|`. Its heading,
-    its line of dashes and each row have three cells. No run is in it twice;
+  - the page has one `## Status`, which holds one table. Each of its lines starts with `|`, and no line
+    outside it holds `|`, as a table's lines do. Its heading, its line of dashes and each row have three
+    cells. No run is in it twice;
   - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
     in backticks as its words. Its second cell holds no number with a sign;
   - its last cell is one claim, or more with `;` between. A claim holds one number, as +0.26, or one
@@ -70,14 +71,14 @@ or a number written another way fails, where this check can see it:
     comparison's first run the last run whose name is in backticks before it. A pair whose rule answered
     "shown", for, is named in a row. The table's heading and its line of dashes name nothing. One naming
     covers every comparison of the pair, on all tasks and on one kind of task;
-  - the section is prose, a table and change notes. No line in it holds a "<" followed by a letter, "/",
+  - the section is prose, a table and change notes. No line in it holds a "<" followed by an ASCII letter, "/",
     "!" or "?", which may open HTML, in a code span too; or a fence (``` or ~~~); or "]:", as a link
     definition does. None is indented by four columns or more, or is a heading, a heading's underline or a
     break, or begins as a quote or a list item, even inside a paragraph. Each "*(" in it, and so each "**(",
     opens a change note that begins "*(Changed", "*(Added", "*(Corrected" or "*(Written" and then a real
     date, as 2026-12-07, and closes with ")*" before the next opens. Each ")*" closes one. A change note
-    names nothing, since it may quote words taken out. Each fault it gives names its line. Of the change
-    notes it gives only the first fault.
+    names nothing, since it may quote words taken out. Each fault of this kind is given with its line, but
+    of the change notes only the first fault is given.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
 each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
 wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
@@ -269,9 +270,9 @@ def unread_line(line):
     if re.match(r" {0,3}>", line):
         return "a quote"
     if re.match(r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:=+|-+)[ \t]*$|([-*_])(?:[ \t]*\1){2,}[ \t]*$)", line):
-        return "a heading, a heading's underline or a break"
+        return "a line that may be read as a heading, a heading's underline or a break"
     if re.match(r" {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)", line):
-        return "a list item"
+        return "a line that begins as a list item"
     return None
 
 
@@ -346,7 +347,7 @@ def check_front(path):
     """The table under the front page's Status, against the registers and the notes of the runs it names."""
     name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
     try:
-        lines = open(path, encoding="utf-8").read().split("\n")  # as Markdown and grep count lines
+        lines = open(path, encoding="utf-8").read().split("\n")  # as Markdown counts lines
     except (OSError, ValueError) as err:
         return [f"{name}: cannot be read: {err}"], 0
     change = "if the finding's runs are named another way now, change check_front"
@@ -478,6 +479,8 @@ def check_front(path):
     section = lines[heads[0] + 1:end]
     for k, line in enumerate(section, heads[0] + 2):
         fault = unread_line(line)
+        if not fault and "|" in line and not start < k <= start + len(table):
+            fault = "a \"|\" outside the table, as a table's lines hold"
         if fault:
             wrong.append(f"{name}, line {k}: `## Status` holds {fault}; the section is prose, a table and change notes, "
                          f"and this check reads its words as prose")
@@ -612,11 +615,14 @@ FRONTS = [
     (False, made_front(after=("> " + TWO, NOTE)), "a pair named only in a quote", "line 12: `## Status` holds a quote"),
     (False, made_front(after=(TWO + "\u2028", "> " + TWO, NOTE)), "a quote after a line that holds U+2028",
      "line 14: `## Status` holds a quote"),
-    (False, made_front(after=("1. " + TWO, NOTE)), "a pair named only in a numbered list item", "holds a list item"),
-    (False, made_front(after=("- " + TWO, NOTE)), "a pair named only in a bulleted list item", "holds a list item"),
-    (False, made_front(after=(TWO, "Other\n-----", NOTE)), "a heading over a line of dashes", "line 15: `## Status` holds a heading"),
-    (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a heading"),
-    (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a heading"),
+    (False, made_front(after=("1. " + TWO, NOTE)), "a pair named only in a numbered list item", "holds a line that begins as a list item"),
+    (False, made_front(after=("- " + TWO, NOTE)), "a pair named only in a bulleted list item", "holds a line that begins as a list item"),
+    (False, made_front(after=(TWO, "Other\n=====", NOTE)), "a heading over a line of equals signs",
+     "line 15: `## Status` holds a line that may be read as a heading"),
+    (False, made_front(after=("x | y\n--- | ---\nx | y | " + TWO, NOTE)), "a second table, whose lines do not start with |",
+     "line 12: `## Status` holds a \"|\" outside the table"),
+    (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a line that may be read as a heading"),
+    (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "line 14: `## Status` holds \"]:\""),
     (False, made_front(after=(TWO, "[a\nnote]: # \"" + TWO + "\"", NOTE)), "a link definition whose label spans two lines",
      "line 15: `## Status` holds \"]:\""),
