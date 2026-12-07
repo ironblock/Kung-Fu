@@ -1,0 +1,7 @@
+I added `src/jump-to-frame.ts` in the app. `jumpToFrame` records whether the group is playing, calls `goToFrame(group, frame)` (which converts the frame using the clip's frame rate, leaves `loopAnimation` and `speedRatio` alone, and writes the pose at once for property clips), then calls `playAnimation` to resume if it was playing.
+
+Things I'm not sure of, since I can't run the library:
+- I assumed `goToFrame` and `playAnimation` are exported from `@babylonjs/lite`. The `.d.ts` only covers internal modules, so this needs a check.
+- I assumed `goToFrame` converts with `group.frameRate` (falling back to 60), as note 38 suggests.
+- A non-looping clip that has already finished has `isPlaying` false, so with the "only resume if playing" guard it stays stopped after the jump. If you want it to play again, the guard needs to change.
+- I didn't pass an engine to `goToFrame`, so a glTF pose may only update on the next scene frame.

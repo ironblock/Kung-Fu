@@ -1,0 +1,10 @@
+I added `src/hand-over.ts`. `handOver` sets `from` to weight 1 and `to` to 0, then adds a task to the manager that moves the weights linearly, with `from + to = 1` at every step. The task is moved to the front of the manager's task list so each frame's weights apply before the groups write. A new call on the same groups cancels the running handover. Nothing has been compiled or run, since the library isn't on this machine.
+
+Things I'm not sure of:
+- **Blending mode:** I assumed "weighted blending" means `enablePropertyAnimationBlending`. If it means `enableAnimationBlending`, the weights won't mix properties and the code is wrong.
+- **Reversing mid-handover:** Your spec says the next frame shows `from` alone, so reversing jumps the object to the new `from`'s pose. A smooth reversal would need the new `from` to start at its current share, which conflicts with that rule. I followed the rule.
+- **Zero-length handovers:** With `durationMs` of 0, `to` shows on the first frame.
+- **Timing:** The task uses the `deltaMs` the manager passes it. The notes say `fixedDeltaMs` overrides that value, so timing may be off if you use it.
+- **Quaternions:** Under property blending, rotation quaternions are summed and normalized (note 62), so the blend is approximate, not a true slerp.
+- **Imports:** I assumed `addAnimationTask`, `createAnimationTask`, `removeAnimationTask` and `setAnimationWeight` are exported from the package root. The notes don't confirm that.
+- **Manager internals:** The task is moved within `manager.animations` directly, because the public API has no way to order tasks.

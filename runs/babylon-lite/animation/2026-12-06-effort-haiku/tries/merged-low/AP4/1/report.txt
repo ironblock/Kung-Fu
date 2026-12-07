@@ -1,0 +1,7 @@
+I wrote `src/release.ts` in /home/dev/cd470c/app. `releaseProperty` walks `target` along the dotted path, then calls `stopAnimation` on each group on the manager that writes to that property, to an ancestor object on the path, or to something inside its value. Other groups are untouched. I could not compile or run it, since the library isn't here.
+
+Things I'm not sure of:
+- **Whole-group stops:** a clip with tracks for both the released property and another property will stop entirely, so its other property stops too. Stopping only one track would mean editing the group's internal mixer, which I didn't do.
+- **Internal fields:** I read `group._propertyMixer` and `mixTarget()`/`mixProperty` because they resolve the owner live. Your notes say `_` names may not be exported, so this relies on internals. The fallback to `targetedAnimations` only gives the last path segment and can go stale if an intermediate object was replaced.
+- **Import:** I assumed `getAnimationGroups` and `stopAnimation` are exported from `@babylonjs/lite`. The notes don't list them as missing, but I couldn't check.
+- **Ancestor and descendant writes:** releasing `position` also stops groups writing `position.x`, and releasing `position.x` also stops groups writing `position` as a whole. I chose this because those writes do change the released value. Descendant matching only searches 4 levels deep.

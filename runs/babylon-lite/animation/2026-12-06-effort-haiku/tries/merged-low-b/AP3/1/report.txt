@@ -1,0 +1,7 @@
+I wrote `/home/dev/fe4b30/app/src/hover.ts`. `startHover` records the rest height, adds an animation task to `manager` that sets `node.position.y` to rest plus a linear triangle wave (0.5 up over half a second, 0.5 down over the next half) scaled by the current strength, and returns a setter that takes effect on the next update without resetting the phase. I did not compile or run it, because the library isn't on this machine.
+
+Things I'm not sure of:
+- I assumed `createAnimationTask`, `addAnimationTask` and the `AnimationManager` type are exported from the package root `@babylonjs/lite`. The `.d.ts` only shows them in internal modules, so check the import path.
+- I assumed the `deltaMs` a task receives is the real frame delta. Note 20 says that with `fixedDeltaMs` set, the manager uses the fixed value, so the bob's timing depends on that setting.
+- I did not use the property-animation API because the notes mention several pitfalls with it (float32 rounding, the first update writing nothing, and blending quirks). A plain task avoids them, but it is a design choice you may want to review.
+- The setter does not clamp, so a strength outside 0–1 will be applied as given.

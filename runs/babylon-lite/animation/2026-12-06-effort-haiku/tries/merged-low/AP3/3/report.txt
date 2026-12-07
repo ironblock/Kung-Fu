@@ -1,0 +1,6 @@
+I wrote `/home/dev/a58d40/app/src/hover.ts`. `startHover` adds a per-frame task to the manager that computes a linear triangle wave (0.5 s up, 0.5 s down, 0.5 above rest at peak) and sets `node.position.y = rest + strength × 0.5 × wave`, so the returned setter takes effect on the next update without restarting the cycle.
+
+I did not use the library's property-animation API because a strength change would need to rescale the animated values, and I wanted the bob math in one place. I could not verify these points, since the library isn't on this machine:
+- The `.d.ts` declares `createAnimationTask` and `addAnimationTask`, but I haven't confirmed that `@babylonjs/lite`'s entry point re-exports them. If it doesn't, the import will fail.
+- I assumed a task's update callback receives the delta in milliseconds, as the `.d.ts` signature indicates.
+- The setter does not clamp its input, so values outside 0–1 will extrapolate.

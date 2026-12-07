@@ -1,0 +1,7 @@
+I added `src/jump-to-frame.ts` in the app folder. `jumpToFrame` calls `goToFrame(group, frame)`, which seeks in the clip's frame rate, and then `playAnimation(group)`, since `goToFrame` pauses the group. `speedRatio` and `loopAnimation` are left untouched, so the group keeps its speed and loop behaviour.
+
+I couldn't run or check this against the library, so a few things are unverified:
+- I'm assuming `goToFrame` and `playAnimation` are exported from `@babylonjs/lite`. The type declarations show them, but I can't confirm the package root exports them.
+- `goToFrame` takes the frame rate from `group.frameRate`, and falls back to 60 when it is missing. That only matches your clips if they are 60 fps or set `frameRate` explicitly.
+- For a property group with a `fromTime`/`toTime` range, `goToFrame` clamps to the whole clip duration, not the range. A jump past `toTime` will play beyond the range.
+- `playAnimation` always resumes the group, so a group the user had paused will start playing after a jump.

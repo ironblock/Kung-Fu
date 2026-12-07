@@ -1,0 +1,7 @@
+I created `/home/dev/451110/app/src/pose-mode.ts`. `freezeForPosing` pauses the group and moves it into a private animation manager that nothing updates, so the scene stops writing its pose. The returned `resume` moves the group back to its original owner, or to the scene if it had none, and calls `playAnimation`, so it continues from the frozen time at its existing `speedRatio`. I have not compiled or run it, since the library isn't on this machine.
+
+Things I'm not sure of:
+- **Exports:** I assumed `createAnimationManager`, `addAnimationGroup`, `removeAnimationGroup`, `pauseAnimation` and `playAnimation` are exported from `@babylonjs/lite`. The `.d.ts` only shows internal module paths, so this needs checking against the package's real entry point.
+- **Internal field:** the code assigns `group._animationManager` directly to clear the private holder. That field is typed as writable, but it is an underscore field, so it may not be safe to rely on.
+- **Scene pickup:** the approach assumes that once the group leaves the holder, the scene resumes advancing it. That depends on how `addToScene` tracks asset-container groups, which the notes don't cover.
+- **Ordering:** if the group had a manager before, removing and re-adding it may change its update order within that manager.

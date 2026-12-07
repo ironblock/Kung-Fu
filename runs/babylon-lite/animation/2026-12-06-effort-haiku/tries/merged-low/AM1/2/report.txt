@@ -1,0 +1,9 @@
+I added `src/hand-over.ts` in /home/dev/67918a/app. It sets the two groups' weights so their shares always sum to 1, and it adds a manager task, placed ahead of the groups, that moves the share of `to` linearly from its starting value to 1 over `durationMs`. A reversed call takes over from the shares already reached, so there is no jump. I could not compile or run it, because the library isn't on this machine.
+
+I was not sure of these points:
+- **Clock start:** the blend's clock starts at the first frame after the call, which shows `from` alone exactly. The time of the call itself is not counted.
+- **Imports:** I assumed `addAnimationTask`, `createAnimationTask` and `removeAnimationTask` are exported from `@babylonjs/lite`. Your notes don't say either way.
+- **Reordering:** I move the task to the front of `manager.animations` by hand, because a task that runs after the groups would lag the pose by one frame. This relies on that array being public and in run order.
+- **Overlapping hand-overs:** a new hand-over that touches a group in a blend still running cuts that blend short, which can leave the shares not adding up to 1.
+- **`durationMs` of 0:** it switches to `to` immediately, with no `from` frame.
+- **Finished groups:** if either group is non-looping and reaches its end, it stops writing, so "keeps playing" depends on how you use them.

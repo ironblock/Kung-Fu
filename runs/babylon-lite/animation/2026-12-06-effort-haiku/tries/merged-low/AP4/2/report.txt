@@ -1,0 +1,8 @@
+I wrote `/home/dev/5a69ae/src/release.ts`. `releaseProperty` walks the dotted path from `target` to the owning object, then calls `stopAnimation` on each group on the manager that writes that property. It matches on `targetedAnimations` and on the runtime property tracks' `mixProperty`/`mixTarget()`. Nothing was compiled or run, since the library isn't here.
+
+Things I'm not sure of:
+- **Matching by path:** the group's holder object isn't exposed, so two groups whose tracks reach the same owner object will both be stopped. A group that replaced an intermediate object after creation may also be missed or wrongly matched.
+- **Runtime track fields:** I'm assuming `mixProperty` is the last path segment and `mixTarget()` returns the current owner. The `.d.ts` doesn't say so.
+- **Exports:** I assumed `getAnimationGroups`, `stopAnimation`, and the `AnimationGroup`/`AnimationManager` types are exported from `@babylonjs/lite`. Note 5 says some internals aren't.
+- **Stopped groups:** they stay on the manager and can be restarted by a later `playAnimation`, which is outside this function.
+- **Unresolvable paths:** if the owner object can't be reached from `target`, the function does nothing.

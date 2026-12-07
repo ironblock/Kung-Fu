@@ -1,0 +1,7 @@
+I wrote `/home/dev/1d175d/app/src/release.ts`. `releaseProperty` resolves the dotted path from `target` to the object that owns the leaf property, then calls `stopAnimation` on each group from `getAnimationGroups(manager)` whose `targetedAnimations` has that owner and leaf name. Nothing else is changed.
+
+I'm not sure of several things, and I could not compile or run any of it:
+- I assumed `getAnimationGroups`, `stopAnimation` and `AnimationManager` are exported from the `@babylonjs/lite` root. The declarations include them, but note 5 says some internals are not exported.
+- A group that animates the property and also other properties or objects will be stopped entirely, so those other tracks stop too. That conflicts with "every other group keeps playing" if you have such mixed groups.
+- If the owner object does not currently exist, the function returns without stopping anything. I think that is correct, since such a group would throw on its next write anyway, but it is a choice.
+- I matched by object identity, so a group whose owner object was replaced after it was created is not matched unless the path resolves to the same object now.

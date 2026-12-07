@@ -1,0 +1,7 @@
+I wrote `src/pulse.ts` in the app. `createPulse` builds one non-looping property group per button, with a shared linear clip that takes `scale` 1 → 1.5 → 1 over 0.4 s. The group is stopped at creation so nothing moves until the first press. Each press calls `stopAnimation` and then `playAnimation`, which restarts the pulse from the beginning whether it is mid-pulse or already finished.
+
+I was not sure of these points, which I took from the notes rather than from the library itself:
+- I assumed `createPropertyAnimationClip`, `createPropertyAnimationGroup`, `playAnimation`, `stopAnimation` and the `AnimationManager` type are all exported from `@babylonjs/lite`. I could not check that, since the package isn't on this machine.
+- The first frame after a press advances time by that frame's delta before it writes, so the pulse's first written value is slightly above 1 rather than exactly 1.
+- Each button adds one group to the manager that is never removed. That is fine for a few buttons but grows if buttons are created and discarded often.
+- I did not compile or run the file.
