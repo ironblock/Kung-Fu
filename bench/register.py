@@ -56,15 +56,27 @@ or a number written another way fails, where this check can see it:
     more, and the numbers of its `says` begin with the claim's;
   - a later claim that names no arms, as "+0.39 by the mended checks", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
-    Only the first such count is read, and only as one word up to twenty, or in digits.
-It cannot tell that a row's words are true, that a claim with no arms is about the pair its words
-describe, or that a comparison is of the kind the table's heading names. Where a run has several
+    Only the first such count is read, and only as one word up to twenty, or in digits;
+  - a claim's comparison is of the kind the finding is about: an arm given texts beside the bare
+    declarations, set against an arm given the bare declarations alone. That is read from the register
+    writer's words: `texts` is not empty, `gives` begins "the bare declarations", and `against` begins "the
+    bare declarations" or "the bare type declarations" and holds no " and ";
+  - every comparison of that kind in every register, whatever its rule answered, is named in the section,
+    as "`a` against `b`", in a row of the table or in a paragraph, with its run the last run whose name
+    is in backticks before it.
+It knows the kind only by those words: a comparison whose words are written another way is missed, or let
+in. A front page whose finding is of another kind fails until check_front learns that kind. Of a
+comparison named outside the table it checks only that it is named, not what the words around it say.
+It cannot tell that a row's words are true, or that a claim with no arms is about the pair its words
+describe. Where a run has several
 comparisons of the same two arms that are shown, for, as on all tasks and on one kind of task, any of
 them satisfies a claim. It does not see a table written as HTML, or what a comment hides, or a number
 in words. "Fixed before it ran", above the table, is checked by nothing here. A finding whose
 comparison is shown, against, or whose `says` gives no number of this form, or whose runs are under
 `runs/_across`, cannot be in the table until check_front is changed.
-(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review.)
+(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review. The kind,
+and the naming of every comparison of it, added 2026-12-07 by Claude Opus 5.5: a review found a run of
+that kind that the section had never named, and a row of another kind in the table.)
 
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
@@ -200,6 +212,20 @@ def check_file(path, target):
     return wrong, len(entries)
 
 
+KIND = "texts beside the bare declarations, against those declarations alone"
+RUN_NAMED = re.compile(r"`(\d{4}-\d\d-\d\d-[A-Za-z0-9-]+)`")
+
+
+def of_the_kind(entry):
+    """A comparison of the kind the front page's finding is about: an arm given texts beside the bare
+    declarations, set against an arm given the bare declarations alone. It is read from the register writer's
+    words in `gives`, `texts` and `against`, so it is only as good as they are."""
+    gives, against, texts = entry.get("gives"), entry.get("against"), entry.get("texts")
+    return (isinstance(texts, list) and bool(texts) and isinstance(gives, str) and isinstance(against, str)
+            and gives.startswith("the bare declarations")
+            and bool(re.match(r"the bare (type )?declarations\b", against)) and " and " not in against)
+
+
 def plain(number):
     return number.replace("\u2212", "-")
 
@@ -330,9 +356,44 @@ def check_front(path):
                 if len(shown) > 1:
                     wrong.append(f"{part}: {run} has {len(shown)} comparisons that are shown, for; name the two arms in backticks")
                     continue
-            if not any(numbers_of(e["says"])[:len(numbers)] == numbers for e in fits):
+            matching = [e for e in fits if numbers_of(e["says"])[:len(numbers)] == numbers]
+            if not matching:
                 wrong.append(f"{part}: discs/{target}/register.toml should hold a comparison of {run}, {what}, that is shown, for, "
                              f"with a `says` whose numbers begin {', '.join(numbers)}")
+            elif not any(of_the_kind(e) for e in matching):
+                wrong.append(f"{part}: its comparison is not of the kind the finding is about, {KIND}, by what "
+                             f"discs/{target}/register.toml says it gives and is set against")
+    # Every comparison of that kind, whatever its rule answered, is named in the section: its two arms, as
+    # "`a` against `b`", in a row of the table or a paragraph, with its run the last run named before them.
+    blocks, para = [], []
+    for k in range(heads[0] + 1, end):
+        if start <= k < start + len(table) or not lines[k].strip():
+            if para:
+                blocks.append(flat(" ".join(para)))
+                para = []
+            if lines[k].strip():
+                blocks.append(lines[k])
+        else:
+            para.append(lines[k])
+    if para:
+        blocks.append(flat(" ".join(para)))
+    asked = {}
+    for register in sorted(glob.glob(os.path.join(ROOT, "discs", "*", "register.toml"))):
+        try:
+            found = tomllib.load(open(register, "rb")).get("comparison", [])
+        except (OSError, ValueError):
+            continue  # the check of the register itself says so
+        for e in found if isinstance(found, list) else []:
+            if isinstance(e, dict) and of_the_kind(e) and isinstance(e.get("runs"), list) and e["runs"] \
+                    and isinstance(e.get("arms"), list) and len(e["arms"]) == 2:
+                asked.setdefault((e["runs"][0], tuple(e["arms"])), e.get("outcome"))
+    for (run, arms), outcome in asked.items():
+        pair = f"`{arms[0]}` against `{arms[1]}`"
+        if not any(RUN_NAMED.findall(block[:at.start()])[-1:] == [run]
+                   for block in blocks for at in re.finditer(re.escape(pair), block)):
+            wrong.append(f"{name}: `## Status` should name {pair} of {run}, whose rule answered \"{outcome}\", with the run "
+                         f"named before it and no other run between, in a row or a paragraph: it is of the kind the finding is "
+                         f"about, {KIND}, by the register")
     return wrong, len(rows)
 
 
