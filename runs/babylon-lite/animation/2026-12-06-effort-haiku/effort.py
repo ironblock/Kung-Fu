@@ -159,6 +159,11 @@ ASKED = [("Rule 2, one arm twice. If the rule says \"shown\" here, nothing it sa
          ("Rule 4, are the passes kept at `low`.", [("merged-low", "merged-max")]),
          ("Rule 3, is the gain shown at a step.", [("merged-low", "names-low"), ("merged-max", "names-max")]),
          ("The arms without notes, one step against the other.", [("names-low", "names-max")])]
+if "merged-medium" in ARMS:  # sent by rule 5, added 2026-12-07
+    ASKED += [("Rule 5: rule 4 asked of `medium`, are the passes kept there.", [("merged-medium", "merged-max")]),
+              ("Rule 3 at `medium`.", [("merged-medium", "names-medium")]),
+              ("`medium` against `low`, with notes and without. Not asked by a rule; reported.",
+               [("merged-medium", "merged-low"), ("names-medium", "names-low")])]
 
 
 def ask(table, tasks, leave_out_spoiled=False):
@@ -229,6 +234,9 @@ def cost():
               [("merged-low", "merged-low-b")]),
              ("Does `low` spend less.", [("merged-low", "merged-max"), ("names-low", "names-max")]),
              ("A step's arm with notes against its arm without.", [("merged-low", "names-low"), ("merged-max", "names-max")])]
+    if "merged-medium" in ARMS:
+        asked += [("Does `medium` spend less than `max`, and more than `low`.",
+                   [("merged-medium", "merged-max"), ("names-medium", "names-max"), ("merged-medium", "merged-low")])]
     print("Output tokens a try: the first arm's over the second's, summed over the drills. The size that matters is a fifth.")
     for words, pairs in asked:
         print(words)

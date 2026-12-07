@@ -199,3 +199,13 @@ Written when the two rounds of the arm run twice were kept and graded, and befor
 `merged-low` passed 51 of its 72 tries and `merged-low-b` passed 54. `effort.py rule` gives -0.04 (-0.13 to +0.03), 2 drills up and 4 down: "no difference as large as a quarter". So the rule does not tell two rounds of one arm apart, and its answers below count.
 
 On the eight `AG` drills alone it says "cannot tell" of the same two rounds: -0.17 (-0.33 to -0.04), no drill up and 3 down. Its interval there does not hold zero. So on eight drills the rule's interval is too narrow to set one round beside another, and no answer it gives on one kind of drill alone is believed. Rule 10 asked only that each kind be reported.
+
+## Rule 4 and rule 5, 2026-12-07
+
+Written when `merged-max` was kept and graded, and before any `medium` try was set up.
+
+`merged-max` passed 62 of its 72 tries. `merged-low` passed 51, and its second round 54. For `merged-low` against `merged-max`, `effort.py rule` gives -0.15 (-0.28 to -0.06), no drill up and 7 down: "cannot tell". The rule does not say the passes are kept at `low`, and it does not say they are lost by a quarter.
+
+So rule 5 sends `medium`: `names-medium` and `merged-medium`, three tries a drill, 144 tries. They are added to `run.json` today, with the request, the texts, the drills and the checks as they were. `effort.py` asks rule 4 of `merged-medium` against `merged-max`, and rule 3 of `merged-medium` against `names-medium`. It also sets each `medium` arm beside its `low` arm. No rule asks for that, so it is reported and decides nothing.
+
+**The cost, guessed before they are sent.** I do not know what `medium` spends on these drills. The one made-up question of 2026-12-06 spent no more at `medium` than at `low`. If that holds here, the 144 tries cost about what `names-low` and `merged-low` did together, $0.70. If `medium` spends as `max` does, they cost about $8: `names-max` cost $3.48 and `merged-max` $4.45.
