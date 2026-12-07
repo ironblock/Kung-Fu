@@ -5,9 +5,13 @@
     effort.py counts    each arm's passes by drill, by kind, and with and without the drills the ceiling failed
     effort.py rule      the rule that compares, for each pair README.md fixes (rules 2, 3, 4, 6 and 10)
     effort.py cost      the rule for output tokens (rule 8)
+    effort.py models [RUN ...]
+                        how many model names the raw streams hold; it prints counts and never a name
 
 Written by Claude Fable 5.2 on 2026-12-06, while the first group was being sent and before any of its
-tries was graded or read.
+tries was graded or read. `models` was added on 2026-12-07 by Claude Opus 5.5, after the run's third
+review: the raw streams are kept outside the repository, where `box.py` writes them, and no model
+identifier may go into the repository, so it says how many names there are and not what they are.
 
 Every count is made from each try's `setup.json`, `record.json` and `grade.json`. The rule that compares is
 `bench/rule.py`'s `passes_rule`, the function `box.py compare` asks, with its seed and its number of draws.
@@ -20,6 +24,7 @@ The rule for output tokens is the first ladder's (`runs/babylon-lite/camera/2026
 `cost_rule`), copied here: the first arm's output tokens a try, summed over the drills, over the second's; the
 drills drawn again; the size that matters a fifth.
 """
+import glob
 import json
 import os
 import random
@@ -253,8 +258,44 @@ def cost():
                   f"{sum(one[k] for k in both) / len(both):,.0f} against {sum(other[k] for k in both) / len(both):,.0f}: {answer}")
 
 
+RAW = "/home/raw"  # where box.py writes each try's stream, outside the repository
+HAIKU_RUNS = (os.path.basename(HERE), "2026-11-15-camera-notes", "2026-11-15-camera-union")
+
+
+def models(runs):
+    """For each run: its streams, those that name a Haiku model, and those that name two models or more.
+    Then the number of distinct names among the streams that name a Haiku model, across all the runs."""
+    haiku_names = set()
+    for run in runs:
+        streams = sorted(glob.glob(os.path.join(RAW, run, "*", "*", "*", "record.jsonl")))
+        haiku = two = 0
+        for stream in streams:
+            names = set()
+            for line in open(stream, encoding="utf-8", errors="replace"):
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                message = event.get("message")
+                for name in (event.get("model") if event.get("type") == "system" else None,
+                             message.get("model") if isinstance(message, dict) else None):
+                    if name:
+                        names.add(name)
+            two += len(names) > 1
+            if any("haiku" in name.lower() for name in names):
+                haiku += 1
+                haiku_names |= names
+        print(f"{run}: {len(streams)} streams; {haiku} name a Haiku model; {two} name two models or more")
+    print(f"Distinct model names in the streams that name a Haiku model, across these runs: {len(haiku_names)}")
+
+
 if __name__ == "__main__":
     commands = {"first": first, "counts": counts, "rule": rule_command, "cost": cost}
-    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+    if sys.argv[1:2] == ["models"]:
+        models(sys.argv[2:] or HAIKU_RUNS)
+    elif len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
-    commands[sys.argv[1]]()
+    else:
+        commands[sys.argv[1]]()
