@@ -1,0 +1,8 @@
+I added `/home/dev/7bd85b/app/src/release.ts`. `releaseProperty` finds the object that owns the last path segment, then calls `stopAnimation` on each group on the manager that has a track writing that property. Other groups are untouched. I stop rather than pause because a paused group still writes under blending.
+
+Things I'm not sure of:
+- **Not compiled or run.** This session can only read and write files, and the library isn't on the machine. I checked the types and logic by hand against your `.d.ts` and notes. I also assumed the package root exports `getAnimationGroups`, `stopAnimation` and the `AnimationGroup` type.
+- **Internal field.** I also read `group._propertyMixer`, which your `.d.ts` declares. I did this because `targetedAnimations` may keep an owner from before `target.position` was replaced. If the mixer's owner lookup isn't live either, a replaced `position` would be missed.
+- **Whole groups stop.** A group that also animates other properties of the same object stops entirely. Under blending, that also changes those properties' blended values.
+- **Object-level releases.** Releasing an object such as `position` also stops groups animating its fields. It does not catch groups two or more levels inside it, because `targetedAnimations` only gives the last segment.
+- **Property groups only.** I assumed every group is a property group, as you described. glTF groups would not match.

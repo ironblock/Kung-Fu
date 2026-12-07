@@ -1,0 +1,7 @@
+I wrote `/home/dev/608c6a/app/src/pulse.ts`. Each `createPulse` makes one non-looping property-animation group on `manager` that animates `scale` 1 → 1.5 → 1 over 0.4 s and is stopped at creation, so nothing moves before the first press. Each press rewinds that same group to its start, writing scale 1 immediately, then plays it, which restarts a running pulse and replays a finished one.
+
+I could not compile or run it, so these points are unverified:
+- The library isn't on this machine. The `paths` entry in `tsconfig.json` and the alias in `vitest.config.ts` both point at a `../babylon-lite` checkout that doesn't exist here.
+- I assumed `createPropertyAnimationClip`, `createPropertyAnimationGroup`, `goToFrame`, `playAnimation` and `stopAnimation` are exported from the package root. The `.d.ts` only covers the animation module.
+- The behaviour the code relies on (`goToFrame` writes at once and pauses, `playAnimation` clears a stop, a finished group keeps its end value) comes from your notes, which I couldn't check against the source.
+- I read "at once" as the press showing scale 1 straight away. If you'd rather the restart appear on the next update, replace `goToFrame(group, 0)` with `stopAnimation(group)`.

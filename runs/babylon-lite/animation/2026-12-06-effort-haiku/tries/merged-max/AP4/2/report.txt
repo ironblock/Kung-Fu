@@ -1,0 +1,8 @@
+I wrote `src/release.ts`, the only file I changed. `releaseProperty` walks `path` from `target` and calls `stopAnimation` on each group on the manager that has a track writing that property. It matches by object identity against each track's current owner, so replaced objects are followed. Every other group is left alone. I could not compile or run it, because the library isn't on this machine and I only have file read and write here.
+
+Things I'm not sure of:
+
+- **Internal field:** it reads `group._propertyMixer` for live owners and falls back to `targetedAnimations` when that is missing. I couldn't confirm that every property group has the mixer.
+- **Exports:** I assumed `getAnimationGroups` and `stopAnimation` are exported from `@babylonjs/lite`. The notes don't list them as missing, but I can't check.
+- **Judgment calls:** releasing an object-valued property such as `position` also stops groups that write its fields, like `position.x`. Releasing `position.x` also stops a `position` vector track. A group is stopped as a whole, so its other tracks stop too.
+- **Gaps:** writes two or more levels inside the released value are not detected. A track whose path is broken at the time of the call is skipped. Only groups are checked, not other tasks on the manager.

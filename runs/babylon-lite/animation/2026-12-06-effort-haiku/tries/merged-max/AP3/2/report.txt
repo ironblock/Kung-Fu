@@ -1,0 +1,9 @@
+I wrote `/home/dev/d47a64/app/src/hover.ts`. `startHover` adds one task per pickup to the manager. On each update it sets `node.position.y` to the rest height plus strength × 0.5 × a 1-second triangle wave, and the setter only stores the strength for the next update. I used a task rather than a property animation group because a group's weight scales the absolute height, not the lift above rest, and its float32 keys would leave strength 0 slightly off rest.
+
+I couldn't run or type-check anything, since the library isn't here. Beyond that:
+
+- I couldn't confirm that `createAnimationTask` and `addAnimationTask` are exported from `@babylonjs/lite`. The declarations include them and the notes don't list them as unexported, but I can't check. If the import fails, start there.
+- The timing assumes the manager gives tasks the same delta it advances by. I read `fixedDeltaMs` directly so a fixed step is honored either way.
+- Writing `node.position.y` directly assumes the library picks up plain writes. The notes show its own animation writes go through `position.set(...)`, so check this first if the pickups don't visibly move.
+- Strengths outside 0–1 are clamped, and NaN or infinity throws. Your spec didn't say; I can make it throw like `setAnimationWeight` if you prefer.
+- A bob can't be stopped short of clearing the manager. If collected pickups are removed from the scene, their tasks keep writing to detached nodes. A stop handle would mean changing the signature you gave.

@@ -1,0 +1,8 @@
+I added `src/fade-in.ts`. `fadeIn` creates a non-looping linear animation that takes `panel.alpha` from 0 to 1 over `durationMs`, sets alpha to 0 immediately, and returns the group so you can check `isPlaying`.
+
+I'm not sure of these points, and I couldn't check them:
+- Nothing has been run or type-checked. The library isn't on this machine and I have no shell here, so I wrote the code from the declarations and your notes alone.
+- I assumed `createPropertyAnimationClip` and `createPropertyAnimationGroup` are exported from the `@babylonjs/lite` root. The declaration file is merged, so I couldn't confirm that. The tsconfig path `../babylon-lite/...` doesn't exist here either.
+- `durationMs` must be finite and above zero. Otherwise `fadeIn` throws a `RangeError`.
+- Calling `fadeIn` again on a panel that is still fading leaves the earlier group running. That's harmless when the durations match, but a shorter second fade can pull alpha back down when it ends. I didn't add cancellation because you didn't ask for it.
+- `isPlaying` may turn false one update after the nominal end, because the group's time is a floating-point sum (notes item 55).

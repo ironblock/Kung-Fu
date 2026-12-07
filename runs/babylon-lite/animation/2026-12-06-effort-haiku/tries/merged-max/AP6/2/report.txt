@@ -1,0 +1,8 @@
+I wrote `/home/dev/7fae37/app/src/timeline-loop.ts`. `loopKeyedTrack` converts frames to seconds at `frameRate` and builds a linear, looping property group from the first key to the last. The group starts playing when it is created and is returned.
+
+I could not compile or run it. There is no shell here, and the library is not on this machine: the tsconfig and vitest alias point at a missing `../babylon-lite`. I checked the code only by reading it against `animation-api.d.ts`.
+
+Things I'm not sure of:
+- The notes say a looping group "wraps by modulo" but don't say what it wraps to. If it wraps to 0, a late first key would hold its value on every pass. So I shift the times so the first key is at 0, and the loop should then land on the first key whatever the anchor. The cost is that `currentTime` and `goToFrame` count from the first key, not from timeline frame 0.
+- I assumed `createPropertyAnimationClip` and `createPropertyAnimationGroup` are exported from the package root. The notes don't confirm that.
+- The function throws on fewer than two keys, non-finite values, or frames that are not strictly increasing. That is stricter than "sorted".

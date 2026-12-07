@@ -1,0 +1,7 @@
+I wrote `/home/dev/af9555/app/src/release.ts`, the only file I touched. `releaseProperty` resolves `target.<path>` and calls `stopAnimation` on every group on the manager that has a track writing that property, matching each track's live owner so that vector tracks like `position` (for `position.x`) and shared objects are caught. It stops rather than pauses because a paused group of weight below 1 still writes under property blending.
+
+Things I'm not sure of:
+- **Not compiled or run.** The library isn't on this machine and I only had file read and write, so I checked the code by reading it against your declarations and notes.
+- **Internal fields.** It relies on `_propertyMixer`, `mixTarget()`, `mixProperty` and `stride`. The declarations include them but the notes don't describe them. I assumed `mixTarget()` returns the object holding the last path part, as `targetedAnimations` does. If that's wrong, matches will be missed or wrong.
+- **Whole-group stops.** A group is stopped as a whole, so any other tracks it has stop too. `stopAnimation` also rewinds those groups to their start.
+- **Not covered:** glTF groups, plain tasks you add to the manager, and writes to keys of objects nested more than one level inside a released object-valued path (e.g. releasing `material` while a track writes `material.diffuseColor.r`).

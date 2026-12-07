@@ -1,0 +1,8 @@
+I wrote `/home/dev/29b59a/app/notes/backward-door.json` (the `notes` folder didn't exist, so the write created it). I worked the values out by hand from `animation-notes.md` and the declarations, since I can't run or inspect the library here: fresh 0, seeked 45, seeked still playing true, looping 67.5.
+
+For your choice: a fresh backward group starts at the clip's start, so the door drops from 90 to 0 on the first update and never animates. The seeked version does animate, but when it reaches 0 it stays `isPlaying` true, so you need your own check for when the close is done. Until you stop it, it keeps writing 0 on every update.
+
+Not sure of:
+- Everything rests on the notes, not on the library source. The two claims that decide most of the answers are that a negative-speed one-shot starts at `fromTime` (note 14) and keeps `isPlaying` true at `fromTime` (notes 10 and 51). The forward end in note 4 sets it false instead.
+- The looping value assumes a negative time wraps as a true modulo, so −0.25 becomes 0.75. The notes don't say how negative times wrap. A plain JavaScript `%` would leave the angle at 0.
+- I assumed each case runs with its own manager and door at 90, because groups on the same property overwrite each other (note 11). I also assumed the manager has no `fixedDeltaMs` (note 20), so the 50 ms steps are used.
