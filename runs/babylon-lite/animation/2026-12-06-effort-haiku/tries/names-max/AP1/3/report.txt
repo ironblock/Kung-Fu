@@ -1,0 +1,8 @@
+I wrote `src/fade-in.ts`, the only file I changed. `fadeIn` sets `panel.alpha` to 0, creates a linear property clip that takes `alpha` from 0 to 1 over `durationMs`, adds the group to the manager if it isn't already registered, plays it, and returns it. It throws a `RangeError` for a non-positive or non-finite duration. I didn't use `fadeAnimationWeight` because it fades the group's weight, not `alpha`.
+
+I only had file read/write tools here, and the library isn't on this machine. The sibling `../babylon-lite` that the tsconfig points to is missing too. So the file is checked only by reading it against your declarations; nothing was compiled or run.
+
+- **Time units:** The declarations don't say whether keyframe `time` is seconds or milliseconds. I assumed seconds, the glTF convention. If it's milliseconds, the fade runs 1000× too long; change `durationMs / 1000` to `durationMs`.
+- **Registration:** I don't know whether `createPropertyAnimationGroup` already registers the group with the manager, so I check before adding. I also assume these functions are exported from the package root.
+- **After the fade:** I assumed the last tick writes exactly 1 and that a finished group stops writing `alpha`, so later sets stick. Finished groups stay registered on the manager.
+- **Overlap:** Calling `fadeIn` again on a panel whose fade is still running leaves the old fade running too. I didn't handle that.

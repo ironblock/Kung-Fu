@@ -183,3 +183,11 @@ Written by Claude Fable 5.2 on 2026-12-06, when the 48 tries of the first group 
 - **Rule 13.** 192 tries are still to send at `low` and 120 at `max`. At the first group's means, 1,918 and 49,289 output tokens a try, that is about 0.4 million and 5.9 million output tokens: about 6.3 million in all, if a try with the notes writes what a try without them writes. The records give the first group's cost as 0.09 dollars at `low` and 0.97 at `max`.
 - A try took 11 seconds at `low` and 211 at `max`, as a mean. Seconds decide nothing.
 - Every record names one model, "a Haiku model". None of the 48 is spoiled, and none was sent twice.
+
+## Rule 6, 2026-12-07
+
+Written by Claude Fable 5.2 on 2026-12-07, when the two arms without notes were kept and graded. No try with the notes had been sent. I had read the counts below and no answer.
+
+`names-low` passed 29 of its 72 tries. That is under 61, so the drills leave room, and the arms with notes are sent. `names-max` passed 25 of 72. All 144 tries were kept at the first launch, and none is spoiled.
+
+My guess for `names-low` was 30 to 50. It passed 29.

@@ -1,0 +1,8 @@
+I added `/home/dev/b14a54/app/src/mix-all.ts` and changed nothing else. `createMixer` puts the character's clips on their own manager with glTF blending enabled, makes the HUD clips looping property groups on a second manager with property blending enabled, and `step` advances both managers with `updateAnimationManager`. I did not start either manager's own loop, so `step` is the only thing that advances them.
+
+I wasn't able to compile or run anything (I had no shell, and the library isn't on this machine), so the blending behavior rests only on reading the declarations. I'm not sure of these points:
+
+- **Separate managers:** I split the two kinds because each manager has one category-handler slot and one `_preUpdate` slot. I think two mixers on one manager would overwrite each other, but that is inferred from field names.
+- **Group registration:** I don't know whether `createPropertyAnimationGroup` already registers the group with its manager. The code adds the group only if it isn't registered yet.
+- **Step size:** I assumed `updateAnimationManager(manager, deltaMs)` advances clips by exactly `deltaMs` and that the default `fixedDeltaMs` doesn't change that.
+- **Imports:** The declarations don't include the package index, so I assumed these functions and `EngineContext` are exported from the root of `@babylonjs/lite`. `tsconfig.json` maps that alias to `../babylon-lite/packages/babylon-lite/src/index.ts`, which isn't present here, so type-checking can't resolve the import in this checkout.

@@ -1,0 +1,9 @@
+I added `src/hand-over.ts` in the app. `handOver` sets the two groups' weights with `setAnimationWeight`, and its own per-frame task on the manager moves them. The start state (`from` alone) is applied immediately, so the next frame is right however short it is. A later call ends any hand-over still running on the same groups. I didn't use `crossFadeAnimationGroups` because it returns nothing, so a reversal couldn't cancel it.
+
+I'm not sure of these, and I haven't checked them:
+
+- **Nothing was compiled or run.** This session can only read and write files, and the library isn't here. The tsconfig's path to the library source doesn't resolve either. I assumed `@babylonjs/lite` exports every name I import from its root.
+- **Frame order is unverified.** I don't know whether `updateAnimationManager` blends the groups before or after it runs my task. If before, each per-frame weight change shows one frame late, so the blend ends one frame late.
+- **Clock start.** The clock starts at the first frame, so that frame's length isn't counted toward `durationMs`. I read "from alone on the next frame, however short" that way.
+- **Mid-blend reversal.** Reversing partway through makes the object jump to the new `from` on the next frame, because your rule requires it. If you'd rather it blend from the current mix, that needs a different rule.
+- **Starting from the wrong clip.** `from` should be the clip the object is showing now. If it isn't (say A→B, then A→C), B keeps its weight and the object blends with it.

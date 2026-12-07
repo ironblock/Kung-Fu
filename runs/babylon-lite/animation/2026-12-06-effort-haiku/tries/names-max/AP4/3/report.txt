@@ -1,0 +1,8 @@
+I wrote `/home/dev/507b36/app/src/release.ts`. `releaseProperty` stops and removes every group on the manager whose `targetedAnimations` include this target object with an overlapping path. Overlap is per segment, so `position` overlaps `position.x`, but `position.x` does not overlap `position.xScale`.
+
+I could not compile or run it. There is no shell here, and the library isn't on this machine; the tsconfig alias `../babylon-lite` is missing too. Things I'm not sure of:
+
+- **Imports:** I assumed `getAnimationGroups`, `stopAnimation`, `removeAnimationGroup` and the `AnimationGroup` type are exported from the `@babylonjs/lite` root. I only have the declarations.
+- **Matching:** I assumed each property group's `targetedAnimations` lists `{ target, path }` for its tracks. I did not use the private `_propertyMixer` fields. If that list is empty for these groups, nothing matches and nothing errors.
+- **Detaching:** I remove the groups as well as stopping them, because the declarations don't say whether a stopped group drops out of weight blending. The cost is that they're no longer on the manager, so resuming one means `addAnimationGroup`. If they need to stay listed, delete the `removeAnimationGroup` line and rely on `stopAnimation`. Call this between updates, not inside one.
+- **Scope:** Stopping is per group. A group whose clip also animates other properties of the same object (say `position.x` and `rotation.y`) stops entirely, so those other properties stop too. Only groups are checked; other tasks on the manager are not.

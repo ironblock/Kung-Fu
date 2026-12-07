@@ -1,0 +1,11 @@
+I added `src/skip-ahead.ts`. `skipAhead` makes one `updateAnimationManager(manager, ms)` call, with a fixed-step manager's `fixedDeltaMs` set to 0 for that call and restored in a `finally`, so clips, tasks and fades all move by exactly `ms`. Negative, NaN or infinite `ms` throws a `RangeError`, and 0 does nothing.
+
+I could not compile or run it. This session can only read and write files, and the library isn't on this machine. The tsconfig and vitest config both point at a `../babylon-lite` checkout that isn't here.
+
+What I'm not sure of:
+
+- The `.d.ts` doesn't say that `fixedDeltaMs` = 0 means "no fixed step", or that the update leaves any hidden fixed-step state alone in that mode. The "later frames unchanged" guarantee depends on both. Anything that reads `fixedDeltaMs` during the call, such as a task or `onUpdate`, also sees 0.
+- I assumed your loop steps managers with `updateAnimationManager`, and that it is exported from `@babylonjs/lite`.
+- If the library clamps large deltas, long skips will come up short. If `onUpdate` is set, it gets one call with `ms`.
+
+It's worth checking on a real manager: skip a fixed-step manager by a non-multiple of its step, and confirm the clip and fade land where one frame of that length would put them. Then confirm its next frames step as they did before.

@@ -1,0 +1,12 @@
+I wrote `/home/dev/30c32e/app/notes/four-number-tracks.json` with the five keys you specified, but every value is `null` instead of a boolean or number. The declarations can't settle any of them, and I didn't want to record guesses as results.
+
+The .d.ts declares a resolved `quaternion: boolean` on each track, an optional `quaternion?: boolean` option, and an `isQuat` flag on the evaluators. It doesn't say how the flag is set when the option is omitted, whether an explicit `false` overrides a rotation-looking path, what `quaternion: true` does (slerp or normalized lerp), or what the default `interpolation` is. There is no `node_modules/@babylonjs/lite` under the app folder, and my tools can only open known paths, so I couldn't search for docs or tests elsewhere.
+
+A probe on `orientation` would fill in the first two fields. Set `interpolation: "linear"` explicitly, use `time` keys in seconds, and advance the manager by 500 ms in total. Then `w` should read:
+- `0.5` if the track is plain lerp.
+- `√2/2` (≈ 0.7071) if it's a rotation. Slerp and normalized lerp agree here because the two keys are 90° apart.
+- `1` if the track is stepped, since the first key still holds at 0.5 s.
+
+The same probe on `rotationQuaternion`, `node.rotationQuaternion`, and `rotationQuaternion` with `quaternion: false` would fill in the rest.
+
+Setting `quaternion` explicitly on each four-number track is still the safest choice, since it's the only control the declarations expose. Before relying on it for plain vectors, verify that an explicit `false` really makes a rotation-named path plain.

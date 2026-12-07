@@ -1,0 +1,7 @@
+I wrote `/home/dev/ed108a/app/src/release.ts`. `releaseProperty` calls `stopAnimation` on each group on the manager whose `targetedAnimations` entry has this exact `target` object and a path that overlaps the given path (equal, or one a dotted prefix of the other). Nothing else is touched. I could not compile or run it, because I have no shell and the library isn't on this machine (the tsconfig's `../babylon-lite` path is missing too).
+
+Things I'm not sure of:
+- **`stopAnimation`:** I couldn't read its implementation. I'm assuming a stopped group stops contributing to weighted blends and writing, and that no running fade or crossfade restarts it. If that's wrong, the group also needs `removeAnimationGroup`, which I left out because it changes the manager's group list.
+- **Whole groups stop:** a group whose clip touches the released property stops entirely, so its other tracks stop too. Your spec implies this, but it may not be what you want.
+- **Parent and child paths:** releasing `"position"` also stops groups on `"position.x"`, and the reverse. That's my reading of "paths may be one or more levels deep."
+- **Matching and imports:** I'm relying on property groups setting `target` on their `targetedAnimations` entries. A group that reaches the same storage through a different root object, such as a shared material, won't be caught. I also assumed `@babylonjs/lite` re-exports `getAnimationGroups`, `stopAnimation`, and the types from its root.

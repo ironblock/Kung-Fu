@@ -1,0 +1,7 @@
+I wrote `src/hover.ts`, the only file I changed. `startHover` adds one animation task to the manager right away. Each update sets `node.position.y` to the rest height plus strength × 0.5 × a 0-to-1-to-0 triangle wave with a 1-second period. The returned setter only stores the strength, clamped to 0–1, so it takes effect at the next update without resetting the timing. Each pickup has its own clock and rest height, so several can share one manager.
+
+I'm not sure of these:
+- I couldn't compile or run anything here. I only have file read and write, and the `@babylonjs/lite` checkout that the tsconfig points to is not on this machine. I checked the logic by hand against the declarations.
+- I assumed `createAnimationTask` and `addAnimationTask` are exported from the package root, and that `updateAnimationManager` runs tasks even when `manager.running` is false.
+- The declarations write positions through `position.set(x, y, z)`, but I write `node.position.y` directly, as your type asks. If the pickup doesn't move on screen, check this first.
+- Nothing removes the task, so a pickup you discard keeps being updated for the life of the manager.
