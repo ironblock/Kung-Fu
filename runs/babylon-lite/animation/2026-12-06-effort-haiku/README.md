@@ -209,3 +209,13 @@ Written when `merged-max` was kept and graded, and before any `medium` try was s
 So rule 5 sends `medium`: `names-medium` and `merged-medium`, three tries a drill, 144 tries. They are added to `run.json` today, with the request, the texts, the drills and the checks as they were. `effort.py` asks rule 4 of `merged-medium` against `merged-max`, and rule 3 of `merged-medium` against `names-medium`. It also sets each `medium` arm beside its `low` arm. No rule asks for that, so it is reported and decides nothing.
 
 **The cost, guessed before they are sent.** I do not know what `medium` spends on these drills. The one made-up question of 2026-12-06 spent no more at `medium` than at `low`. If that holds here, the 144 tries cost about what `names-low` and `merged-low` did together, $0.70. If `medium` spends as `max` does, they cost about $8: `names-max` cost $3.48 and `merged-max` $4.45.
+
+## The `medium` arms, 2026-12-07
+
+Written when the two `medium` arms were kept and graded, and before their answers were read.
+
+All 144 tries were kept at the first launch. `names-medium` passed 26 of 72 and `merged-medium` 57 of 72. They cost $0.38 and $0.54, $0.92 together; my two guesses were $0.70 and $8. A try at `medium` spent 1.58 times the output of a try at `low` with notes (1.50 to 1.69), and a tenth of a try at `max`.
+
+- **Rule 4 asked of `medium`:** `merged-medium` against `merged-max` is -0.07 (-0.17 to +0.00), no drill up and 3 down: "no difference as large as a quarter".
+- **Rule 3 at `medium`:** `merged-medium` against `names-medium` is +0.43 (+0.26 to +0.60), 14 drills up and none down: "shown".
+- **Beside its `low` arm,** which no rule asks: with notes +0.08 (+0.00 to +0.19), without notes -0.04 (-0.12 to +0.03). Both "no difference as large as a quarter".
