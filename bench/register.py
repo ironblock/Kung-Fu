@@ -68,25 +68,33 @@ or a number written another way fails, where this check can see it:
   - every pair of arms that a comparison of that kind sets, in any register, whatever its rule answered,
     is named in the section as "`a` against `b`", in a row of the table or in a paragraph, with the
     comparison's first run the last run whose name is in backticks before it. A pair whose rule answered
-    "shown", for, is named in a row. One naming covers every comparison of the pair, on all tasks and on
-    one kind of task;
-  - the section holds no HTML comment, no fenced or indented block of code, and no indented line, since
-    this check reads its words as prose and does not read Markdown as a viewer shows it. Each "*(" in it
-    opens a dated change note that begins "*(Changed", "*(Added", "*(Corrected" or "*(Written", and closes
-    with ")*" before the next opens. A change note names nothing, since it may quote words taken out.
+    "shown", for, is named in a row. The table's heading and its line of dashes name nothing. One naming
+    covers every comparison of the pair, on all tasks and on one kind of task;
+  - the section is prose, a table and change notes. No line in it holds an HTML tag or comment, or a
+    fence (``` or ~~~), and none is indented by four columns or more, or begins as a quote, a list item or
+    a link definition. Each "*(" in it, and so each "**(", opens a change note that begins "*(Changed", "*(Added",
+    "*(Corrected" or "*(Written" and then a date, as 2026-12-07, and closes with ")*" before the next
+    opens. Each ")*" closes one. A change note names nothing, since it may quote words taken out.
+    Each fault here is given with its line.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
-each be in a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a new
-wording fails there and is not missed. An arm built from items whose entry has no `texts` is missed. A
+each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
+wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
+says. So an entry of the kind worded in another known form is missed, as one whose `against` is "the bare
+declarations and none of the notes". An arm built from items whose entry has no `texts` is missed. A
 front page whose finding is of another kind fails until check_front learns that kind. Of a pair named
 outside the table it checks only that it is named, not what the words around it say.
 It cannot tell that a row's words are true, or that a claim with no arms is about the pair its words
 describe. Where a run has several comparisons of the same two arms that are shown, for, as on all tasks
 and on one kind of task, any of them satisfies a claim. It does not see a table written as HTML, or a
-number in words. "Fixed before it ran", above the table, is checked by nothing here. A finding whose
-comparison is shown, against, or whose `says` gives no number of this form, or whose runs are under
-`runs/_across`, cannot be in the table until check_front is changed.
-`selfcheck` tries both checks on made-up registers and front pages, one for each fault above that it
-names, and on two that must pass.
+number in words. It reads the section's words as prose, not as a viewer sees them, so words that Markdown
+shows another way or not at all, as a link's address or title, can still name a pair. "Fixed before it
+ran", above the table, is checked by nothing here. A finding whose comparison is shown, against, or whose
+`says` gives no number of this form, or whose runs are under `runs/_across`, cannot be in the table until
+check_front is changed.
+`selfcheck` tries both checks on made-up registers and front pages. Some must pass. Each of the others
+holds one fault, and the check must name it. They cover only some of the faults above: the forms of an
+entry with `texts`, each part of the kind, the naming of pairs and the table's heading, the refusals in
+the section, the change notes, and a number in no note of its run.
 (Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review. The kind,
 the naming of every comparison of it, the forms of an entry with `texts`, the refusals in the section and
 `selfcheck` added 2026-12-07 by Claude Opus 5.5: a review found a run of that kind that the section had
@@ -232,16 +240,34 @@ def check_file(path, target):
 KIND = "notes or other texts built from items, given beside the bare declarations, against those declarations alone, by pass rate"
 RUN_NAMED = re.compile(r"`(\d{4}-\d\d-\d\d-[A-Za-z0-9-]+)`")
 # The forms an entry with `texts` words what its arm was given, what it was set against, and what was measured.
-# An entry with `texts` in another form is refused by check_file, so that a new wording fails and is not missed.
+# An entry with `texts` in another form is refused by check_file, so that a wording outside them fails. Most end
+# in free words, and an entry is read as its form says.
 GIVES_BESIDE = re.compile(r"the bare declarations (?:of [\w/-]+ )?and .+")
 GIVES_IN_PLACE = re.compile(r".+(?:alone, with no declarations|, and no declarations)\b.*")
 ALONE = re.compile(r"the bare (?:declarations alone|type declarations of the ([\w-]+) code)(?: \([\d,]+ bytes\))?")
 MORE = re.compile(r"the bare declarations and (?!nothing\b|no\b).+|the same .+ beside the bare declarations")
-FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \(.+\))?")
+FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \([\d,.]+ (?:bytes|KB)\))?")
 MEASURES = ("pass rate", "harm", "output tokens")
 # A dated change note under Status: it may quote words taken out, so it names nothing.
-NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written)\b")
-CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written)\b.*?\)\*", re.S)
+NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b")
+CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b.*?\)\*", re.S)
+
+
+def unread_line(line):
+    """What in a line under Status this check would have to read as Markdown, or None."""
+    if re.search(r"<[A-Za-z/!?]", line):
+        return "an HTML tag or comment"
+    if "```" in line or "~~~" in line:
+        return "a fence"
+    if line.strip() and len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip()) >= 4:
+        return "a line indented by four columns or more"
+    if re.match(r" {0,3}>", line):
+        return "a quote"
+    if re.match(r" {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)", line):
+        return "a list item"
+    if re.match(r" {0,3}\[[^\]]+\]:", line):
+        return "a link definition"
+    return None
 
 
 def unread_forms(entry):
@@ -251,7 +277,7 @@ def unread_forms(entry):
     if not (GIVES_BESIDE.fullmatch(gives) or GIVES_IN_PLACE.fullmatch(gives)):
         faults.append("its `gives` is in no form check_front reads. Beside the bare declarations write \"the bare "
                       "declarations and\" what more, or \"the bare declarations of <directory> and\" what more; in their place, "
-                      "end the text's words with \"alone, with no declarations\" or \", and no declarations\"")
+                      "write the text's words and then \"alone, with no declarations\" or \", and no declarations\"")
     alone = ALONE.fullmatch(against)
     if alone and alone.group(1) and alone.group(1) != entry["area"]:
         faults.append(f"its `against` names the {alone.group(1)} code, and its area is {entry['area']}")
@@ -275,8 +301,9 @@ def beside(entry):
 def not_of_the_kind(entry):
     """Why a comparison is not of the kind the front page's finding is about, or None when it is: `beside`, and set
     against an arm given the bare declarations alone. It is read from the register writer's words. check_file holds
-    every entry with `texts` to the forms above, so a new wording fails there; an entry with no `texts` is not of
-    the kind, and an arm built from items whose entry lacks `texts` is missed."""
+    every entry with `texts` to the forms above, so a wording outside them fails there; one inside them is read as
+    its form says. An entry with no `texts` is not of the kind, and an arm built from items whose entry lacks
+    `texts` is missed."""
     texts, gives, measure, against = (entry.get(k) for k in ("texts", "gives", "measure", "against"))
     if not (isinstance(texts, list) and texts):
         return "its `texts` is empty or not there"
@@ -431,36 +458,55 @@ def check_front(path):
             elif not any(of_the_kind(e) for e in matching):
                 wrong.append(f"{part}: its comparison is not of the kind the finding is about, {KIND}: in "
                              f"discs/{target}/register.toml {not_of_the_kind(matching[0])}")
-    # The section is prose, a table and dated change notes. A comment or a block of code would hide words from a
-    # reader, or show them as code, and this check would have to read them as Markdown does; so they are refused.
+    # The section is prose, a table and dated change notes. HTML, a block of code, a quote, a list or a link
+    # definition would hide words from a reader, or show them another way, and this check would have to read them
+    # as Markdown does; so they are refused. Other Markdown that shows words another way is not, as the docstring
+    # says.
     section = lines[heads[0] + 1:end]
     for k, line in enumerate(section, heads[0] + 2):
-        if "<!--" in line or re.match(r" {0,3}(```|~~~)", line) or (re.match(r"( {4}|\t)", line) and line.strip()):
-            wrong.append(f"{name}, line {k}: `## Status` holds no comment, block of code or indented line; this check reads "
-                         f"its words as prose")
-    marks = list(re.finditer(r"\*\(|\)\*", "\n".join(section)))
-    opened = [m.group() for m in marks]
-    if opened != ["*(", ")*"] * (len(opened) // 2) or len(opened) % 2 \
-            or any(not NOTE_OPEN.match("\n".join(section), m.start()) for m in marks if m.group() == "*("):
-        wrong.append(f"{name}: under `## Status`, each \"*(\" should open a change note that begins \"*(Changed\", "
-                     f"\"*(Added\", \"*(Corrected\" or \"*(Written\", and close with \")*\" before the next one opens")
+        fault = unread_line(line)
+        if fault:
+            wrong.append(f"{name}, line {k}: `## Status` holds {fault}; the section is prose, a table and change notes, "
+                         f"and this check reads its words as prose")
+    joined, open_at = "\n".join(section), None
+    for m in re.finditer(r"\*\(|\)\*", joined):
+        k = heads[0] + 2 + joined.count("\n", 0, m.start())
+        if m.group() == ")*":
+            if open_at is not None:
+                open_at = None
+                continue
+            fault = "a \")*\" that closes no change note"
+        elif open_at is not None:
+            fault = "a \"*(\" inside a change note"
+        elif not NOTE_OPEN.match(joined, m.start()):
+            fault = ("a \"*(\" that opens no change note; a change note begins \"*(Changed\", \"*(Added\", \"*(Corrected\" "
+                     "or \"*(Written\" and then a date, as 2026-12-07")
+        else:
+            open_at = k
+            continue
+        wrong.append(f"{name}, line {k}: under `## Status`, {fault}")
+        break
+    else:
+        if open_at is not None:
+            wrong.append(f"{name}, line {open_at}: under `## Status`, a change note that does not close with \")*\"")
     # Every comparison of that kind, whatever its rule answered, is named in the section: its two arms, as
     # "`a` against `b`", in a row of the table or a paragraph, with its run the last run named before them. A
-    # comparison that is shown, for, is named in a row. A dated change note names nothing: it may quote what was
-    # taken out.
+    # comparison that is shown, for, is named in a row. The table's heading and line of dashes name nothing. A
+    # dated change note names nothing: it may quote what was taken out. Notes are blanked in the whole section,
+    # keeping its line breaks, so that one which runs across a blank line is blanked too.
+    seen = CHANGE_NOTE.sub(lambda m: " " + "\n" * m.group().count("\n"), joined).split("\n")
     blocks, para = [], []
-    for k, line in enumerate(section, heads[0] + 1):
+    for k, line in enumerate(seen, heads[0] + 1):
         if start <= k < start + len(table) or not line.strip():
             if para:
                 blocks.append((flat(" ".join(para)), False))
                 para = []
-            if line.strip():
+            if line.strip() and k >= start + 2:
                 blocks.append((flat(line), True))
         else:
             para.append(line)
     if para:
         blocks.append((flat(" ".join(para)), False))
-    blocks = [(CHANGE_NOTE.sub(" ", block), in_table) for block, in_table in blocks]
     asked = {}
     for register in sorted(glob.glob(os.path.join(ROOT, "discs", "*", "register.toml"))):
         try:
@@ -498,9 +544,10 @@ MADE_ENTRY = '[[comparison]]\narea = "a"\nversion = "1.0"\nmodel = "a made-up mo
 
 
 def made_entry(run, says, outcome="shown", way="for", arm="notes", base="names", gives="the bare declarations and notes",
-               against="the bare declarations alone", measure="pass rate: tries passed"):
-    return MADE_ENTRY.format(run=run, says=says, outcome=outcome, way=f'way = "{way}"\n' if way else "", arm=arm,
-                             base=base, gives=gives, against=against, measure=measure)
+               against="the bare declarations alone", measure="pass rate: tries passed", texts=True):
+    entry = MADE_ENTRY.format(run=run, says=says, outcome=outcome, way=f'way = "{way}"\n' if way else "", arm=arm,
+                              base=base, gives=gives, against=against, measure=measure)
+    return entry if texts else entry.replace('texts = ["a/notes-1"]\n', "")
 
 
 MADE_REGISTER = (made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more")
@@ -514,29 +561,63 @@ TWO = "In `2026-01-02-two`, `notes` against `names` gave +0.10 (\u22120.05 to +0
 NOTE = "*(Changed 2026-01-04 by a made-up writer: this said \"one run\".)*"
 
 
-def made_front(rows=(ROW_ONE, ROW_THREE), after=(TWO, NOTE)):
+def made_front(rows=(ROW_ONE, ROW_THREE), after=(TWO, NOTE), heading="| Run | Subject | Claim |"):
     return "\n\n".join(["# Made", "## Status", "**A made-up finding.** The runs behind it:",
-                         "\n".join(["| Run | Subject | Claim |", "| --- | --- | --- |", *rows]), *after, "## After", "End."]) + "\n"
+                         "\n".join([heading, "| --- | --- | --- |", *rows]), *after, "## After", "End."]) + "\n"
+
+
+def made_register(**first):
+    """MADE_REGISTER with the entry of 2026-01-01-one written as `first` says."""
+    return MADE_REGISTER.replace(made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more"),
+                                 made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more", **first))
 
 
 # Each made-up front page and register: whether the check must pass it, what it is, and words the check must say of it.
+# A front page may carry the register it is checked with; the others are checked with MADE_REGISTER.
 FRONTS = [
     (True, made_front(), "the made-up page as it should be", ""),
     (True, made_front(rows=(ROW_ONE.replace(" | `notes`", " |  `notes`"), ROW_THREE)), "a row with two spaces in it", ""),
     (False, made_front(after=(NOTE,)), "a pair of the kind never named", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(after=(NOTE.replace("\"one run\"", TWO),)), "a pair named only in a change note", "should name `notes` against `names` of 2026-01-02-two"),
-    (False, made_front(after=("<!-- " + TWO + " -->", NOTE)), "a pair named only in a comment", "holds no comment"),
-    (False, made_front(after=("```", TWO, "```", NOTE)), "a pair named only in a fenced block", "holds no comment"),
-    (False, made_front(after=("    " + TWO, NOTE)), "a pair named only in an indented block", "holds no comment"),
+    (False, made_front(after=(NOTE.replace("\"one run\".)*", "\"one run\".\n\n" + TWO + ")*"),)),
+     "a pair named only in a change note across a blank line", "should name `notes` against `names` of 2026-01-02-two"),
+    (False, made_front(rows=(ROW_THREE,), heading="| Run, as `2026-01-01-one` | Subject | `notes` against `names` |"),
+     "a pair that showed the gain named only in the table's heading", "should name `notes` against `names` of 2026-01-01-one"),
+    (False, made_front(after=(NOTE,), heading="| Run, as `2026-01-02-two` | Subject | `notes` against `names` |"),
+     "a pair named only in the table's heading", "should name `notes` against `names` of 2026-01-02-two"),
+    (False, made_front(after=("<!-- " + TWO + " -->", NOTE)), "a pair named only in a comment", "holds an HTML tag or comment"),
+    (False, made_front(after=("<a title=\"" + TWO.replace("`", "&#96;") + "\"></a>" + TWO, NOTE)), "a line with an HTML tag",
+     "holds an HTML tag or comment"),
+    (False, made_front(after=("```", TWO, "```", NOTE)), "a pair named only in a fenced block", "holds a fence"),
+    (False, made_front(after=("- ```", "  " + TWO, "  ```", NOTE)), "a fence in a list item", "holds a fence"),
+    (False, made_front(after=("    " + TWO, NOTE)), "a pair named only in an indented block", "indented by four columns"),
+    (False, made_front(after=("  \t" + TWO, NOTE)), "a line indented by spaces and a tab", "indented by four columns"),
+    (False, made_front(after=("> " + TWO, NOTE)), "a pair named only in a quote", "holds a quote"),
+    (False, made_front(after=("1. " + TWO, NOTE)), "a pair named only in a list item", "holds a list item"),
+    (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "holds a link definition"),
     (False, made_front(after=(TWO.replace("`2026-01-02-two`,", "`2026-01-02-two` and `2026-01-01-one`,"), NOTE)),
      "another run named between the pair and its run", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(rows=(ROW_THREE,), after=(TWO, "In `2026-01-01-one`, `notes` against `names` gave +0.30.", NOTE)),
      "a pair that showed the gain named only in a paragraph", "only outside the table"),
     (False, made_front(after=(TWO, "*(2026-01-04, by a made-up writer: this said \"one run\".)*")),
-     "a change note that opens with a date", "should open a change note"),
-    (False, made_front(after=(TWO, NOTE.replace("\"one run\"", "\"*(Added later.)*\""))), "a change note inside another", "should open a change note"),
+     "a change note that opens with a date", "opens no change note"),
+    (False, made_front(after=(TWO, "*(Changed by a made-up writer: this said \"one run\".)*")),
+     "a change note with no date", "opens no change note"),
+    (False, made_front(after=(TWO, NOTE.replace("\"one run\"", "\"*(Added 2026-01-05 later.)*\""))),
+     "a change note inside another", "inside a change note"),
+    (False, made_front(after=(TWO + " *A made-up word (in brackets)* follows.", NOTE)), "a \")*\" that closes no change note",
+     "closes no change note"),
+    (False, made_front(after=(TWO, NOTE[:-2])), "a change note that does not close", "does not close"),
     (False, made_front(rows=(ROW_ONE, ROW_THREE.replace("`names`: +0.40 (+0.20 to +0.60)", "`types`: +0.35 (+0.15 to +0.55)"))),
-     "a row whose comparison is not of the finding's kind", "its `against` is not the bare declarations alone"),
+     "a row whose comparison is not of the finding's kind by its `against`", "its `against` is not the bare declarations alone"),
+    (False, made_front(), "a row whose comparison is not of the finding's kind by its `texts`", "its `texts` is empty",
+     made_register(texts=False)),
+    (False, made_front(), "a row whose comparison is not of the finding's kind by its `gives`", "its `gives` does not begin",
+     made_register(gives="the notes alone, with no declarations")),
+    (False, made_front(), "a row whose comparison is not of the finding's kind by its `measure`", "its `measure` does not begin",
+     made_register(measure="output tokens: before the first right call")),
+    (False, made_front(), "a row whose comparison is set against another area's code", "of its own area",
+     made_register(against="the bare type declarations of the b code")),
     (False, made_front(rows=(ROW_ONE.replace("+0.30", "+0.31"), ROW_THREE)), "a number in no note of its run", "+0.31 is in no note"),
 ]
 REGISTERS = [
@@ -578,10 +659,10 @@ def selfcheck():
                 ok = not found if must_pass else any(expect in line for line in found)
                 failed += not ok
                 print(f"{'ok  ' if ok else 'FAIL'} register, {what}: {'passes' if not found else found[0]}")
-            with open(register, "w", encoding="utf-8") as out:
-                out.write(MADE_REGISTER)
             front = os.path.join(root, "README.md")
-            for must_pass, text, what, expect in FRONTS:
+            for must_pass, text, what, expect, *used in FRONTS:
+                with open(register, "w", encoding="utf-8") as out:
+                    out.write(used[0] if used else MADE_REGISTER)
                 with open(front, "w", encoding="utf-8") as out:
                     out.write(text)
                 found, _ = check_front(front)
