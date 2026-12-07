@@ -10,7 +10,11 @@ It was not fixed before the run, and it decides nothing.
 The made-up subjects pass each drill at a rate taken from this run: at `low`, the share of the six tries of
 `merged-low` and `merged-low-b` that passed it; at `max`, the share of the three tries of `merged-max`. So it
 asks what the rule would say if those shares were the true rates. They are not known to be. A run of made-up
-drills draws the 24 drills anew, with replacement, or takes them in order, as README.md says beside each number.
+drills draws its drills anew from the 24, with replacement.
+
+Changed 2026-12-07, after the run's second review. It no longer takes the 24 drills in order to make 48: that
+counted each drill twice as two units. `counts` now also gives rule 3 with the tries left out that died on the
+name the package does not export, the form `2026-11-19-animation-docs` fixed for that fault.
 """
 import collections
 import copy
@@ -31,19 +35,17 @@ def made_up():
     top = {d: sum(P["merged-max"][d]) / 3 for d in DRILLS}
     print(f"rates taken from the run: `low` {sum(low.values()) / 24:.3f}, `max` {sum(top.values()) / 24:.3f}")
 
-    def sim(drills, tries, anew, runs=400, draws=1000):
+    def sim(drills, tries, runs=400, draws=1000):
         seen = collections.Counter()
         for _ in range(runs):
-            picked = [rng.choice(DRILLS) for _ in range(drills)] if anew else [DRILLS[i % 24] for i in range(drills)]
+            picked = [rng.choice(DRILLS) for _ in range(drills)]
             one = {i: [rng.random() < low[d] for _ in range(tries)] for i, d in enumerate(picked)}
             two = {i: [rng.random() < top[d] for _ in range(tries)] for i, d in enumerate(picked)}
             seen[rule.passes_rule(one, two, random.Random(rng.random()), MATTERS, draws)[3].split(":")[0]] += 1
         return "; ".join(f"{k} {round(100 * v / runs)}%" for k, v in sorted(seen.items()))
 
     for drills, tries in ((24, 3), (24, 9), (24, 30), (48, 3), (48, 9), (72, 3), (96, 3)):
-        print(f"  drills drawn anew: {drills} drills, {tries} tries: {sim(drills, tries, True)}")
-    for drills, tries in ((24, 3), (24, 9), (24, 30), (48, 3)):
-        print(f"  these drills, in order: {drills} drills, {tries} tries: {sim(drills, tries, False)}")
+        print(f"  drills drawn anew: {drills} drills, {tries} tries: {sim(drills, tries)}")
 
 
 def ask(label, one, two):
@@ -76,6 +78,18 @@ def counts():
                 if "getAnimationGroupOwner is not a function" in open(grade, encoding="utf-8").read():
                     named[arm][task][n - 1] = True
     block("With every try that died on `getAnimationGroupOwner` counted as a pass: the most they could be", named)
+    print("With those tries left out of the arm without notes; a drill with no try left is left out of its pair")
+    for step in ("low", "medium", "max"):
+        bare = {}
+        for task in DRILLS:
+            kept = [P[f"names-{step}"][task][n - 1] for n in (1, 2, 3) if not named[f"names-{step}"][task][n - 1]
+                    or P[f"names-{step}"][task][n - 1]]
+            if kept:
+                bare[task] = kept
+        notes = {task: P[f"merged-{step}"][task] for task in bare}
+        print(f"  names-{step} passes {sum(sum(v) for v in bare.values())} of {sum(len(v) for v in bare.values())}, "
+              f"on {len(bare)} drills")
+        ask(f"merged-{step} against names-{step}", notes, bare)
 
 
 if __name__ == "__main__":

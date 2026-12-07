@@ -236,7 +236,9 @@ def cost():
              ("A step's arm with notes against its arm without.", [("merged-low", "names-low"), ("merged-max", "names-max")])]
     if "merged-medium" in ARMS:
         asked += [("Does `medium` spend less than `max`, and more than `low`.",
-                   [("merged-medium", "merged-max"), ("names-medium", "names-max"), ("merged-medium", "merged-low")])]
+                   [("merged-medium", "merged-max"), ("names-medium", "names-max"), ("merged-medium", "merged-low")]),
+                  # Added 2026-12-07, after the run's second review: rule 8 asks each step's pair, and this one was left out.
+                  ("`medium`'s arm with notes against its arm without.", [("merged-medium", "names-medium")])]
     print("Output tokens a try: the first arm's over the second's, summed over the drills. The size that matters is a fifth.")
     for words, pairs in asked:
         print(words)

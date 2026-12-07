@@ -222,9 +222,9 @@ All 144 tries were kept at the first launch. `names-medium` passed 26 of 72 and 
 
 ## What came, 2026-12-07
 
-Written by Claude Fable 5.2 on 2026-12-07, when every try was kept, graded, sorted and read. Written again the same day, after a review by a fresh agent: "What the review changed", at the end, says what was false or too strong in the first writing.
+Written by Claude Fable 5.2 on 2026-12-07, when every try was kept, graded, sorted and read. Written again the same day after a review by a fresh agent, and mended after a second: "What the review changed" and "What the second review changed", at the end, say what was false, too strong or left out.
 
-**The gain from the notes is shown at every step. Whether `low` keeps the passes of `max`, the rule cannot tell, and that answer changes with small changes in what is counted. This run does not tell `medium` from `low`.**
+**The gain from the notes is shown at every step. Whether `low` keeps the passes of `max`, the rule cannot tell, and that answer changes with small changes in what is counted. By rule 5 the passes are kept at `medium`. The second round of `low` earns the same word, so "`medium` keeps what `low` loses" is not shown.**
 
 ### The counts
 
@@ -241,7 +241,7 @@ Passes of 72 tries, three a drill. The row "the 22" leaves out `AM1` and `AM6`, 
 | Output tokens a try, with the notes | 3,773 and 3,441 | 5,957 | 61,469 |
 | Dollars for the arm's 72 tries, as the stream reports | 0.42 and 0.40 | 0.54 | 4.45 |
 
-All 504 tries were kept at the first launch. None is spoiled, and every record names one model, "a Haiku model". `effort.py counts` prints each drill.
+All 504 tries were kept at the first launch. None is spoiled. Every record carries the words "a Haiku model", and no try's stream named two models. The tool writes those words for any model whose name holds "haiku" and keeps no fuller name, so whether one Haiku served all 504 tries is not known. `effort.py counts` prints each drill.
 
 ### The rules
 
@@ -259,9 +259,11 @@ What `effort.py rule` prints for all 24 drills. This block decides.
 
 On the 22 drills the ceiling passed, each answer is the same word.
 
-**Rule 8, output.** One arm twice is 1.10 (1.00 to 1.19): "no difference as large as a fifth". To three places that is 1.096 (1.004 to 1.186), so the interval does not hold 1. Two rounds of one arm differed in output by about a tenth, and the draw of drills does not cover that. So a share within about a tenth of 1 means nothing here. A try at `low` with the notes writes 0.06 of a try at `max` (0.06 to 0.07), and a try at `medium` 0.10 (0.09 to 0.11): each "shown: the first spends less", and each far from 1. With the notes a try at `low` writes 1.59 times a try without them (1.31 to 1.86): "shown: the first spends more". At `max` that is 1.16 (0.97 to 1.36): "cannot tell".
+**Rule 8, output.** One arm twice is 1.10 (1.00 to 1.19): "no difference as large as a fifth". To three places that is 1.096 (1.004 to 1.186), so the interval does not hold 1. Two rounds of one arm differed in output by about a tenth, and the draw of drills does not cover that. So a share within about a tenth of 1 means nothing here. A try at `low` with the notes writes 0.06 of a try at `max` (0.06 to 0.07), and a try at `medium` 0.10 (0.09 to 0.11): each "shown: the first spends less", and each far from 1. With the notes a try at `low` writes 1.59 times a try without them (1.31 to 1.86): "shown: the first spends more". At `medium` it writes 1.43 times a try without them (1.22 to 1.64): "shown: the first spends more". At `max` that is 1.16 (0.97 to 1.36): "cannot tell". Without the notes a try at `low` writes 0.04 of a try at `max` (0.04 to 0.05): "shown: the first spends less". The pair at `medium` was made on 2026-12-07 after the second review: rule 8 asks it, and `effort.py cost` had left it out.
 
-**Rule 10, each kind of drill.** Rule 10 asks that these be reported. The section "Rule 2" says why none is believed alone: on the `AG` drills the rule's interval for one arm twice does not hold zero.
+Rule 8 also asks for the input tokens, which decide nothing. A try's input is nearly all the box's files, written to the cache and read from it again at each turn. Cache writes and cache reads a try, as means: without the notes 12,245 and 28,362 at `low`, 14,065 and 40,319 at `medium`, 60,558 and 129,229 at `max`; with the notes 18,320 and 25,885 at `low` (18,006 and 27,469 the second time), 20,523 and 40,374 at `medium`, 70,611 and 164,310 at `max`.
+
+**Rule 10, each kind of drill.** Rule 10 asks that these be reported, and says they change nothing in rules 4 and 5. The section "Rule 2" says no answer on one kind is believed, because on the `AG` drills the rule's interval for one arm twice does not hold zero. That was too wide. One arm twice on the `AM` drills is +0.04 (-0.08 to +0.17), "no difference as large as a quarter", and on the `AP` drills +0.00. So the doubt is of the `AG` column.
 
 | The pair | `AG` | `AM` | `AP` |
 |---|---|---|---|
@@ -271,7 +273,9 @@ On the 22 drills the ceiling passed, each answer is the same word.
 | Rule 4, `low` against `max` | -0.17 (-0.33 to -0.04): cannot tell | -0.25 (-0.54 to -0.04): shown: the first passes less | -0.04 (-0.12 to +0.00): no difference |
 | `medium` against `max` | -0.04 (-0.12 to +0.00): no difference | -0.17 (-0.42 to +0.00): cannot tell | +0.00 (+0.00 to +0.00): no difference |
 
-Each "shown" in the first three rows is "the first passes more". So on the `AG` drills alone the gain at `low` is not shown, and on the `AM` drills alone `medium` earns "cannot tell", as `low` does on all 24.
+Each "shown" in the first three rows is "the first passes more".
+
+**On the `AM` drills the rule says the passes are lost at `low`, in both rounds.** The fixed pair gives -0.25 (-0.54 to -0.04), and the second round against `max` gives -0.29 (-0.50 to -0.08): each "shown: the first passes less". So on the kind of drill where the loss sits, the word does not turn on the round. Rule 10 fixed that this be reported and that it decide nothing, and eight drills are few: five of the lost tries are two drills, `AM5` and `AM8`. On the same eight drills `medium` against `max` is "cannot tell".
 
 ### Rule 4's answer changes with what is counted
 
@@ -281,13 +285,13 @@ Rule 4 fixed one pair and one count, and by them the answer is "cannot tell". Fo
 |---|---|---|
 | As graded | -0.15 (-0.28 to -0.06): cannot tell | -0.11 (-0.21 to -0.01): no difference as large as a quarter |
 | Two tries of `merged-low` that wrote the right values outside `app`, as passes | -0.125 (-0.236 to -0.042): no difference as large as a quarter | the same as graded |
-| Six `AM1` tries as passes: see "The checks" | -0.15 (-0.28 to -0.06): cannot tell | -0.14 (-0.25 to -0.04): cannot tell |
+| Six `AM1` tries as passes: see "The checks" | -0.15 (-0.28 to -0.06): cannot tell | -0.14 (-0.25 to -0.04): cannot tell, with the interval's end on the quarter itself |
 
 - The first row: the word turns on which of two rounds of one arm is named.
-- The second row: two tries of the 72 move the word to "kept".
-- The third row: a mend to one check moves the second round's word to "cannot tell".
+- The second row: two tries of the 72 move the word to "kept". The sort gives both to the subject, so this row is no mend. It shows how near the line the word is.
+- The third row: a mend to one check moves the second round's word to "cannot tell", by a hair.
 
-What every row agrees on: `low` passed fewer tries than `max`, by 8 to 11 of 72. The interval of the fixed pair reaches -0.28, past a quarter. Its mean, -0.15, does not. So the rule cannot say the passes are kept, and it does not say they are lost.
+What every row agrees on: `low` passed fewer tries than `max`, by 8 to 11 of 72. On all 24 drills the word turns on what is counted. On the `AM` drills alone it does not: above. The interval of the fixed pair reaches -0.28, past a quarter. Its mean, -0.15, does not. So the rule cannot say the passes are kept, and it does not say they are lost.
 
 ### Where the tries at `low` were lost
 
@@ -307,7 +311,7 @@ So the loss at `low` is not spread evenly. Eleven tries separate `merged-low` fr
 
 ### The failures, sorted
 
-`box.py tally --strict` passes. Reader agents sorted each failure and wrote its `whose.txt`. I checked 18 of the lines against the tries' grades and records, and not against the answers.
+`box.py tally --strict` passes. Reader agents sorted each failure and wrote its `whose.txt`. I checked some of the lines against the tries' grades and records, and not against the answers: my digest records 12 of them, and the first writing said 18. I cannot show the other six.
 
 | Arm | Failed | The text's | The subject's | The test's |
 |---|---|---|---|---|
@@ -319,15 +323,20 @@ So the loss at `low` is not spread evenly. Eleven tries separate `merged-low` fr
 | `merged-medium` | 15 | 8 | 3 | 4 |
 | `merged-max` | 10 | 7 | 0 | 3 |
 
-**What this sort is, and what it is not.** Rule 14 named three headings: the subject's, the test's, not known. The readers were given a fourth, "the text's", as [`2026-11-18-animation`](../2026-11-18-animation/README.md) had it: a failure where the text in hand does not state what a failed case turns on, or states it in words with two readings. That heading was not in this run's plan. The sort rule was not tried on made-up failures before the run, and no second reader sorted blind. So the table is one reading.
+**What this sort is, and what it is not.** Rule 14 named three headings: the subject's, the test's, not known. The readers were given a fourth, "the text's", as [`2026-11-18-animation`](../2026-11-18-animation/README.md) had it: a failure where the text in hand does not state what a failed case turns on, or states it in words with two readings. That heading was not in this run's plan. The sort rule was not tried on made-up failures before the run, and no second reader sorted blind. So the table is one reading. No line of the 200 is "not known", though the ceiling's three `AM1` failures of the same kind stay sorted so.
+
+- **The twelve `AM1` lines with the notes are all "the test's", and six of them would fail a mended check too.** They are the column's 3, 3 and 3, and three of `merged-medium`'s 4. Six `whose.txt` lines name a second fault: `merged-low/AM1/2`, all three of `merged-low-b`, `merged-medium/AM1/2` and `merged-max/AM1/3`. "The checks", below, counts the other six.
 
 - **The three rows without notes say little.** By the readers' brief, a behaviour that only the notes state is missing from the declarations. So nearly any failure without notes is "the text's" by the rule itself, and 136 of 136 is what the rule gives, not what the tries show.
-- **A name the package does not export: 21 failures that are arguably the test's.** The bare declarations declare `getAnimationGroupOwner`, and the package's root does not export it. A try that calls it fails every case of its check at that call. That is 2 tries at `low`, 8 at `medium` and 11 at `max` without the notes, and none with them: note 5 says it. The declarations were cut file by file by the run that made them, so the handed text declares a name that a user of the package cannot import. The fresh reader said before any try that it had to guess which names are exported. By `AGENTS.md` a failure is the test's "when the request, the code or the grader made it", and here the bench's own cut of the declarations made it. The readers sorted these 21 "the text's", and named the eight at `medium` close calls. With them moved, the three rows read 41 and 2, 38 and 8, 36 and 11.
-- **What these 21 do to the counts.** Five of the 11 at `max` are on drills that `names-low` passed: `AG1`, `AG3` and `AG4`. With every one of the 21 counted as a pass, which is the most they could be, the arms without notes pass 31, 34 and 36 of 72, and not 29, 26 and 25. Rule 3 then reads +0.28 (+0.12 to +0.44) at `low`, +0.32 (+0.12 to +0.51) at `medium` and +0.36 (+0.14 to +0.57) at `max`: each still "shown: the first passes more". So the gain is shown either way. Its rise with effort, from +0.31 to +0.51, may be this one name for the larger part: by that count it is from +0.28 to +0.36.
-- **With the notes, the text's failures at `max` are three drills:** `AG5` and `AM6`, three tries each, and one try of `AG1`. No note says that a plain mask object is ignored until `createAnimationGroupMask` has run (`AG5`). No note gives the skeletal mixer's rule (`AM6`). These are gaps in the notes, and `AG5` failed in every arm with them.
-- **`AM8` at `low` is sorted "the text's",** for note 29's two readings. All six tries at `medium` and `max` took the reading the check wants from the same note. So with more reasoning the note was enough, and "the text's" at `low` is one reading of those five failures.
+- **A name the package does not export: 21 failures that are the test's, by a fault this repository had already written down.** The bare declarations declare `getAnimationGroupOwner`, and the package's root does not export it. A try that calls it fails every case of its check at that call. That is 2 tries at `low`, 8 at `medium` and 11 at `max` without the notes, and none with them: note 5 says it. No other name killed a try so. [`2026-11-19-animation-docs`](../2026-11-19-animation-docs/README.md) found this on 2026-11-19: 20 of the 68 names the bare declarations declare are not in the library's index, "a fault of our own text", and "A real reader would have the package's own types, which hold only what it exports." That run fixed a second form for it, with such tries left out. This run's plan took the same text by its sum and did not name the fault or fix a form for it. The fresh reader said before any try that it had to guess which names are exported, and nothing was changed. That was my miss. The readers sorted these 21 "the text's", and named the eight at `medium` close calls; `box.py tally` still counts them so. With them moved, the three rows read 41 and 2, 38 and 8, 36 and 11.
+- **What these 21 do to the counts.** Neither count below was fixed before the run. `size.py counts` prints both. Five of the 11 at `max` are on drills that `names-low` passed: `AG1`, `AG3` and `AG4`. The others are on `AM1`, `AM4` and `AG2`, which no arm without notes passed.
+  - With the 21 left out, the form of 2026-11-19: the arms without notes pass 29 of 70, 26 of 64 and 25 of 61, which is 0.41 each time. Rule 3 reads +0.31 (+0.15 to +0.47) at `low`, +0.39 (+0.23 to +0.58) at `medium` on 22 drills, and +0.49 (+0.29 to +0.70) at `max` on 23.
+  - With every one of the 21 counted as a pass, which is the most they could be: 31, 34 and 36 of 72. Rule 3 reads +0.28 (+0.12 to +0.44), +0.32 (+0.12 to +0.51) and +0.36 (+0.14 to +0.57).
+  - The rule answers "shown: the first passes more" all six times. So the gain is shown either way. How much it rises with effort turns on the count: from +0.31 to +0.49 by the first, and from +0.28 to +0.36 by the second.
+- **With the notes, the text's failures at `max` are three drills:** `AG5` and `AM6`, three tries each, and one try of `AG1`. No note says that a plain mask object is ignored until `createAnimationGroupMask` has run (`AG5`). No note gives the skeletal mixer's rule (`AM6`). These are gaps in the notes. `AG5` is also the one drill that is "down" in rule 3: with the notes no try of 12 passed it, and without them 2 of 9 did. So on this drill the notes may mislead. Nobody has read why.
+- **`AM8` at `low` is sorted "the text's",** for note 29's two readings. All six tries at `medium` and `max` took the reading the check wants from the same note. So the same note was enough in those six tries, and "the text's" at `low` is one reading of those five failures.
 - **A question left unanswered.** Eight drills ask for values in a JSON file. Without the notes, 14 of 24 such tries at `low` gave no file or all `null`, 10 at `medium` and 10 at `max`. With the notes: 4 and 2 at `low`, 1 at `medium`, none at `max`.
-- **Four answers were written outside `app`,** where the grader does not look: `merged-low/AG6/2`, `merged-low/AG8/2`, `merged-low/AP4/2` and `names-medium/AG6/3`. The request names the file by a path from `app`, and the subject's working directory is the box, one directory up. So the request's path is partly at fault, and these are the test's in part. The first two held the right values. Each is counted as a failure, as the tool graded it.
+- **Four answers were written outside `app`,** where the grader does not look: `merged-low/AG6/2`, `merged-low/AG8/2`, `merged-low/AP4/2` and `names-medium/AG6/3`. The request names the file by a path from `app`, and the subject's working directory is the box, one directory up. Each request also ends "Please keep every change inside" the app's directory, and the readers sorted the three with the notes as the subject's. It happened in 4 tries of 504, and in none of the 72 of `merged-low-b`. The files themselves are not kept. The first two's values are in their `steps.json`, and they were right. Each is counted as a failure, as the tool graded it.
 
 ### The passes, read
 
@@ -342,9 +351,9 @@ Reader agents read every passing answer: 304 in all. I read their reports, and c
 
 ### The checks
 
-By rule 15 nothing was mended. Rule 15 also asks for the count "by the check as it was and as it would be mended". For `AM1` that second count was not made: no mended check was written. What stands in its place is an upper bound.
+By rule 15 nothing was mended. Rule 15 also asks for the count "by the check as it was and as it would be mended". For `AM1` that second count was not made: no mended check was written. What stands in its place is a count by the readers' lines.
 
-- **`AM1`'s ask can be read two ways, and its check takes one.** The ask says: "On the next frame, however short, it shows `from` alone." Three of the check's cases step 50, 400 or 1000 milliseconds first and want the share of `to` to have grown by then. That is the library's own fade, and the 27B passed this drill in 5 of its 6 kept tries with the same notes. An answer that holds the whole first frame at `from` alone, as the sentence can be read, fails those cases. The ceiling failed this drill three times that way. Six tries with the notes fail on those cases and on nothing else the check reached: two of `merged-low`, two of `merged-medium`, and two of `merged-max`. The third try of `merged-max` fails them too, and its `whose.txt` names a second fault, in its hand-back, that the check did not reach. With the six counted as passes the arms are 53, 54, 59 and 64 at most. Rules 2, 3 and 5 keep their words, and rule 4 keeps "cannot tell". The second round against `max`, which no rule asks, moves to "cannot tell": the table above.
+- **`AM1`'s ask can be read two ways, and its check takes one.** The ask says: "On the next frame, however short, it shows `from` alone." Three of the check's cases step 50, 400 or 1000 milliseconds first and want the share of `to` to have grown by then. That is the library's own fade, and the 27B passed this drill in 5 of its 6 kept tries with the same notes. An answer that holds the whole first frame at `from` alone, as the sentence can be read, fails those cases. The ceiling failed this drill three times that way. Six tries with the notes fail on those cases and on nothing else the check reached: two of `merged-low`, two of `merged-medium`, and two of `merged-max`. The third try of `merged-max` fails them too, and its `whose.txt` names a second fault, in its hand-back, that the check did not reach. With the six counted as passes the arms are 53, 54, 59 and 64. Rules 2, 3 and 5 keep their words, and rule 4 keeps "cannot tell". The second round against `max`, which no rule asks, moves to "cannot tell": the table above. That the seventh would fail a mended check is its reader's judgment, and it was not run. With it counted too the top arm is 65, and rule 4 is -0.17 (-0.28 to -0.07), still "cannot tell".
 - **`AG4`'s check lets a soft answer pass.** The readers found that six passes without the notes seek to frame 0 before they play, which is off for a clip that starts later. `CHANGES-1.md` of the drills says the check allows it on purpose.
 - **`AP4`'s check passes an answer that reads a private member:** "The passes, read", above.
 
@@ -364,21 +373,23 @@ The plan's table has a row for this: "'Cannot tell' on rule 4: data. The run was
 - **The gain from the notes is shown again, and that is a sixth run for a finding the front page already holds.** [`README.md`](../../../../README.md) gives it as the one finding: notes raise a reader's pass rate above what the declarations alone give. It had five runs before this one. This run shows it by its own rule at each of three settings, with notes and drills that an earlier run used with another reader, and it is added there as the sixth row. It is not a new finding.
 - **"The gain is shown at the lowest setting, twice" is not what the two ladders show.** The first ladder's lowest step was `off`, with the reasoning switched off. There its rule gave `union-off` against `names-off` +0.07 (+0.01 to +0.12): "no difference as large as a quarter". Its note says "`off` cannot be read as a step of reasoning": 252 of its 263 failures end in a call to a tool the subject did not have. So that run showed the gain at its step `low`, the next one up, and nothing either way below it. Haiku's `low` is the lowest this harness gives, and it still reasons. So both runs show the gain at a setting named `low`, and neither shows it for a reader that does not reason.
 - **"The passes are kept at the lowest setting" is not shown a second time.** The first ladder's answer for the 27B stands alone. Here `low` passed fewer tries than `max` in both rounds, and the rule's word turns on what is counted.
-- **`medium` is not told from `low`.** Rule 5's word for `medium` is "no difference as large as a quarter" from `max`. But `medium` against `low` is +0.08 (+0.00 to +0.19), and against the second round of `low` +0.04 (-0.03 to +0.12). `medium` was sent once. The second round of `low` earns the same word against `max` that `medium` does. On the `AM` drills alone `medium` earns "cannot tell", and it passed no try of `AM5`. So "`medium` keeps what `low` does not" is not shown.
+- **By rule 5 the passes are kept at `medium`.** That is the fixed answer: -0.07 (-0.17 to +0.00), "no difference as large as a quarter". Three things stand beside it. The second round of `low` earns the same word against `max`. `medium` against `low`, which no rule asked, is "no difference as large as a quarter" in both rounds: +0.08 (+0.00 to +0.19) and +0.04 (-0.03 to +0.12). And `medium` was sent once. So "`medium` keeps what `low` loses" is not shown.
+- **On the `AM` drills `low` lost passes in both rounds,** by the rule on that kind alone, which rule 10 fixed as a report. A run set up to ask it of more drills of that kind would test it.
 - **Whether effort helps more with the notes than without is not known.** The counts lean that way: 29, 26 and 25 without the notes, and 51 or 54, 57 and 62 with them. That is a direction, and no rule here was fixed to ask it. The fall without the notes may be the unexported name alone: with those tries counted as passes, the most they could be, the bare arms read 31, 34 and 36.
 
 **What size would settle rule 4.** Asked of made-up subjects by `size.py`, after the run. Each made-up subject passes a drill at the rate this run saw: at `low` the share of its six tries, at `max` the share of its three. Those rates are guesses from 3 and 6 tries a drill.
 
-| Drills | Tries a drill | "kept", with drills drawn anew | "kept", with these 24 in order |
-|---|---|---|---|
-| 24 | 3 | 48% | 45% |
-| 24 | 9 | 54% | 62% |
-| 24 | 30 | 62% | 78% |
-| 48 | 3 | 74% | 84% |
-| 72 | 3 | 89% | |
-| 96 | 3 | 95% | |
+| Drills | Tries a drill | "kept" | "cannot tell" | "lost" |
+|---|---|---|---|---|
+| 24 | 3 | 48% | 46% | 6% |
+| 24 | 9 | 54% | 44% | 2% |
+| 24 | 30 | 62% | 35% | 3% |
+| 48 | 3 | 74% | 26% | 0% |
+| 48 | 9 | 80% | 19% | 0% |
+| 72 | 3 | 89% | 11% | |
+| 96 | 3 | 95% | 5% | |
 
-So if the true loss is the 0.13 seen here, this run was near a coin's toss between "kept" and "cannot tell". Twice the drills would give "kept" about three times in four, and four times the drills 19 times in 20. More tries a drill help too, and less than more drills.
+Each made-up run draws its drills anew from the 24. So if the true loss is the 0.13 seen here, this run was near a coin's toss between "kept" and "cannot tell", and about one time in twenty it would have said "lost". Twice the drills would give "kept" about three times in four, and four times the drills 19 times in 20. More tries a drill help too, and less than more drills.
 
 ### What was not done, and what is not known
 
@@ -388,21 +399,39 @@ So if the true loss is the 0.13 seen here, this run was near a coin's toss betwe
 - **The close calls.** The readers named them in the `whose.txt` lines: `AG1` (the text's or the subject's), `AG2/1` at `medium` (the test's or the subject's), and the eight name failures at `medium` (the text's or the test's). Another reader could move lines between columns. None would move a pass.
 - **Whether the passes that read a private member would pass without it.** One was run.
 - **A mended check for `AM1`.**
-- **When each dated section above was written rests on the repository's history, and on nothing in the run's files.** The review found that the tries' own times leave under a minute between one step's last try and the next step's first. The history shows each section's commit 3 seconds before the next step's first try: 23:29:03 and 23:29:06 for the first group, 00:10:49 and 00:10:52 for rule 6, 01:18:08 and 01:18:11 for rule 4, by the clock of the one machine. One command committed the section and then launched. A try's time here is its record's file time in the working copy that sent it, less the seconds the record gives; git keeps no file time, so a later reader cannot make these again. A commit's time is no proof of what its writer had read.
-- **Whether the model served as `haiku` is the Haiku of the two runs of 2026-11-15.** The records name one model through this run.
+- **When each dated section above was written rests on the repository's history, and on nothing in the run's files.** The review found that the tries' own times leave under a minute between one step's last try and the next step's first. The history shows each section's commit 3 seconds before the next step's first try: 23:29:03 and 23:29:06 for the first group, 00:10:49 and 00:10:52 for rule 6, 01:18:08 and 01:18:11 for rule 4, by the clock of the one machine. One command committed the section and then launched. The section "Rule 2" says it was written "before `merged-max` was" kept and graded. It was committed at 00:31:26, while that arm was being sent: by file times 15 of its tries had a kept record by then, and two had been graded. So that is true of the arm and not of each try. A try's time here is its record's file time in the working copy that sent it, less the seconds the record gives; git keeps no file time, so a later reader cannot make these again. A commit's time is no proof of what its writer had read.
+- **Which Haiku answered, and whether it is the Haiku of the two runs of 2026-11-15.** The plan said the note would say if two names appear. The tool cannot see that: it keeps a family's word and no name.
+- **Rule 13's guess beside what came.** The rest was guessed at about 6.3 million output tokens after the first group, and it spent 7.69 million: 1.22 times the guess. At `low` the guess was about 0.4 million and the spend 0.64 million, since a try with the notes writes more.
+- **Rule 11 asks that the two drills the ceiling failed be given apart in every count.** That is done for the passes and the rule's answers, and not for the output, the sort or the counts by kind.
 - **Any other model, drill set or kind of text.**
 
 ### What the review changed, 2026-12-07
 
-A fresh agent read this note against the kept tries, and made every count again. It found each count of the tries and each answer of the rule as the note gave it. It found these claims false or too strong, and each is rewritten above. I checked each of its points against the tries before I changed a line.
+A fresh agent read this note against the kept tries, and made every count again. It found each count as graded, and each answer of the rule, as the note gave it. It found these claims false or too strong, and each is rewritten above. I checked each of its points against the tries before I changed a line.
 
 - **"The gain at the lowest setting is now shown twice. By `AGENTS.md` that is a finding."** Taken back. The first ladder's lowest step was `off`, where the gain was not shown, and its `low` was the step above. And the gain from notes was a finding already, with five runs.
 - **"`medium` keeps them, by the rule, at a tenth of the output", as the headline's contrast with `low`.** Taken back. The run does not tell `medium` from `low`.
 - **"The rule's interval does not reach as far as 'lost'."** Wrong. It reaches -0.28. The mean does not reach a quarter.
 - **"Rule 4's answer is on the line", for one reason.** It is so for three, and one of them moves the word to "kept".
 - **"With those seven counted as passes the arms are 53, 54, 59 and 65, and every answer of rules 2 to 5 is the same word."** Six, and 64 at most: the seventh try has a fault of its own. The rules' words hold. The second round's does not. And the note said the ask and the check "disagree", where the ask has two readings.
-- **"By the sort, no try without notes failed a drill it had the facts for."** Taken back. The sort rule gives that by its wording. The name failures fell on drills the same arm passed at `low`.
+- **"By the sort, no try without notes failed a drill it had the facts for."** Taken back. The sort rule gives that by its wording. Five name failures at `max` fell on drills the arm without notes passed at `low`.
 - **"Without the notes, more reasoning bought nothing. With them it bought 8 to 11 tries."** A direction, written as a result. Rewritten as one.
 - **"About twice the drills. More tries a drill would not do it."** The made-up subjects say twice the drills gives "kept" three times in four, and that more tries help.
 - **"One pass is hollow."** At least one. The others that read the member were not run.
 - **Left out before, and given now:** rule 3 on each kind of drill, which rule 10 asked for; that the output rule's interval for one arm twice does not hold 1; that rule 15's second count was not made; that the fourth heading of the sort was not in the plan; that the readers' reports are not kept.
+
+### What the second review changed, 2026-12-07
+
+A second fresh agent read the note as written again, with the register's entries and the front page's row. It made every count again and found none wrong. It found these, and each is mended above. I checked each against the tries and the tool first.
+
+- **"Every record names one model."** The records cannot show that: `box.py` writes "a Haiku model" for any model whose name holds "haiku".
+- **"This run does not tell `medium` from `low`", as the headline.** It put a pair no rule asked in place of rule 5's fixed answer, and that answer had gone from the note. It is back: by rule 5 the passes are kept at `medium`.
+- **The name the package does not export was written as found here, and as "arguably" the test's.** An earlier run's note had it on 2026-11-19, with a form for it. I had found that myself while the review ran. The plan's miss is now said, and the gain is given by that form too. By it the gain's rise with effort stays; by the other count most of it goes. The first rewrite gave only the other.
+- **The outside-`app` answers were called "the test's in part".** The request says where, twice, and the readers' lines say the subject's. Taken back.
+- **The answers on one kind of drill were used unevenly.** The note said none is believed, and then leaned on one. And it left out that on the `AM` drills both rounds of `low` are "shown: the first passes less". Given now.
+- **"So with more reasoning the note was enough."** A cause from one drill. Now it says what the six tries did.
+- **"64 at most".** The strict bound is 65. Both are given.
+- **The size table** had a column that used each of the 24 drills twice as 48 units. Taken out. The share of "lost" answers is given.
+- **Left out of the plan's own asks, and given now:** the input tokens and two pairs of rule 8, one of which the tool had never printed; rule 13's guess beside the spend; that rule 11's "apart in every count" was done for passes only.
+- **The first account of what the review changed** said the review found each count as the note gave it, beside a bullet that corrects a count. It also changed "18 lines, and each held" without saying so. My digest records 12.
+- **Six of the twelve `AM1` lines** in the column "the test's" would fail a mended check too. Said now, beside the table.
