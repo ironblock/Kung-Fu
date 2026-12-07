@@ -237,7 +237,8 @@ for area in animation camera scene; do
     python3 ranges.py run $area --lib /a/place/lib --runner /a/place/runner \
         --out ../runs/babylon-lite/$area/2026-12-06-ranges/results.json
 done
-python3 ranges.py table ../runs/babylon-lite/*/2026-12-06-ranges/results.json
+python3 ranges.py table ../runs/babylon-lite/*/2026-12-06-ranges/results.json \
+    --again ../runs/babylon-lite/*/2026-12-06-ranges/results-again.json
 python3 ranges.py check
 ```
 
@@ -245,7 +246,7 @@ python3 ranges.py check
 - **`export`** writes the library as it was at each release: its `src`, its `shaders` and its `package.json`, into `/a/place/lib/<commit>`. It fetches only those files. The library reads its shaders when it is loaded, so `src` alone is not enough. It does not use `git archive`. A trial of 2026-12-06, before this tool, used `git archive` in such a clone for 1.39.0, and reported that git fetched 4,342 files, 125 MB. The three paths hold 1,363 files, 8 MB. A commit that is already there is left as it is. `--release` names the releases to write.
 - **The runner** is a directory with vitest and the library's own dependencies. The three areas' `runner-package.json` files are the same file. That file gives ranges of versions, so two installs can differ. `run` writes the installed versions into the results file.
 - **`run`** runs every probe of one area at every release, in the order of `versions.toml`. `--release` names the releases to run. It writes the results file again after each commit. So a run that was stopped goes on with the same command: a release already in the file is not run again, unless `--again`. It does not go on with another runner.
-- **`table`** makes `../discs/babylon-lite/<area>/1.39/items/ranges.toml` from each results file. The table names its results file in its key `results`, by its path from the repository's root. So a results file must be in the repository before `table` reads it.
+- **`table`** makes `../discs/babylon-lite/<area>/1.39/items/ranges.toml` from each results file. The table names its results file in its key `results`, by its path from the repository's root. So a results file must be in the repository before `table` reads it. With `--again` it also takes each area's second sweep: the same `run` command once more, with another `--out`, as `results-again.json`.
 - **`check`** holds each `ranges.toml` to its results file. It needs no library and no runner.
 
 One release took about 25 to 45 seconds for animation, 35 to 65 for camera and 20 to 45 for scene, on 2026-12-06 on one machine, at four releases. The oldest of the four, 1.3.0, was the fastest.
@@ -287,12 +288,15 @@ Where an item does not hold, the results file keeps the probe file, the name of 
 - `checked`: how many releases the item was run at.
 - `holes`: each stretch between `earliest` and `latest` where the item does not hold, as its first release, its last release and the outcome. A stretch that was not run is listed too, as `"not run"`. The key is left out when there is no such stretch.
 - `holds = "nowhere"`: the item holds at no release it was run at. It stands in place of `earliest`, `latest`, `before` and `after`.
+- `unsteady`: the releases at which a second sweep gave the item another outcome than the first. The key is left out when there is none, and when there was no second sweep.
+
+`table --again` takes the results file of a second sweep: the same probes at the same releases, run again. The table then names that file in its key `again`. Every other key is still made from the first results file alone. The second sweep is there to mark what did not come out the same twice. It is not there to choose the better of two outcomes, and two sweeps that agree do not show that an outcome is steady. A probe that waits by the clock can give two outcomes at one release: in the run of 2026-12-06, two of 457 items did.
 
 An end of a range is seen only where `before` or `after` is `"differs"`: the probe ran at the next release and the library did something else there. With any other word, the end is as far as anyone has looked.
 
 ### What `check` and `selfcheck` hold
 
-`python3 ranges.py check` reads `versions.toml`. Then, for each area: `ranges.toml` is, byte for byte, what `table` makes from the results file it names. Every item that names a probe has a range, and no other id has one. Every release a range names is in the order. The results file's releases are in the order of `versions.toml`, each with the commit that file gives, and the releases of one commit have one outcome. While no area has a `ranges.toml`, it says so and passes. Once one area has one, every area with probes must have one.
+`python3 ranges.py check` reads `versions.toml`. Then, for each area: `ranges.toml` is, byte for byte, what `table` makes from the results file it names, and from the second sweep it names in `again` where it names one. Every item that names a probe has a range, and no other id has one. Every release a range names is in the order. The results file's releases are in the order of `versions.toml`, each with the commit that file gives, and the releases of one commit have one outcome. While no area has a `ranges.toml`, it says so and passes. Once one area has one, every area with probes must have one.
 
 `python3 ranges.py selfcheck` tries the rules on made-up outcomes, with no library: how a range follows from outcomes, how an item's outcome follows from its probes' outcomes, which copies are run once, how the results file is written and read, and whether `check` catches a fault of each kind in a made-up tree.
 

@@ -83,6 +83,8 @@ This is a change to rule 4, made after the first results were seen. It is writte
 
 **My guess:** fewer than ten items have an outcome that is not steady. All are scene items, and each one's probe calls `settle`.
 
+*(Added 2026-12-07, after the second sweep. The "Why" above is wrong about one of the two probes. `fw9-r07`'s probe calls `settle`, which waits 20 milliseconds. `fw10-r08`'s probe does not call it: it waits 5 milliseconds by its own `setTimeout` between frames. Both wait by the clock, which is the point the paragraph makes.)*
+
 ## Where the answer is kept
 
 - `results.json`, in this directory and in the camera and scene runs of the same name: each item's outcome at each release, and the first failure line where it did not hold.
@@ -116,3 +118,126 @@ The range is kept beside `items.toml`, and not in it. `items.toml` is made from 
 
 - Whether the runner's newer versions change an outcome. The pins run had vitest 5.1.0; a fresh install today gives a later one.
 - Why a probe could not run, beyond its first failure line.
+
+## What came, 2026-12-07
+
+Written by Claude Fable 5.2 on 2026-12-07, after both sweeps.
+
+Most items hold at most releases, and every item but eight holds at the newest one. Most older ends are `could not run`, so most ranges are lower bounds on that side. No hole stayed the same in two sweeps.
+
+### The rules, one by one
+
+1. **1.39.0 first.** All 457 items held at 1.39.0: 156 animation, 203 camera, 98 scene. The sweep then went on.
+2. **The shim.** The agent that built the tool ran each area with and without the shim at 1.28.0 and 1.39.0, before this plan was written, and reported that no item changed. I ran the same on 2026-12-07, after both sweeps, and compared each item's outcome, probe, test name and failure line with `results.json`: no item of any area differs at either release. So the shim stayed loaded at every release. Neither check's files are kept in the repository.
+3. **1.39.0 twice.** After the first sweep, each area was run at 1.39.0 again into a scratch file. All 457 items held again. The scratch files are not kept. The second sweep is a third run of 1.39.0, and it is kept: all 457 held there too.
+4. **A release is run once.** Neither sweep was stopped. The added section above changed this rule: the whole sweep was run a second time.
+5. to 7. See "The ends" and "The holes", below.
+8. **No item is changed.** Nothing under `discs/` changed but the three new `ranges.toml` files.
+
+The runner that `npm install` made was node 22.23.4 with vitest 5.1.2, vite 8.4.1 and typescript 6.0.3, in both sweeps. Each results file names every installed version.
+
+### The ranges
+
+Each count is from the first sweep. There are 58 releases.
+
+| | animation | camera | scene |
+|---|---|---|---|
+| Items with a probe | 156 | 203 | 98 |
+| Hold at every release | 55 | 15 | 0 |
+| Hold at 1.43.1, the newest | 156 | 203 | 90 |
+| Releases an item holds at: the median | 51 | 47 | 38.5 |
+| The fewest | 23 | 13 | 13 |
+| Older end is `differs` | 75 | 19 | 17 |
+| Older end is `could not run` | 26 | 169 | 81 |
+| Newer end is `differs` | 0 | 0 | 8 |
+| Items with a hole | 0 | 0 | 2 |
+
+No item holds nowhere. No scene item holds before 1.8.0.
+
+The release an item first holds at, for the items that do not hold at 0.1.1:
+
+- **Animation, 6 releases:** 1.3.0 (8 items), 1.4.0 (34), 1.8.0 (7), 1.9.0 (11), 1.25.0 (1), 1.31.1 (40).
+- **Camera, 12 releases:** 0.2.0 (11), 1.0.0 (26), 1.4.0 (2), 1.8.0 (60), 1.9.0 (22), 1.15.0 (13), 1.16.0 (1), 1.27.0 (5), 1.29.0 (30), 1.31.0 (12), 1.37.1 (1), 1.38.1 (5).
+- **Scene, 16 releases:** 1.8.0 (27), 1.9.0 (8), 1.11.0 (2), 1.12.0 (2), 1.13.0 (5), 1.16.0 (5), 1.17.0 (2), 1.18.0 (4), 1.20.0 (1), 1.23.0 (1), 1.27.0 (1), 1.29.0 (2), 1.30.0 (4), 1.31.0 (26), 1.35.0 (3), 1.38.1 (5).
+
+The eight scene items that do not hold at 1.43.1 in the first sweep: six last hold at 1.43.0 (`fw10-r06`, `fw10-r08`, `fw7-n07-mended`, `fw7-n31-mended`, `fw8-n20-mended`, `fw9-r05-mended`) and two at 1.40.0 (`fw10-r03-mended`, `fw10-r14-mended`). Each differs by a failed assertion. `fw10-r08` held at 1.43.1 in the second sweep. The other seven came out the same both times.
+
+For scale: 0.1.1 is of 2026-06-04, 1.8.0 of 2026-07-06, 1.39.0 of 2026-11-09 and 1.43.1 of 2026-12-03, by npm's record. Ten releases came after 1.39.0 in under four weeks, and 449 of the 457 items hold at the last of them.
+
+### The ends
+
+I read the first failure line at every end. I read them grouped: each different line once, with the count of items that have it and the release each first holds at. I did not open the probes behind them, but for the two with holes.
+
+**The 276 older ends that are `could not run`,** by the kind of their first line:
+
+| Kind | animation | camera | scene |
+|---|---|---|---|
+| A name is not a function | 22 | 158 | 59 |
+| A property of nothing is read | 4 | 8 | 14 |
+| A module is not there | 0 | 0 | 8 |
+| `requestAnimationFrame is not defined` | 0 | 3 | 0 |
+
+- For 94 of them the name is `createNullEngine`: 7 animation, 60 camera, 27 scene. Each of those items first holds at 1.8.0. A probe makes its engine with that function, so before 1.8.0 the probe cannot be set up. That is the probe's limit. It does not show that what the item says was false at 1.7.0.
+- For 89 of the 239 "name is not a function" ends, the name that is missing is in the item's own words: 11 animation, 62 camera, 16 scene. I counted that by a search of the item's fields for the name, and did not read each one. For those, the item is about a function the release does not have.
+- The 8 scene ends of "a module is not there" are probes that import a file from inside the library's source (`scene-lights-ubo`, `render-task-base`). The file is not there before 1.31.0.
+
+So rule 5 stood: this run cannot say, for a `could not run` end, whether the library changed or the probe does not fit. The counts above are as far as it goes.
+
+**A `differs` end is not always a change in what the library does.** Rule 5 calls an end seen when the probe differed at the next release. Two things I read weaken that:
+
+- 32 of the 111 older `differs` ends fail with "expected undefined to be" some value: 29 animation, 1 camera, 2 scene. All 29 animation ones first hold at 1.4.0. The library there has no such field yet. That is a thing missing, in the form of a failed assertion.
+- 2 `differs` ends are an assertion around a call that threw because a name is not a function: camera `fw3-n30` and scene `fw7-n20-mended`. By the outcome rule they are `differs`. By what happened they are `could not run`.
+
+### The holes, and the second sweep
+
+Two scene items came out with holes in the first sweep, and none in animation or camera.
+
+The second sweep ran the same 457 items at the same 58 releases: 26,506 outcomes. **14 of them are not the same in the two sweeps. All 14 are of the two items with holes.**
+
+| | Outcomes | Not the same twice | Items |
+|---|---|---|---|
+| animation | 9,048 | 0 | 0 |
+| camera | 11,774 | 0 | 0 |
+| scene | 5,684 | 14 | 2 |
+
+- **`fw9-r07`,** from 1.29.0 on, 26 releases. It differs at 8 of them in each sweep, by the same test and line each time: "expected [ 1 ] to deeply equal [ 2 ]". The two sweeps agree on 4 of those releases (1.30.0, 1.40.1, 1.40.2, 1.43.0) and disagree at 8 others. With a probe that fails about three times in ten, four releases failing twice is near what chance alone would give. That is my arithmetic, and two sweeps cannot settle it.
+- **`fw10-r08`,** from 1.31.0 on, 24 releases. It differs at 2 of them in each sweep, and at no release in both. At 1.14.0 and 1.15.0 it could not run in the first sweep and differs in the second. The outcome rule takes a file's first error. In the second sweep an earlier test of the file failed its assertion first.
+
+Both probes draw thin instances on a running scene and then wait by the clock: `fw9-r07` by `settle`, 20 milliseconds, and `fw10-r08` by a 5 millisecond `setTimeout` between frames. 19 items have a probe that waits by the clock in its own file: 5 camera and 14 scene. The other 17 came out the same in both sweeps. I searched each probe's own file, and not the helpers it calls.
+
+The machine was busy during both sweeps: another run's tries were sent and graded on it. An area's first sweep took 52 to 71 minutes of probe time, and its second 60 to 78.
+
+**What was decided for `ranges.toml`,** after the results, as the added section said it would be. The table names the second sweep in a key `again`. A range has a key `unsteady`: the releases at which the two sweeps gave another outcome. Every other key is still made from the first sweep alone, so the two holes stay in the table as they came, each beside its `unsteady` list. `bench/ranges.py check` makes the table again from both files. I chose that over taking the better of two outcomes, and over leaving the two items out: either would hide that these two probes are not steady.
+
+### Each guess, beside what came
+
+- **No item has a hole.** Right for camera. Wrong for scene in the first sweep: two items. Neither hole came out the same twice.
+- **The earliest ends fall at no more than eight releases in each area.** Wrong: 12 in camera, 16 in scene.
+- **Fewer than half hold at 0.1.1.** Right: 15 of 203 camera items, and no scene item.
+- **More than half of the ends are `could not run`.** Right: 169 of 188 in camera, 81 of 106 in scene.
+- **The seven scene items that differed at 1.43.1 all change at one release.** Wrong: five change at 1.43.1 and two at 1.40.1.
+- **Fewer than ten items are not steady, all scene, each with a probe that calls `settle`.** Two items, both scene. One of the two does not call `settle`.
+
+### Beside the earlier runs
+
+- **The scratch run of animation, 2026-12-06:** 8,580 outcomes, 156 items at 55 commits. Every one is the same in the first sweep.
+- **The scratch runs of camera and scene at three releases:** the counts agree at 1.28.0 and 1.39.0, and for camera at 1.43.1. For scene at 1.43.1 scratch had 7 items that differ and the first sweep has 8. The eighth is `fw10-r08`. I compared counts here, and not each item.
+- **[`2026-11-19-notes-at-pins`](../2026-11-19-notes-at-pins/README.md):** three of its seven commits are release commits: 1.3.0, 1.18.0 and 1.39.0. At each, all 67 of its notes have the outcome their items have here: 201 of 201. That run had vitest 5.1.0 and this one 5.1.2, so for these the newer runner changed nothing. Its other four commits are not releases, and this run did not run them.
+
+### What it changes
+
+The plan named three outcomes. What came is the first, with a limit from the second.
+
+- **The ranges are wide.** One set of items serves most releases. At the newer side, where a disc's reader will be, eight of 457 items stop holding in ten releases, and seven of those the same way twice. So a disc needs a new item only where a range ends, as [`design/discs.md`](../../../../design/discs.md) proposes.
+- **The older side is a lower bound for most camera and scene items.** 250 of their 286 older ends are `could not run`. For 87 of those the cause is the probe's own set-up. A range's `earliest` here means "the probe runs and holds from this release". It does not mean "the item became true at this release".
+- **The format does not need stretches for this disc,** as far as two sweeps show. It keeps `holes` all the same, and now `unsteady` beside them.
+- **A probe that waits by the clock can give two outcomes.** Two of 19 did. A range from one sweep is not to be trusted for such a probe. The cheap guard is the one used here: sweep twice and list what moved.
+
+### What was not done, and what is not known
+
+- **Why the eight scene items stop holding at 1.40.1 and 1.43.1.** I read each one's failure line and nothing more. Each may be a change in the library that makes the item false there, or a probe that tests more than its item says. Each needs a reader before the item is changed or given an end. That is work for the item's next version, and it is not done here.
+- **The 241 items with no probe** have no range.
+- **Whether the two unsteady probes can be made steady.** They are the writers' probes, and rule 8 kept them as they are.
+- **Commits between releases** were not run.
+- **The same sweep on a quiet machine.** Both sweeps ran beside other work. I do not know whether `fw9-r07` and `fw10-r08` would be steady on a machine doing nothing else.
+- **The older ends, one by one.** I read them grouped by line. For a `could not run` end I did not find out whether the item was true at that release in other words.

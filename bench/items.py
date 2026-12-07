@@ -465,10 +465,31 @@ def check(directory, quiet=False):
                 if not os.path.isfile(os.path.join(ROOT, path)):
                     say(f"WRONG {area}/{item['id']}: its test {path} is not there")
                     wrong += 1
-    # Every text a run keeps under texts/ is one of these.
+    # A run may hand over a text that is not about a disc's target, as a glossary of a made-up project. Its
+    # run.json then says what made it, in the text's key "made". Such a text is built from no items. It is
+    # held to the size and sum its run.json records, and to nothing else.
+    own = {}
+    for run_json in sorted(os.path.join(d, "run.json") for d in run_dirs() if os.path.isfile(os.path.join(d, "run.json"))):
+        handed = json.load(open(run_json)).get("texts")
+        for key, said in (handed.items() if isinstance(handed, dict) else []):
+            if isinstance(said, dict) and said.get("made") and str(said.get("file", "")).endswith(".md"):
+                path = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"])), ROOT)
+                if path in built:
+                    continue
+                name = os.path.relpath(run_json, ROOT)
+                own[path] = name
+                if not os.path.isfile(os.path.join(ROOT, path)):
+                    say(f"WRONG {name}: its text {key}, {path}, is not there")
+                    wrong += 1
+                    continue
+                held = open(os.path.join(ROOT, path), "rb").read()
+                if (hashlib.sha256(held).hexdigest(), len(held)) != (said.get("sha256"), said.get("bytes")):
+                    say(f"WRONG {name}: its text {key}, {path}, is not the size and sum it records")
+                    wrong += 1
+    # Every other text a run keeps under texts/ is one of the texts built here.
     kept = {os.path.relpath(os.path.join(d, "texts", f), ROOT) for d in run_dirs()
             if os.path.isdir(os.path.join(d, "texts")) for f in os.listdir(os.path.join(d, "texts")) if f.endswith(".md")}
-    for path in sorted(kept - set(built)):
+    for path in sorted(kept - set(built) - set(own)):
         say(f"WRONG {path}: a run handed it over, and no text here is built to it")
         wrong += 1
     # Each run's run.json says which texts it handed over, with their size and SHA-256 sum: each such
@@ -481,6 +502,8 @@ def check(directory, quiet=False):
                 continue
             path = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(run_json), said["file"])), ROOT)
             name = os.path.relpath(run_json, ROOT)
+            if path in own:
+                continue
             if path not in built:
                 say(f"WRONG {name}: its text {key}, {path}, is built from no items here")
                 wrong += 1
@@ -491,7 +514,9 @@ def check(directory, quiet=False):
                 say(f"WRONG {name}: its text {key} is not, built from items, the size and sum it records")
                 wrong += 1
     say(f"{count} files, every one the same, byte for byte, as its text built from items; "
-          f"{recorded} texts named in a run.json, every one of the size and SHA-256 sum it gives" if not wrong
+          f"{recorded} texts named in a run.json, every one of the size and SHA-256 sum it gives"
+          + (f"; {len(own)} more that a run made for itself and no item builds, each of the size and sum its run.json gives"
+             if own else "") if not wrong
           else f"{wrong} WRONG")
     return 1 if wrong else 0
 
