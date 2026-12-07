@@ -350,9 +350,10 @@ def blanked(source):
         out.append(source[i:m.start()])
         i = m.start()
         if source.startswith("//", i):
-            end = source.find("\n", i)
+            # a line comment ends at a line break, and TypeScript takes U+2028 and U+2029 as line breaks too
+            ends = [e for e in (source.find(c, i) for c in "\n\u2028\u2029") if e >= 0]
             out.append(" ")
-            i = len(source) if end < 0 else end
+            i = min(ends) if ends else len(source)
         elif source.startswith("/*", i):
             end = source.find("*/", i + 2)
             if end < 0:
@@ -419,19 +420,21 @@ def outside_brackets(s):
     return "".join(out)
 
 
-def offered_values(source):
+def offered_values(source, ambient=False):
     """(values, unread): the names a reader can import as values from a file, by the file's own `export`
     statements. A function, class, enum or namespace marked `export` offers its name. An `export const|let|var`
     statement offers each name it declares, all of them when it declares several. An `export { ... }` list, with or
     without `from`, offers each name in it that is not marked `type`, under its name after `as`. Types and
-    interfaces are not values. A declaration without `export` is not offered. `unread` holds each statement this
+    interfaces are not values. A declaration without `export` is not offered. In a declaration file (`ambient`)
+    with no `export { ... }` statement TypeScript offers every top-level declaration, with `export` or not, so
+    such a file is refused, and `export {};` makes it readable. `unread` holds each statement this
     cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
     or else what `blanked` cannot read; the caller refuses then, and nothing is guessed. A BOM at the start is no
     part of the text."""
     text, unread = blanked(source[1:] if source.startswith("\ufeff") else source)
     if unread:
         return set(), unread
-    values = set()
+    values, listed = set(), False
     found, rest = statements(text)
     for st in found:
         if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
@@ -448,6 +451,7 @@ def offered_values(source):
         elif EXPORTED_TYPE.match(st):
             pass
         elif m := EXPORT_LIST.fullmatch(st):
+            listed = True
             for part in m.group(1).split(","):
                 part = " ".join(part.split())
                 if not part or re.fullmatch(rf"type {IDENT}(?: as {IDENT})?", part):
@@ -461,6 +465,9 @@ def offered_values(source):
             unread.append(st[:100])
     if rest:
         unread.append(rest[:100])
+    if ambient and not listed and not unread:
+        unread.append("no `export { ... }` statement, so TypeScript offers every top-level declaration; "
+                      "add `export {};`")
     return values, unread
 
 
@@ -503,7 +510,7 @@ def check_exports(run, pristine, texts):
         return [f"{index}: cannot read {unread[:2]}, and nothing is guessed"], {}
     faults, found, notes = [], {}, None
     for name in texts:
-        offered, unread = offered_values(text_of(run.text_path(name)))
+        offered, unread = offered_values(text_of(run.text_path(name)), ambient=True)
         if unread:
             faults.append(f"{name}: cannot read {unread[:2]}, and nothing is guessed")
             continue
@@ -1924,8 +1931,13 @@ def setup_faults(root, start=EXPORTS_CHECKED_FROM):
                 continue
             if made["set up"] < start:
                 continue
-            checked = made.get("exports checked") or {}
-            for handed in made.get("files") or []:
+            checked, files = made.get("exports checked") or {}, made.get("files") or []
+            if not isinstance(checked, dict) or not all(isinstance(v, dict) for v in checked.values()) \
+                    or not isinstance(files, list) or not all(isinstance(f, dict) for f in files):
+                faults.append(f"{at}: cannot be read: its \"files\" is not a list of objects, or its \"exports "
+                              f"checked\" is not an object of objects")
+                continue
+            for handed in files:
                 name = handed.get("text")
                 if not is_declarations(texts, handed.get("in app as", ""), name):
                     continue
@@ -1989,14 +2001,17 @@ EXPORT_CASES = [
     ("one statement, two constants, the second not exported: refused",
      "export declare const a = 1, hidden = 2;\nexport {};\n", None, None, NOTE, None, 1, "hidden"),
     ("an indented export outside any block is read: refused",
-     "export declare function a(): void;\n    export declare function hidden(): void;\n", None, None, NOTE, None, 1,
+     "export declare function a(): void;\n    export declare function hidden(): void;\nexport {};\n", None, None,
+     NOTE, None, 1,
      "hidden"),
     ("a name offered only by an export list: refused", "declare function hidden(): void;\nexport { hidden };\n", None,
      None, NOTE, None, 1, "hidden"),
     ("commas inside a constant's type: passes",
-     "export declare const b: Map<string, (x: number, y: string) => void>, a: { p: 1, q: 2 };\n", None, None, NOTE,
+     "export declare const b: Map<string, (x: number, y: string) => void>, a: { p: 1, q: 2 };\nexport {};\n", None,
+     None, NOTE,
      None, 0, ""),
-    ("a string that holds a semicolon and braces: passes", 'export declare const b = "a; } {";\n', None, None, NOTE,
+    ("a string that holds a semicolon and braces: passes", 'export declare const b = "a; } {";\nexport {};\n', None,
+     None, NOTE,
      None, 0, ""),
     ("a declarations text handed under a .md name, known by its made line: refused", FAULTY, None, None, NOTE,
      "api.md", 1, "hidden"),
@@ -2016,12 +2031,22 @@ EXPORT_CASES = [
      "export declare const b = /`/;\nexport declare function hidden(): void;\nexport declare const a = /`/;\n",
      None, None, NOTE, None, 1, "cannot read"),
     ("a template literal with ${} and braces hides no name: refused",
-     "export type U = `{${string}}-${number}`;\nexport declare function hidden(): void;\n", None, None, NOTE, None,
+     "export type U = `{${string}}-${number}`;\nexport declare function hidden(): void;\nexport {};\n", None, None,
+     NOTE, None,
      1, "hidden"),
     ("a BOM at the start of the text and of the index: passes", "\ufeff" + CLEAN_TEXT, None, "\ufeff" + INDEX, NOTE,
      None, 0, ""),
     ("named exactly, the counted sentence too short: refused", FAULTY,
      {"names": ["c", "hidden"], "counted": "Counted apart."}, None, "Counted apart.\n", None, 1, "too short"),
+    ("a declaration file with no export list, where TypeScript offers an unmarked declaration: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\n", None, None, NOTE, None, 1,
+     "no `export { ... }` statement"),
+    ("a line comment that ends at U+2028 hides no name: refused",
+     "export declare function a(): void;\n// a note\u2028export declare function hidden(): void;\nexport {};\n",
+     None, None, NOTE, None, 1, "hidden"),
+    ("an index whose line comment ends at U+2029 opens a block comment, and exports no name in it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "// a note\u2029/*\nexport { hidden } from \"./h.js\";\n// */\n", NOTE, None, 1, "hidden"),
     ("a name twice in run.json's list: refused", FAULTY, {"names": ["c", "hidden", "hidden"], "counted": COUNTED},
      None, NOTE, None, 1, "names 3"),
 ]
@@ -2142,6 +2167,8 @@ def selfcheck(_args=None):
         # No setup time: the setup.json is cut off, and cannot be read.
         ("check-setups: a setup.json that cannot be read: refused, with a fault and no stop", None, None, None, 1,
          0),
+        ("check-setups: a setup.json whose \"exports checked\" is of the wrong type: refused, with a fault and no "
+         "stop", "2026-12-09T10:00:00Z", "of the wrong type", None, 1, 0),
     ]:
         with tempfile.TemporaryDirectory(prefix="tree-") as tmp:
             run_dir = os.path.join(tmp, "runs", "x", "y", "r")
@@ -2152,7 +2179,9 @@ def selfcheck(_args=None):
             write_json(os.path.join(run_dir, "run.json"), {"texts": {"bare": entry}, "arms": {"bare": {
                 "model": "haiku", "effort": "low", "files": {"api.d.ts": "bare"}, "tries": 1}}})
             made = {"set up": setup_time, "files": [{"in app as": "api.d.ts", "text": "bare", "sha256": "ab" * 32}]}
-            if checked is not None:
+            if checked == "of the wrong type":
+                made["exports checked"] = {"bare": "x"}
+            elif checked is not None:
                 made["exports checked"] = {"bare": {"index sha256": "cd" * 32, "values": 3,
                                                     "not exported": len(checked), "names sha256": names_sum(checked)}}
             kept = os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json")
@@ -2161,8 +2190,9 @@ def selfcheck(_args=None):
             else:
                 write_text(kept, json.dumps(made)[:20])
             got = setup_faults(tmp, start)
+        unreadable = not setup_time or checked == "of the wrong type"
         must(what, len(got[0]) == faults and got[1] == held
-             and (setup_time or all("cannot be read" in f for f in got[0])), got)
+             and (not unreadable or all("cannot be read" in f for f in got[0])), got)
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 
