@@ -1,0 +1,8 @@
+I wrote `/home/dev/a59b28/app/src/restore-mask.ts`. `restoreMask` copies the saved mask into a fresh `AnimationGroupMask`, sets it as `group.mask` (clearing it when disabled), and resets each targeted node the mask drops to its glTF rest transform.
+
+I could not compile or run anything, so this is unverified:
+
+- **Nothing was run.** This session has no shell. The tsconfig and vitest alias both point at `../babylon-lite/packages/babylon-lite/src`, which is missing, so I worked from `animation-api.d.ts` alone.
+- **Mask caching is unknown.** I don't know whether the library re-reads `group.mask` every frame. The private `_gltfMixer` and `_propertyMixer` fields suggest it may cache a filtered mixer, in which case a later mask won't take effect. I did not touch those fields.
+- **The rest reset depends on private fields.** It reads rest transforms from `group._gltfMixer[1]` and writes through `targetedAnimations[i].target`. If either is missing, the reset silently does nothing. A paused clip also won't show a new mask until it ticks again, since nothing here re-evaluates it.
+- **Assumptions to confirm:** `disabled` means "no mask, everything moves"; mask names match `TargetedAnimation.targetName`; and the package root exports the mask helpers and `AnimationGroupMaskMode`.

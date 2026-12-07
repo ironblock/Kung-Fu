@@ -1,0 +1,7 @@
+I wrote `/home/dev/ddca13/app/src/fade-in.ts`. `fadeIn` sets `panel.alpha` to 0 immediately, then builds a one-track linear property clip (alpha 0 at time 0, 1 at `durationMs / 1000`) and plays it non-looping with `createPropertyAnimationGroup`. The returned group's `isPlaying` goes false once the fade ends, and alpha stays at 1.
+
+I was not able to check any of this against the real library, so these points are unverified:
+- I assumed `createPropertyAnimationClip`, `createPropertyAnimationGroup` and the types are exported from the package root. The `.d.ts` only shows them in the internal `property-animation` module, so the import may need a different path.
+- I throw a `RangeError` for a zero, negative or non-finite `durationMs`, because the library rejects a zero-length range.
+- Because of float summing, the final `alpha = 1` write may land on the update after the group's time reaches the end. I think `isPlaying` may briefly still read true on that frame, but I have not verified it.
+- Two fades on the same panel would conflict, and I did not handle that.

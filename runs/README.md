@@ -57,6 +57,7 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | [`2026-11-17-effort-ladder`](babylon-lite/camera/2026-11-17-effort-ladder) | How little reasoning does the 27B need on the camera tasks? |
 | [`2026-11-18-mended-notes`](babylon-lite/camera/2026-11-18-mended-notes) | Mending the notes on the tasks we have, and what that cannot show |
 | [`2026-11-19-camera-regrade`](babylon-lite/camera/2026-11-19-camera-regrade) | The small model's camera tries, graded again by the mended checks |
+| [`2026-12-06-ranges`](babylon-lite/camera/2026-12-06-ranges) | The camera items' ranges |
 
 ## Babylon Lite, building a scene
 
@@ -64,6 +65,7 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | --- | --- |
 | [`2026-11-15-scene`](babylon-lite/scene/2026-11-15-scene) | Scene building: bare signatures, the makers' comments, notes, or recipes |
 | [`2026-11-16-known-case`](babylon-lite/scene/2026-11-16-known-case) | The known case: do the tasks made from a model's record hold that model's failure? |
+| [`2026-12-06-ranges`](babylon-lite/scene/2026-12-06-ranges) | The scene items' ranges |
 
 ## Babylon Lite, the animation code
 
@@ -76,6 +78,9 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | [`2026-11-19-doc-lint`](babylon-lite/animation/2026-11-19-doc-lint) | The makers' animation document, linted |
 | [`2026-11-19-notes-at-pins`](babylon-lite/animation/2026-11-19-notes-at-pins) | The animation notes at several commits |
 | [`2026-11-19-probe-payload`](babylon-lite/animation/2026-11-19-probe-payload) | One short probe a note |
+| [`2026-12-06-effort-haiku`](babylon-lite/animation/2026-12-06-effort-haiku) | Does low effort keep Haiku's passes on the animation drills, when it has the notes? |
+| [`2026-12-06-effort-haiku-ceiling`](babylon-lite/animation/2026-12-06-effort-haiku-ceiling) | The ceiling for the second effort ladder |
+| [`2026-12-06-ranges`](babylon-lite/animation/2026-12-06-ranges) | Each item's range: at which releases of Babylon Lite does its probe hold? |
 
 ## Across discs (`_across`)
 
@@ -83,6 +88,8 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | --- | --- |
 | [`2026-11-20-patch`](_across/2026-11-20-patch) | What a reader must hold of a file to patch it right |
 | [`2026-11-20-patch-ceiling`](_across/2026-11-20-patch-ceiling) | The ceiling for the patch run |
+| [`2026-12-07-glossary`](_across/2026-12-07-glossary) | Which form of glossary makes a writer use a project's own names? |
+| [`2026-12-07-glossary-ceiling`](_across/2026-12-07-glossary-ceiling) | The ceiling for the glossary run |
 
 ## The instrument itself (`_bench`)
 

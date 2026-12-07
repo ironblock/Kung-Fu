@@ -1,0 +1,6 @@
+I added `src/jump-to-frame.ts` in the app. `jumpToFrame` converts the frame to seconds using the group's `frameRate` (default 60) and writes `group.currentTime`, leaving `isPlaying`, `speedRatio` and `loopAnimation` untouched. I chose this over `goToFrame` because `goToFrame` pauses the group, which would mean calling `playAnimation` afterwards, and it clamps property clips to their full duration rather than their play range.
+
+I couldn't run or check this against the library, so these points are unverified:
+- **Frame rate for property clips:** I'm assuming `group.frameRate` carries the clip's frame rate for property groups as well as glTF ones. If it doesn't, a property clip at 30 fps would jump to the wrong time. Please confirm this in the library source.
+- **Finished clips:** the spec says the clip is playing, so I didn't handle a non-looping clip that has already ended. Assigning `currentTime` alone won't restart it.
+- **Timing:** the jump takes effect on the next update, so the first frame after the jump already includes one frame's delta.

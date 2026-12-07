@@ -1,0 +1,7 @@
+I added `/home/dev/adcbe5/app/src/watched-manager.ts`. `createWatchedManager` returns a plain `createAnimationManager()` with one task, added first, that calls `onStep` with the applied step: `fixedDeltaMs` when it is positive, otherwise the delta passed in. I used a task because `onUpdate` never fires from `updateAnimationManager`, and I couldn't rule out that blending or fades take over the single hook slots (`_preUpdate`, the category handler).
+
+I'm not sure of these points, and one requirement isn't fully met:
+
+- **Not compiled or run.** There is no shell here, and the library isn't on this machine. I'm assuming `createAnimationManager`, `createAnimationTask` and `addAnimationTask` are exported from `@babylonjs/lite`. The notes say some declared functions aren't exported, so check these three.
+- **Invalid deltas are not reported.** With no `fixedDeltaMs`, a negative or non-finite delta makes the library do nothing (`animation-notes.md`, item 20). I expect my task then doesn't run, so `onStep` isn't called for that frame, which misses "each update." I found no public hook that runs before that check. Passing 0 from your loop would log those frames, but it also re-writes playing groups' current values.
+- **Clearing removes the watcher.** `clearAnimationManager` deactivates every task (item 50), so `onStep` stops after a clear.

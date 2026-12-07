@@ -1,0 +1,7 @@
+I added `src/jump-to-frame.ts`. `jumpToFrame` notes whether the group is playing, seeks it with `goToFrame` (which writes the frame at once), and calls `playAnimation` again only if it was playing, so `speedRatio` and `loopAnimation` are left alone.
+
+I couldn't run or type-check anything: there's no shell here, and the library is missing, including the `../babylon-lite` path the tsconfig maps `@babylonjs/lite` to. I'm assuming `goToFrame` and `playAnimation` are exported from the package root.
+
+The main risk is the frame rate. Per the notes, `goToFrame` takes the rate from `group.frameRate` and falls back to 60. I couldn't confirm that `createPropertyAnimationGroup` copies the clip's frame rate onto the group. If it doesn't, jumps on property clips that aren't 60 fps will land at the wrong time. Logging `group.frameRate` on one of them will settle it.
+
+For property clips, `goToFrame` also clamps to the whole clip duration rather than `fromTime`/`toTime`, and the group doesn't expose its range. A frame outside a clip's play range won't be clamped, so the timeline should keep frames inside it.

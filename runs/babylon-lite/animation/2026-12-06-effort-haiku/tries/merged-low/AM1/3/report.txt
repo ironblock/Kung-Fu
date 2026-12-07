@@ -1,0 +1,7 @@
+I added `app/src/hand-over.ts`, which exports `handOver`. It works by setting `from.weight` and `to.weight` so they always sum to 1, and it does this from a `manager._preUpdate` hook that it chains onto any existing hook. I could not compile or run it, because the library is not on this machine.
+
+Things I am not sure of:
+- **Hook assumption:** I'm relying on `_preUpdate` being called on every `updateAnimationManager`, before the groups are evaluated. The notes don't cover it, so please check it in the library source. If it isn't called, the handover stays on `from` alone.
+- **Timing:** The first frame after the call shows `from` alone. The share after that is the elapsed time including the current frame divided by `durationMs`, so `to` reaches 1 on the frame that passes `durationMs`. This is one frame ahead of a strict start-of-frame reading.
+- **Reversing mid-handover:** A call that reverses a running handover sets the new `from` alone straight away. That is a visible jump from the current mix, which is what "from alone on the next frame" asks for, but it is not smooth.
+- **Other requirements:** `durationMs` of 0 switches instantly, and the code assumes weighted blending is already on, as you said. It also assumes nothing else sets `_preUpdate` after the first `handOver` call on a manager.

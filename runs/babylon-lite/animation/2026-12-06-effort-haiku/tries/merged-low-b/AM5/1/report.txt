@@ -1,0 +1,6 @@
+I added `src/watched-manager.ts` with `createWatchedManager(onStep)`. It creates a normal manager and adds a reporter task first, so it runs at the start of every update and calls `onStep` with the step that update uses (`fixedDeltaMs` if it is above 0, otherwise the passed delta, or 0 for a negative or non-finite delta). Clips and tasks added later run as usual, and each manager reports only its own updates.
+
+I'm not certain of three things, since I couldn't run the library:
+- If `clearAnimationManager` is called on the manager, it removes the reporter, so `onStep` stops firing.
+- I assumed `updateAnimationManager` runs tasks even for a negative or non-finite delta. If it returns early instead, `onStep` won't fire for that update, which would break the "exactly once" requirement.
+- I assumed `createAnimationManager`, `createAnimationTask`, `addAnimationTask` and the `AnimationManager` type are exported from `@babylonjs/lite`. The notes list some internal names as not exported, and these weren't among them, but I couldn't check.

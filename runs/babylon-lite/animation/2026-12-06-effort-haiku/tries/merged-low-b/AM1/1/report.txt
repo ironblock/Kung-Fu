@@ -1,0 +1,8 @@
+I added `src/hand-over.ts` in `/home/dev/137246/app`. `handOver` sets the weights to `from` 1 and `to` 0 at once, then adds a manager task that moves them linearly to `from` 0 and `to` 1 over `durationMs` of frame time, so the shares always sum to 1. The task runs before the groups, so the first frame after the call shows `from` alone. A new call on the same groups, including the reverse, removes the earlier task.
+
+I'm not sure of several things, since I could not run anything or check the library:
+- I assumed `@babylonjs/lite` re-exports `createAnimationTask`, `addAnimationTask`, `removeAnimationTask`, `setAnimationWeight`, `playAnimation` and the `AnimationTask` type, and the notes list some exports that are missing.
+- I move the task to the front of `manager.animations` by splicing that array directly, because the public API only appends. That depends on the manager not tracking task order elsewhere.
+- Reversing a hand-over mid-way snaps the weights to the new `from` = 1, so the object jumps rather than blending smoothly. That follows your "next frame shows `from` alone" rule, but the two rules conflict in that case.
+- Starting a second hand-over that involves a group already in one drops the first one's control of that group, leaving its weight where it was.
+- Elapsed time uses the `deltaMs` the manager passes to tasks, which I believe matches what the groups use. I did not check this.

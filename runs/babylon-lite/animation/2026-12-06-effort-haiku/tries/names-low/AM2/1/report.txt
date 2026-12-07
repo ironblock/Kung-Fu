@@ -1,0 +1,8 @@
+I added `app/src/set-share.ts` with `setShareNow(manager, group, share)` and a `releaseShare(group)` helper. `setShareNow` validates the range, calls `setAnimationWeight` so the weight is `share` immediately, and pins the group's `weight` property so that writes from a running fade are ignored while every other group's fades continue.
+
+I could not check this against the library, since its source isn't on this machine and I only had the `.d.ts` declarations. Things I'm unsure of:
+
+- **Fades cannot be cancelled cleanly.** The declarations don't show how `fadeAnimationWeight` drives the weight, so the pin only discards its writes. Calling `releaseShare(group)` is required before fading that group again; without it, the fade's writes are ignored. This does not meet your "works as usual" requirement without a manual step.
+- **The pin depends on the library reading `group.weight` through a plain property.** If the mixer caches the weight elsewhere, the pin may not take effect as intended.
+- **`manager` is unused** in `setShareNow`, so it is kept only to match your signature. Tsconfig settings that flag unused parameters will complain about it.
+- **Nothing was compiled or run**, since the library isn't available here.

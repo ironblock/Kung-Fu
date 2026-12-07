@@ -1,0 +1,7 @@
+I added `src/skip-ahead.ts` in the app, with `skipAhead(manager, ms)`. It clears `fixedDeltaMs` for one `updateAnimationManager(manager, ms)` call and restores it in a `finally`, so the manager's fixed step is unchanged afterwards. It throws on negative or non-finite `ms`, and treats `0` as a no-op.
+
+I could not check any of this against the library, since it isn't on this machine. Things I'm not sure of:
+- I assumed `updateAnimationManager` is exported from the `@babylonjs/lite` root. The declarations don't show the index.
+- While the call runs, `manager.fixedDeltaMs` reads as 0 to any task or hook that checks it.
+- I relied on note 31 for `updateAnimationManager` not calling `onUpdate`, and on the absence of a `running` check in it. Neither is confirmed.
+- Fades and custom tasks get one large step instead of many small ones. That matches "at once", but I haven't confirmed that the fade's clamping gives the same result.

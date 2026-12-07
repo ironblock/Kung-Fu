@@ -1,0 +1,11 @@
+I added `src/pose-mode.ts`. `freezeForPosing` saves the clip's current time and calls `stopAnimation`. The returned `resume` calls `playAnimation` and puts that saved time back, so the clip carries on from where it was frozen. It never touches the clip's speed setting, so the clip resumes at its own speed. Calling `resume` a second time does nothing.
+
+I couldn't compile or run this because the library isn't on this machine. The design comes entirely from your notes:
+
+- **Why it stops the clip:** I didn't pause it or set its speed to 0. Note 27 says a paused glTF clip still rewrites its pose on every frame, and a clip at speed 0 is still playing. Either way, your hand-set values would be overwritten.
+- **Why the time is saved:** stopping resets the clip's time to the start.
+
+Things I'm not sure of:
+- **Stopped glTF clips:** the notes say stopping "writes nothing" (note 7), but they never say plainly that this is true for glTF clips, not just the other kind of clip.
+- **Masks:** if a clip has a mask, note 33 says nodes outside it are reset to their rest pose on every tick. The notes don't say whether that still happens once the clip is stopped.
+- **Other clips:** this only freezes the clip you pass in. Any other clip that moves the same nodes would still overwrite them.

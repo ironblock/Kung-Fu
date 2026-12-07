@@ -1,0 +1,17 @@
+I wrote `app/notes/backward-door.json` (inside the app folder) with the values below, derived from your notes and type declarations. I could not run anything, since the library isn't on this machine.
+
+```json
+{
+  "freshAngleAfterHalfSecond": 0,
+  "seekedAngleAfterHalfSecond": 45,
+  "seekedIsPlayingAfterThreeSeconds": true,
+  "loopingAngleAfterQuarterSecond": 67.5
+}
+```
+
+The main surprise is the fresh group: it starts at `fromTime` (0) rather than at the open end, so it's already at the closed angle and never animates. Only the seeked version, which starts at 1 s via `goToFrame`, actually closes the door.
+
+Less certain:
+- **Seeked `isPlaying`:** your notes say a backward non-looping group keeps `isPlaying` true at its start, while a forward one sets it false at its end. I took the notes at face value, but this asymmetry is worth testing.
+- **Looping wrap:** I assumed the negative time wraps to 0.75 s, giving 67.5. The notes say "wraps by modulo" but don't say how negative values are handled.
+- **Rounding:** float32 storage and summed 50 ms steps may make the numbers slightly off (for example 44.99999 rather than 45).

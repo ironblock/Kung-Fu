@@ -1,0 +1,8 @@
+I added `src/mix-all.ts`, which puts the character clips on one manager with glTF blending and the HUD clips on a second manager with property blending, then steps both managers in `step`. I could not compile or run it, since the library isn't on this machine.
+
+Things I'm not sure of:
+
+- **Bone weights may not mix.** Your notes (item 35) say that under `enableAnimationBlending`, a glTF group with weight not 1 "does not write node targets". If the character's bones are driven through node targets, a weight below 1 on the character won't produce the library's mix on the bones. I couldn't check whether the skeleton is written another way.
+- **Why two managers.** I split them because a manager has one blending slot, so glTF and property blending can't both be enabled on it. The cost is that the blending handler may be global (`_installPropertyMixerHandler`), which I couldn't verify.
+- **Imports.** I assumed `addAnimationGroups`, `enableAnimationBlending`, `enablePropertyAnimationBlending`, `createAnimationManager`, `createPropertyAnimationGroup`, `updateAnimationManager`, and the types are exported from `@babylonjs/lite`. The `.d.ts` only shows their declarations.
+- **Zero-length HUD clips.** A HUD clip whose keys all sit at time 0 will throw in `createPropertyAnimationGroup` unless it has a `toTime` (your notes, item 41).

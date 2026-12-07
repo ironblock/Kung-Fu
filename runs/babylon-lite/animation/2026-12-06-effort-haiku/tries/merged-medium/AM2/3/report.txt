@@ -1,0 +1,7 @@
+I added `/home/dev/abfbff/app/src/set-share.ts`. `setShareNow` calls `setAnimationWeight` to validate and set the weight, then starts a fade from `share` to `share` on the group. Per the notes, that fade replaces any fade already running on the group, so it stops that fade from overwriting the weight, and it holds the weight at `share` while it runs. Later fades on the group still work, and other groups' fades are untouched.
+
+I could not run or check this against Babylon Lite, so it rests on your notes and the type declarations:
+- Note 13 says a new fade replaces the old one and that `from` applies at once. The hold depends on both.
+- A linear tween from `share` to `share` should hold the value exactly, but if the library computes it as `from*(1-t) + to*t`, the weight could drift by a float ulp during the hold.
+- I assumed `fadeAnimationWeight`, `setAnimationWeight` and the types are exported from the package root. Note 5 says some internals are not.
+- The 1 ms hold length is my choice. I did not check how the library handles a zero or very short duration.

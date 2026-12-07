@@ -1,0 +1,8 @@
+I wrote `app/notes/backward-door.json` with the values below, but I could not run them. The `.d.ts` file has signatures only, and Babylon Lite isn't on this machine, so these are predictions from how a negative-speed clip should behave, not measured results.
+
+- `freshAngleAfterHalfSecond`: 90. I assumed a fresh group is not started, so nothing writes the door.
+- `seekedAngleAfterHalfSecond`: 45. `goToFrame(group, 60)` should put it at 1 s (60 fps assumed), and it then runs back to 0.5 s.
+- `seekedIsPlayingAfterThreeSeconds`: false. A non-looping group should stop when it reaches 0.
+- `loopingAngleAfterQuarterSecond`: 67.5. I assumed it is started from 0 and wraps to the end, so 0.75 s gives 67.5.
+
+The main thing to check before using this design is that a fresh backward group starts at time 0, not at the end of the clip. So playing it on an open door will drive the angle toward 0, not from 90 toward 0 over the same 1 s. If you start it with `playAnimation` before `goToFrame`, the door will not close from 90. The seeked case is the one that matches the closing behavior you want.

@@ -1,0 +1,7 @@
+I added `app/src/watched-manager.ts`, which exports `createWatchedManager(onStep)`. It creates a normal manager and hooks its `_preUpdate` slot so that each `updateAnimationManager` call on that manager reports the step it applies to `onStep` before the update runs. The step is `fixedDeltaMs` when that is above 0, otherwise the passed delta, or 0 for a negative or non-finite delta, since the library then does nothing. Any `_preUpdate` assigned later is kept and still runs, and the hook is a per-manager accessor, so other managers are unaffected.
+
+I'm not sure of several things, since I couldn't check the library itself:
+- The notes don't mention `_preUpdate`. I'm assuming `updateAnimationManager` calls it once per update, with the passed delta. If it doesn't, `onStep` will never fire.
+- Replacing `_preUpdate` with an always-truthy accessor might change library behavior if the library only checks it when blending is on.
+- I reported 0 for no-op updates, which is my reading of "the step that update applied". You may want a different value or no call there.
+- The code is untested. I had no way to run it, and I did not check that `src/` exists or that the project compiles.

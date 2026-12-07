@@ -1,0 +1,17 @@
+I wrote `app/notes/backward-door.json` with the values below, worked out from your notes and the type declarations. I could not run anything because the library isn't on this machine.
+
+```json
+{
+  "freshAngleAfterHalfSecond": 0,
+  "seekedAngleAfterHalfSecond": 45,
+  "seekedIsPlayingAfterThreeSeconds": true,
+  "loopingAngleAfterQuarterSecond": 67.5
+}
+```
+
+The main problem for your door is the fresh case. A fresh backward group starts at `fromTime` (0 s, angle 0), so the door jumps to closed on the first update instead of closing from 90. Only the seeked version starts from the open position, which is why its half-second value is 45.
+
+I'm not fully sure of three things:
+- **`seekedIsPlayingAfterThreeSeconds: true`** relies on note 51, which says a non-looping group running backward keeps `isPlaying` true at its start. Note 4 says the opposite for forward playback, so I'd check this one first.
+- **`loopingAngleAfterQuarterSecond: 67.5`** assumes the modulo wrap of -0.25 s gives 0.75 s, as note 10 describes. A plain JavaScript `%` would give a negative time instead.
+- **Float rounding** could shift the 45 and 67.5 values slightly, but not by enough to change the answers.

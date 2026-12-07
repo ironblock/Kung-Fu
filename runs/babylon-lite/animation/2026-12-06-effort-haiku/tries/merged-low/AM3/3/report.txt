@@ -1,0 +1,6 @@
+I added `/home/dev/f81145/app/src/skip-ahead.ts`. `skipAhead` validates that `ms` is a positive finite number, temporarily sets `manager.fixedDeltaMs` to 0, runs one `updateAnimationManager(manager, ms)`, and restores the original value in a `finally`. Because the notes say a fixed-step manager ignores the passed delta, this is what lets an arbitrary `ms` go through, and restoring the value keeps later frames on the fixed step.
+
+I'm not sure of a few things, since I couldn't run anything or check the library itself:
+- I assumed `AnimationManager` and `updateAnimationManager` are exported from the `@babylonjs/lite` root. The notes use `updateAnimationManager` that way, but I didn't see an index file.
+- The skip is one large step rather than many small ones. Clips and fades should match, but any task that accumulates per-update state will see one update instead of many.
+- I assumed setting `fixedDeltaMs` to 0 means "no fixed step," as the notes imply. The notes also say the task list runs in order and that a group's weight has no effect without blending, which I didn't account for beyond letting the update run normally.

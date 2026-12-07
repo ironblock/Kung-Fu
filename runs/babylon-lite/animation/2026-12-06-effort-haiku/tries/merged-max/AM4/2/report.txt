@@ -1,0 +1,8 @@
+I added `/home/dev/b85aa5/app/src/mix-all.ts` with `createMixer`. The character's glTF groups go on one manager with the engine and `enableAnimationBlending`, and the HUD's property groups go on a second manager with `enablePropertyAnimationBlending`, because a manager has only one blending slot. `step` updates both managers, and each character group is started with `playAnimation`.
+
+I'm not sure of these:
+
+- **Character bones at weight below 1 may not move.** Note 35 says a glTF group with weight ≠ 1 under `enableAnimationBlending` doesn't write node targets, even with an engine. If the bones are driven through node targets, they won't show the weighted mix. I can't fix that without writing my own mix, which you ruled out. It needs a run to confirm.
+- **Nothing is compiled or run.** There's no shell here, and the library isn't on this machine. The tsconfig's `../babylon-lite` path doesn't exist either. I assumed `@babylonjs/lite` exports these functions, since the notes only list what it doesn't export. I also assumed the two managers don't interfere, though the declarations include a module-level `_installPropertyMixerHandler` I can't inspect.
+- **The HUD mix is a plain sum.** Per note 12, the library adds value × weight without normalizing, so a lone HUD group at 0.5 writes half its value. That's the library's mix, but it may not look like a blend to you.
+- **`playAnimation` is called on the character groups.** Per notes 26 and 53, only the first group from `createAnimationGroups` plays, and `isPlaying = true` doesn't start the rest. If you stopped any groups on purpose, this overrides that.

@@ -1,0 +1,17 @@
+I wrote `/home/dev/487942/app/notes/am6-weights.json` with `bothHalfY: 4`. I left the other three values as `null` because neither file says how Babylon Lite mixes weights on a skeleton, so I couldn't work them out.
+
+**Why I couldn't fill them in:**
+- The only mixing rule in the notes is for property blending (notes 12 and 62): values are added up times their weights, with no rest pose mixed in, and rotations are normalized. Note 25 says skeletal blending is a separate mode that switches property blending off, so I couldn't assume it uses the same rule.
+- For weighted skeletal clips, the notes only say the manager needs an engine and node targets aren't written (note 35). They don't say whether the rest pose fills in leftover weight, or whether weights adding up to more than 1 are scaled back down.
+- `bothHalfY = 4` is the one result that comes out the same under every likely rule, but I couldn't confirm it either.
+
+**The two likely outcomes:**
+
+| | aloneHalfY | aloneHalfTurnDegrees | bothHalfY | bothThreeQuartersY |
+|---|---|---|---|---|
+| Rest pose fills leftover weight; weights over 1 scaled down (how full Babylon.js does it) | 3 | 45 | 4 | 4 |
+| Same as Lite's property blending | 1 | 90 | 4 | 6 |
+
+In the first case, a lone clip fades out to the rest pose. In the second it doesn't: `Spine` drops toward y = 0 and keeps its full turn, so you'd need an idle clip.
+
+Until you can run the library and check, the safer choice is to cross-fade into an idle clip whose weights always add up to 1. That gives the right result under either rule. The idle clip should have keys for every bone channel, since I also couldn't find out what happens when a clip has no rotation track, like B. One more thing: if your code reads `Spine`'s scene node instead of the skeleton bone, note 35 says that node isn't updated at all when a weight isn't 1, so it would just stay at rest.

@@ -1,0 +1,9 @@
+I added `/home/dev/526a63/app/src/jump-to-frame.ts`. It sends the jump through the library's `goToFrame`, then writes back `isPlaying`, `speedRatio` and `loopAnimation`, and it throws a `RangeError` for a non-finite frame.
+
+I couldn't check most of this:
+
+- Nothing was compiled or run. I had no way to run a compiler or tests here, and the library source that `tsconfig.json` maps to (`../babylon-lite/...`) isn't on this machine.
+- I assumed `goToFrame` is exported from the package root. The declarations only show it in the animation module.
+- I assumed `goToFrame` reads `frame` in the clip's own frame rate, works the same for glTF and property clips, and keeps playback going from the new point. The declarations don't say whether it changes play state, speed or loop, which is why I write those back. I don't clamp out-of-range frames.
+- `frameRate` is optional on clips. If a glTF clip has none, I don't know which rate `goToFrame` falls back to.
+- I pass no engine, since your signature has none. If `goToFrame` needs one to update the glTF pose right away, the pose changes on the next tick instead.

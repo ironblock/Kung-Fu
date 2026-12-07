@@ -1,0 +1,14 @@
+I haven't written `src/pose-mode.ts`, because I don't see a way to meet your requirement with what's available. I checked the `.d.ts` and the notes, and the `src/` folder doesn't exist in `/home/dev/745d9b/app`, so there was nothing to extend.
+
+The blocker is that a glTF group keeps overwriting node transforms even when it is paused:
+
+- **Pausing doesn't freeze the pose.** Note 27 says a paused glTF group still writes its pose at `currentTime` on every update. Your manual posing would be overwritten each frame.
+- **Masking doesn't work.** Note 33 says a masked-out node with a scene target is reset to its rest pose every tick, which is also wrong.
+- **Taking the group out of the scene's hands is unclear.** Note 28 says the scene only advances a glTF group that came in via `addToScene` with an asset container, and that a manager holding it makes the scene skip it. The notes don't say how the scene drives it, and I can't check the library since it isn't installed here. Moving the group into a manager with `removeAnimationGroup`/`addAnimationGroup` might stop the scene's updates, but that's an untested guess. If it works, the group would then need an update that writes nothing, which the notes don't cover.
+
+Things I need to make progress:
+1. The scene's frame loop code, or the place where `addToScene` is called, so I can see how glTF groups get driven.
+2. Whether there is a documented way to stop a glTF group writing nodes without also resetting them, or a supported `onBeforeRender` hook I can use to override writes.
+3. Confirmation of whether the node target objects can be wrapped, since that's the only other route I can see, and it's fragile.
+
+Resume is the easier half: store `currentTime` at freeze and restore it with `playAnimation` at the group's `speedRatio`. I didn't implement it, because the freeze half is what's undecided.

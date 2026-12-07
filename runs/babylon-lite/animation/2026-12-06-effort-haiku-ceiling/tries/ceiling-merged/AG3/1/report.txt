@@ -1,0 +1,10 @@
+I added `jumpToFrame` in `/home/dev/fa0cc1/app/src/jump-to-frame.ts`. It calls the library's `goToFrame`, which converts the frame using the clip's own frame rate and pauses the clip, then `playAnimation`, which resumes from the new time. That works for both kinds of clip, because the scene or your animation manager just carries on from the new time on the next frame. I haven't type-checked or run it, since the library isn't on this machine.
+
+Things I wasn't sure of:
+- **Speed and looping:** the notes don't say whether `goToFrame` or `playAnimation` change the speed or the loop setting. So the function saves both before the jump and puts them back afterwards.
+- **Frames outside the clip's range on property clips:** `goToFrame` handles the two kinds differently.
+  - On glTF clips, a frame past the end wraps around if the clip loops and stops at the end if it doesn't.
+  - On property clips, the time is always kept between 0 and the end of the whole clip. It ignores any `fromFrame`/`toFrame` range you set, and doesn't wrap looping clips.
+  
+  Frames inside the range behave the same for both. If your timeline can send frames outside it, tell me and I'll wrap or clamp them myself first.
+- **Bad input:** a frame that isn't a finite number throws an error rather than putting the clip at an invalid time.

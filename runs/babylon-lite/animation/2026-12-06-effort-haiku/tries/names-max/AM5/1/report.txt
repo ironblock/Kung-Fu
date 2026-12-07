@@ -1,0 +1,7 @@
+I added `/home/dev/1186e1/app/src/watched-manager.ts`. `createWatchedManager` returns `createAnimationManager({ onUpdate })`, so each update reports through the manager's own `onUpdate` hook and each manager gets its own callback. I chose that hook over `_preUpdate` and the task-category fields because `onUpdate` is fixed at creation and declared readonly, while those internal fields are mutable and other code could overwrite them.
+
+I couldn't check this against the library. It isn't on this machine (the tsconfig's `../babylon-lite` path is missing too), and I had no way to run or type-check anything.
+
+- **Which step `onUpdate` gets.** The declarations don't say whether it's the step actually applied or the raw frame time. If `fixedDeltaMs` changes the applied step and `onUpdate` gets the raw time, the log will be wrong. To check, set `fixedDeltaMs`, run one update, and compare the value `onStep` receives.
+- **Whether every update reaches `onUpdate`.** I assumed `updateAnimationManager` calls it on every call, including with weighted blending on, after weight fades, when `running` is false, and with a zero delta.
+- **The root export.** I assumed `@babylonjs/lite` exports `createAnimationManager`, since the declarations only show it in the animation module.

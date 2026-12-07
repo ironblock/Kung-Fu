@@ -1,0 +1,8 @@
+I wrote `/home/dev/c08f97/app/src/beacon.ts`, the only file I changed. `startBeacon` adds an animation task to `manager` with its own clock, and the task sets `lamp.intensity` on each update. The setter's strength is read on each update, so the rhythm never shifts, and several beacons can share a manager.
+
+I couldn't run it. This session can only read and write files, and the library isn't on this machine, so I checked the code by reading it against your declarations and notes. Some things I'm not sure of:
+
+- **Exports:** I assumed `createAnimationTask` and `addAnimationTask` are exported from `@babylonjs/lite`. The notes describe `addAnimationTask` but never mention `createAnimationTask`, and I couldn't check either.
+- **Peak:** I read "peak at that strength" as scaling the whole flash. The rise and fall still each take 0.1 s, so a weaker flash rises more slowly. If you meant the rise to keep its full rate and stop early, the shape changes.
+- **Bad input:** The setter throws a `RangeError` outside (0, 1], and `startBeacon` throws for a period under 0.5 or not finite. The spec doesn't say what to do here, so that's my choice.
+- **Testing:** A quick test under `src/` against your real checkout would confirm the timing and strength behavior.

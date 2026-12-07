@@ -1,0 +1,9 @@
+I wrote `/home/dev/3f6198/app/src/beacon.ts`, the only file I changed. Each `startBeacon` call adds its own animation task to the manager, which advances that beacon's clock from the `deltaMs` it receives and sets `lamp.intensity` to strength × (a 0.1 s linear rise, a 0.1 s linear fall, then zero). The returned setter only stores the strength, so a new value takes effect at the next update without moving the timing.
+
+Things I'm not sure of or did not check:
+
+- **Not compiled or run.** The library isn't on this machine, and the tsconfig path it maps to (`../babylon-lite/packages/babylon-lite/src/index.ts`) is missing too. I also have no way to run `tsc` or `vitest` from here.
+- **Root imports.** I import `createAnimationTask` and `addAnimationTask` from `@babylonjs/lite`. You only confirmed `AnimationManager` there. If those two are on a subpath, only the import line needs to change.
+- **Manager behaviour.** The declarations don't say whether `updateAnimationManager` needs `manager.running` set, or whether `addAnimationTask` starts anything. I assumed neither, so the code never calls `startAnimationManager`. I also took `deltaMs` to be milliseconds, as its name says.
+- **Mid-frame start.** Timing comes from the manager's frame deltas, so if `startBeacon` runs partway through a frame, the first flash can begin up to one frame early.
+- **Strength range.** The setter doesn't check the (0, 1] range.

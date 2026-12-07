@@ -1,0 +1,8 @@
+I added `src/watched-manager.ts` under the app folder. It creates a manager with `createAnimationManager()` and hooks `onStep` into the manager's `_preUpdate` slot, reporting the step each update applies: `fixedDeltaMs` when it is positive, otherwise the passed delta, and 0 for a negative or non-finite delta.
+
+I could not check it against the library, and I could not compile it, since I had no shell and the library is not on this machine. Things I am not sure of:
+
+- **The hook.** Neither the type declarations nor the notes say that `updateAnimationManager` calls `_preUpdate`, or that it does so before any early return. If it does not, `onStep` will never fire. This is the main thing to verify.
+- **Private field.** `_preUpdate` is an internal field, so it could change in a later release.
+- **Blending.** I assumed that the blending setup does not overwrite `_preUpdate`. The wrapper keeps any value assigned to it and calls it after the reporter, but I have not confirmed that this is how the library behaves.
+- **Zero-step updates.** I report 0 for a negative or non-finite delta, which follows note 20, but I have not confirmed how the library handles that case.

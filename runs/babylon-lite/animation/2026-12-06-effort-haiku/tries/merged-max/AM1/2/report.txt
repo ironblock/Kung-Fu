@@ -1,0 +1,7 @@
+I added `app/src/hand-over.ts` and nothing else. `handOver` pins `from` to 1 and `to` to 0 at once, then uses the manager's own weight fades (`fadeAnimationWeight`, which run before groups are evaluated) to ramp `to` in over `durationMs`; a later call, including the reverse, replaces the running fades. The first call on a manager also adds one idle task to it.
+
+Not sure of:
+- I couldn't run or type-check it. This session can only read and write files, the library isn't here, and the `../babylon-lite` path in `tsconfig.json` doesn't exist. It rests on notes 13, 15 and 23, plus three assumptions: the blending you switched on is `enablePropertyAnimationBlending`, the names I import are exported from the package root, and `_animationManager` is set on attached groups (note 5).
+- The ramp starts at the first update after the call, the one that shows `from` alone. So `to` is fully in `durationMs` after that update, up to a frame later than `durationMs` after the call.
+- A reversal part-way through, or a chain to a third clip, snaps the object to the new `from` on the next update, and any clip that was paired with it goes to 0. That is a visible pop. If you want reversals to continue from the current mix, the "from alone on the next frame" rule has to give for them.
+- If either clip is non-looping and ends during the blend, it stops, drops out of the mix, and the object dims. I didn't change any loop settings.

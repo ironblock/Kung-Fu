@@ -1,0 +1,8 @@
+I wrote `/home/dev/72c27e/app/src/play-again.ts`. `playAgain(group)` seeks the group to frame 0 with `goToFrame`, then calls `playAnimation`. It leaves `speedRatio`, `loopAnimation` and `weight` alone and never re-adds the group to a manager, so repeated presses don't stack copies.
+
+I have no shell here, so nothing has been compiled or run, and the library isn't on this machine (the `../babylon-lite` checkout that the tsconfig and vitest config point to doesn't exist). Several parts rest on assumptions:
+
+- The declarations don't show the package index, so I'm assuming `goToFrame` and `playAnimation` are exported from `@babylonjs/lite`.
+- I assume frame 0 is each clip's first frame. Groups and clips carry an internal `_startTime`, so if a timeline starts after 0, or a property clip uses `fromFrame`/`fromTime`, the replay may start in the wrong place. I didn't read that field.
+- I assume a finished property clip stays registered with its manager, and that `playAnimation` fully restarts a finished group. If the manager drops finished clips, they won't replay, and fixing that needs the manager, which this signature doesn't receive.
+- For glTF clips I call `goToFrame` without an engine. I expect the pose to update on the scene's next tick, but I didn't confirm that.

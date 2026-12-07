@@ -1,0 +1,10 @@
+I wrote `src/fade-in.ts`: `fadeIn` builds a two-key linear property clip that drives `panel.alpha` from 0 to 1 over `durationMs`, adds the resulting group to the manager, starts it, and returns it.
+
+I was not able to verify several things, since the library isn't here and the .d.ts doesn't document behavior:
+- **Time units:** I assumed clip key `time` is in seconds (glTF convention), so I pass `durationMs / 1000`. If the library uses milliseconds, the fade will be 1000× too long or too short.
+- **Path resolution:** I assumed `path: "alpha"` is resolved as a property on the `panel` target object.
+- **Auto-add and auto-play:** I assumed `createPropertyAnimationGroup` may already register the group on the manager, so I only call `addAnimationGroup` if it isn't listed. I also call `playAnimation` explicitly in case creation doesn't start it.
+- **Holding at 1:** I assumed a non-looping group leaves `alpha` at its final value of 1 after it finishes. I haven't confirmed that the library doesn't reset or restore the property.
+- **Not used:** `fadeAnimationWeight` only animates `group.weight`, not an arbitrary property, so it doesn't fit here.
+
+The file hasn't been compiled or run.

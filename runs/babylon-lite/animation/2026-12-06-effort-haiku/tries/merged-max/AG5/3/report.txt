@@ -1,0 +1,9 @@
+I created `/home/dev/70fe74/app/src/restore-mask.ts`. `restoreMask` replaces `group.mask` with a new object that copies the saved `mode` and `disabled` values and has its own copy of `names`, so the glTF group sees the change and nothing is shared with the saved object or other clips.
+
+Things I'm not sure of or didn't check:
+
+- **Nothing was compiled or run.** I only had file read and write, and the library isn't on this machine. The `../babylon-lite` path in tsconfig doesn't exist, and there's no `node_modules/@babylonjs/lite`. I wrote the code from your declarations and notes.
+- **`disabled` is undocumented** in your declarations and notes. I assumed `disabled: true` means every node moves, and I pass the flag through unchanged for the library to interpret.
+- **Clips that share nodes can overwrite each other.** Per note 33, a glTF group resets its masked-out nodes to rest on every tick, and a paused group still ticks (note 27). If two clips that both tick share a node and one masks it out, whichever ticks last wins on that node. `restoreMask` can't prevent this. GlTF groups also don't blend under weights (note 35), so as the notes describe this version, I don't think two clips with complementary masks can play together. Keep only one clip ticking unless the masks don't overlap.
+- **Timing of the reset.** The rest-pose reset happens on a tick, not inside the call. I couldn't confirm whether a stopped glTF group still ticks, so a masked-out node may keep its old pose until the group next updates.
+- **Excluded nodes.** Nodes listed in `excludedNodeIndices` are never written (note 48), so they won't move even if the mask lets them through.

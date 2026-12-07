@@ -1,0 +1,8 @@
+I added `/home/dev/8bd8d8/app/src/watched-manager.ts`. `createWatchedManager` creates the manager with `createAnimationManager({ onUpdate })` and passes each update's delta to `onStep`. I used the public `onUpdate` option because the type declares it readonly, unlike the internal `_preUpdate` slot, which blending would most likely overwrite.
+
+I couldn't check these without the library:
+- **Whether `updateAnimationManager` calls `onUpdate` at all.** It may fire only from the library's own rAF loop (`startAnimationManager`). If so, your loop will log nothing.
+- **Whether the value is the step applied.** If the library uses `fixedDeltaMs` in place of the frame delta, `onStep` will get the raw delta.
+- **Whether enabling blending or fades ever skips the `onUpdate` call.**
+
+I haven't compiled or run the file. The tsconfig's `paths` entry points to `../babylon-lite/packages/babylon-lite/src/index.ts`, which doesn't exist here either. A one-frame vitest check against the real library would settle the first two points.

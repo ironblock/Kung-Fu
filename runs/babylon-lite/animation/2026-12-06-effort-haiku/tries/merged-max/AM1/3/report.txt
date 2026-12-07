@@ -1,0 +1,8 @@
+I added `/home/dev/174bad/app/src/hand-over.ts`, the only file I touched. `handOver` drives both groups' weights with `fadeAnimationWeight`, starting the fades in the update after the call, so that update draws `from` alone and the share of `to` then grows linearly to 1 over `durationMs`. A call made mid-handover ramps from the shares on screen, and every group previously handed over on the object is included so the weights keep summing to 1.
+
+I couldn't check any of this. I had no library, runtime or compiler, only file tools, so the file is untested.
+
+- **Assumptions I couldn't verify:** the package root exports `fadeAnimationWeight`, `createAnimationTask` and `addAnimationTask`. The notes only list what isn't exported. The timing relies on note 13: fades are applied before the groups are evaluated, and a new fade replaces an old one even when from equals to. If fades run after the blend, the ramp lags one frame.
+- **Mid-handover reversal:** showing `from` alone on the next frame here would pop the object, so I start from the current shares instead. That case doesn't follow your literal rule. Tell me if you want the literal version.
+- **Groups that stop early:** if a group stops writing before the handover ends, for example a non-looping clip reaching its end, its share drops out and the property dips, because blending doesn't normalise.
+- **Other choices:** I didn't use `crossFadeAnimationGroups`, because its first step would land on the first frame. A `durationMs` of 0 switches at once. The function throws if `from === to` or if the groups belong to different handovers or managers.

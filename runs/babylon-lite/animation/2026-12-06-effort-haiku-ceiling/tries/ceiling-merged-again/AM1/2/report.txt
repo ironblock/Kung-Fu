@@ -1,0 +1,7 @@
+I added `/home/dev/b9a7de/app/src/hand-over.ts`. `handOver` sets `from` to weight 1 and `to` to weight 0 right away, which also stops any earlier hand-over between the two. On the next frame a one-off task starts two linear weight fades (`from` 1→0, `to` 0→1) over `durationMs`. That frame shows `from` alone however short it is, and the weights end at 0 and 1 and stay there. Nothing is paused, stopped or removed, and blending isn't switched on again. I couldn't compile or run any of it, because the library isn't on this machine.
+
+Things I'm not sure of:
+- **Timing:** I worked out the order within each frame from the notes, not from the code. As I read them, fades move before the clips are blended, the blend comes before tasks, and a task added now first runs next frame. If that's wrong, the first frame could already show a little of `to`.
+- **Task cleanup:** the one-off task removes itself while the manager is in the middle of a frame. The notes suggest that's safe, but they don't say so outright.
+- **Reversing mid-way:** as you asked, the next frame shows the new `from` alone. Halfway through, that's a visible jump rather than carrying on from the current mix. That's a small change if you'd rather avoid the jump.
+- **Choices you didn't specify:** `durationMs` of 0 shows `from` for one frame, then `to`. Passing the same group twice, or a negative or NaN duration, throws an error. A third clip on the same properties isn't covered.

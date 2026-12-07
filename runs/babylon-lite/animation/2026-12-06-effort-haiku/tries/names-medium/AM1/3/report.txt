@@ -1,0 +1,10 @@
+I added `src/hand-over.ts` with `handOver(manager, from, to, durationMs)`. It drives the blend with a per-frame animation task that calls `setAnimationWeight`, so `from` is alone on the first frame, `to` grows linearly, and both groups keep playing on the manager. A reversed call mid-blend starts from the current shares, so there is no jump.
+
+I could not compile or run it: `@babylonjs/lite` isn't on this machine, and `tsconfig.json` maps it to a sibling checkout that isn't here. Things I'm not sure of:
+
+- **Task ordering:** I assumed the manager runs tasks before it evaluates the groups in a frame. If it evaluates first, the weights will lag by one frame.
+- **Removing the task:** the task removes itself from inside the manager's update loop. I don't know whether the manager tolerates that.
+- **Other pairs:** only one hand-over is active per manager. Starting a hand-over for a different pair while one is running drops the first one's task, and that pair's groups keep their last weights.
+- **Adding `to`:** if `to` has no owner, I add it to the manager, which the spec didn't explicitly ask for.
+- **Zero duration:** `durationMs <= 0` switches straight to `to` with no blend.
+- **Library helpers:** I didn't use `crossFadeAnimationGroups` or `fadeAnimationWeight` because I can't see how they handle a reversal mid-fade.

@@ -1,0 +1,7 @@
+I created `/home/dev/32fa26/app/src/play-again.ts`. `playAgain` re-adds a clip to its manager only when the manager doesn't list it, so a clip is never registered twice, then calls `goToFrame(group, 0)` and `playAnimation`. It leaves `speedRatio` and `loopAnimation` alone. Clips with no manager, such as the glTF ones, get only the seek and play.
+
+I could not compile or run anything. The library source isn't on this machine (the tsconfig and vitest config point at a `../babylon-lite` checkout that isn't here), and I had no shell. These are the things I could not confirm from the declarations:
+
+- **Re-adding:** The check assumes a finished property clip still reports its manager through `getAnimationGroupOwner` and is still listed by `getAnimationGroups`. If the library clears the owner when it detaches a clip, `playAgain` cannot re-attach it and would need the manager passed in. If `getAnimationGroups` leaves finished clips out, the check would register the clip twice.
+- **First frame:** I assumed frame 0 is the first frame. A clip built with a `fromFrame` or `fromTime` offset would restart at the wrong point.
+- **Imports:** I assumed `goToFrame`, `playAnimation`, and the other imports are exported from the `@babylonjs/lite` root. The declarations don't say so.

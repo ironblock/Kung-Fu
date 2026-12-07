@@ -1,0 +1,6 @@
+I added `app/src/watched-manager.ts`, which exports `createWatchedManager(onStep)`. It creates a normal manager and hooks its `_preUpdate` slot to call `onStep` with the applied step (`fixedDeltaMs` if set, else the delta, or 0 for a negative or non-finite delta). Any `_preUpdate` assigned later by other code still runs, through an accessor. I could not compile or run it, because the library isn't on this machine.
+
+Things I'm not sure of:
+- **Whether `updateAnimationManager` calls `_preUpdate` at all.** The type declares it, but the notes don't say. If it isn't called, `onStep` never fires. I also couldn't confirm it runs on the invalid-delta path (the notes say that path does nothing), which would also skip `onStep`.
+- **Whether blending uses `_preUpdate`.** I assumed it uses the category-handler slot. If it does use `_preUpdate`, the accessor should still keep the reporting working, but I haven't verified that.
+- **Whether `createAnimationManager` creates `_preUpdate` as a configurable own property.** The `defineProperty` call depends on that.

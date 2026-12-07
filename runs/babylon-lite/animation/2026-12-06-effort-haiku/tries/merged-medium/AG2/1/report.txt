@@ -1,0 +1,8 @@
+I created `/home/dev/5b8fa8/app/src/pose-mode.ts`, the only file I changed. `freezeForPosing` moves the group into a private animation manager that nobody updates, so the scene stops driving it and nothing overwrites your node transforms. `resume` starts that manager's own `requestAnimationFrame` loop, so the clip continues from its frozen time at its own speed.
+
+I could not run or type-check this, since the library isn't on the machine. Things I'm not sure of:
+
+- **Root exports:** I assumed `addAnimationGroup`, `createAnimationManager`, `startAnimationManager`, `stopAnimationManager` and `AnimationManager` are exported from `@babylonjs/lite`. The notes don't confirm this.
+- **Resume timing:** Resume is driven by `requestAnimationFrame`, not by the scene's render loop, so the pose may lag the render by a frame. I also assumed the manager's loop calls `updateAnimationManager` each frame, which the notes don't state explicitly.
+- **Skinned models:** I created the manager without an engine. The notes say a glTF group without a skeleton or morphs needs no engine, but say nothing for skinned models. If yours are skinned, the manager may need an engine, which this function doesn't receive.
+- **Scene hand-back:** The scene skipping a group held by a manager comes from note 28. I did not rely on the scene taking the group back on resume, since the notes don't say what happens when a group is removed from a manager.

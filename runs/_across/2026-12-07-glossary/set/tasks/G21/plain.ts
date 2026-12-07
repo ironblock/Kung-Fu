@@ -1,0 +1,13 @@
+Hi Wen,
+
+Hugo, the new Friday clerk. I think I charged a man twice.
+
+On 18 September Dov Dunmore took out the drain bundle, the rods, the two heads and the little inspection camera. Because of the camera the computer asked for a deposit. I put his bank card in the reader, the reader froze, and I pressed the button again. It went through, he left, all seemed well. The lease is number 8241 if you want to find it.
+
+He rang today. His bank shows the deposit taken twice. On our screen I can only see one deposit against the lease, so the second must be somewhere the computer does not know about, perhaps only in the card reader's own list.
+
+I asked the other clerk, who has been here for years, and she had not seen it before. I did not try to give anything back, because I was afraid of making a third payment by accident.
+
+Still open: one deposit to go back to Dov now, without ending his lease, since he still has the bundle until next week.
+
+Hugo

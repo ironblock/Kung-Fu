@@ -1,0 +1,8 @@
+I wrote `src/release.ts` in `/home/dev/ed9346/app`. `releaseProperty` finds every group on the manager that writes the property (including a parent or child path such as `"position"` vs `"position.x"`), calls `stopAnimation` on it, and removes it with `removeAnimationGroup`. I have not compiled or run it, because Bash is disabled in this session and the library isn't on the machine.
+
+Things I'm not sure of:
+- **Library internals:** I assumed `getAnimationGroups`, `removeAnimationGroup`, `stopAnimation`, and the `AnimationGroup` type are exported from the package index. I also assumed `_propertyMixer`'s `mixTarget()`/`mixProperty` mean the object the track writes to and the property name on it, and that `targetedAnimations` carries the target and dotted path for property clips. The `.d.ts` doesn't say so.
+- **Removal:** I remove matched groups, not just stop them, so they can't be resumed from the manager without re-adding them. I chose this so blended groups can't write the property on a later update. If you only need them paused, the removal line can go.
+- **Mixed groups:** a group that animates the released property and also other properties of the same object is stopped entirely, so its other properties stop too. The API has no way to drop just one track.
+- **Sub-objects:** for mixer tracks that write to a sub-object, I check the object's identity along the path and do a shallow (depth 2) search below the released node. This could miss a deeper sub-object or match an unrelated one that shares a reference.
+- **glTF-style groups:** entries with only a `targetName` or `nodeIndex` and no `target` are skipped.

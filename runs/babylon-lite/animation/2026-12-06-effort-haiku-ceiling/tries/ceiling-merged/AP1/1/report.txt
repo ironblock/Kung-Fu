@@ -1,0 +1,7 @@
+I wrote `/home/dev/1ea763/app/src/fade-in.ts`. `fadeIn` sets `panel.alpha` to 0 right away, then creates a separate non-looping group on `manager` with two linear keys that take alpha from 0 to 1 over `durationMs`. That group plays immediately, and you get it back. I haven't compiled or run it, because the library isn't on this machine.
+
+Things I wasn't sure of, or added beyond what you asked for:
+- **Fading a panel again mid-fade:** if a panel's earlier fade is still running, starting a new one stops the old one, and the old group's `isPlaying` goes false. Without this, a longer old fade could keep writing alpha after the new one had already reached 1. The notes suggest, but don't say outright, that `stopAnimation` sets `isPlaying` to false and stops all writing.
+- **Bad durations:** a `durationMs` that is 0, negative, `NaN` or infinite throws a `RangeError`. The library would refuse a 0-length fade anyway.
+- **Timing precision:** the end time is rounded to 32-bit float so that the fade ends on exactly 1, which can shift the duration by a few nanoseconds. Also, the library adds up the update times with small rounding errors, so `isPlaying` may turn false one update late (note 55).
+- **Leftover groups:** finished groups stay attached to the manager. They don't write anything, but they build up over time. I didn't remove them automatically because the notes don't say whether removing a group during an update is safe. You can call `removeAnimationGroup` yourself once `isPlaying` is false.

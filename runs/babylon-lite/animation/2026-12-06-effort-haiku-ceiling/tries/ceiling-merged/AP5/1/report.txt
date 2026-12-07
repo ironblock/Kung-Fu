@@ -1,0 +1,8 @@
+I wrote `/home/dev/546736/app/src/beacon.ts`. Each beacon adds its own small animation task to the manager. The task keeps its own clock in milliseconds and on every update writes `strength × flash shape` to `lamp.intensity`. Changing the strength only stores the new value, so it shows at the next update without restarting the rhythm. I didn't use a property animation group because a strength below 1 would only work after turning on blending for the whole shared manager, which could affect other animations on it. I couldn't compile or run any of this, since the library isn't here.
+
+Things I wasn't sure of:
+- **Exports:** I'm assuming `@babylonjs/lite` exports `createAnimationTask` and `addAnimationTask`. The notes don't list them as missing, but they don't confirm them either.
+- **Fixed time steps:** I'm assuming a task is given the manager's actual step (`fixedDeltaMs` when that's set).
+- **Lamp at start:** nothing is written to the lamp until the first update, so it keeps whatever intensity it had until then.
+- **Strength set mid-update:** if another task calls the setter during an update and runs before the beacon's task, the new strength shows in that same update rather than the next one.
+- **Bad input:** a period under 0.5 s or a strength outside (0, 1] throws a `RangeError`. That's my choice; the spec doesn't say what should happen.

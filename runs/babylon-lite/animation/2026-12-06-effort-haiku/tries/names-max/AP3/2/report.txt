@@ -1,0 +1,7 @@
+I wrote `/home/dev/325976/app/src/hover.ts`. `startHover` records the rest height and adds one animation task to the manager. That task advances its own clock by `deltaMs` and sets `y = rest + strength × 0.5 × wave`, where the wave is a 1 s triangle. The setter only stores the strength, so it takes effect at the next update without resetting the phase.
+
+Not sure of:
+- I couldn't compile or run it. The tsconfig maps `@babylonjs/lite` to a `../babylon-lite` path that isn't on this machine, so the imports (`createAnimationTask`, `addAnimationTask`, `AnimationManager`) come from your declarations, and I assumed the package root exports them.
+- I set `task.active = true` in case the factory doesn't default it on, and I don't call `startAnimationManager`, since you drive the updates.
+- The library's animation code writes positions through `position.set(x, y, z)`, but I write `node.position.y` directly, as your node type implies. If Lite caches transforms, the bob may not show.
+- Nothing removes the task, because the return type only gives the setter. Setting strength to 0 parks the pickup at rest.

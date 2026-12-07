@@ -1,0 +1,7 @@
+I added `src/watched-manager.ts`. `createWatchedManager` builds a normal manager with `createAnimationManager()` and hooks its `_preUpdate` slot so that each update calls `onStep` with the step it applied (the fixed step if one is set, otherwise `deltaMs`). Later assignments to `_preUpdate`, such as from blending or fading, are chained in front of the report instead of replacing it.
+
+I'm not sure of several things, and I could not run or check any of it because the library isn't here and I had no shell:
+
+- **The hook is unverified.** The notes don't say that `updateAnimationManager` calls `_preUpdate`, or when it does. `onUpdate` is ruled out, since note 31 says the update never calls it. `_preUpdate` is an underscore field, so it may change between library versions.
+- **Negative or non-finite `deltaMs`.** Without a fixed step, the library does nothing for these, so I report `0`. That's my reading of "the step applied," not something the notes state.
+- **Imports.** I assumed `createAnimationManager` and `AnimationManager` are exported from the package root.

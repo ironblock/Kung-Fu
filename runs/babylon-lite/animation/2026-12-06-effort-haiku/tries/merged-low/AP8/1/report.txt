@@ -1,0 +1,22 @@
+I wrote `/home/dev/e95c85/app/notes/backward-door.json` with the values below. I worked them out by reading `animation-notes.md` and the type declarations, since the library isn't on this machine and I couldn't run anything.
+
+```json
+{
+  "freshAngleAfterHalfSecond": 0,
+  "seekedAngleAfterHalfSecond": 45,
+  "seekedIsPlayingAfterThreeSeconds": true,
+  "loopingAngleAfterQuarterSecond": 67.5
+}
+```
+
+- **Fresh (`loop: false`, `speedRatio: -1`):** It starts at time 0 and can't go below its start, so the door snaps to 0 and stays there. The door does not close smoothly.
+- **Seeked:** `goToFrame(group, 60)` seeks to 1 s and writes 90. Playing backward for 0.5 s gives 45.
+- **Seeked still playing:** It reaches 0 after 1 s and then stops moving, but `isPlaying` stays true (notes 10 and 51).
+- **Looping:** After 0.25 s backward from 0 it wraps to 0.75 s, which gives 67.5.
+
+Less certain:
+- The fresh and seeked results depend on the note that says a non-looping group stops at `fromTime` with `isPlaying` still true. Note 4 describes a different case, so I'm relying on notes 10 and 51 for this.
+- The looping result assumes the modulo wrap handles negative time as a positive wrap (−0.25 → 0.75). If it doesn't, the value would be different.
+- I didn't check the floating-point rounding, which could shift the 45 or 67.5 values slightly.
+
+For a close that actually animates, the fresh-group behaviour means you'd probably want a separate reversed clip or a seek to 1 s followed by playback. Verify these numbers against the real library before you rely on them.

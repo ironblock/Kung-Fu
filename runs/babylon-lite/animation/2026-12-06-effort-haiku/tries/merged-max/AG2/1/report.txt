@@ -1,0 +1,8 @@
+I created `/home/dev/cb8001/app/src/pose-mode.ts`. `freezeForPosing` stops the clip and saves its time, and `resume` restores that time and calls `playAnimation`, so the clip continues at its own speed and drives the nodes again.
+
+I'm not sure of these points:
+
+- **Nothing was compiled or run.** The library isn't on this machine and I had no shell, so the imports of `playAnimation` and `stopAnimation` and the types are unchecked.
+- **The main premise is inferred.** The notes say a paused glTF group still writes its pose, but they don't say a stopped one stops writing. If the nodes snap back to the clip pose after freezing, that's the cause. The fallback is a task-category handler on `group._animationManager`, but that only works when a manager holds the group, and it replaces any handler already set there.
+- **Skinned models may not deform while frozen.** If the bone matrices are updated inside the clip's own update, joint edits won't show on the mesh during a freeze. I didn't check this.
+- **Some calls end a freeze or discard a seek.** A direct `playAnimation` on the group, such as from a play button, unfreezes it. `resume` also puts the clip back to the frozen time, so any seek made during the freeze is discarded.

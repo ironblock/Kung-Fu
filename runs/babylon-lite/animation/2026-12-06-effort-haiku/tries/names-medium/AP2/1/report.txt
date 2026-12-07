@@ -1,0 +1,7 @@
+I wrote `/home/dev/0c5744/app/src/pulse.ts`. Each `createPulse` call makes one task that is added to the manager on the first press, and each press restarts its 0.2 s up and 0.2 s down scale ramp from 1. I have not compiled or run it, since the library isn't here.
+
+I was not sure of these points:
+- **Package root exports:** I assumed `createAnimationTask`, `addAnimationTask`, and the `AnimationManager`/`AnimationTask` types are exported from `@babylonjs/lite`. The `.d.ts` only shows the internal module files, so the import path may need adjusting.
+- **Finished tasks stay registered:** A finished pulse sets its task inactive but leaves it in `manager.animations`, so a later press reuses it without adding a duplicate. I also guard the update callback on `active`, so this works whether or not the manager skips inactive tasks. I did not confirm how the manager treats them.
+- **Press resets scale:** A press sets `button.scale` to 1 immediately, so a press mid-pulse visibly drops the button back to rest before rising again. I took "from its beginning at once" to mean this.
+- **Units:** I assumed the `deltaMs` passed to task updates is in milliseconds, which matches the `fixedDeltaMs` naming.

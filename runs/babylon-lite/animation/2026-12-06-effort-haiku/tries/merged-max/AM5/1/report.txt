@@ -1,0 +1,7 @@
+I added `src/watched-manager.ts`. `createWatchedManager` returns a normal manager with one task added first, which calls `onStep` with `fixedDeltaMs` when that is above 0 and otherwise with the delta passed in. I used a task rather than `onUpdate`, because `updateAnimationManager` never calls that, and a manager hook could be overwritten by weighted blending.
+
+I'm not sure about these:
+- Updates the library ignores (no `fixedDeltaMs`, and a negative or NaN delta) run no tasks, so `onStep` isn't called for them. I found no hook that runs before that early return, so "once per update" fails in that case.
+- `clearAnimationManager` stops the reporter, so the log stops until you make a new manager.
+- `manager.animations` now starts with one entry, so it isn't empty.
+- I couldn't compile or run anything. This session has no shell, and the library isn't on this machine. The approach relies on your notes 20 and 23 (task order and the `fixedDeltaMs` rule) and on tasks receiving the delta passed to the update. I haven't checked those against the source.

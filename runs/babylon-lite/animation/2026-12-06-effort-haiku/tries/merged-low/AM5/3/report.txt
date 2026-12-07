@@ -1,0 +1,9 @@
+I added `src/watched-manager.ts` in the app folder. `createWatchedManager(onStep)` makes a manager through `createAnimationManager()` and hooks its `_preUpdate` so that each `updateAnimationManager` call reports the step it applied: `fixedDeltaMs` when that is above 0, otherwise `deltaMs`, and nothing when `deltaMs` is negative or non-finite.
+
+I'm not sure of several things, since I could not check the library itself:
+- **`_preUpdate` is the hook point.** The type declares it, but your notes don't say `updateAnimationManager` calls it. If it doesn't, `onStep` will never fire.
+- **Chaining.** I wrapped `_preUpdate` in an accessor so that a later assignment from blending code is called inside the hook rather than replacing it. That relies on the library reading `_preUpdate` from the manager object on every update.
+- **Invalid deltas.** For a negative or non-finite `deltaMs` with no `fixedDeltaMs`, I call `onStep` zero times, because no step was applied. If you want a call every time, that is a one-line change.
+- **Root export.** I assumed `createAnimationManager` and the `AnimationManager` type are exported from `@babylonjs/lite`'s root. The `.d.ts` only shows them in the animation module.
+
+Nothing was compiled or run.

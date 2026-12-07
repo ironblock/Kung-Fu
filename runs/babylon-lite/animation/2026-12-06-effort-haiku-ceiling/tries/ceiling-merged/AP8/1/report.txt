@@ -1,0 +1,12 @@
+I wrote `/home/dev/58634a/app/notes/backward-door.json` with the values 0, 45, true and 67.5. These come from reasoning through your notes and type declarations, since nothing could be run here.
+
+- **Fresh: 0.** A new group starts at its start time (notes 14 and 2), which is 0. Playing backward, it can't go below that, so it stays there and writes 0 on the first update. The door snaps shut instead of swinging.
+- **Seeked: 45.** `goToFrame(group, 60)` is 60 / 60 = 1 s. That pauses the group at the end and writes 90, and `playAnimation` then continues from there (notes 6, 38 and 39). Ten 50 ms updates bring it to about 0.5 s. Written values are rounded to 32-bit floats (note 40), so the tiny leftover error disappears and the angle is exactly 45.
+- **Seeked `isPlaying` after 3 s: true.** It reaches 0 at the 1 s mark and stays there, but a non-looping group playing backward never sets `isPlaying` to false (notes 10 and 51). You can't use `isPlaying` to tell when a door has finished closing; you'd need to check `currentTime <= 0` or the angle instead.
+- **Looping: 67.5.** The first update wraps time from 0 back to 0.95 s, and five updates reach about 0.75 s, which gives 67.5.
+
+So the backward clip works for closing doors only if you seek to the end before playing.
+
+**What I'm unsure of:**
+- For the fresh group, I assumed a group that is stuck at its start but still "playing" writes its value on each update. If it doesn't, the answer would be 90, not 0.
+- For the looping group, I assumed negative times wrap around to the end of the clip, as notes 10 and 51 say. A plain JavaScript `%` would not do that, and the angle would be 0.

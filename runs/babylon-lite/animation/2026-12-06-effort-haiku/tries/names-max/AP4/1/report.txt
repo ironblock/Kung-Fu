@@ -1,0 +1,8 @@
+I wrote `/home/dev/af9c66/app/src/release.ts`. `releaseProperty` finds every group on the manager with a track on this exact `target` whose path equals the given path or is a parent or child of it. It stops each one with `stopAnimation` and removes it with `removeAnimationGroup`. It ignores weight and play state, and throws on an empty or malformed path.
+
+I was not sure of several things:
+- **Not compiled or run.** The library isn't on this machine: the tsconfig maps `@babylonjs/lite` to a source path under `../babylon-lite`, and that file isn't there. I worked only from your declarations, and I assumed the functions are exported from the package root.
+- **Removing the groups.** I couldn't confirm that a stopped group drops out of weighted blends, so I also remove it. Those groups are then gone from `getAnimationGroups(manager)` and won't resume with `playAnimation` until re-added with `addAnimationGroup`. If you need them to stay registered, delete the `removeAnimationGroup` line. The no-writes guarantee then depends on the library's stop behavior, which I couldn't check.
+- **Parent and child paths match.** Releasing `position.x` also stops a group that animates the whole `position`, because that group writes x too.
+- **Groups stop whole.** A group that animates the released property and other properties stops entirely, so its other tracks stop too. The API has no way to stop a single track.
+- **Only groups are handled.** Any other task on the manager that writes the property would still write it.

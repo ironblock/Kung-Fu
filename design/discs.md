@@ -29,7 +29,7 @@ A word has one meaning here. The glossary is a Ley Lines ledger, `ley.toml` at t
 | **area** | A part of a target with drills and items of its own, such as `outline` or `camera`. |
 | **USE** | The area every disc has: the basics a model needs before any other area. |
 | **version** | The version of the target that an area's drills and items were written for. |
-| **item** | One thing handed to a model: one note or recipe, with an id, what it is about, who wrote it, and the tests kept for it. Its range comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). Its format is under "Items", below. |
+| **item** | One thing handed to a model: one note or recipe, with an id, what it is about, who wrote it, and the tests kept for it. Its range is kept beside it, in `ranges.toml`: see "Ranges", below. Its format is under "Items", below. |
 | **drill** | One test case: an ask, a check, a reference answer, and wrong answers the check must fail. |
 | **check** | The test that grades a drill's answer. |
 | **register** | For one disc: comparisons from its runs, each with the run's own words for what its rule answered. Its header says which comparisons it leaves out, and why. *(Changed 2026-12-03 by Claude Opus 5.5. This said: "For one disc: which items a model needs, in which setting, at which versions, and the runs that show it." A comparison and its answer do not say what a model needs, and 70 of the 98 entries in the registers find no difference as large as the one that would matter, or cannot tell.)* |
@@ -88,7 +88,7 @@ runs/                the evidence, in the shape of discs/
 
 Four rules of the tree:
 
-1. **A folder for each axis that owns files: target, area, version.** The other axes are not folders: the model and its setting are keys in the register, and the items' own versions will be their ranges ([#8](https://github.com/ironblock/Kung-Fu/issues/8)). This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
+1. **A folder for each axis that owns files: target, area, version.** The other axes are not folders: the model and its setting are keys in the register, and the items' own versions are their ranges, in `ranges.toml` beside the items. This is how DefinitelyTyped keeps a library's types at versions, and how MDN's browser-compat-data keeps a register of what works in which browser at which version.
 2. **A version folder is made only when something changes,** and it is named as generally as is true: for the minor version it was written for, as `0.51` or `1.39`. What an item holds for is not its folder's name. It is the item's range, below.
 3. **A run goes where its drills are.** A run that spans discs goes under `runs/_across/`, and a run that tests the instrument under `runs/_bench/`.
 4. **An item a register cites lives in its disc.** The run that used it keeps its own copy, which is the evidence of what was given.
@@ -185,9 +185,9 @@ So `probes` says which words a kept test stands behind. It does not say whether 
 - **Each of the mend's seven tickets has a test, and each test is on the notes of its ticket.** Ticket a was split into two notes, so both halves rewrite the same note and share its test.
 - **The checkers' verdicts:** each writer's `CHECK.json` judges each of its notes once. Eight camera notes were judged false. One, `fw3-n38`, was rewritten. Seven are notes of writers who only read the code. None of the eight is a source of any merge, edit or mend.
 
-**The check.** `bench/items.py check` makes the items again from the runs' lists, keeping their ids. It compares them with the files under `discs/`, byte for byte, so a field changed by hand fails it. It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 37 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. CI runs it, and `convert` writes nothing that does not pass it. The tries' `sent.md` files hold the texts as they were sent; `check` does not read them. `check` keeps the ids it finds, so an id renamed by hand everywhere it appears passes it; such a rename shows in git.
+**The check.** `bench/items.py check` makes the items again from the runs' lists, keeping their ids. It compares them with the files under `discs/`, byte for byte, so a field changed by hand fails it. It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 39 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there. One kind of text is let off, from 2026-12-07: a text of a run under `runs/_across` or `runs/_bench` that is not about a disc's target, as the glossaries of a made-up project in `runs/_across/2026-12-07-glossary`. Its `run.json` says what made it, in a key `made`, and `check` holds it to the size and sum recorded there. A run of a target has no such leave. CI runs it, and `convert` writes nothing that does not pass it. The tries' `sent.md` files hold the texts as they were sent; `check` does not read them. `check` keeps the ids it finds, so an id renamed by hand everywhere it appears passes it; such a rename shows in git.
 
-**Not yet:** an item's range, which comes with [#8](https://github.com/ironblock/Kung-Fu/issues/8). After the move, the paths in `probes`, in each text's `files`, and in `items.py`'s lists are rewritten from the same map as every other path.
+**An item's range** is not a field of the item. It is kept beside `items.toml`, in `ranges.toml`: see "Ranges", below. After the move, the paths in `probes`, in each text's `files`, and in `items.py`'s lists are rewritten from the same map as every other path.
 
 ## Ranges
 
@@ -196,10 +196,21 @@ Tracked in [#8](https://github.com/ironblock/Kung-Fu/issues/8).
 The worthier part of a version is not its name but its range: the versions of the target at which an item is true. Each item with a probe carries one. An item with no probe has no range, since nothing shows at which versions it is true.
 
 - **Its earliest known version, and its latest.** Each is the furthest version at which the item's probe was run and passed.
-- **Whether each end was seen.** An end is seen when the probe was run at the next version past it and failed there. Otherwise it is only as far as anyone has looked.
+- **Whether each end was seen.** An end is seen when the probe was run at the next version past it and differed there: it ran, and an assertion failed. Otherwise it is only as far as anyone has looked.
 - **The versions it was checked at,** each with the outcome: holds, differs, or could not run.
 
-Finding the true range is a job that comes back: run each item's probe at more versions, older and newer, and move its ends. `runs/babylon-lite/animation/2026-11-19-notes-at-pins` did it once, for 67 notes at seven commits of the library. Ley Lines' `ley since` does the one-sided form of it for a row, back through history. Findings get the same treatment: each carries the earliest run that showed it, and a later run can only move that date earlier.
+**Where it is kept, from 2026-12-07.** `discs/<target>/<area>/<version>/items/ranges.toml` has one range for each item that names a probe. `bench/ranges.py table` makes it from a run's results file, and `bench/ranges.py check` makes it again and compares, so the table cannot drift from the run. [`bench/README.md`](../bench/README.md) gives each key. The order of a target's releases is written once, in `discs/<target>/versions.toml`, so no program has to assume how a target numbers them. A range is kept beside `items.toml` and not in it, because `items.py check` holds `items.toml` to the runs' lists byte for byte, and a range comes from another source and moves more often.
+
+**What the first full run showed.** [`runs/babylon-lite/animation/2026-12-06-ranges`](../runs/babylon-lite/animation/2026-12-06-ranges/README.md) ran all 457 items with a probe at all 58 releases of Babylon Lite, twice.
+
+- **Ranges are wide.** The median item holds at 51 of 58 releases in animation, 47 in camera and 38.5 in scene. 449 of the 457 hold at the newest release, ten releases after the one they were written at.
+- **Most older ends are not seen.** 276 of the 387 older ends are `could not run`, and for 94 of those the probe's own set-up does not exist yet at that release. So for most items `earliest` is only where the probe first runs and holds. The item may have been true before it. The probes would have to reach the library the way a user does before an older end can be trusted.
+- **A `differs` end is not always a change in behaviour.** At least 38 of the 111 older `differs` ends are a field or a name that is not there yet, in the form of a failed assertion.
+- **A probe that waits by the clock can give two outcomes.** Two scene items did, and they are the only two with holes. So the table carries `unsteady` for an item, from a second sweep, and a range from one sweep is not trusted for such a probe. Whether the library is behind their holes is not known: one of them fails more often from 1.40.1 on, where two other items stop holding.
+
+**What a range does not yet do.** No tool reads `ranges.toml` to choose items for a release, and no disc has been made for another release from it. Seven scene items stop holding by 1.43.1, the same way in both sweeps, and an eighth in one sweep. None has been read, so none has a new version. Each is tracked in an issue that [#8](https://github.com/ironblock/Kung-Fu/issues/8) links to.
+
+Finding the true range is a job that comes back: run each item's probe at more versions, older and newer, and move its ends. `runs/babylon-lite/animation/2026-11-19-notes-at-pins` did it once, for 67 notes at seven commits of the library, and `2026-12-06-ranges` did it for every item with a probe at every release. Ley Lines' `ley since` does the one-sided form of it for a row, back through history. Findings get the same treatment: each carries the earliest run that showed it, and a later run can only move that date earlier.
 
 ## Where each thing goes
 
@@ -287,7 +298,7 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 
 | What | Where it is now | Why it is general | Mark, 2026-12-06 |
 | --- | --- | --- | --- |
-| Finding an item's range: run its probe at many versions, and sort each into holds, differs or could not run | `bench/notes.py check` | any fact with a probe has a range; Ley Lines' rows with a command that passes or fails would need the same | **Staying.** [#8](https://github.com/ironblock/Kung-Fu/issues/8) asks that the tool that finds a range be in the bench, and it is. It comes back if Ley Lines brings ranges into its rows ([ironblock/Ley-Lines#9](https://github.com/ironblock/Ley-Lines/issues/9)) |
+| Finding an item's range: run its probe at many versions, and sort each into holds, differs or could not run | `bench/ranges.py`, which asks `bench/notes.py` for the rule that sorts an outcome | any fact with a probe has a range; Ley Lines' rows with a command that passes or fails would need the same | **Staying.** [#8](https://github.com/ironblock/Kung-Fu/issues/8) asks that the tool that finds a range be in the bench, and it is. It comes back if Ley Lines brings ranges into its rows ([ironblock/Ley-Lines#9](https://github.com/ironblock/Ley-Lines/issues/9)) |
 | The rule that compares two arms, with the task as the unit, and its trial on made-up subjects | `bench/box.py`, `passes_rule` and `simulate` | any comparison of two ways of briefing a model | **Promoted** to [`bench/rule.py`](../bench/rule.py), which stands alone: it needs Python 3 and one JSON file. `box.py` keeps the three names the runs' scripts ask for |
 | Reading edits in the search-and-replace form, and applying them | `bench/small.py`, `parse_edits` and `apply_edits` | any harness that takes a model's patch | **Staying,** until something outside the bench needs it. `bench/holds.py` is its only other user |
 | The scan for what must not be committed | `bench/box.py`, `private_in` | any repository that keeps a model's output | **Staying,** until something outside the bench needs it. `bench/small.py` and one kept script are its only other users |

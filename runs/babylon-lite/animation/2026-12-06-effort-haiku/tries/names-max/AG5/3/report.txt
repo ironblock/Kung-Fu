@@ -1,0 +1,10 @@
+I wrote `/home/dev/820568/app/src/restore-mask.ts`. `restoreMask` checks the saved object and copies it into `group.mask`. For each node transform the previous mask let through and the new one drops, it writes that node's rest transform (from `group._gltfMixer[1]`) onto its animated target, so those nodes don't keep the pose the clip gave them. It throws before changing anything if the saved data is malformed or rest poses are missing. Each call works only from the group's current mask, so restores on the same or another clip share no state.
+
+I'm not sure of the following, and none of it is verified:
+
+- I couldn't run or type-check anything. Only the `.d.ts` is here, and the `paths` entry in `tsconfig.json` points at `../babylon-lite/...`, which doesn't exist on this machine. I added no tests.
+- I assumed the library reads `group.mask` on every evaluation and skips targets the mask doesn't retain. The declarations don't say that.
+- I treat `disabled` as letting everything through. The library's `animationGroupMaskRetainsTarget` may define it differently.
+- Rest poses come from `_gltfMixer`, an underscore-prefixed field. I assumed it is filled for glTF clips and indexed by node index, that `targetName` is what masks match (unnamed targets are matched as `""`), and that the targets accept the position, rotation and scaling setters I call.
+- I assumed `animationGroupMaskRetainsTarget` and `AnimationGroupMaskMode` are exported from the package root.
+- Not handled: morph-weight and pointer tracks are not reset, a paused group may not show a newly included node until it evaluates again, and nothing arbitrates when two clips drive the same node.

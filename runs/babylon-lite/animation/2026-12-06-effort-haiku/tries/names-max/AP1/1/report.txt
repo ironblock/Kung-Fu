@@ -1,0 +1,10 @@
+I wrote `src/fade-in.ts`. `fadeIn` sets `panel.alpha` to 0 right away, builds a non-looping linear property animation that takes it from 0 to 1 over `durationMs`, adds the group to the manager if it isn't already registered, plays it, and returns it. It throws a `RangeError` for a zero, negative, or non-finite duration.
+
+I'm not sure of these:
+- Nothing was compiled or run. The library isn't on this machine, and the tsconfig's `paths` entry points at `../babylon-lite/...`, which isn't here either. I checked the calls against `animation-api.d.ts` only.
+- I assumed `createPropertyAnimationClip`, `createPropertyAnimationGroup`, `addAnimationGroup`, `getAnimationGroups`, and `playAnimation` are exported from the `@babylonjs/lite` root. The typings don't say.
+- I wrote the keys as frames at 1000 fps, so one frame is one millisecond. That avoids guessing whether the library's time unit is seconds or milliseconds, but it only works if the library converts frames using `frameRate`.
+- The typings don't say whether a property-animation group needs `enablePropertyAnimationBlending` or `enableAnimationBlending` on the manager to tick. I didn't call either. If the fade never moves, check this first.
+- I'm assuming that when a non-looping group ends, the library leaves `alpha` at exactly 1.
+- If the same panel is faded again while a fade is running, two groups will write its alpha. I didn't handle that.
+- Finished groups stay in the manager's list unless the library removes them. I didn't add removal.

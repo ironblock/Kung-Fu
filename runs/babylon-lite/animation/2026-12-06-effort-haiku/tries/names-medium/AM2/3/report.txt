@@ -1,0 +1,10 @@
+I didn't write `src/set-share.ts`. The declarations don't give me a way to meet the requirement, and I couldn't find the library source to fill the gap.
+
+- **What the declarations offer:** `setAnimationWeight(group, weight)` sets the weight, and `fadeAnimationWeight(manager, group, options)` starts a fade. Neither returns a handle, and there is no "cancel fade" call. The `AnimationTask` type has `active` and `_dispose`, but nothing ties a task to a group.
+- **Why that breaks the requirement:** if a fade is still running for the group, its task writes the weight again during the next `updateAnimationManager` call. That can happen before the mix, so the "very next frame" guarantee fails. Hiding the problem with a property setter on `group.weight` would also break your later fades.
+- **What I checked:** the app has only `package.json`, `tsconfig.json` and the `.d.ts`. `node_modules/@babylonjs/lite` is absent, and so is the `../babylon-lite/packages/babylon-lite/src` path that `tsconfig.json` maps to. I couldn't read the fade or manager implementation, and I couldn't run a type check.
+
+To finish this, I need one of these:
+1. The source of `animation-weight-fade.ts`, and of wherever fade tasks are added to `manager.animations`. With that I can find how the fade is registered, then stop it for this group (deactivate or remove its task) and leave later fades working.
+2. The name of a library call that cancels or replaces a group's fade, if one exists outside these declarations.
+3. Confirmation that you can route all fades through a helper of ours. That would let us track them, but it only works if no code calls `fadeAnimationWeight` directly.

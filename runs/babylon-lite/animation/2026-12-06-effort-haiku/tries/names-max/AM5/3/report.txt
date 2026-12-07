@@ -1,0 +1,7 @@
+I added `src/watched-manager.ts`. `createWatchedManager` makes a normal manager and adds one uncategorized task that calls `onStep` with the step the update hands to tasks. Each manager's reporter is its own closure, so managers don't report each other's updates.
+
+I'm not sure of these:
+- I couldn't read or run the library. The tsconfig's source path (`../babylon-lite/...`) doesn't exist here, and I can't compile. The design rests on the declarations, and the key assumption is that every update runs each uncategorized task once with the step it applies. If the library passes the raw frame time to tasks when `fixedDeltaMs` is set, the log will show frame time. An update that skips tasks won't be logged. I also assumed blending and fades leave uncategorized tasks alone.
+- I didn't use `onUpdate`. Its argument is only declared as `deltaMs`, and I couldn't confirm that it carries the applied step or that it fires on a direct update call.
+- The reporter is an extra entry in `manager.animations` and runs before other tasks in each update. If `clearAnimationManager` removes every task, which I couldn't check, logging stops after a clear.
+- The import assumes `@babylonjs/lite` exports `addAnimationTask`, `createAnimationManager`, `createAnimationTask`, and `AnimationManager` from its root.

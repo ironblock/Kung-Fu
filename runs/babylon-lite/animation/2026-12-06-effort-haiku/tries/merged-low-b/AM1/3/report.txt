@@ -1,0 +1,10 @@
+I added `src/hand-over.ts` in the app, exporting `handOver` with the signature you gave. I could not compile or run it, because the library isn't on this machine.
+
+How it works: `handOver` sets the two weights immediately, so `to` never sits at full weight beside `from`. A task on the manager then moves the weights each frame until `durationMs` has passed, and removes itself. A reversed call takes over from the share currently shown, so nothing jumps.
+
+Things I'm not sure of:
+- **Imports:** I assumed `addAnimationTask`, `createAnimationTask`, `removeAnimationTask` and the types are exported from `@babylonjs/lite`. Please check that.
+- **Task order:** I move the task to the front of `manager.animations` so the weights apply in the same frame. This relies on that public array being the run order. Calling `handOver` from inside an update could disturb the loop.
+- **`from` must be the visible group:** I take `from`'s current weight as its share. If you pass a group that has already been handed away, `to` starts at its full share.
+- **Quaternions:** Babylon normalises weighted quaternion sums, and a sign flip between the two clips could cancel them out.
+- **Non-looping clips:** if `to` reaches its end during the hand-over, it stops writing, so the object may briefly not be written.

@@ -1,0 +1,7 @@
+I wrote `/home/dev/596249/app/src/hover.ts`. It adds a small per-pickup animation task to the manager (`createAnimationTask` + `addAnimationTask`). On each update the task moves its own one-second timer forward and sets `y = rest + strength × 0.5 × lift`, where `lift` rises steadily from 0 to 1 over the first half-second and falls back to 0 over the second. Setting the strength only stores the value, so it first shows at the next update and doesn't restart the bob. I avoided the more obvious property animation with group weight, because your notes say weight scales the whole height rather than the lift above rest. It also only works if blending is turned on for the whole shared manager, and a weight of 0 writes nothing. Keyframe values are also stored with reduced precision, so the pickup wouldn't settle exactly back at rest.
+
+Things I wasn't sure of:
+- **Not checked:** I couldn't run it or type-check it, since the library isn't here.
+- **Exports:** I'm assuming `createAnimationTask` and `addAnimationTask` are exported from `@babylonjs/lite`. They're declared in your type file and aren't on the notes' "not exported" list, but nothing confirms it directly.
+- **Fixed time step:** the notes don't say whether a task is given the manager's fixed time step (`fixedDeltaMs`) or the raw delta. The code reads `fixedDeltaMs` itself so it behaves the same either way.
+- **My choices:** strengths outside 0–1 are clamped into that range, and a NaN strength throws an error. Also, the signature you gave has no way to stop a bob or remove its task.

@@ -1,0 +1,8 @@
+I added `src/hand-over.ts` with `handOver(manager, from, to, durationMs)`. It sets the weights directly and then runs one driver task per manager that moves the `to` share linearly from the first frame onward. I could not run it or type-check it, because the library isn't on this machine.
+
+Things I'm not sure of:
+- **One-frame lag:** I couldn't tell whether the library's property mixer runs before or after ordinary tasks. If it runs first, the share the driver sets on a frame shows up on the next frame. The first frame is still `from` alone, because `handOver` sets the weights itself.
+- **Imports:** I assumed `@babylonjs/lite` exports `createAnimationTask`, `addAnimationTask`, `getAnimationGroups` and `setAnimationWeight`. The `.d.ts` shows them, but I haven't seen the package's index.
+- **Clock start:** The linear share is measured from the first frame after the call, not from the call itself, since the spec requires that frame to be `from` alone.
+- **Quaternions:** Mid-hand-over, a rotation is a normalized weighted sum (note 62), not a slerp, and nothing handles sign flips.
+- **Duration 0:** The first frame is still `from` alone and the second shows `to`. Negative or non-finite durations throw.

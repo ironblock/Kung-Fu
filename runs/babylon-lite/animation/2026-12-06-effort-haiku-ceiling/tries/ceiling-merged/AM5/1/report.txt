@@ -1,0 +1,11 @@
+I added `/home/dev/cbf4ff/app/src/watched-manager.ts`. `createWatchedManager` makes an ordinary manager and gives it one small task of its own, which calls `onStep` with each update's step. I couldn't compile or run it, because the library isn't on this machine.
+
+I avoided the manager's built-in hooks because the notes say they won't hold up:
+- **`onUpdate`:** `updateAnimationManager` never calls it.
+- **`_preUpdate` and the category handler:** each holds only one function, and turning on blending replaces the category handler. I'm assuming that fading takes `_preUpdate`; the notes don't say so directly.
+
+Things I wasn't sure of:
+- **Fixed step:** if `fixedDeltaMs` is set, `onStep` gets that value, not the time your loop passes in. I'm reading "the step that update applied" as meaning the step actually used.
+- **Invalid times:** an update with a negative or invalid time and no `fixedDeltaMs` does nothing at all, so `onStep` isn't called for it.
+- **Clearing the manager:** `clearAnimationManager` would also remove the reporting task, and the frame log would stop without any error. I didn't try to work around this, because I couldn't check how clearing behaves. If your viewer clears the manager when it loads a new model, tell me and we can decide how to handle it.
+- **Extra entry:** the task appears in `manager.animations`, so any code that counts the entries there will see one more.

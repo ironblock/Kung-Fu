@@ -1,0 +1,6 @@
+I added `/home/dev/82e9f5/app/src/watched-manager.ts`. `createWatchedManager` makes an ordinary manager and adds one task first, so each update calls `onStep` with the step it applied: `fixedDeltaMs` when that is above 0, otherwise the frame time (0 for a negative or non-finite one). I used a task rather than `onUpdate`, which the notes say `updateAnimationManager` never calls, and not the single hook slot that blending fills.
+
+I'm not sure of these:
+- A negative or NaN frame time with `fixedDeltaMs` at 0 or below makes the library's update do nothing, so the task doesn't run and `onStep` isn't called for that frame. I found no documented hook that runs before that check, so guard the frame time in your loop.
+- `clearAnimationManager` deactivates every task, including this one, so `onStep` stops after a clear.
+- Nothing was compiled or run: there is no shell here and the library isn't on this machine. The behavior rests on your declarations and notes, including my assumption that blending and fades leave an ordinary task alone.

@@ -1,0 +1,7 @@
+I created `src/jump-to-frame.ts` in the app. `jumpToFrame` sets `group.currentTime = frame / (group.frameRate ?? 60)` and leaves `isPlaying`, `speedRatio` and `loopAnimation` untouched, so playing clips keep their speed and loop behaviour. I did not use `goToFrame` because it pauses the group and, for property groups, clamps to the whole clip rather than the play range. I could not compile or run it, since the library is not on this machine.
+
+Things I'm not sure of:
+- **Frame rate of property groups:** I'm assuming `group.frameRate` is filled in from the clip for property groups. If it is not, the 60 fps fallback will be wrong for clips authored at another rate.
+- **Paused groups:** a paused property group writes nothing, so a jump on a paused group won't show until it resumes. This is fine if the timeline only jumps while playing, as you described.
+- **Frame origin:** `frame` is counted from the start of the clip, not from `fromTime`/`fromFrame`, and it is not range-checked. Non-finite values throw.
+- **Type export:** I assumed `AnimationGroup` is exported from the package root, as your import implies.

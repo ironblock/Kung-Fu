@@ -1,0 +1,6 @@
+I added `src/play-again.ts` inside the app. `playAgain(group)` calls `goToFrame(group, 0)` to rewind the clip to its first frame, then `playAnimation(group)` to start it again. It leaves `speedRatio` and `loopAnimation` alone, so the clip keeps its own speed and still stops at its end.
+
+I'm not certain of a few things, since the library isn't here to check and the `.d.ts` only gives signatures:
+- I couldn't confirm that `playAnimation` restarts a group that has already ended, or that it clears the `_stopped` flag. If it doesn't, the button will do nothing and the fix is to set `currentTime` directly or call `stopAnimation` first.
+- `goToFrame` takes an optional `engine`, and I didn't pass one. For glTF clips the pose may not update until the next render, though playback should still resume.
+- For property clips, the group only advances while its `AnimationManager` is running, so that needs to be true when the button is pressed.
