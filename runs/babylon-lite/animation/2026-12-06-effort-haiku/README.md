@@ -191,3 +191,11 @@ Written by Claude Fable 5.2 on 2026-12-07, when the two arms without notes were 
 `names-low` passed 29 of its 72 tries. That is under 61, so the drills leave room, and the arms with notes are sent. `names-max` passed 25 of 72. All 144 tries were kept at the first launch, and none is spoiled.
 
 My guess for `names-low` was 30 to 50. It passed 29.
+
+## Rule 2, 2026-12-07
+
+Written when the two rounds of the arm run twice were kept and graded, and before `merged-max` was.
+
+`merged-low` passed 51 of its 72 tries and `merged-low-b` passed 54. `effort.py rule` gives -0.04 (-0.13 to +0.03), 2 drills up and 4 down: "no difference as large as a quarter". So the rule does not tell two rounds of one arm apart, and its answers below count.
+
+On the eight `AG` drills alone it says "cannot tell" of the same two rounds: -0.17 (-0.33 to -0.04), no drill up and 3 down. Its interval there does not hold zero. So on eight drills the rule's interval is too narrow to set one round beside another, and no answer it gives on one kind of drill alone is believed. Rule 10 asked only that each kind be reported.
