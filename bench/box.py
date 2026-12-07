@@ -295,8 +295,7 @@ def check_texts(run):
 # the time the check landed; a try set up before it was set up by a box.py without the check.
 EXPORTS_CHECKED_FROM = "2026-12-08T00:00:00Z"
 IDENT = r"[A-Za-z_$][\w$]*"
-COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|`(?:\\.|[^`\\])*`|/\*.*?\*/|//[^\n]*',
-                               re.S)
+QUOTE_OR_SLASH = re.compile(r"[\"'`/]")
 BLOCK_START = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"
                          r"(?:class|interface|enum|const\s+enum|namespace|module|global)\b")
 EXPORTED_VALUE = re.compile(rf"export\s+(?:declare\s+)?(?:abstract\s+)?"
@@ -312,18 +311,69 @@ SHORTEST = 20
 NOTES = ("README.md", "STUDY.md")
 
 
-def blank(match):
-    found = match.group(0)
-    if found[0] in "\"'`":
-        return found[0] + found[0]  # a string keeps its quotes and loses what is in it
-    return "\n" * found.count("\n") or " "  # a comment goes, and its line breaks stay
+def string_end(source, i):
+    """The index just past the string or template literal that begins at source[i]. None when it has no end, or
+    when a `${...}` in a template literal holds a quote, a backtick or a `/`: this does not read code in a template
+    literal."""
+    quote, j = source[i], i + 1
+    while j < len(source):
+        if source[j] == "\\":
+            j += 2
+        elif source[j] == quote:
+            return j + 1
+        elif source[j] == "\n" and quote != "`":
+            return None
+        elif quote == "`" and source.startswith("${", j):
+            depth, j = 1, j + 2
+            while depth and j < len(source):
+                if source[j] in "\"'`/":
+                    return None
+                depth += {"{": 1, "}": -1}.get(source[j], 0)
+                j += 1
+        else:
+            j += 1
+    return None
 
 
-def statements(source):
-    """(statements, rest): the top-level statements of a TypeScript file, with its comments and the insides of its
-    strings taken out. A statement ends at a `;` outside any bracket, or at the `}` that closes a class, interface,
-    enum, namespace, module or global block. `rest` is what is left at the end with no end; the caller refuses it."""
-    text, out, start, depth = COMMENT_OR_STRING.sub(blank, source), [], 0, 0
+def blanked(source):
+    """(text, unread): a TypeScript file with its comments taken out and the insides of its strings and template
+    literals taken out. A comment leaves its line breaks, or one space. A string keeps its quotes. `unread` names
+    the first thing this cannot read safely: a comment or a string with no end, a template literal whose `${...}`
+    holds a quote, a backtick or a `/`, or a `/` outside any comment and string, as in a regex literal. The text
+    stops there, and the caller refuses."""
+    out, i = [], 0
+
+    def fault(what):
+        return "".join(out), [f"line {source.count(chr(10), 0, i) + 1}: {what}"]
+
+    while m := QUOTE_OR_SLASH.search(source, i):
+        out.append(source[i:m.start()])
+        i = m.start()
+        if source.startswith("//", i):
+            end = source.find("\n", i)
+            out.append(" ")
+            i = len(source) if end < 0 else end
+        elif source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            if end < 0:
+                return fault("a comment with no end")
+            out.append("\n" * source.count("\n", i, end) or " ")
+            i = end + 2
+        elif source[i] == "/":
+            return fault("a / outside any comment and string, as in a regex literal")
+        elif (end := string_end(source, i)) is None:
+            return fault("a string with no end, or a template literal whose ${...} holds a quote, a backtick or a /")
+        else:
+            out.append(source[i] * 2)
+            i = end
+    return "".join(out) + source[i:], []
+
+
+def statements(text):
+    """(statements, rest): the top-level statements of a text that `blanked` gave. A statement ends at a `;`
+    outside any bracket, or at the `}` that closes a class, interface, enum, namespace, module or global block.
+    `rest` is what is left at the end with no end; the caller refuses it."""
+    out, start, depth = [], 0, 0
     for i, ch in enumerate(text):
         if ch in "({[":
             depth += 1
@@ -375,10 +425,14 @@ def offered_values(source):
     statement offers each name it declares, all of them when it declares several. An `export { ... }` list, with or
     without `from`, offers each name in it that is not marked `type`, under its name after `as`. Types and
     interfaces are not values. A declaration without `export` is not offered. `unread` holds each statement this
-    cannot read whole, such as `export default`, `export *` or `export =`; the caller refuses then, and nothing is
-    guessed."""
-    values, unread = set(), []
-    found, rest = statements(source)
+    cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
+    or else what `blanked` cannot read; the caller refuses then, and nothing is guessed. A BOM at the start is no
+    part of the text."""
+    text, unread = blanked(source[1:] if source.startswith("\ufeff") else source)
+    if unread:
+        return set(), unread
+    values = set()
+    found, rest = statements(text)
     for st in found:
         if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
             unread.append(st[:100])  # two statements run together, as after a function's body
@@ -398,7 +452,8 @@ def offered_values(source):
                 part = " ".join(part.split())
                 if not part or re.fullmatch(rf"type {IDENT}(?: as {IDENT})?", part):
                     continue
-                if not re.fullmatch(rf"{IDENT}(?: as {IDENT})?", part):
+                # `x as default` is a default export, as `export default` is, and it is refused the same way
+                if not re.fullmatch(rf"{IDENT}(?: as {IDENT})?", part) or part.split(" as ")[-1] == "default":
                     unread.append(st[:100])
                     break
                 values.add(part.split(" as ")[-1])
@@ -406,7 +461,6 @@ def offered_values(source):
             unread.append(st[:100])
     if rest:
         unread.append(rest[:100])
-    values.discard("default")
     return values, unread
 
 
@@ -1852,15 +1906,20 @@ def setup_faults(root, start=EXPORTS_CHECKED_FROM):
     for config in sorted(glob.glob(os.path.join(root, "runs", "**", "run.json"), recursive=True)):
         try:
             cfg = json_of(config)
-        except ValueError as err:
+        except (OSError, ValueError) as err:
             faults.append(f"{os.path.relpath(config, root)}: cannot be read: {err}")
             continue
         if not isinstance(cfg, dict) or not isinstance(cfg.get("arms"), dict):
             continue
         texts = cfg.get("texts") or {}
         for path in sorted(glob.glob(os.path.join(os.path.dirname(config), "tries", "*", "*", "*", "setup.json"))):
-            at, made = os.path.relpath(path, root), json_of(path)
-            if not isinstance(made.get("set up"), str):
+            at = os.path.relpath(path, root)
+            try:
+                made = json_of(path)
+            except (OSError, ValueError) as err:
+                faults.append(f"{at}: cannot be read: {err}")
+                continue
+            if not isinstance(made, dict) or not isinstance(made.get("set up"), str):
                 faults.append(f"{at}: it gives no time it was set up")
                 continue
             if made["set up"] < start:
@@ -1948,12 +2007,30 @@ EXPORT_CASES = [
      None, None, NOTE, None, 1, "cannot read"),
     ("a comparison in a constant's value hides no second name: refused",
      "export declare const a = 1 < 2, hidden = 2;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an export list that offers a name as default: refused",
+     "declare function z(): void;\nexport { z as default };\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a template literal whose ${} holds a quoted backtick hides no name: refused",
+     "export type T = `${'`'}`;\nexport declare function hidden(): void;\nexport type U = `{${string}`;\n", None,
+     None, NOTE, None, 1, "cannot read"),
+    ("a regex literal that holds a lone backtick hides no name: refused",
+     "export declare const b = /`/;\nexport declare function hidden(): void;\nexport declare const a = /`/;\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a template literal with ${} and braces hides no name: refused",
+     "export type U = `{${string}}-${number}`;\nexport declare function hidden(): void;\n", None, None, NOTE, None,
+     1, "hidden"),
+    ("a BOM at the start of the text and of the index: passes", "\ufeff" + CLEAN_TEXT, None, "\ufeff" + INDEX, NOTE,
+     None, 0, ""),
+    ("named exactly, the counted sentence too short: refused", FAULTY,
+     {"names": ["c", "hidden"], "counted": "Counted apart."}, None, "Counted apart.\n", None, 1, "too short"),
+    ("a name twice in run.json's list: refused", FAULTY, {"names": ["c", "hidden", "hidden"], "counted": COUNTED},
+     None, NOTE, None, 1, "names 3"),
 ]
 
 
-def made_up_run(tmp, text, said=None, index=None, where="lib-api.d.ts", note="", made="by hand"):
+def made_up_run(tmp, text, said=None, index=None, where="lib-api.d.ts", note="", made="by hand", file=None):
     """A made-up pristine, set and run in tmp: the run has one arm, "bare", of one try at task K1, handed the text
-    under the name `where`. The text's file has that name too. Returns (run, pristine)."""
+    under the name `where`. The text's file is named `file`, or `where` when no file is given. Returns (run,
+    pristine)."""
     pristine, set_dir, run_dir = (os.path.join(tmp, d) for d in ("lib", "set", "run"))
     src = os.path.join(pristine, "packages", "babylon-lite", "src")
     for d in (src, os.path.join(set_dir, "app"), os.path.join(set_dir, "tasks", "K1"), run_dir):
@@ -1961,7 +2038,7 @@ def made_up_run(tmp, text, said=None, index=None, where="lib-api.d.ts", note="",
     write_text(os.path.join(src, "index.ts"), INDEX if index is None else index)
     write_text(os.path.join(set_dir, "app", "main.ts"), "export {};\n")
     write_text(os.path.join(set_dir, "tasks", "K1", "ask.md"), "Write the function.\n")
-    path = os.path.join(tmp, where)
+    path = os.path.join(tmp, file or where)
     write_text(path, text)
     entry = {"path": path, "sha256": sha256(path), "made": made}
     if said is not None:
@@ -2000,16 +2077,26 @@ def selfcheck(_args=None):
         handed = declarations_handed(run, one)
         got, _ = check_exports(run, None, handed)
         must("a run that hands no declarations text needs no library: passes", handed == [] and got == [], got)
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, FAULTY, where="api.txt", note=NOTE, file="api.d.ts")
+        got, _ = check_exports(run, pristine, declarations_handed(run, one))
+        must("a declarations text handed under a .txt name, known by its path: refused",
+             len(got) == 1 and "hidden" in got[0], got)
 
     # setup itself: it refuses before it makes a box, it checks only the tries it is about to set up, and it writes
-    # what it found into setup.json.
+    # what it found into setup.json. A made-up run lies in the temporary directory, whose path can hold the value of
+    # an account variable; setup's privacy check would stop it then. So setup is run with those variables out of
+    # the environment.
     def set_up(run, pristine, boxes):
         quiet = io.StringIO()
+        away = {name: os.environ.pop(name) for name in SECRETS if name in os.environ}
         try:
             with contextlib.redirect_stdout(quiet):
                 setup(argparse.Namespace(run=run.dir, boxes=boxes, pristine=pristine))
         except SystemExit as stop:
             return str(stop.code)
+        finally:
+            os.environ.update(away)
         return quiet.getvalue()
 
     with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
@@ -2052,6 +2139,9 @@ def selfcheck(_args=None):
          ["c", "hidden"], NAMED, 0, 1),
         ("check-setups: after the start, run.json changed to name fewer: refused", "2026-12-09T10:00:00Z",
          ["c", "hidden"], {"names": ["c"], "counted": COUNTED}, 1, 1),
+        # No setup time: the setup.json is cut off, and cannot be read.
+        ("check-setups: a setup.json that cannot be read: refused, with a fault and no stop", None, None, None, 1,
+         0),
     ]:
         with tempfile.TemporaryDirectory(prefix="tree-") as tmp:
             run_dir = os.path.join(tmp, "runs", "x", "y", "r")
@@ -2065,9 +2155,14 @@ def selfcheck(_args=None):
             if checked is not None:
                 made["exports checked"] = {"bare": {"index sha256": "cd" * 32, "values": 3,
                                                     "not exported": len(checked), "names sha256": names_sum(checked)}}
-            write_json(os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json"), made)
+            kept = os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json")
+            if setup_time:
+                write_json(kept, made)
+            else:
+                write_text(kept, json.dumps(made)[:20])
             got = setup_faults(tmp, start)
-        must(what, len(got[0]) == faults and got[1] == held, got)
+        must(what, len(got[0]) == faults and got[1] == held
+             and (setup_time or all("cannot be read" in f for f in got[0])), got)
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 
