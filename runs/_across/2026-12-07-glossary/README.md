@@ -125,3 +125,21 @@ Listed and unlisted are counted in every arm, also where the glossary lists noth
 
 - Whether an agent that writes natural messages around drawn words makes messages like a real newcomer's.
 - Whether "right on both things" is the measure that matters to a reader of the log. One wrong name in four may or may not stop a reader.
+
+## What was checked before any Haiku try, 2026-12-07
+
+Written after the four checks below and before any Haiku try was sent.
+
+1. **The checks were attacked.** `python3 bench/box.py check-tasks runs/_across/2026-12-07-glossary/set --window none` ended "all as they must be". For each of the 24 drills the reference entry passed, and the plain entry and the three hollow entries each failed at a case of the check.
+2. **The fresh reader** got the `defs` request of drill G05 and a copy of its box. Its request, what it said and its entry are in [`fresh-reader/G05-defs/`](fresh-reader/G05-defs/). It said what was asked, gave each of the message's four words its project name, and wrote an entry of 193 words. I put the check's patterns to that entry by hand: every case holds. It named three things as missing: the box has no example of a log entry; the message's "who would do the work" is no field in `docs/records.md`; the message gives no year. None stops a writer, and nothing was changed for them.
+3. **The ceiling** passed all 24 drills at the first try. Its note is [`../2026-12-07-glossary-ceiling/`](../2026-12-07-glossary-ceiling/README.md). No drill was mended or left out. I read all 24 entries.
+4. **Which definitions fit plainly.** The sorting rule gives a `defs` failure to the subject where "the reader judges the definition to fit it plainly". An agent with Read and Write and nothing else got the `defs` glossary and the 24 messages, and no word of what the run is for. It listed each word a message uses for one of the twelve things, the name it stands for, and "plain" or "not plain". Its answer is [`fits/judgement.json`](fits/judgement.json). I compared it with the draw: it found all 96 drawn words and gave each its drawn name. It judged 94 plain and 2 not plain: "down payment" in G13, where the message does not say the money comes back; and "bin number" in G24, where the message says nothing of where the thing lives. I read both messages and agree with both. [`readers.json`](readers.json) holds the 94.
+
+**What the fourth check means for the sort.** With 94 of 96 judged plain, nearly every failure on a thing in the `defs` arm will be sorted "the subject's". The rule is applied as it was written. But the judge is a stronger model that was asked to match words to names, with the glossary open beside the message. "Plain to it" is not "plain to Haiku at low effort", so in `defs` the line between "the subject's" and "the text's" says less than it does in the other arms. The note of what came will say so where it gives those counts.
+
+**Two things the ceiling showed about the check,** both to be watched when the entries are read:
+
+- **`hold` as a verb.** A ceiling entry writes "Shedkeeper holds a mend for it". The pattern for the name `hold` takes that. In a drill that has `hold` among its things, a case could pass on the verb alone.
+- **Length.** The ask says "under 200 words" and the check allows up to 260. Six ceiling entries have 201 to 218 words by `wc -w`.
+
+**The sorting rule on made-up failures:** `python3 set/build.py sort-trial` sorts ten made-up failures as the rule says.
