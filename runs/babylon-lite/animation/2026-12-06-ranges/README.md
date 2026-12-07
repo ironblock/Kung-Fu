@@ -67,6 +67,22 @@ The runner is what `npm install` makes today from the drills' `checks/runner-pac
 7. **A hole is reported, and is not smoothed.** If an item holds, then does not, then holds again, its range runs from the first holding release to the last, and the stretch between is listed with it.
 8. **No item is changed.** An item's words, its probe and its other keys stay as they are. This run adds each item's range, and nothing else.
 
+## Added 2026-12-07, after the sweep and before "What came": a second sweep
+
+This is a change to rule 4, made after the first results were seen. It is written here before the second sweep is started.
+
+**Why.** Two scene items came out with holes: `fw9-r07` and `fw10-r08`. For `fw10-r08`, the scratch run of 2026-12-06 and this run do not agree at 1.43.1: the item held there in scratch, and it differs there in this run. Each of the two probes waits 20 milliseconds by the clock for the library to finish its work (`settle` in the writers' `scene-helpers.ts`). The three areas were swept side by side on one machine, and another run's tries were being sent and graded on it. So an outcome may turn on how busy the machine was. Rule 3 cannot catch that: at 1.39.0 every item of every area held both times.
+
+**What is done.** The whole sweep is run a second time: the three areas, side by side, with the same commands. Each area's second sweep is kept in `results-again.json`, beside its `results.json`. Nothing in `results.json` is changed, and each range is still made from it. The second sweep is there to count the outcomes that are not steady. It is not there to choose the better of two outcomes.
+
+**How it is read.** An outcome is **not steady** when the two sweeps give one item two different outcomes at one release. Each such item is listed, with its releases. Two sweeps that agree do not show that an outcome is steady. They show that it did not move in two runs.
+
+**What it would change.** If the outcomes that are not steady are all at the items with holes, then the holes are the probes' and not the library's, and they do not show that a range needs its stretches. If many items have one, a range made from one sweep cannot be trusted, and the job needs more than one sweep each time it comes back.
+
+**Not decided here:** how `ranges.toml` should carry an outcome that is not steady. That is decided when the count is known, and so after the results. The note will say what was decided.
+
+**My guess:** fewer than ten items have an outcome that is not steady. All are scene items, and each one's probe calls `settle`.
+
 ## Where the answer is kept
 
 - `results.json`, in this directory and in the camera and scene runs of the same name: each item's outcome at each release, and the first failure line where it did not hold.
