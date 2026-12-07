@@ -57,16 +57,23 @@ or a number written another way fails, where this check can see it:
   - a later claim that names no arms, as "+0.39 by the mended checks", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
     Only the first such count is read, and only as one word up to twenty, or in digits;
-  - a claim's comparison is of the kind the finding is about: an arm given texts beside the bare
-    declarations, set against an arm given the bare declarations alone. That is read from the register
-    writer's words: `texts` is not empty, `gives` begins "the bare declarations", and `against` begins "the
-    bare declarations" or "the bare type declarations" and holds no " and ";
-  - every comparison of that kind in every register, whatever its rule answered, is named in the section,
-    as "`a` against `b`", in a row of the table or in a paragraph, with its run the last run whose name
-    is in backticks before it.
-It knows the kind only by those words: a comparison whose words are written another way is missed, or let
-in. A front page whose finding is of another kind fails until check_front learns that kind. Of a
-comparison named outside the table it checks only that it is named, not what the words around it say.
+  - a claim that names its arms, and a row's first claim if it names none: its comparison is of the kind the
+    finding is about. That is an arm given notes or other texts built from items beside the bare declarations,
+    set against an arm given the bare declarations alone, by pass rate. It is read from the register writer's
+    words: `texts` is not empty, `gives` begins "the bare declarations", `measure` begins "pass rate", and
+    `against` is "the bare declarations alone" or "the bare type declarations of the <area> code", with or
+    without its bytes in brackets;
+  - every pair of arms that a comparison of that kind sets, in any register, whatever its rule answered,
+    is named in the section as "`a` against `b`", in a row of the table or in a paragraph, with the
+    comparison's first run the last run whose name is in backticks before it. One naming covers every comparison of the pair, on
+    all tasks and on one kind of task. A comment, a fenced block of code and a dated change note, one that
+    begins "*(Changed", "*(Added", "*(Corrected" or "*(Written" and ends ")*", name nothing.
+The register check holds the words this reads: an `against` of such an arm that begins "the bare" must be in
+one of those forms, or begin "the bare declarations and" or "the bare type declarations and" what more
+the arm was given. So a new wording fails
+there, and is not missed. A comparison whose `gives` or `measure` is worded another way is still missed. A
+front page whose finding is of another kind fails until check_front learns that kind. Of a comparison named
+outside the table it checks only that it is named, not what the words around it say.
 It cannot tell that a row's words are true, or that a claim with no arms is about the pair its words
 describe. Where a run has several
 comparisons of the same two arms that are shown, for, as on all tasks and on one kind of task, any of
@@ -174,6 +181,11 @@ def check_file(path, target):
             wrong.append(f"{at}: `way` is for or against")
         if len(entry["arms"]) != 2 or entry["arms"][0] == entry["arms"][1]:
             wrong.append(f"{at}: `arms` should be two names, not the same")
+        if beside(entry) and entry["against"].startswith("the bare") and not ALONE.fullmatch(entry["against"]) \
+                and not MORE.match(entry["against"]):
+            wrong.append(f"{at}: its `against` begins \"the bare\" in a form check_front cannot read. For an arm given the bare "
+                         f"declarations alone write \"the bare declarations alone\" or \"the bare type declarations of the <area> code\", "
+                         f"with its bytes in brackets if you like; for an arm given more, \"the bare declarations and\" what more")
         if len(flat(entry["says"]).strip()) < SHORTEST:
             wrong.append(f"{at}: the quote is too short to be found in one note and no other")
         if not entry["runs"]:
@@ -212,18 +224,30 @@ def check_file(path, target):
     return wrong, len(entries)
 
 
-KIND = "texts beside the bare declarations, against those declarations alone"
+KIND = "notes or other texts built from items, given beside the bare declarations, against those declarations alone, by pass rate"
 RUN_NAMED = re.compile(r"`(\d{4}-\d\d-\d\d-[A-Za-z0-9-]+)`")
+# The forms `against` takes for an arm given the bare declarations alone, and for one given them and more.
+ALONE = re.compile(r"the bare (?:declarations alone|type declarations of the [\w-]+ code)(?: \([\d,]+ bytes\))?")
+MORE = re.compile(r"the bare (?:type )?declarations and ")
+# What a reader of the page does not see, and a dated note that may quote words taken out.
+HIDDEN = re.compile(r"<!--.*?-->|^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$", re.S | re.M)
+CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written)\b.*?\)\*", re.S)
+
+
+def beside(entry):
+    """An arm given notes or other texts built from items beside the bare declarations, compared by pass rate."""
+    gives, texts, measure = entry.get("gives"), entry.get("texts"), entry.get("measure")
+    return (isinstance(texts, list) and bool(texts) and isinstance(gives, str) and isinstance(measure, str)
+            and gives.startswith("the bare declarations") and measure.startswith("pass rate"))
 
 
 def of_the_kind(entry):
-    """A comparison of the kind the front page's finding is about: an arm given texts beside the bare
-    declarations, set against an arm given the bare declarations alone. It is read from the register writer's
-    words in `gives`, `texts` and `against`, so it is only as good as they are."""
-    gives, against, texts = entry.get("gives"), entry.get("against"), entry.get("texts")
-    return (isinstance(texts, list) and bool(texts) and isinstance(gives, str) and isinstance(against, str)
-            and gives.startswith("the bare declarations")
-            and bool(re.match(r"the bare (type )?declarations\b", against)) and " and " not in against)
+    """A comparison of the kind the front page's finding is about: `beside`, set against an arm given the bare
+    declarations alone, as `against` says in one of the forms ALONE knows. It is read from the register
+    writer's words, so it is only as good as they are; check_file refuses an `against` of a `beside` arm that
+    begins "the bare" and is in neither form ALONE nor MORE knows, so that a new wording fails and is not missed."""
+    against = entry.get("against")
+    return beside(entry) and isinstance(against, str) and bool(ALONE.fullmatch(against))
 
 
 def plain(number):
@@ -365,18 +389,22 @@ def check_front(path):
                              f"discs/{target}/register.toml says it gives and is set against")
     # Every comparison of that kind, whatever its rule answered, is named in the section: its two arms, as
     # "`a` against `b`", in a row of the table or a paragraph, with its run the last run named before them.
+    # A comment, a fenced block of code and a dated change note name nothing: the first two are not seen,
+    # and a change note may quote what was taken out. Each is blanked with its line breaks kept.
+    seen_lines = HIDDEN.sub(lambda m: "\n" * m.group(0).count("\n"), "\n".join(lines[heads[0] + 1:end])).split("\n")
     blocks, para = [], []
-    for k in range(heads[0] + 1, end):
-        if start <= k < start + len(table) or not lines[k].strip():
+    for k, line in enumerate(seen_lines, heads[0] + 1):
+        if start <= k < start + len(table) or not line.strip():
             if para:
                 blocks.append(flat(" ".join(para)))
                 para = []
-            if lines[k].strip():
-                blocks.append(lines[k])
+            if line.strip():
+                blocks.append(flat(line))
         else:
-            para.append(lines[k])
+            para.append(line)
     if para:
         blocks.append(flat(" ".join(para)))
+    blocks = [CHANGE_NOTE.sub(" ", block) for block in blocks]
     asked = {}
     for register in sorted(glob.glob(os.path.join(ROOT, "discs", "*", "register.toml"))):
         try:
@@ -385,15 +413,16 @@ def check_front(path):
             continue  # the check of the register itself says so
         for e in found if isinstance(found, list) else []:
             if isinstance(e, dict) and of_the_kind(e) and isinstance(e.get("runs"), list) and e["runs"] \
-                    and isinstance(e.get("arms"), list) and len(e["arms"]) == 2:
+                    and isinstance(e.get("arms"), list) and len(e["arms"]) == 2 \
+                    and all(isinstance(x, str) for x in e["runs"] + e["arms"]):
                 asked.setdefault((e["runs"][0], tuple(e["arms"])), e.get("outcome"))
     for (run, arms), outcome in asked.items():
         pair = f"`{arms[0]}` against `{arms[1]}`"
         if not any(RUN_NAMED.findall(block[:at.start()])[-1:] == [run]
                    for block in blocks for at in re.finditer(re.escape(pair), block)):
             wrong.append(f"{name}: `## Status` should name {pair} of {run}, whose rule answered \"{outcome}\", with the run "
-                         f"named before it and no other run between, in a row or a paragraph: it is of the kind the finding is "
-                         f"about, {KIND}, by the register")
+                         f"named before it and no other run between, in a row or a paragraph, outside a comment, a block of code or "
+                         f"a dated change note: it is of the kind the finding is about, {KIND}, by the register")
     return wrong, len(rows)
 
 
