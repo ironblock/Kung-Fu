@@ -1,0 +1,8 @@
+I added `src/skip-ahead.ts`. `skipAhead` saves the manager's `fixedDeltaMs`, sets it to 0, calls `updateAnimationManager(manager, ms)` once, and restores the original value in a `finally` block. I have not compiled or run it, since the library isn't on this machine.
+
+I'm not sure of these points:
+- **Fixed-step semantics:** I assumed `fixedDeltaMs = 0` means variable step and that `updateAnimationManager` reads that field. The declarations don't say either.
+- **Hidden fixed-step state:** If a fixed-step manager keeps a remainder in a field the declarations don't show, the skip may not leave it exactly as before. I didn't touch any undeclared fields.
+- **`onUpdate`:** The single update may call `manager.onUpdate` once with `ms`. If your game doesn't want that callback during a skip, this needs a change.
+- **Import:** I assumed `@babylonjs/lite` exports `updateAnimationManager` and `AnimationManager` at the top level. The `.d.ts` file is a combined dump with relative imports, so I couldn't confirm that.
+- **Input validation:** I made `ms` that is zero, negative, or non-finite throw a `RangeError`. You asked for positive values only, so tell me if you'd rather it be a no-op.

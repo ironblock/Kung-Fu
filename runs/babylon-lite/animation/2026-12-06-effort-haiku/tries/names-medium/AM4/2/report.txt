@@ -1,0 +1,7 @@
+I added `src/mix-all.ts` in the app. It puts the character clips and the HUD clips on one animation manager, turns on both weighted mixers for that manager, adds the HUD groups as looping and playing, and makes `step` advance the manager. I could not compile or run it: the library isn't on this machine and I only had file read and write tools.
+
+Things I'm not sure of, from the type declarations alone:
+- **Mixer setup:** I call both `enableAnimationBlending` and `enablePropertyAnimationBlending` on the manager, since the character uses glTF groups and the HUD uses property groups. The declarations don't say whether calling both is safe, or whether one overrides the other's handler. Check the library's implementation or test a weight below 1 on both targets.
+- **Imports:** I import everything, including the functions, from `@babylonjs/lite`, as you asked. The declarations don't show which module exports these functions, so the root export may not exist.
+- **Factory behaviour:** I don't know whether `createPropertyAnimationGroup` already attaches the group to the manager. The code checks ownership first, so it works either way.
+- **Stepping:** `step` uses `updateAnimationManager` and I never call `startAnimationManager`, so the manager doesn't also tick itself each frame. I'm assuming `updateAnimationManager` ticks groups even when the manager isn't running.

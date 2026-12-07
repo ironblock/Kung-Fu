@@ -1,0 +1,7 @@
+I added `app/src/hand-over.ts`, which exports `handOver`. It sets the two group weights directly with `setAnimationWeight` and drives the blend from a manager task. It is untested: the library source isn't on this machine, so I could not compile or run it, and the `tsconfig.json` path mapping points at a missing `../babylon-lite` directory.
+
+Things I was not sure of:
+- **Reversal snaps.** Calling `handOver` the other way mid-fade cancels the old one and shows the new `from` alone on the next frame, as you specified. That is a visible jump, not a smooth reversal.
+- **Clock start.** The timer starts at the first frame stepped after the call, so that frame's delta is ignored. `to` is fully in after `durationMs` of subsequent frames, not measured from the call itself.
+- **Library behaviour assumed.** I assumed the root `@babylonjs/lite` export includes these names, that the manager runs tasks with no category, and that it skips tasks with `active = false`. I did not use the library's `crossFadeAnimationGroups` because I could not verify it against these rules.
+- **Input checks.** `handOver` throws if `from === to` or if `durationMs` is not a positive finite number.

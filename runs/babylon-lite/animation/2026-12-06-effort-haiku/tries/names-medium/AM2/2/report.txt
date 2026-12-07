@@ -1,0 +1,7 @@
+I added `src/set-share.ts` with `setShareNow`, which sets the weight immediately and pins it by replacing `group.weight` with an accessor that ignores writes while the pin is active. I also exported a `releaseShare(group)` helper, which you must call before fading a pinned group again, because the pin would otherwise block that fade. I did not run or type-check anything, since the library isn't here.
+
+I'm not sure of several things:
+- **The declarations don't show how fades write weight or whether they can be cancelled.** The pin works by blocking writes, not by stopping the fade task, so the fade keeps running for that group. A cleaner fix would need the fade's internals or a cancel function.
+- **`manager` is unused** in `setShareNow`, which may trip a `noUnusedParameters` check. I kept it to match your signature.
+- **I assumed** `setAnimationWeight`, `AnimationGroup`, and `AnimationManager` are exported from the package root `@babylonjs/lite`.
+- **The pin is an accessor on the group instance**, which may conflict with anything in the library that inspects or replaces `weight` on the object.

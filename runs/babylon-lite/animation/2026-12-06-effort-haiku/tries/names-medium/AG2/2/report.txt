@@ -1,0 +1,8 @@
+I added `src/pose-mode.ts` in the app. `freezeForPosing` saves the clip's time and existing mask, pauses the group, and installs a mask that retains no targets so the clip stops writing to the nodes. The returned `resume` restores the mask, plays the group, and sets the saved time again. I could not run or type-check it because the library isn't on this machine.
+
+Things I'm not sure of:
+- **Empty mask semantics:** I assumed `createAnimationGroupMask([], AnimationGroupMaskMode.Include)` excludes every target. The declarations don't say, and I didn't check how `disabled` interacts with it.
+- **Pause and mask coverage:** I don't know whether the group's writes go through the mask on every code path, such as the glTF mixer or the skeleton controller. If something still overwrites node transforms while frozen, that is where to look.
+- **Root exports:** I assumed `pauseAnimation`, `playAnimation` and `createAnimationGroupMask` are exported from the `@babylonjs/lite` root. The declarations only show their module paths.
+- **`playAnimation` rewinding:** I restore `currentTime` after calling it, in case it resets the clip.
+- **Existing `src` folder:** I couldn't confirm that `src/` already existed, but the write succeeded.

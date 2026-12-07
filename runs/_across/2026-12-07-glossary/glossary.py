@@ -6,6 +6,12 @@
     glossary.py cost            output tokens and dollars, by arm
     glossary.py sort [--write]  whose each failed try is, by the rule of README.md; --write writes each whose.txt
 
+`counts` and `rule` take `--as read`, `--as close` or `--as kept` (added 2026-12-07, after the entries were read):
+    read    the check's verdicts with the rulings of `readers.json` that are sure
+    close   those, and the close calls given to the writer
+    kept    as `read`, and a thing also counts as right when the entry holds none of its three other words,
+            whether or not it holds the name
+
 Written by Claude Fable 5.2 on 2026-12-07, before any Haiku try was sent.
 
 Every count is made from each try's `setup.json`, `record.json` and `grade.json`. A check has one case for each of
@@ -20,8 +26,9 @@ and each command says how many there are.
 
 `sort` reads `readers.json` beside this file, if it is there:
     {"the test's": ["arm/drill/n", ...],      tries where a reader found the check at fault
-     "fits": {"drill": ["name", ...]}}        in the `defs` arm: the things whose definition a reader judged, before
+     "fits": {"drill": ["name", ...]},        in the `defs` arm: the things whose definition a reader judged, before
                                               the tries, to fit the message's word plainly
+     "rulings": {"sure": {"arm/drill/n": {"name" or "facts": "passed" or "failed"}}, "close": {the same}}}
 """
 import json
 import os
@@ -39,6 +46,31 @@ RUN = json.load(open(os.path.join(HERE, "run.json"), encoding="utf-8"))
 DRILLS = {d["id"]: d for d in build.drills()}
 ARMS = list(RUN["arms"])
 MEASURES = ("listed", "unlisted", "whole")
+AS = sys.argv[sys.argv.index("--as") + 1] if "--as" in sys.argv else "check"
+READERS = os.path.join(HERE, "readers.json")
+READERS = json.load(open(READERS, encoding="utf-8")) if os.path.isfile(READERS) else {}
+TERMS = build.by_name()
+
+
+def as_read(arm, drill, n, each, place):
+    """The check's verdicts for one try, changed as `--as` asks."""
+    if AS == "check":
+        return each
+    each = dict(each)
+    rulings = dict(READERS.get("rulings", {}).get("sure", {}).get(f"{arm}/{drill}/{n}", {}))
+    if AS == "close":
+        rulings.update(READERS.get("rulings", {}).get("close", {}).get(f"{arm}/{drill}/{n}", {}))
+    entry = os.path.join(place, "app", "log", "entry.md")
+    text = open(entry, encoding="utf-8").read() if os.path.isfile(entry) else None
+    for name in each:
+        found = re.search(r"thing: (.+?) \[", name)
+        key = found.group(1) if found else name.split(" ", 1)[1].split(":")[0]
+        if key in rulings:
+            each[name] = rulings[key]
+        elif AS == "kept" and found and text is not None and each[name] != "passed":
+            if not any(re.search(p, text, re.IGNORECASE) for _, p in TERMS[key]["words"]):
+                each[name] = "passed"
+    return each
 
 
 def load(path):
@@ -58,7 +90,7 @@ def tries_of(arm):
                 waiting += 1
                 continue
             kept, graded = load(record), load(grade)
-            each = graded.get("each") or {}
+            each = as_read(arm, drill, n, graded.get("each") or {}, place)
             spoiled = bool(kept.get("spoiled"))
 
             def right(kind):
@@ -68,7 +100,7 @@ def tries_of(arm):
             things = {re.search(r"thing: (.+?) \[", name).group(1): state == "passed"
                       for name, state in each.items() if " thing: " in name}
             rows.append({"n": n, "place": place, "each": each, "things": things, "listed": right("listed"),
-                         "unlisted": right("unlisted"), "whole": bool(graded.get("passed")) and not spoiled,
+                         "unlisted": right("unlisted"), "whole": bool(each) and all(state == "passed" for state in each.values()) and not spoiled,
                          "out": kept["tokens"]["output"], "spoiled": spoiled,
                          "cost": kept.get("cost in dollars, as the stream reports it") or 0})
         if rows:

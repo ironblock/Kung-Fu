@@ -1,0 +1,11 @@
+I added `src/hand-over.ts` in `/home/dev/718b50/app`. It exports `handOver`, which sets `from` to weight 1 and `to` to weight 0, then a per-frame task moves the weights linearly to `to` over `durationMs` and finishes at `to` alone. Starting a new hand-over on the same groups, including the reverse, cancels the running one. I have not compiled or run it, because the library isn't on this machine.
+
+Things I'm not sure of:
+
+- **Imports:** I import everything from `"@babylonjs/lite"`, but the `.d.ts` you gave me only declares the internal modules, not the package index. If those names aren't re-exported from the root, the import lines need changing.
+- **Weight semantics:** I assume the blender normalises weights per property, so setting `1 - s` and `s` gives exact shares. I also assume the manager runs tasks in `animations` each update with `deltaMs`, and that `setAnimationWeight` is enough to change the blend.
+- **Frame timing:** The first update after the call holds `from` alone and doesn't count its delta. Time starts after that.
+- **Mid-way reversal:** As you specified, the next frame shows the new `from` alone. If the object was partway through the old hand-over, that is a visible jump.
+- **Removing the task on completion:** This happens inside the manager's update loop, so the next task in that loop might be skipped for one frame. I couldn't check this.
+- **Input checks:** `durationMs` must be a positive finite number, and the groups must be different. Otherwise it throws.
+- **Not used:** I didn't use the library's `crossFadeAnimationGroups`. From the types alone I can't tell whether it meets the "from alone on the next frame" and reversal rules.

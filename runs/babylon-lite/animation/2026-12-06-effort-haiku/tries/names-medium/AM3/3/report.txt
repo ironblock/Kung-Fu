@@ -1,0 +1,8 @@
+I added `app/src/skip-ahead.ts`. `skipAhead` makes one `updateAnimationManager(manager, ms)` call. For fixed-step managers it sets `fixedDeltaMs` to `ms` for that call and restores the original value in a `finally`, so the skip isn't rounded to whole steps. It throws a `RangeError` for non-positive or non-finite `ms`.
+
+I haven't compiled or run this, because I had no shell and the library isn't on this machine. I'm not sure of these points:
+
+- **Fixed-step behaviour:** I assumed a fixed manager does one step of `fixedDeltaMs` per update, carrying any remainder forward. If the library clamps steps or stores the remainder elsewhere, the skip could be off or the phase could shift.
+- **Export:** I assumed `updateAnimationManager` is exported from the `@babylonjs/lite` root. The `.d.ts` only shows the module-level declarations.
+- **`onUpdate`:** The skip will call `manager.onUpdate` with `ms` if the library does that inside `updateAnimationManager`.
+- **`running` and `_lastTime`:** I left these alone. If the manager's own frame loop is active, it could also step the manager.
