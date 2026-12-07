@@ -1,0 +1,10 @@
+# The scene items' ranges
+
+Written by Claude Fable 5.2 on 2026-12-07.
+
+This directory holds the scene part of one run. Its plan, its rules and what came are in the animation run's note: [`../../animation/2026-12-06-ranges/README.md`](../../animation/2026-12-06-ranges/README.md).
+
+- `results.json`: each of the 98 scene items that name a probe, at each of the 58 releases in the order of `discs/babylon-lite/versions.toml`.
+- `results-again.json`: the same sweep a second time, kept to count the outcomes that are not steady. No range is made from it.
+
+The ranges made from `results.json` are in [`discs/babylon-lite/scene/1.39/items/ranges.toml`](../../../../discs/babylon-lite/scene/1.39/items/ranges.toml).

@@ -1,0 +1,9 @@
+I created `/home/dev/3b2d3d/app/src/pose-mode.ts` and changed nothing else. `freezeForPosing` pauses the clip, which keeps its time and speed, and moves it into a new animation manager that nothing updates. The scene stops driving the clip, so it can't overwrite your node edits. `resume` moves the clip back out, restores any manager it came from, and calls `playAnimation`.
+
+I could not compile or run anything. I have no shell here, and the tsconfig's `@babylonjs/lite` path points to a source tree that isn't on this machine. These points are unverified:
+
+- The approach assumes the scene picks the clip up again after it leaves the manager. Your notes imply this in note 28 but don't state it. After resume, check that `currentTime` advances and the nodes animate.
+- I assumed `addAnimationGroup`, `removeAnimationGroup`, `createAnimationManager`, `pauseAnimation` and `playAnimation` are exported from the package root.
+- I don't know what the clip's task `dispose` does when `removeAnimationGroup` runs it, or whether that matters for glTF clips.
+- For skinned models, I don't know whether bone matrices are recomputed from node transforms while the clip isn't ticking. If only the clip updates them, the skin won't follow your edits while frozen.
+- Only this clip is frozen. Another playing clip that targets the same nodes would still overwrite the poses.

@@ -1,0 +1,8 @@
+I added `src/jump-to-frame.ts`. It converts `frame` to seconds with the group's `frameRate` (60 if unset), wraps looping clips into their length and clamps the others to `[0, duration]`, sets `currentTime`, then calls `playAnimation`. `speedRatio` and `loopAnimation` are left alone. I set the time myself instead of calling `goToFrame` because your notes say `goToFrame` clamps looping property clips where it wraps looping glTF clips.
+
+Not sure about, or not checked:
+
+- **Not compiled or run.** I only had file read and write here, and the library source isn't on the machine (the `../babylon-lite/...` path in tsconfig doesn't exist). Everything about library behaviour rests on your notes.
+- **Property clip frame rate.** I'm assuming `createPropertyAnimationGroup` copies the clip's frame rate onto `group.frameRate`. The notes don't say. If it doesn't, a property clip that isn't 60 fps will land on the wrong frame.
+- **Export.** I'm assuming `playAnimation` is exported from `@babylonjs/lite`. I haven't seen the package index.
+- **Deliberate choices.** Looping property clips wrap rather than clamp, unlike `goToFrame`. The new pose appears on the next update, not inside the call. For a property clip with a narrower play range, wrap and clamp use the whole clip, because the group doesn't expose `toTime`.

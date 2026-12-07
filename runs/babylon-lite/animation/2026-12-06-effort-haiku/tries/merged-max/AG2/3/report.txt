@@ -1,0 +1,9 @@
+I wrote `/home/dev/a9ccea/app/src/pose-mode.ts`. `freezeForPosing` pauses the clip and parks it in a private animation manager that nothing updates, so the scene skips it and no pose is written until `resume` moves it back to its previous owner (if it had one) and plays it on from the frozen `currentTime` at its own `speedRatio`. A plain pause wouldn't hold poses, because a paused glTF group still writes its pose on every update (note 27).
+
+I could not run or type-check anything. I only have file read and write tools here, and the library checkout that `tsconfig.json` points to (`../babylon-lite`) is not present. I added no tests. The design depends on these assumptions, which the notes don't confirm:
+
+- The scene skips a group that a manager holds (note 28) even when that manager is not running.
+- `removeAnimationGroup` clears the group's manager link, so the scene drives it again, and it neither writes poses nor moves time.
+- `addAnimationGroup`, `createAnimationManager`, `pauseAnimation`, `playAnimation` and `removeAnimationGroup` are exported from `@babylonjs/lite`.
+- I read `group._animationManager` to find the current owner. It is an underscore field, so it could change between versions.
+- `group.isPlaying` reads `false` while frozen, because the freeze pauses the clip.
