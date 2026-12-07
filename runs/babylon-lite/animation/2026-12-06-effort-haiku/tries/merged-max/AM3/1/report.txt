@@ -1,0 +1,7 @@
+I added `src/skip-ahead.ts` in the app. `skipAhead` clears the manager's `fixedDeltaMs` to 0, makes one `updateAnimationManager(manager, ms)` call so clips, tasks and fades all advance by `ms`, and restores the original step in a `finally`, so fixed-step managers keep their step afterwards.
+
+I'm not sure of these:
+- I could not compile or run it. There is no shell here, and the library isn't on this machine.
+- The fix assumes `updateAnimationManager` reads `manager.fixedDeltaMs` on every call, which note 20 suggests. If the library cached the step elsewhere, a fixed-step manager would still advance by the fixed amount.
+- The notes don't say whether a large delta is clamped, or whether a fade stops at its target when one step runs past its end. I assumed no clamp and a clean stop. If skips come up short or a fade overshoots, check these first.
+- My choices: `skipAhead(m, 0)` does nothing, and a negative, NaN or infinite `ms` throws a `RangeError`. It does not call `onUpdate`, since `updateAnimationManager` never does.

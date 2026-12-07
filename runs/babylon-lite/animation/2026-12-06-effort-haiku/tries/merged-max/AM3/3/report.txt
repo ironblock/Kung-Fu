@@ -1,0 +1,9 @@
+I added `/home/dev/d7e45a/app/src/skip-ahead.ts`. `skipAhead` makes one `updateAnimationManager` call with the full `ms`, so clips, tasks and fades advance together. For a manager with a fixed step, it clears `fixedDeltaMs` for that one call, since the manager otherwise ignores the delta, and restores it in a `finally`. Managers without a fixed step don't have that setting touched. `ms` of 0 does nothing, and a negative or non-finite value throws a `RangeError`.
+
+I could not compile or run anything. The library isn't on this machine (the tsconfig path to its source is missing too), and I have no shell. I'm also not sure of these points:
+
+- **Fades:** The notes say a fade moves by each update's step, but not whether it stops at its target. If it doesn't clamp, a skip longer than the fade's remaining time could overshoot.
+- **Tasks added during the skip:** They first run on the next frame, so they miss the skipped time (note 23).
+- **`fixedDeltaMs` during the update:** It reads as 0 inside that one update, so any code there that reads it sees 0.
+- **`onUpdate`:** It is not called, because the notes say `updateAnimationManager` never calls it. I assumed that's what you want.
+- **Export:** I assumed `updateAnimationManager` is exported from `@babylonjs/lite`, as note 1 implies.

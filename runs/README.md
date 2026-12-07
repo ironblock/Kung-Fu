@@ -89,6 +89,7 @@ Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is n
 | [`2026-11-20-patch`](_across/2026-11-20-patch) | What a reader must hold of a file to patch it right |
 | [`2026-11-20-patch-ceiling`](_across/2026-11-20-patch-ceiling) | The ceiling for the patch run |
 | [`2026-12-07-glossary`](_across/2026-12-07-glossary) | Which form of glossary makes a writer use a project's own names? |
+| [`2026-12-07-glossary-ceiling`](_across/2026-12-07-glossary-ceiling) | The ceiling for the glossary run |
 
 ## The instrument itself (`_bench`)
 
