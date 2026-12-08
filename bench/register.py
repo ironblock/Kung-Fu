@@ -38,12 +38,25 @@ The check stops at nothing and reports everything:
   - each text is of the comparison's area, and in its texts.toml.
 With no file named it also checks the front page, `README.md`, where its Status names the runs behind a
 finding in a table. A front page is written by hand, after the runs, and nothing else holds it to them.
-`--front FILE` checks a draft in place of `README.md`. The table must be written in one form. A row
+`--front FILE` checks a draft in place of `README.md`. The page must be written in one form. A line, a row
 or a number written another way fails, where this check can see it:
-  - the page has one `## Status`, which holds one table, with a blank line or the heading above it. Each
-    of its lines starts with `|`, and no other line of the section is a line of dashes, as a second
-    table's would be. Its heading, its line of dashes and each row have three cells. No run is in
-    it twice;
+  - the page has one heading `## Status`, written so. No other line in it may be shown as a heading that
+    reads "Status": at any level, with any indent or closing marks, inside a quote or a list item, over a
+    line of `=` or `-`, or in HTML;
+  - from its first line to the last line of that section, each line is of a kind that the grammar above
+    check_front allows, and any other line is refused, with its number. Line 1 is "# " and a title. Above
+    the heading come prose and empty lines; in the section, prose, empty lines and the one table. A line
+    of prose has no white space at its ends, no white space but the plain space, and no control or format
+    character. It begins with an ASCII letter or digit, "`", "*", "(", "[" or a double quote mark, and it is no
+    list item, break, underline, fence or link definition. Its words, and a cell's, hold no "\\", "&", "<"
+    or "$", no word between colons, no image, footnote or reference link, and no link with a title. So a
+    renderer and this check can part only where the check refuses. The page below the section is not held
+    to the grammar, but no line there may be a second heading;
+  - the section holds one table, with an empty line or the heading above it. Every line from its first to
+    the next empty line starts with `|`. Its heading, its line of dashes and each row are written as
+    "| a | b | c |", with one `|` at each end and one between cells: three cells, and none empty. Its line
+    of dashes is "| --- | --- | --- |", with a colon at either end of a cell's dashes if you like. No run
+    is in it twice;
   - a row's first cell is one link to `runs/<target>/<area>/<run>`, which is there, with the run's name
     in backticks as its words. Its second cell holds no number with a sign;
   - its last cell is one claim, or more with `;` between. A claim holds one number, as +0.26, or one
@@ -59,7 +72,9 @@ or a number written another way fails, where this check can see it:
     more, and the numbers of its `says` begin with the claim's;
   - a later claim that names no arms, as "+0.39 carried", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
-    Only the first such count is read, and only as one word up to twenty, or in digits;
+    Only the first such count is read, and only as one word up to twenty, or in digits. It is read as a
+    reader sees the words: with a link's address, and the marks of emphasis, strikethrough, code and
+    links, taken out, and each run of white space made one space;
   - a claim that names its arms, and a row's first claim if it names none: its comparison is of the kind
     the finding is about. That is an arm given notes or other texts built from items beside the bare
     declarations, set against an arm given the bare declarations alone, by pass rate. It is read from the
@@ -70,16 +85,13 @@ or a number written another way fails, where this check can see it:
   - every pair of arms that a comparison of that kind sets, in any register, whatever its rule answered,
     is named in the section as "`a` against `b`", in a row of the table or in a paragraph, with the
     comparison's first run the last run whose name is in backticks before it. A pair whose rule answered
-    "shown", for, is named in a row. The table's heading and its line of dashes name nothing. One naming
+    "shown", for, is named in a row. The table's heading, its line of dashes and a link's address name
+    nothing. One naming
     covers every comparison of the pair, on all tasks and on one kind of task;
-  - the section is prose, a table and change notes. No line in it holds a "<" followed by an ASCII letter, "/",
-    "!" or "?", which may open HTML, in a code span too; or a fence (``` or ~~~); or "]:", as a link
-    definition does. None is indented by four columns or more, or is a heading, a heading's underline or a
-    break, or begins as a quote or a list item, even inside a paragraph. Each "*(" in it, and so each "**(",
-    opens a change note that begins "*(Changed", "*(Added", "*(Corrected" or "*(Written" and then a real
-    date, as 2026-12-07, and closes with ")*" before the next opens. Each ")*" closes one. A change note
-    names nothing, since it may quote words taken out. Each fault of this kind is given with its line, but
-    of the change notes only the first fault is given.
+  - each "*(" in the section, and so each "**(", opens a change note that begins "*(Changed", "*(Added",
+    "*(Corrected" or "*(Written" and then a real date, as 2026-12-07, and closes with ")*" before the next
+    opens. Each ")*" closes one. A change note names nothing, since it may quote words taken out. Of the
+    change notes only the first fault is given.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
 each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
 wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
@@ -89,21 +101,31 @@ front page whose finding is of another kind fails until check_front learns that 
 outside the table it checks only that it is named, not what the words around it say.
 It cannot tell that a row's words are true, or that a claim with no arms is about the pair its words
 describe. Where a run has several comparisons of the same two arms that are shown, for, as on all tasks
-and on one kind of task, any of them satisfies a claim. It does not see a table written as HTML, or a
-number in words. It reads the section's words as prose, not as a viewer sees them, so words that Markdown
-shows another way or not at all, as a link's address or title, can still name a pair. "Fixed before it
-ran", above the table, is checked by nothing here. A finding whose comparison is shown, against, or whose
-`says` gives no number of this form, or whose runs are under `runs/_across`, cannot be in the table until
-check_front is changed.
-`selfcheck` tries both checks on made-up registers and front pages. Some must pass. Each of the others
-holds a fault, and the check must name it. They cover only some of the faults above: the forms of an
-entry with `texts`, each part of the kind, the naming of pairs and the table's heading, the refusals in
-the section, the change notes, and a number in no note of its run.
+and on one kind of task, any of them satisfies a claim. It does not see a number in words. It reads the
+words of emphasis, strikethrough, a code span or a link as words, so a pair named in struck-out words is
+named. It does not tell a letter from one of another script that looks the same, or see a mark drawn over
+a letter. "Fixed before it ran", above the table, is checked by nothing here. A finding whose comparison
+is shown, against, or whose `says` gives no number of this form, or whose runs are under `runs/_across`,
+cannot be in the table until check_front is changed.
+`selfcheck` tries both checks on made-up registers and front pages. Some must pass, as honest edits do: a
+new row, a new change note, a link, a "|" in a code span, a minus sign, a run of spaces. Each of the others
+holds a fault, and the check must name it. They try the grammar, kind by kind; the table's form; a second
+heading; the count of runs, in each form a review found; the change notes; the naming of pairs; each part
+of the kind; the forms of an entry with `texts`; and a number in no note of its run. They do not try a
+row's cells written another way within the table's form: its first cell, a number with a sign in its
+second, a claim's numbers written another way, a claim whose comparison is not in the register, a run
+twice or not there, or a register not there. Nor do they try a claim with no arms whose run has no
+comparison, or several, shown, for.
 (Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review. The kind,
 the naming of every comparison of it, the forms of an entry with `texts`, the refusals in the section and
 `selfcheck` added 2026-12-07 by Claude Opus 5.5: a review found a run of that kind that the section had
 never named, and a row of another kind in the table, and two more found ways around the first form of
-these checks. This said that it cannot tell that a comparison is of the kind the table's heading names.)
+these checks. This said that it cannot tell that a comparison is of the kind the table's heading names.
+Changed 2026-12-08 by Claude Opus 5.5, after a review found six more places where this check read the page
+otherwise than a renderer. The check of the section's lines had refused each bad form as a review found it.
+Now a grammar allows a few kinds of line, from the page's first line to the end of the section, and refuses
+the rest. This said that the section's words were read as prose and not as a viewer sees them, so that a
+link's address or title could name a pair, and that a table written as HTML was not seen.)
 
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
@@ -114,10 +136,13 @@ its answer do not say what a model needs.
 import argparse
 import datetime
 import glob
+import html
 import os
 import re
+import string
 import sys
 import tomllib
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYS = {"area": str, "version": str, "model": str, "setting": str, "gives": str, "texts": list,
@@ -255,13 +280,107 @@ FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \([\
 MEASURES = ("pass rate", "harm", "output tokens")
 # A dated change note under Status: it may quote words taken out, so it names nothing.
 NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) (\d{4}-\d\d-\d\d)\b")
-# A table's line of dashes, which GFM needs under a table's heading; a second table must have one.
-DASHES = re.compile(r" {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*")
 CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b.*?\)\*", re.S)
 
+# What check_front lets the front page hold, from its first line to the last line of `## Status`. A line of no
+# kind here is refused, with its number. So a renderer and this check can part only where the check refuses,
+# never where it passes. Each kind is one whose reading the specs state: CommonMark 0.31.2 ("CM") and, for
+# tables, the GFM spec 0.29. GitHub renders with cmark-gfm, which adds footnotes, and it shows math and emoji.
+# Where a reading below was run, it was run with pandoc 3.1.3's gfm reader, on 2026-12-08.
+#   - An empty line. CM 4.9 also counts a line of spaces and tabs as blank. Such a line is refused, so that
+#     what ends a paragraph or a table is plain to see.
+#   - Line 1: "# " and a title, an ATX heading of level 1 (CM 4.2). The title holds no "#", since a closing
+#     run of them is not shown. Its words follow the rules for words below.
+#   - The one heading "## Status", exactly (CM 4.2). An ATX heading may interrupt a paragraph, and no line
+#     above it can open a quote, a list, a block of code or HTML. So it is read as a heading.
+#   - A line of prose: a line of a paragraph (CM 4.8), which may go on from the line above.
+#       - It begins with an ASCII letter or digit, "`", "*", "(", "[" or a double quote mark. Every other block
+#         begins, after up to three spaces, with "*", "-" or "_" (a break, CM 4.1), "#" (CM 4.2), "=" or "-"
+#         (a heading's underline, CM 4.3), "`" or "~" (a fence, CM 4.5), "<" (HTML, CM 4.6), "[" (a link
+#         definition, CM 4.7), ">" (a quote, CM 5.1), "-", "+", "*" or a digit (a list item, CM 5.2), or
+#         "|", ":" or "-" (a table's line of dashes, GFM 4.10). The rules below hold "*", "`", "[" and digits.
+#       - No white space at its start or its end. Four spaces may open a block of code (CM 4.4), and two at
+#         the end break the line (CM 6.7).
+#       - Not a list item: "*" and then a space or the end, or up to nine digits, "." or ")", and then a
+#         space or the end (CM 5.2).
+#       - Not a line of only "*", "-", "_", "=" and spaces, which may be a break or an underline (CM 4.1, 4.3).
+#       - No "```" or "~~~", which open a fence at a line's start (CM 4.5). They are refused anywhere.
+#       - No "]:", as a link definition has (CM 4.7), and a footnote's.
+#       - Its words follow the rules for words below.
+#   - In the Status section only, the lines of its one table (GFM 4.10), with an empty line or the heading
+#     above it. Pandoc reads a table under a line of prose as prose (run). cmark-gfm takes that line as the
+#     table's heading.
+#       - Each is written "| a | b | c |": one "|" at each end and one between cells. GFM takes one "|" off
+#         each end, and splits the cells at every other "|" that is not escaped, in a code span too. With no
+#         "\" in the table, every "|" is a border.
+#       - The heading and each row have three cells, and none is empty. GFM reads no table when the heading
+#         has more or fewer cells than the line of dashes (run). It drops a row's cells past those (run).
+#       - The line of dashes is "| --- | --- | --- |": three or more "-" in each cell, with a ":" at either
+#         end if you like, and one space on each side.
+#       - Each cell's words follow the rules for words below.
+#       - The table ends at an empty line, and every line until then starts with "|". GFM reads a line
+#         after the rows that opens no other block as one more row.
+#   The rules for words, in prose, a title or a cell:
+#       - No white space but the plain space, U+0020, and no control or format character: no tab, U+00A0,
+#         U+3000, U+2028, U+200B, U+FEFF or soft hyphen. CM counts a tab to the next stop of four columns
+#         (CM 2.2), and U+00A0 neither as indent nor as blank (CM 2.1, 4.9), where Python's strip() and \s
+#         take it as white space (run: a line of U+00A0 goes on a paragraph). A format character is not seen.
+#       - No "\": an escape (CM 2.4), or at a line's end a break (CM 6.7).
+#       - No "&": a character reference (CM 2.5), as "&#32;" for a space.
+#       - No "<": raw HTML (CM 6.6) or an autolink (CM 6.5).
+#       - No "$", and no word between colons, as ":five:". GitHub shows words between dollar signs as math,
+#         and ":five:" as an emoji. GFM does not define them. Pandoc's gfm reader shows both (run).
+#       - No image, "![" (CM 6.4), no footnote, "[^", and no reference link, "][" (CM 6.3). A reader does not
+#         see an image's words, a footnote's label or a reference link's label (run).
+#       - Each "](" opens a link's address with no white space or bracket in it, and ")" closes it (CM 6.3).
+#         So no link has a title, which a reader sees only on hover. A reader does not see an address
+#         either, and this check reads a link's words and not its address.
+#   Emphasis, strikethrough, a code span or a link may show these words another way, but they are the same
+#   words, and the check reads them as words. A run of spaces inside a line or a cell is shown as one space,
+#   and read as one.
+PROSE_FIRST = frozenset(string.ascii_letters + string.digits + "`*([\"\u201c")
+WORD_FAULTS = (
+    (r"<", "a \"<\", which may open HTML or a link; each \"<\" is refused"),
+    (r"&", "an \"&\", which may begin a character reference, as \"&#32;\" for a space"),
+    (r"\\", "a \"\\\", which may escape a mark, or break the line"),
+    (r"\$", "a \"$\": GitHub shows words between two of them as math"),
+    (r":[A-Za-z0-9_+-]+:", "a word between colons, which GitHub may show as an emoji"),
+    (r"!\[", "an image, whose words a reader does not see"),
+    (r"\[\^", "a footnote, which GitHub shows as a number, with its words elsewhere"),
+    (r"\]\[", "a reference link, whose label a reader does not see"),
+    (r"\]\((?![^\s()]*\))", "a link whose address holds white space or a bracket, as one with a title does; "
+                             "a reader does not see a title"),
+)
+# A link's address, which a reader does not see.
+ADDRESS = re.compile(r"\]\([^\s()]*\)")
+# The table's line of dashes, as the grammar allows it.
+DASH_LINE = re.compile(r"\|(?: :?-{3,}:? \|){3}")
+# A line that cmark-gfm may read as a table's line of dashes. It only names the fault of a line of prose that
+# is one. The grammar refuses such a line anyway, since it begins with "|", ":", "-", a space, a tab, "\v" or
+# "\f". cmark-gfm counts "\v" and "\f" as white space in it, by a reading of its source, not run; the grammar
+# refuses both as control characters.
+DASHES = re.compile(r"[ \t]*\|?[ \t\v\f]*:?-+:?[ \t\v\f]*(?:\|[ \t\v\f]*:?-+:?[ \t\v\f]*)*\|?[ \t\v\f]*")
+# A quote's mark, or a list item's, at a line's start.
+OPENS = re.compile(r"\s*(?:>|[-+*](?=\s)|\d{1,9}[.)](?=\s))")
 
-def unread_line(line):
-    """What in a line under Status this check would have to read as Markdown, or None."""
+
+def words_fault(words):
+    """What in the words of a line of prose, a title or a cell a reader may see otherwise than this check reads it,
+    or None."""
+    for ch in words:
+        kind = unicodedata.category(ch)
+        if kind[0] == "C" or (kind[0] == "Z" and ch != " "):
+            what = unicodedata.name(ch, "").lower() or {"Cc": "a control character", "Co": "for private use"}.get(kind, "unassigned")
+            return (f"the character U+{ord(ch):04X} ({what}); of white space only the plain space is read here, "
+                    f"and no control or format character")
+    if re.search(r"<[A-Za-z/!?]", words):
+        return "a \"<\" that may open HTML"
+    return next((fault for mark, fault in WORD_FAULTS if re.search(mark, words)), None)
+
+
+def prose_fault(line):
+    """Why a line is not a line of prose by the grammar above, or None. The forms an earlier check refused one by one
+    come first, so that their words stay."""
     if re.search(r"<[A-Za-z/!?]", line):
         return "a \"<\" that may open HTML"
     if "```" in line or "~~~" in line:
@@ -276,7 +395,83 @@ def unread_line(line):
         return "a line that may be read as a heading, a heading's underline or a break"
     if re.match(r" {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)", line):
         return "a line that begins as a list item"
+    if DASHES.fullmatch(line):
+        return "a table's line of dashes outside the table"
+    fault = words_fault(line)
+    if fault:
+        return fault
+    if line != line.strip(" "):
+        return "white space at its start or its end"
+    if line[0] not in PROSE_FIRST:
+        return (f"a line that begins with \"{line[0]}\"; a line of prose here begins with an ASCII letter or digit, \"`\", \"*\", "
+                f"\"(\", \"[\" or a double quote mark")
+    if re.fullmatch(r"[-*_= ]+", line):
+        return "a line of marks alone, which may be read as a break or a heading's underline"
     return None
+
+
+def title_fault(line):
+    """Why the page's first line is not "# " and a title, or None."""
+    title = line[2:] if line.startswith("# ") else ""
+    if not title or title != title.strip(" ") or "#" in title:
+        return "the page should begin with its title, as \"# Kung Fu\": \"# \" and words with no \"#\""
+    fault = words_fault(title)
+    return f"its title holds {fault}" if fault else None
+
+
+def table_cells(line):
+    """The cells of a line of the table, as GFM splits them when no "|" is escaped: one "|" taken off each end, and
+    the rest split at each "|". Each run of spaces is made one, and the spaces at a cell's ends are taken off. None
+    when the line does not start and end with "|"."""
+    if len(line) < 2 or not (line.startswith("|") and line.endswith("|")):
+        return None
+    return [re.sub(" +", " ", cell).strip(" ") for cell in line[1:-1].split("|")]
+
+
+def words_shown(text):
+    """Words as a reader sees them: with a link's address, and the marks of emphasis, strikethrough, code and links,
+    taken out, and each run of white space made one space."""
+    return re.sub(r"\s+", " ", re.sub(r"[*_~`\[\]]", "", ADDRESS.sub("", text)))
+
+
+def bare(line):
+    """A line's words, with the marks of the quotes and list items it opens taken off."""
+    while m := OPENS.match(line):
+        line = line[m.end():]
+    return line.strip()
+
+
+def letters_shown(words):
+    """The letters of words as shown, in one case: tags, link addresses and character references read as a reader
+    sees them, and all but letters taken out."""
+    words = html.unescape(re.sub(r"<[^>]*>|\]\([^)]*\)", "", words))
+    return "".join(ch for ch in words if ch.isalpha()).casefold()
+
+
+def status_headings(lines):
+    """The lines, by index, that GFM may show as a heading that reads "Status", other than one written "## Status".
+    That is a heading at any level, with any indent and closing marks (CM 4.2), inside a quote or a list item
+    (CM 5.1, 5.2), over a line of "=" or "-" (CM 4.3), or in HTML. It finds more than GFM shows, as such a line in
+    a block of code, and refuses them too."""
+    found = set()
+    for n, line in enumerate(lines):
+        words = bare(line)
+        if line != "## Status" and re.match(r"#{1,6}(?:\s|$)", words) and letters_shown(words) == "status":
+            found.add(n)
+        if re.fullmatch(r"=+|-+", words):
+            for k in range(n - 1, -1, -1):
+                if not bare(lines[k]) or bare(lines[k]).startswith("#"):
+                    break
+                letters = letters_shown(" ".join(bare(above) for above in lines[k:n]))
+                if letters == "status":
+                    found.add(k)
+                if len(letters) >= len("status"):
+                    break
+    text = "\n".join(lines)
+    for m in re.finditer(r"<h[1-6]\b[^>]*>(.*?)(?=</h[1-6]\s*>|<h[1-6]\b|\Z)", text, re.I | re.S):
+        if letters_shown(m.group(1)) == "status":
+            found.add(text.count("\n", 0, m.start()))
+    return found
 
 
 def real_date(text):
@@ -347,50 +542,79 @@ def numbers_of(text):
 
 
 def check_front(path):
-    """The table under the front page's Status, against the registers and the notes of the runs it names."""
+    """The front page against the grammar above, from its first line to the end of `## Status`; and the table under
+    Status against the registers and the notes of the runs it names."""
     name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
     try:
-        lines = open(path, encoding="utf-8").read().split("\n")  # as Markdown counts lines
+        # Python reads "\r\n" and a lone "\r" as "\n", as CM 2.1 ends a line at each.
+        lines = open(path, encoding="utf-8").read().split("\n")
     except (OSError, ValueError) as err:
         return [f"{name}: cannot be read: {err}"], 0
     change = "if the finding's runs are named another way now, change check_front"
-    heads = [n for n, line in enumerate(lines) if line.rstrip() == "## Status"]
+    heads = [n for n, line in enumerate(lines) if line == "## Status"]
+    second = status_headings(lines)
+    wrong = [f"{name}, line {n + 1}: a renderer may show it as a heading that reads \"Status\"; the page has one such "
+             f"heading, written `## Status`, and this check reads the section under it" for n in sorted(second)]
     if len(heads) != 1:
-        return [f"{name}: it should have one `## Status` heading, and has {len(heads)}; {change}"], 0
-    end = next((n for n in range(heads[0] + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
-    # A table is the lines from one that starts with `|` to the next blank line. Markdown also takes a
-    # line with no `|` at its start as a row of the table above it, so such a line is refused below.
-    # A blank line holds only spaces and tabs, as GFM counts it: a line of other white space, such as a
-    # no-break space, is not blank, and a renderer reads it, and the lines after it, as rows of the table.
-    tables, n = [], heads[0] + 1
+        return wrong + [f"{name}: it should have one `## Status` heading, and has {len(heads)}; {change}"], 0
+    head = heads[0]
+    end = next((n for n in range(head + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+    # Each line from the first to the end of the section is of a kind the grammar allows. The table is held below.
+    for k, line in enumerate(lines[:end]):
+        if k == 0:
+            fault = title_fault(line)
+            if fault:
+                wrong.append(f"{name}, line 1: {fault}")
+            continue
+        if k in second or k == head or not line or (k > head and line.startswith("|")):
+            continue
+        fault = prose_fault(line)
+        if fault and k < head:
+            wrong.append(f"{name}, line {k + 1}: above `## Status` the page holds {fault}; there it holds only its title, "
+                         f"prose and empty lines, so that nothing there can hide the heading or open a block around it")
+        elif fault:
+            wrong.append(f"{name}, line {k + 1}: `## Status` holds {fault}; the section is prose, a table and change notes, "
+                         f"and this check reads its words as prose")
+    # A table is the lines from one that starts with `|` to the next empty line. GFM ends a table at a blank line or
+    # at the start of another block, and reads any other line after the rows as one more row. So each line of the
+    # table must start with `|`. A line of only U+00A0 is not blank to GFM, which counts only spaces and tabs. Here
+    # it goes on the table too, and is refused since it does not start with `|`. Renderers differ on it: pandoc's
+    # gfm reader ends the table there (run), as markdown-it-py does by a review's account; by a reading of
+    # cmark-gfm's source, not run, GitHub reads it, and the lines after it, as rows.
+    tables, n = [], head + 1
     while n < end:
         if lines[n].lstrip().startswith("|"):
             start = n
-            while n < end and lines[n].strip(" \t"):
+            while n < end and lines[n]:
                 n += 1
             tables.append((start, lines[start:n]))
         else:
             n += 1
     if len(tables) != 1:
-        return [f"{name}: `## Status` should hold one table, and holds {len(tables)}; {change}"], 0
+        return wrong + [f"{name}: `## Status` should hold one table, and holds {len(tables)}; {change}"], 0
     start, table = tables[0]
     loose = [line for line in table if not line.startswith("|")]
     if loose:
-        return [f"{name}: each line of the table under `## Status` should start with `|`; this one does not: {loose[0][:60]}"], 0
-    if len(table) < 3 or len(table[0].strip().strip("|").split("|")) != 3 or not re.fullmatch(r"\|(\s*:?-+:?\s*\|){3}", table[1].rstrip()):
-        return [f"{name}: the table under `## Status` should have a heading of three cells, a line of dashes for three, and a row or more"], 0
+        return wrong + [f"{name}: each line of the table under `## Status` should start with `|`; this one does not: {loose[0][:60]}"], 0
+    heading = table_cells(table[0])
+    if len(table) < 3 or not heading or len(heading) != 3 or not all(heading) or not DASH_LINE.fullmatch(table[1]):
+        return wrong + [f"{name}, line {start + 1}: the table under `## Status` should have a heading of three cells, a line "
+                        f"of dashes for three, and a row or more, written as \"| a | b | c |\" and \"| --- | --- | --- |\""], 0
+    fault = next((f for f in map(words_fault, heading) if f), None)
+    if fault:
+        wrong.append(f"{name}, line {start + 1}: the heading of the table under `## Status` holds {fault}")
     rows = table[2:]
-    wrong = []
-    if start - 1 != heads[0] and lines[start - 1].strip(" \t"):
+    if start - 1 != head and lines[start - 1]:
         wrong.append(f"{name}, line {start + 1}: the table under `## Status` should have a blank line above it; some "
                      f"renderers, as pandoc, read a table under a line of prose as part of that prose")
+    # The paragraph above the table, read as a reader sees its words.
     above = []
-    for line in reversed(lines[heads[0] + 1:start]):
-        if line.strip(" \t"):
+    for line in reversed(lines[head + 1:start]):
+        if line:
             above.insert(0, line)
         elif above:
             break
-    for word in re.findall(r"(?<![\w-])([A-Za-z]+|[0-9]+) runs\b", " ".join(above)):
+    for word in re.findall(r"(?<![\w-])([A-Za-z]+|[0-9]+) runs\b", words_shown(" ".join(above))):
         said = COUNT.get(word.lower(), int(word) if word.isdigit() else None)
         if said is not None:
             if said != len(rows):
@@ -398,10 +622,17 @@ def check_front(path):
             break
     registers, seen = {}, set()
     for n, row in enumerate(rows, 1):
-        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        cells = table_cells(row)
         at = f"{name}, row {n} of the table under Status"
+        if cells is None:
+            wrong.append(f"{at}: it should be written \"| a | b | c |\", with a `|` at each end")
+            continue
         if len(cells) != 3:
             wrong.append(f"{at}: it should have three cells: the run, the subject, and what the run showed; it has {len(cells)}")
+            continue
+        fault = "a cell with no words" if not all(cells) else next((f for f in map(words_fault, cells) if f), None)
+        if fault:
+            wrong.append(f"{at}: it holds {fault}")
             continue
         link = RUN_LINK.fullmatch(cells[0])
         if not link:
@@ -480,21 +711,10 @@ def check_front(path):
             elif not any(of_the_kind(e) for e in matching):
                 wrong.append(f"{part}: its comparison is not of the kind the finding is about, {KIND}: in "
                              f"discs/{target}/register.toml {not_of_the_kind(matching[0])}")
-    # The section is prose, a table and dated change notes. HTML, a block of code, a heading or a break, a quote,
-    # a list, a link definition or a second table would hide words from a reader, or show them another way or under another
-    # heading, and this check would have to read them as Markdown does; so they are refused. Other Markdown that
-    # shows words another way is not, as the docstring says.
-    section = lines[heads[0] + 1:end]
-    for k, line in enumerate(section, heads[0] + 2):
-        fault = unread_line(line)
-        if not fault and DASHES.fullmatch(line) and not start < k <= start + len(table):
-            fault = "a table's line of dashes outside the table"
-        if fault:
-            wrong.append(f"{name}, line {k}: `## Status` holds {fault}; the section is prose, a table and change notes, "
-                         f"and this check reads its words as prose")
+    section = lines[head + 1:end]
     joined, open_at = "\n".join(section), None
     for m in re.finditer(r"\*\(|\)\*", joined):
-        k = heads[0] + 2 + joined.count("\n", 0, m.start())
+        k = head + 2 + joined.count("\n", 0, m.start())
         if m.group() == ")*":
             if open_at is not None:
                 open_at = None
@@ -518,21 +738,22 @@ def check_front(path):
     # Every comparison of that kind, whatever its rule answered, is named in the section: its two arms, as
     # "`a` against `b`", in a row of the table or a paragraph, with its run the last run named before them. A
     # comparison that is shown, for, is named in a row. The table's heading and line of dashes name nothing. A
-    # dated change note names nothing: it may quote what was taken out. Notes are blanked in the whole section,
-    # keeping its line breaks, so that one which runs across a blank line is blanked too.
-    seen = CHANGE_NOTE.sub(lambda m: " " + "\n" * m.group().count("\n"), joined).split("\n")
+    # dated change note names nothing: it may quote what was taken out. Notes are blanked in the whole section, each
+    # character but a line break made a space, so that one which runs across an empty line is blanked too, and the
+    # paragraphs stay as they were. A link's address is not shown, so it names nothing either.
+    seen = CHANGE_NOTE.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), joined).split("\n")
     blocks, para = [], []
-    for k, line in enumerate(seen, heads[0] + 1):
-        if start <= k < start + len(table) or not line.strip():
+    for k, line in enumerate(seen, head + 1):
+        if start <= k < start + len(table) or not line:
             if para:
-                blocks.append((flat(" ".join(para)), False))
+                blocks.append((ADDRESS.sub("]", flat(" ".join(para))), False))
                 para = []
-            if line.strip() and k >= start + 2:
-                blocks.append((flat(line), True))
+            if line and k >= start + 2:
+                blocks.append((ADDRESS.sub("]", flat(line)), True))
         else:
             para.append(line)
     if para:
-        blocks.append((flat(" ".join(para)), False))
+        blocks.append((ADDRESS.sub("]", flat(" ".join(para))), False))
     asked = {}
     for register in sorted(glob.glob(os.path.join(ROOT, "discs", "*", "register.toml"))):
         try:
@@ -563,6 +784,7 @@ MADE_NOTES = {
     "2026-01-01-one": "The rule says +0.30 (+0.10 to +0.50) | shown: passes more, and that is all it says.",
     "2026-01-02-two": "The rule says +0.10 (\u22120.05 to +0.25) | cannot tell, and that is all it says.",
     "2026-01-03-three": "The rule says +0.40 (+0.20 to +0.60) | shown: passes more, and +0.35 (+0.15 to +0.55) | shown: passes more.",
+    "2026-01-05-four": "The rule says +0.27 (+0.07 to +0.47) | shown: passes more, and that is all it says.",
 }
 MADE_ENTRY = '[[comparison]]\narea = "a"\nversion = "1.0"\nmodel = "a made-up model"\nsetting = "one message"\n' \
     'gives = "{gives}"\ntexts = ["a/notes-1"]\nagainst = "{against}"\narms = ["{arm}", "{base}"]\n' \
@@ -584,6 +806,7 @@ MADE_REGISTER = (made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: p
 ROW_ONE = "| [`2026-01-01-one`](runs/made/a/2026-01-01-one) | a made-up model | `notes` against `names`: +0.30 (+0.10 to +0.50) |"
 ROW_THREE = "| [`2026-01-03-three`](runs/made/a/2026-01-03-three) | a made-up model | `notes` against `names`: +0.40 (+0.20 to +0.60) |"
 TWO = "In `2026-01-02-two`, `notes` against `names` gave +0.10 (\u22120.05 to +0.25): cannot tell."
+ROW_FOUR = "| [`2026-01-05-four`](runs/made/a/2026-01-05-four) | a made-up model | `notes` against `names`: +0.27 (+0.07 to +0.47) |"
 NOTE = "*(Changed 2026-01-04 by a made-up writer: this said \"one run\".)*"
 
 
@@ -619,7 +842,8 @@ FRONTS = [
     (False, made_front(after=("- ```", "  " + TWO, "  ```", NOTE)), "a fence in a list item", "line 12: `## Status` holds a fence"),
     (False, made_front(after=("    " + TWO, NOTE)), "a pair named only in an indented block", "indented by four columns"),
     (False, made_front(after=("  \t" + TWO, NOTE)), "a line indented by spaces and a tab", "indented by four columns"),
-    (True, made_front(after=("\u00a0" * 4 + TWO, NOTE)), "a line that begins with four no-break spaces", ""),
+    (False, made_front(after=("\u00a0" * 4 + TWO, NOTE)), "a line that begins with four no-break spaces",
+     "line 12: `## Status` holds the character U+00A0"),
     (False, made_front(after=("> " + TWO, NOTE)), "a pair named only in a quote", "line 12: `## Status` holds a quote"),
     (False, made_front(after=(TWO + "\u2028", "> " + TWO, NOTE)), "a quote after a line that holds U+2028",
      "line 14: `## Status` holds a quote"),
@@ -680,6 +904,82 @@ FRONTS = [
     (False, made_front(), "a row whose comparison is set against another area's code", "of its own area",
      made_register(against="the bare type declarations of the b code")),
     (False, made_front(rows=(ROW_ONE.replace("+0.30", "+0.31"), ROW_THREE)), "a number in no note of its run", "+0.31 is in no note"),
+    # Honest edits, which must pass.
+    (True, made_front(rows=(ROW_ONE, ROW_THREE, ROW_FOUR)).replace("The runs", "The three runs"), "a new row, and a count of runs that holds it",
+     "", MADE_REGISTER + made_entry("2026-01-05-four", "+0.27 (+0.07 to +0.47) | shown: passes more")),
+    (True, made_front(after=(TWO, NOTE, "*(Added 2026-01-05 by a made-up writer: the words on `2026-01-02-two`.)*")),
+     "a new change note", ""),
+    (True, made_front(after=(TWO + " Its note is [here](runs/made/a/2026-01-02-two), and reads `+0.10 | cannot tell`.", NOTE)),
+     "a paragraph with a link and a code span that holds a \"|\"", ""),
+    (True, made_front(after=(TWO, "Its interval begins at \u22120.05, below zero.", NOTE)), "the minus sign U+2212 in a paragraph", ""),
+    (True, made_front(after=(TWO.replace(" gave ", "  gave "), NOTE)).replace("The runs", "The two  runs"),
+     "two spaces in a line of prose, and in a count of runs that is right", ""),
+    # A row a renderer splits otherwise than the check did.
+    (False, made_front(rows=("|" + ROW_ONE, ROW_THREE)), "a row with one more \"|\" at its start, whose claim a renderer drops",
+     "row 1 of the table under Status: it should have three cells: the run, the subject, and what the run showed; it has 4"),
+    (False, made_front(rows=(ROW_ONE + "|", ROW_THREE)), "a row with one more \"|\" at its end",
+     "row 1 of the table under Status: it should have three cells: the run, the subject, and what the run showed; it has 4"),
+    (False, made_front(rows=(ROW_ONE.replace(" | `notes`", " \\| `notes`"), ROW_THREE)),
+     "a row whose claim a renderer reads into its second cell, past an escaped \"|\"", "row 1 of the table under Status: it holds a \"\\\""),
+    (False, made_front(heading="|| Run | Subject | Claim |"), "a heading with one more \"|\" at its start, so that a renderer reads no table",
+     "line 7: the table under `## Status` should have a heading of three cells"),
+    (False, made_front().replace("| --- | --- | --- |", "| ---\u00a0| --- | --- |"), "a line of dashes that holds U+00A0, so that a renderer reads no table",
+     "line 7: the table under `## Status` should have a heading of three cells"),
+    # A count of runs that a renderer shows as "five runs".
+    (False, made_front().replace("The runs", "The five  runs"), "a count of runs with two spaces", "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five\n  runs"), "a count of runs across two lines, the second indented",
+     "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five \nruns"), "a count of runs across two lines, the first with a space at its end",
+     "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five\truns"), "a count of runs with a tab", "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five *runs*"), "a count of runs with emphasis", "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five&#32;runs"), "a count of runs with a character reference", "line 5: `## Status` holds an \"&\""),
+    (False, made_front().replace("The runs", "The five\\\nruns"), "a count of runs across a break made by \"\\\"",
+     "line 5: `## Status` holds a \"\\\""),
+    (False, made_front().replace("The runs", "The fi\u200bve runs"), "a count of runs with a zero-width space in its word",
+     "line 5: `## Status` holds the character U+200B"),
+    (False, made_front().replace("The runs", "The $five$ runs"), "a count of runs as math", "line 5: `## Status` holds a \"$\""),
+    (False, made_front().replace("The runs", "The :five: runs"), "a count of runs as an emoji", "line 5: `## Status` holds a word between colons"),
+    # A second heading that reads "Status", or a line above the heading.
+    (False, made_front().replace("# Made\n\n", "# Made\n\n<!--\n\n").replace("\n\n## After", "\n\n## Hidden\n\n-->\n\n ## Status\n\nWords no check reads.\n\n## After"),
+     "a checked section inside a comment, and a section a reader sees", "line 22: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("# Made\n\n", "# Made\n\n<!-- A made-up comment. -->\n\n"), "a comment above the heading",
+     "line 3: above `## Status` the page holds a \"<\" that may open HTML"),
+    (False, made_front().replace("# Made", "Made\n===="), "a page that does not begin with \"# \" and its title", "line 1: the page should begin with its title"),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n ## Status\n\nWords no check reads.\n"), "a second heading, indented by a space, after the section",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n### Status ###\n"), "a second heading of another level, with closing marks",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n> ## Status\n"), "a second heading in a quote",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n- ## Status\n"), "a second heading in a list item",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\nStatus\n======\n"), "a second heading over a line of equals signs",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n<h2>Status</h2>\n"), "a second heading in HTML",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    # Lines of the section that a renderer reads otherwise than the check did.
+    (False, made_front(after=("x | y\n---\v| ---\nx | y | " + TWO, NOTE)), "a second table whose line of dashes holds \\v",
+     "line 13: `## Status` holds a table's line of dashes outside the table"),
+    (False, made_front(after=("x | y\n---\f| ---\nx | y | " + TWO, NOTE)), "a second table whose line of dashes holds \\f",
+     "line 13: `## Status` holds a table's line of dashes outside the table"),
+    (False, made_front(after=(TWO + "\n\u00a0\nIt is the second run.", NOTE)), "a line of U+00A0 inside a paragraph",
+     "line 13: `## Status` holds the character U+00A0"),
+    (False, made_front(after=(TWO, "   ", NOTE)), "a line of spaces", "line 14: `## Status` holds white space at its start or its end"),
+    (False, made_front(after=(TWO, "@made-up-writer wrote this.", NOTE)), "a line of prose that begins with a mark no prose begins with",
+     "line 14: `## Status` holds a line that begins with \"@\""),
+    (False, made_front(after=(TWO.replace("`notes` against `names`", "![`notes` against `names`](made.png)"), NOTE)),
+     "a pair named only in an image's words", "line 12: `## Status` holds an image"),
+    (False, made_front(after=(TWO.replace("`notes` against `names`", "the arms[^`notes` against `names`]"), NOTE)).replace(
+        "\nEnd.\n", "\nEnd.\n\n[^`notes` against `names`]: A made-up footnote.\n"),
+     "a pair named only in a footnote's label", "line 12: `## Status` holds a footnote"),
+    (False, made_front(after=(TWO.replace("`notes` against `names`", "[the arms][`notes` against `names`]"), NOTE)).replace(
+        "\nEnd.\n", "\nEnd.\n\n[`notes` against `names`]: runs/made/a/2026-01-02-two\n"),
+     "a pair named only in a reference link's label", "line 12: `## Status` holds a reference link"),
+    (False, made_front(after=(TWO.replace("`notes` against `names`", "[the arms](runs/made/a/2026-01-02-two \"`notes` against `names`\")"), NOTE)),
+     "a pair named only in a link's title", "line 12: `## Status` holds a link whose address holds white space"),
+    (False, made_front(after=(TWO.replace("In `2026-01-02-two`", "In [the run](`2026-01-02-two`)"), NOTE)),
+     "a pair whose run is named only in a link's address", "should name `notes` against `names` of 2026-01-02-two"),
 ]
 REGISTERS = [
     (True, MADE_REGISTER, "the made-up register as it should be", ""),
