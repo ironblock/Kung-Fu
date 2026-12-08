@@ -41,15 +41,16 @@ finding in a table. A front page is written by hand, after the runs, and nothing
 `--front FILE` checks a draft in place of `README.md`. The page must be written in one form. A line, a row
 or a number written another way fails, where this check can see it:
   - the page has one heading `## Status`, written so, with nothing after it. No other line in it may be shown
-    as a heading that reads "Status": at any level, with any indent or closing marks, inside a quote or a
-    list item, over a line of `=` or `-`, or in HTML. Its letters are read in their plain form and one case.
-    Where it holds a mark that may hide letters, as a tag, a link or a character reference, or a character
-    outside ASCII, it is refused when its letters hold s, t, a, t, u and s in that order;
+    as a heading that reads "Status": at any level, with any indent or closing marks, inside a quote, a
+    list item or a footnote's definition, over a line of `=` or `-`, or in HTML. Its letters are read in
+    their plain form and one case. Where it holds a mark that may hide letters, as a tag, a link, a
+    character reference or struck-out words, or a character outside ASCII, it is refused when its letters
+    hold s, t, a, t, u and s in that order;
   - from its first line to the last line of that section, each line is of a kind that the grammar above
     check_front allows, and any other line is refused, with its number. Line 1 is "# " and a title. Above
     the heading come prose and empty lines; in the section, prose, empty lines and the one table. A line
-    of prose has no white space at its ends. It begins with an ASCII letter or digit, or one of ` * ( [ "
-    ' + and the minus sign, and it is no list item, break, underline, fence or link definition. The words
+    of prose has no white space at its ends. It begins with an ASCII letter or digit, or one of ` * _ ( [
+    " ' + and the minus sign, and it is no list item, break, underline, fence or link definition. The words
     of prose, a title or a cell are printable ASCII and the minus sign, U+2212. They hold no "\\", "&", "<",
     "$" or "~", and no word between colons. Each code span opens and closes with one backtick, and its words
     begin and end with no space. Each bracket is part of a link written "[words](address)", with no white
@@ -76,9 +77,12 @@ or a number written another way fails, where this check can see it:
     more, and the numbers of its `says` begin with the claim's;
   - a later claim that names no arms, as "+0.39 carried", is held to the note alone;
   - where the paragraph above the table counts the runs, as "Five runs", the table has that many rows.
-    Only the first such count is read, and only as one word up to twenty, or in digits. It is read as a
-    reader sees the words: with change notes, a link's address, and the marks of emphasis, code and
-    links taken out, and each run of white space made one space;
+    Only the first such count is read, and only as one word up to twenty, or digits, right before "run" or
+    "runs", in any case: "five runs", "Five Runs", "one run" or "1 run". A word for a number, or digits,
+    up to three words before "run" or "runs" in one clause, in any other form, is refused there: "five
+    independent runs", "two of the runs", "thirty runs" or "a five-run study". The words are read as a
+    reader sees them: with change notes, a link's address, and the marks of emphasis, code and links
+    taken out, and each run of white space made one space;
   - a claim that names its arms, and a row's first claim if it names none: its comparison is of the kind
     the finding is about. That is an arm given notes or other texts built from items beside the bare
     declarations, set against an arm given the bare declarations alone, by pass rate. It is read from the
@@ -91,11 +95,14 @@ or a number written another way fails, where this check can see it:
     comparison's first run the last run whose name is in backticks before it. A pair whose rule answered
     "shown", for, is named in a row. The table's heading, its line of dashes and a link's address name
     nothing. One naming covers every comparison of the pair, on all tasks and on one kind of task;
-  - each "*(" in the section, and so each "**(", opens a change note that begins "*(Changed", "*(Added",
-    "*(Corrected" or "*(Written" and then a real date, as 2026-12-07, and closes with ")*" before the next
-    opens. Each ")*" closes one. Marks in a code span are not read as these. A change note names nothing,
-    and counts nothing, since it may quote words taken out. Of the change notes only the first fault is
-    given.
+  - each "*(" or "_(" in the section, and so each "**(", opens a change note that begins "*(Changed",
+    "*(Added", "*(Corrected" or "*(Written", or the same with "_(", and then a real date, as 2026-12-07.
+    It closes in its paragraph, or its line of the table, with the ")" that closes its "(", and then the
+    same mark: ")*" or ")_". So the brackets in it balance. It holds no other of these marks, and each
+    ")*" or ")_" closes one. Marks in a code span are not read as these. A "(Changed", "(Added",
+    "(Corrected" or "(Written" and a date with no "*" or "_" before it is refused. A change note names
+    nothing, and counts nothing, since it may quote words taken out. Of the change notes only the first
+    fault is given.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
 each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
 wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
@@ -112,15 +119,23 @@ or whose runs are under `runs/_across`, cannot be in the table until check_front
 Where the grammar holds, a renderer and this check part only where the check refuses, as far as the specs
 and pandoc's reader go. These are its gaps. No spec defines GitHub's math, emoji or footnotes, so their
 rules follow GitHub's and pandoc's ways, and cmark-gfm itself was not run. Below the section only a second
-heading is looked for. To fail closed, the grammar refuses some forms that render as written: a "$" or a
-time as 14:05:00, in a code span too; a character outside ASCII but the minus sign, as the "\u00e9" of
-"caf\u00e9", a curly quote or a dash; a line that begins with another mark; white space at the end of the
-heading or of a table's line; a line of only no-break spaces; and a link or a code span written another
-way. Reword them, or teach the grammar the new kind, with its reason.
+heading is looked for. A change note with no "*" or "_" before it, and with its word in lower case or with
+no date, as "(changed 2026-12-07 ...)", is read as the page's own words: an old count or a pair it quotes is
+read as current. Above the table, a count of runs with no number word or digits, as "both runs", or with
+its number more than three words before "runs", or past a clause's end, is not read. To fail closed, the
+grammar refuses some forms that render as written: a "$" or a time as 14:05:00, in a code span
+too; a character outside ASCII but the minus sign, as the "\u00e9" of "caf\u00e9", a curly quote or a dash;
+a line that begins with another mark; white space at the end of the heading or of a table's line; a line of
+only no-break spaces; a link or a code span written another way; a change note whose brackets do not
+balance, or that has no "*" or "_" before it; and, above the table, a number up to three words before
+"runs" that is not the count, as "two of the runs". Reword them, or teach the grammar the new kind, with
+its reason.
 `selfcheck` tries both checks on made-up registers and front pages. Some must pass, as honest edits do: a
 new row, a new change note, a link, a "|" or brackets in a code span, a minus sign, a run of spaces, lines
-that begin with a sign, a change note that fills a line, and an old count quoted in a change note. Each of
-the others holds a fault, and the check must name it. They try the grammar, kind by kind: the title, the
+that begin with a sign, a change note that fills a line, an old count quoted in a change note, a change
+note written with "_", one with brackets in it, a count in capitals, a count of one run, a date or a number
+near "runs" that is no count, and a heading with struck-out words below the section. Each of the others
+holds a fault, and the check must name it. They try the grammar, kind by kind: the title, the
 characters, code spans, brackets and links; the table's form, its cells and the ends of its lines; a second
 heading; the count of runs, in each form a review found; the change notes; the naming of pairs; each part
 of the kind; the forms of an entry with `texts`; and a number in no note of its run. Some are stricter than
@@ -142,7 +157,11 @@ day by Claude Opus 5.5, after a review of the grammar: the words are printable A
 spans, brackets and strikethrough are held for each paragraph; a second heading is found by its letters in
 order; and the count skips change notes. This said that a pair named in struck-out words is named, and that
 the check does not tell a letter from one of another script that looks the same, or see a mark drawn over a
-letter.)
+letter. Changed again that day by Claude Opus 5.5, after an attack on the grammar: a change note may be
+written with "_", and it closes in its paragraph where its brackets close; one with no mark is refused; the
+count is read in any case and as "one run", and a number before "runs" in another form is refused; a heading
+in a footnote's definition, or with struck-out words, is found. This said that a change note closes with
+")*" before the next opens, and the count was read only as a number and then "runs" in lower case.)
 
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
@@ -295,9 +314,18 @@ ALONE = re.compile(r"the bare (?:declarations alone|type declarations of the ([\
 MORE = re.compile(r"the bare declarations and (?!nothing\b|no\b).+|the same .+ beside the bare declarations")
 FULL = re.compile(r"the (?:type )?declarations with the makers' comments(?: \([\d,.]+ (?:bytes|KB)\))?")
 MEASURES = ("pass rate", "harm", "output tokens")
-# A dated change note under Status: it may quote words taken out, so it names nothing.
-NOTE_OPEN = re.compile(r"\*\((?:Changed|Added|Corrected|Written) (\d{4}-\d\d-\d\d)\b")
-CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d\d\b.*?\)\*", re.S)
+# A dated change note under Status: it may quote words taken out, so it names nothing, and counts nothing. It opens
+# with "*(" or "_(", and closes with the ")" that closes that "(", and then the same mark. Both marks show the note
+# in italics (CM 6.2).
+NOTE_MARKS = re.compile(r"[*_]\(|\)[*_]")
+NOTE_OPEN = re.compile(r"([*_])\((?:Changed|Added|Corrected|Written) (\d{4}-\d\d-\d\d)\b")
+# A change note with neither mark before its "(". It is not skipped, so the words it quotes would be read as the
+# page's own. It is refused.
+BARE_NOTE = re.compile(r"(?<![*_])\((?:Changed|Added|Corrected|Written)\s+\d{4}-\d\d-\d\d")
+# A word for a number, as a count of runs may be written. COUNT holds those the check reads.
+NUMBER_WORDS = set(COUNT) | set("zero thirty forty fifty sixty seventy eighty ninety hundred thousand dozen".split())
+# The marks a word may have at its ends, which are not part of it.
+ENDS = "\"'()[],.;:!?"
 
 # What check_front lets the front page hold, from its first line to the last line of `## Status`. A line of no
 # kind here is refused, with its number. Each kind is one whose reading the specs state: CommonMark 0.31.2 ("CM")
@@ -311,11 +339,11 @@ CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d
 #   - The one heading "## Status", exactly, with nothing after it (CM 4.2). An ATX heading may interrupt a
 #     paragraph, and no line above it can open a quote, a list, a block of code or HTML. So it is read as a heading.
 #   - A line of prose: a line of a paragraph (CM 4.8), which may go on from the line above.
-#       - It begins with an ASCII letter or digit, or one of ` * ( [ " ' + and the minus sign, U+2212. Every block
+#       - It begins with an ASCII letter or digit, or one of ` * _ ( [ " ' + and the minus sign, U+2212. Every block
 #         but a paragraph begins, after up to three spaces, with "*", "-" or "_" (a break, CM 4.1), "#" (CM 4.2), "="
 #         or "-" (a heading's underline, CM 4.3), "`" or "~" (a fence, CM 4.5), "<" (HTML, CM 4.6), "[" (a link
 #         definition, CM 4.7), ">" (a quote, CM 5.1), "-", "+", "*" or a digit (a list item, CM 5.2), or "|", ":" or
-#         "-" (a table's line of dashes, GFM 4.10). The rules below hold "*", "`", "[", "+" and digits.
+#         "-" (a table's line of dashes, GFM 4.10). The rules below hold "*", "_", "`", "[", "+" and digits.
 #       - No white space at its start or its end. Four spaces may open a block of code (CM 4.4), and two at the
 #         end break the line (CM 6.7).
 #       - Not a list item: "*" or "+" and then a space or the end, or up to nine digits, "." or ")", and then a
@@ -365,7 +393,7 @@ CHANGE_NOTE = re.compile(r"\*\((?:Changed|Added|Corrected|Written) \d{4}-\d\d-\d
 #         address, and this check reads a link's words and not its address.
 #   Emphasis, a code span or a link may show these words another way, but they are the same words, and the check
 #   reads them as words. A run of spaces inside a line or a cell is shown as one space, and read as one.
-PROSE_FIRST = frozenset(string.ascii_letters + string.digits + "`*([\"'+\u2212")
+PROSE_FIRST = frozenset(string.ascii_letters + string.digits + "`*_([\"'+\u2212")
 # Besides printable ASCII, the characters the words here may hold: the minus sign, which the runs' notes write.
 OTHER_CHARACTERS = "\u2212"
 WORD_FAULTS = (
@@ -394,11 +422,14 @@ DASH_LINE = re.compile(r"\|(?: :?-{3,}:? \|){3}")
 # "\f". cmark-gfm counts "\v" and "\f" as white space in it, by a reading of its source, not run; the grammar
 # refuses both as control characters.
 DASHES = re.compile(r"[ \t]*\|?[ \t\v\f]*:?-+:?[ \t\v\f]*(?:\|[ \t\v\f]*:?-+:?[ \t\v\f]*)*\|?[ \t\v\f]*")
-# A quote's mark, or a list item's, at a line's start.
-OPENS = re.compile(r"\s*(?:>|[-+*](?=\s)|\d{1,9}[.)](?=\s))")
+# The mark of a quote, a list item or a footnote's definition, at a line's start. Each opens a block that may hold
+# a heading. GitHub reads the rest of a footnote's first line as blocks, as in a list item (pandoc's gfm reader,
+# run; cmark-gfm, by a reading of its source, not run).
+OPENS = re.compile(r"\s*(?:>|[-+*](?=\s)|\d{1,9}[.)](?=\s)|\[\^(?:\\.|[^\]\\])+\]:)")
 # In a heading, a mark that may hide letters: HTML, a link's label or address, a footnote, a character reference, an
-# escape, math or an emoji. Or a character outside ASCII, which may show nothing or look like an ASCII letter.
-HIDES = re.compile(r"[<\[\]&\\$]|:[A-Za-z0-9_+-]+:|[^\x00-\x7f]")
+# escape, struck-out words, math or an emoji. Or a character outside ASCII, which may show nothing or look like an
+# ASCII letter.
+HIDES = re.compile(r"[<\[\]&\\$~]|:[A-Za-z0-9_+-]+:|[^\x00-\x7f]")
 
 
 def words_fault(words):
@@ -495,7 +526,7 @@ def prose_fault(line):
         return "white space at its start or its end"
     if line[0] not in PROSE_FIRST:
         return (f"a line that begins with \"{line[0]}\"; a line of prose here begins with an ASCII letter or digit, or with "
-                f"one of ` * ( [ \" ' + and the minus sign")
+                f"one of ` * _ ( [ \" ' + and the minus sign")
     if re.fullmatch(r"[-*_= ]+", line):
         return "a line of marks alone, which may be read as a break or a heading's underline"
     return None
@@ -642,9 +673,85 @@ def numbers_of(text):
     return [plain(n) for n in NUMBER.findall(text)]
 
 
+def change_notes(marks):
+    """The change notes of one paragraph, or of one line of the table, given with its code spans made "x". Returns
+    each note's start and end, and the place and the fault of the first mark that is not part of a note written as
+    one, or None. A note opens with "*(" or "_(", a word and a real date. It closes with the ")" that closes its "(",
+    and then the same mark. It holds no other "*(", "_(", ")*" or ")_". So it ends where a reader sees its brackets
+    end, and in its paragraph, since emphasis does not run past a paragraph (CM 6.2)."""
+    notes, at = [], 0
+    while m := NOTE_MARKS.search(marks, at):
+        if m.group().startswith(")"):
+            return notes, (m.start(), f"a \"{m.group()}\" that closes no change note")
+        opened = NOTE_OPEN.match(marks, m.start())
+        if not opened:
+            return notes, (m.start(), f"a \"{m.group()}\" that opens no change note; a change note begins \"*(Changed\", "
+                                      f"\"*(Added\", \"*(Corrected\" or \"*(Written\" and then a date, as 2026-12-07, "
+                                      f"or the same with \"_(\"")
+        if not real_date(opened.group(2)):
+            return notes, (m.start(), f"a change note whose date, {opened.group(2)}, is no date")
+        depth = 0
+        for close in range(m.start() + 1, len(marks)):
+            depth += {"(": 1, ")": -1}.get(marks[close], 0)
+            if not depth:
+                break
+        else:
+            return notes, (m.start(), "a change note that does not close in its paragraph: no \")\" there closes its \"(\"")
+        mark = opened.group(1)
+        if marks[close + 1:close + 2] != mark:
+            return notes, (m.start(), f"a change note that does not close with \"){mark}\" where its brackets close; a "
+                                      f"reader sees the note end at that \")\"")
+        inner = NOTE_MARKS.search(marks, m.start() + 2, close)
+        if inner:
+            return notes, (inner.start(), f"a \"{inner.group()}\" inside a change note")
+        notes.append((m.start(), close + 2))
+        at = close + 2
+    return notes, None
+
+
+def is_number_word(word):
+    """Whether a word, in lower case and with no marks at its ends, is a number: digits, or words for a number, as
+    "five" or "twenty-one"."""
+    return word.isdigit() or all(part in NUMBER_WORDS for part in word.split("-"))
+
+
+def counts_of_runs(words):
+    """Each count of runs in a paragraph's words, as a reader sees them, in order: (the words, the number), where the
+    number is None when the count is in a form this check does not read. It reads a word up to twenty, or digits,
+    right before "run" or "runs", in any case, as "five runs", "Five Runs" or "1 run". Any other word for a number, or
+    digits, up to three words before "run" or "runs" in one clause, is a count in a form it does not read: "five
+    independent runs", "two of the runs", "thirty runs" or "a five-run study"."""
+    tokens = words.split(" ")
+    found = []
+    for j, token in enumerate(tokens):
+        word = token.strip(ENDS).lower()
+        hyphened = re.fullmatch(r"(.+)-runs?", word)
+        if hyphened and is_number_word(hyphened.group(1)):
+            found.append((token.strip(ENDS), None))
+            continue
+        if word not in ("run", "runs"):
+            continue
+        for k in range(j - 1, max(j - 5, -1), -1):
+            before = tokens[k]
+            if re.search(r"[.;:!?]\W*$", before):
+                break
+            number = before.strip("\"'()[],").lower()
+            if not number or not is_number_word(number):
+                continue
+            plain_form = k == j - 1 and re.fullmatch(r"[\"'(]*[A-Za-z0-9]+", before) and re.match(r"(?i)runs?\b", token)
+            said = COUNT.get(number, int(number) if number.isdigit() else None) if plain_form else None
+            found.append((" ".join(tokens[k:j + 1]).strip(ENDS), said))
+            break
+    return found
+
+
 def check_front(path):
-    """The front page against the grammar above, from its first line to the end of `## Status`; and the table under
-    Status against the registers and the notes of the runs it names."""
+    """This check guards against honest mistakes by a writer, human or agent, who follows AGENTS.md. It does not try
+    to stop a writer who means to hide something. It fails closed where that is cheap and refuses no honest page, and
+    the module's docstring names each gap that is left.
+
+    It holds the front page to the grammar above, from its first line to the end of `## Status`, and the table under
+    Status to the registers and the notes of the runs it names."""
     name = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
     try:
         # Python reads "\r\n" and a lone "\r" as "\n", as CM 2.1 ends a line at each.
@@ -739,38 +846,39 @@ def check_front(path):
     if start - 1 != head and lines[start - 1]:
         wrong.append(f"{name}, line {start + 1}: the table under `## Status` should have an empty line above it; some "
                      f"renderers, as pandoc, read a table under a line of prose as part of that prose")
-    # Each "*(" opens a change note, and each ")*" closes one. They are looked for outside code spans (CM 6.1).
+    # The change notes, read in each paragraph and each line of the table, outside code spans (CM 6.1). A dated change
+    # note names nothing, and counts nothing: it may quote what was taken out. So each is blanked, each character but
+    # a line break made a space, and the lines stay as they were. Of the change notes only the first fault is given.
+    # A note's date holds "-" and a digit, so a row's cells refuse it by their own rules.
     section = lines[head + 1:end]
     joined = "\n".join(section)
-    marks, open_at = skeleton(joined), None
-    for m in re.finditer(r"\*\(|\)\*", marks):
-        k = head + 2 + marks.count("\n", 0, m.start())
-        if m.group() == ")*":
-            if open_at is not None:
-                open_at = None
-                continue
-            fault = "a \")*\" that closes no change note"
-        elif open_at is not None:
-            fault = "a \"*(\" inside a change note"
-        elif not NOTE_OPEN.match(marks, m.start()):
-            fault = ("a \"*(\" that opens no change note; a change note begins \"*(Changed\", \"*(Added\", \"*(Corrected\" "
-                     "or \"*(Written\" and then a date, as 2026-12-07")
-        elif not real_date(NOTE_OPEN.match(marks, m.start()).group(1)):
-            fault = f"a change note whose date, {NOTE_OPEN.match(marks, m.start()).group(1)}, is no date"
-        else:
-            open_at = k
-            continue
-        wrong.append(f"{name}, line {k}: under `## Status`, {fault}")
-        break
-    else:
-        if open_at is not None:
-            wrong.append(f"{name}, line {open_at}: under `## Status`, a change note that does not close with \")*\"")
-    # A dated change note names nothing, and counts nothing: it may quote what was taken out. Notes are blanked in the
-    # whole section, each character but a line break made a space, so that one which runs across an empty line is
-    # blanked too, and the paragraphs stay as they were.
-    seen = list(joined)
-    for m in CHANGE_NOTE.finditer(marks):
-        seen[m.start():m.end()] = [ch if ch == "\n" else " " for ch in joined[m.start():m.end()]]
+    marks = skeleton(joined)
+    blocks, offset, first = [], 0, None
+    for k, line in enumerate(section, head + 1):
+        in_table = start <= k < start + len(table)
+        if first is not None and (in_table or not line.strip(" \t")):
+            blocks.append((first, offset - 1))
+            first = None
+        if in_table:
+            blocks.append((offset, offset + len(line)))
+        elif first is None and line.strip(" \t"):
+            first = offset
+        offset += len(line) + 1
+    if first is not None:
+        blocks.append((first, len(joined)))
+    seen, blanked = list(joined), list(marks)
+    for a, b in blocks:
+        notes, fault = change_notes(marks[a:b])
+        for x, y in notes:
+            seen[a + x:a + y] = blanked[a + x:a + y] = [ch if ch == "\n" else " " for ch in joined[a + x:a + y]]
+        bare_note = None if fault else BARE_NOTE.search("".join(blanked[a:b]))
+        if bare_note:
+            fault = (bare_note.start(), "a change note with no \"*\" or \"_\" before its \"(\"; write it as \"*(Changed "
+                                        "2026-12-07 by ...)*\", so that the words it quotes are not read as the page's own")
+        if fault:
+            line_no = head + 2 + joined.count("\n", 0, a + fault[0])
+            wrong.append(f"{name}, line {line_no}: under `## Status`, {fault[1]}")
+            break
     seen = "".join(seen).split("\n")
     # The paragraph above the table, read as a reader sees its words.
     above = []
@@ -779,12 +887,17 @@ def check_front(path):
             above.insert(0, line)
         elif above:
             break
-    for word in re.findall(r"(?<![\w-])([A-Za-z]+|[0-9]+) runs\b", words_shown(" ".join(above))):
-        said = COUNT.get(word.lower(), int(word) if word.isdigit() else None)
+    counts = counts_of_runs(words_shown(" ".join(above)))
+    for words, said in counts:
         if said is not None:
             if said != len(rows):
-                wrong.append(f"{name}: it says \"{word} runs\" above a table of {len(rows)}")
+                wrong.append(f"{name}: it says \"{words}\" above a table of {len(rows)}")
             break
+    for words, said in counts:
+        if said is None:
+            wrong.append(f"{name}: above the table under `## Status` it says \"{words}\", a number and \"runs\" in a form "
+                         f"this check does not read; write the count as \"five runs\", a word up to twenty or digits right "
+                         f"before \"runs\", or write the words another way")
     registers, seen_runs = {}, set()
     for n, row in enumerate(rows, 1):
         cells = table_cells(row)
@@ -948,6 +1061,7 @@ ROW_THREE = "| [`2026-01-03-three`](runs/made/a/2026-01-03-three) | a made-up mo
 TWO = "In `2026-01-02-two`, `notes` against `names` gave +0.10 (\u22120.05 to +0.25): cannot tell."
 ROW_FOUR = "| [`2026-01-05-four`](runs/made/a/2026-01-05-four) | a made-up model | `notes` against `names`: +0.27 (+0.07 to +0.47) |"
 NOTE = "*(Changed 2026-01-04 by a made-up writer: this said \"one run\".)*"
+UNOTE = "_(Changed 2026-01-04 by a made-up writer: this said \"one run\".)_"
 
 
 def made_front(rows=(ROW_ONE, ROW_THREE), after=(TWO, NOTE), heading="| Run | Subject | Claim |"):
@@ -969,7 +1083,7 @@ FRONTS = [
     (False, made_front(after=(NOTE,)), "a pair of the kind never named", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(after=(NOTE.replace("\"one run\"", TWO),)), "a pair named only in a change note", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(after=(NOTE.replace("\"one run\".)*", "\"one run\".\n\n" + TWO + ")*"),)),
-     "a pair named only in a change note across an empty line", "should name `notes` against `names` of 2026-01-02-two"),
+     "a pair named only in a change note across an empty line", "line 12: under `## Status`, a change note that does not close in its paragraph"),
     (False, made_front(rows=(ROW_THREE,), heading="| Run, as `2026-01-01-one` | Subject | `notes` against `names` |"),
      "a pair that showed the gain named only in the table's heading", "should name `notes` against `names` of 2026-01-01-one"),
     (False, made_front(after=(NOTE,), heading="| Run, as `2026-01-02-two` | Subject | `notes` against `names` |"),
@@ -1033,6 +1147,18 @@ FRONTS = [
     (False, made_front(after=(TWO, NOTE[:-2])), "a change note that does not close", "does not close"),
     (False, made_front(after=(TWO, NOTE.replace("2026-01-04", "2026-02-30"))), "a change note whose date is no date",
      "2026-02-30, is no date"),
+    (False, made_front(after=("One more note. " + UNOTE.replace("\"one run\"", TWO),)),
+     "a pair named only in a change note written with \"_\"", "should name `notes` against `names` of 2026-01-02-two"),
+    (False, made_front(after=("One more note. (Changed 2026-01-04 by a made-up writer: this said " + TWO + ")",)),
+     "a pair named only in a change note with no \"*\" or \"_\"", "line 12: under `## Status`, a change note with no \"*\" or \"_\""),
+    (False, made_front(after=(TWO, NOTE[:-1] + "_")), "a change note that opens with \"*(\" and closes with \")_\"",
+     "line 14: under `## Status`, a change note that does not close with \")*\""),
+    (False, made_front(after=(TWO + " _A made-up word (in brackets)_ follows.", NOTE)), "a \")_\" that closes no change note",
+     "line 12: under `## Status`, a \")_\" that closes no change note"),
+    (False, made_front(after=(TWO.replace("`2026-01-02-two`, ", "`2026-01-02-two`, *(Changed 2026-01-04 by a made-up writer: some "
+                                          "words.) In `2026-01-01-one` (the first row)* "), NOTE)),
+     "another run named after the \")\" that closes a change note's \"(\", and before its \")*\"",
+     "line 12: under `## Status`, a change note that does not close with \")*\" where its brackets close"),
     (False, made_front(rows=(ROW_ONE, ROW_THREE.replace("`names`: +0.40 (+0.20 to +0.60)", "`types`: +0.35 (+0.15 to +0.55)"))),
      "a row whose comparison is not of the finding's kind by its `against`", "its `against` is not the bare declarations alone"),
     (False, made_front(), "a row whose comparison is not of the finding's kind by its `texts`", "its `texts` is empty",
@@ -1063,6 +1189,18 @@ FRONTS = [
                                          "this said\n\"one run\" and more words that fill a whole line\nhere.)* "),)),
      "a change note that fills a whole line between a run and its pair", ""),
     (True, made_front(after=(TWO + " Its words are `a[0]` and `b](c)`, in code.", NOTE)), "brackets in code spans", ""),
+    (True, made_front().replace("The runs", UNOTE.replace("one run", "five runs") + " The two runs"),
+     "a count of runs that is right, after an old count quoted in a change note written with \"_\"", ""),
+    (True, made_front(after=(TWO, UNOTE)), "a change note written with \"_\", on a line of its own", ""),
+    (True, made_front(after=(TWO, NOTE.replace("\"one run\"", "\"one run (of two)\""))), "a change note with brackets in it", ""),
+    (True, made_front().replace("The runs", "The Two Runs"), "a count of runs that is right, in capitals", ""),
+    (True, made_front(rows=(ROW_ONE,)).replace("The runs", "The one run"), "a count of one run that is right", "",
+     made_entry("2026-01-01-one", "+0.30 (+0.10 to +0.50) | shown: passes more")
+     + made_entry("2026-01-02-two", "+0.10 (\u22120.05 to +0.25) | cannot tell", outcome="cannot tell", way=None)),
+    (True, made_front().replace("The runs", "On 2026-01-04 the runs"), "a date two words before \"runs\"", ""),
+    (True, made_front().replace("The runs", "It held five tasks. The runs"), "a number in the sentence before \"runs\"", ""),
+    (True, made_front().replace("\nEnd.\n", "\nEnd.[^n]\n\n## ~~Old~~ Notes\n\n[^n]: A made-up footnote.\n"),
+     "a heading with struck-out words, and a footnote, below the section", ""),
     # A row a renderer splits otherwise than the check did.
     (False, made_front(rows=("|" + ROW_ONE, ROW_THREE)), "a row with one more \"|\" at its start, whose claim a renderer drops",
      "row 1 of the table under Status: it should have three cells: the run, the subject, and what the run showed; it has 4"),
@@ -1114,6 +1252,29 @@ FRONTS = [
      "line 5: `## Status` holds a \"~\""),
     (False, made_front().replace("The runs", NOTE.replace("one run", "two runs") + " The five runs"),
      "a count of runs after one quoted in a change note", "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", UNOTE.replace("one run", "two runs") + " The five runs"),
+     "a count of runs after one quoted in a change note written with \"_\"", "it says \"five runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "(Changed 2026-01-04 by a made-up writer: this said \"two runs\".) The five runs"),
+     "a count of runs after one quoted in a change note with no \"*\" or \"_\"",
+     "line 5: under `## Status`, a change note with no \"*\" or \"_\""),
+    (False, made_front().replace("The runs behind it:", "*(Changed 2026-01-04 by a made-up writer: this said \"two runs\".) The five "
+                                 "runs behind it are those of the table (below)*:"),
+     "a count of runs after the \")\" that closes a change note's \"(\", and before its \")*\"",
+     "line 5: under `## Status`, a change note that does not close with \")*\" where its brackets close"),
+    (False, made_front().replace("The runs behind it:", "*(Changed 2026-01-04 by a made-up writer: this said \"one run\".) That was "
+                                 "all.*\n\nThe five runs behind it are *those of the table (below)*:"),
+     "a count of runs in the paragraph after a change note's, before a \")*\"",
+     "line 5: under `## Status`, a change note that does not close with \")*\" where its brackets close"),
+    (False, made_front().replace("The runs", "The Five Runs"), "a count of runs in capitals", "it says \"Five Runs\" above a table of 2"),
+    (False, made_front().replace("The runs", "FIVE RUNS"), "a count of runs in upper case", "it says \"FIVE RUNS\" above a table of 2"),
+    (False, made_front().replace("The runs", "The one run"), "a count of one run", "it says \"one run\" above a table of 2"),
+    (False, made_front().replace("The runs", "The 1 run"), "a count of one run in digits", "it says \"1 run\" above a table of 2"),
+    (False, made_front().replace("The runs", "The five independent runs"), "a count of runs with a word between",
+     "it says \"five independent runs\", a number and \"runs\" in a form this check does not read"),
+    (False, made_front().replace("The runs behind it", "A five-run study is behind it"), "a count of runs joined to \"run\" by a dash",
+     "it says \"five-run\", a number and \"runs\" in a form this check does not read"),
+    (False, made_front().replace("The runs", "The thirty runs"), "a count of runs in a word over twenty",
+     "it says \"thirty runs\", a number and \"runs\" in a form this check does not read"),
     # A second heading that reads "Status", or a line above the heading.
     (False, made_front().replace("# Made\n\n", "# Made\n\n<!--\n\n").replace("\n\n## After", "\n\n## Hidden\n\n-->\n\n ## Status\n\nWords no check reads.\n\n## After"),
      "a checked section inside a comment, and a section a reader sees", "line 22: a renderer may show it as a heading that reads \"Status\""),
@@ -1153,6 +1314,12 @@ FRONTS = [
     (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n## S&#116;atus\n"), "a second heading with a character reference",
      "line 20: a renderer may show it as a heading that reads \"Status\""),
     (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n## \u24c8tatus\n"), "a second heading with a circled letter",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.[^s]\n\n[^s]: ## Status\n\n    Words no check reads.\n"),
+     "a second heading in a footnote's definition", "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n## ~~Old~~ Status\n"), "a second heading with a struck-out word before it",
+     "line 20: a renderer may show it as a heading that reads \"Status\""),
+    (False, made_front().replace("\nEnd.\n", "\nEnd.\n\n## Status ~~v1~~\n"), "a second heading with a struck-out word after it",
      "line 20: a renderer may show it as a heading that reads \"Status\""),
     # Lines of the section that a renderer reads otherwise than the check did.
     (False, made_front(after=("x | y\n---\v| ---\nx | y | " + TWO, NOTE)), "a second table whose line of dashes holds \\v",
