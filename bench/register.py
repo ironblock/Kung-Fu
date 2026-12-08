@@ -358,13 +358,15 @@ def check_front(path):
     if len(heads) != 1:
         return [f"{name}: it should have one `## Status` heading, and has {len(heads)}; {change}"], 0
     end = next((n for n in range(heads[0] + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
-    # A table is the lines from one that starts with `|` to the next empty line. Markdown also takes a
+    # A table is the lines from one that starts with `|` to the next blank line. Markdown also takes a
     # line with no `|` at its start as a row of the table above it, so such a line is refused below.
+    # A blank line holds only spaces and tabs, as GFM counts it: a line of other white space, such as a
+    # no-break space, is not blank, and a renderer reads it, and the lines after it, as rows of the table.
     tables, n = [], heads[0] + 1
     while n < end:
         if lines[n].lstrip().startswith("|"):
             start = n
-            while n < end and lines[n].strip():
+            while n < end and lines[n].strip(" \t"):
                 n += 1
             tables.append((start, lines[start:n]))
         else:
@@ -384,7 +386,7 @@ def check_front(path):
                      f"renderers, as pandoc, read a table under a line of prose as part of that prose")
     above = []
     for line in reversed(lines[heads[0] + 1:start]):
-        if line.strip():
+        if line.strip(" \t"):
             above.insert(0, line)
         elif above:
             break
@@ -639,6 +641,12 @@ FRONTS = [
     (False, made_front(heading="Runs: a | b\n\u00a0\n| Run | Subject | Claim |"), "a table under a line that holds only a no-break space",
      "line 9: the table under `## Status` should have a blank line above it"),
     (True, made_front().replace("## Status\n\n**A made-up finding.** The runs behind it:\n\n", "## Status\n"), "a table right under the heading", ""),
+    (False, made_front(rows=(ROW_ONE, ROW_THREE, "\u00a0", "x | y | z")), "a row after a line that holds only a no-break space",
+     "should start with `|`; this one does not"),
+    (False, made_front(rows=(ROW_ONE, ROW_THREE, "\u3000", "x | y | z")), "a row after a line that holds only an ideographic space",
+     "should start with `|`; this one does not"),
+    (False, made_front().replace("The runs behind it:", "The five runs behind it:\n\u00a0\nThey are these:"),
+     "a count of runs above a line that holds only a no-break space", "it says \"five runs\" above a table of 2"),
     (False, made_front(after=(TWO, "# Other", NOTE)), "a heading that begins with #", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "_ _ _", NOTE)), "a break of spaced marks", "holds a line that may be read as a heading"),
     (False, made_front(after=(TWO, "[note]: # \"" + TWO + "\"", NOTE)), "a link definition", "line 14: `## Status` holds \"]:\""),
