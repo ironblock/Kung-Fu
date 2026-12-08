@@ -44,10 +44,11 @@ or a number written another way fails, where this check can see it:
     as a heading that reads "Status": at any level, with any indent or closing marks, inside a quote, a
     list item or a footnote's definition, over a line of `=` or `-`, or in HTML. Its letters are read in
     their plain form and one case. Where it holds a mark that may hide letters, as a tag, a link, a
-    character reference or struck-out words, or a character outside ASCII, it is refused when its letters
-    hold s, t, a, t, u and s in that order. Below the section, the lines of a block of code whose opening
-    fence begins its line are not read, since GFM shows none of them as a heading. But from a fence after one
-    to three spaces on, every line is read, since this check does not follow where that fence's block ends;
+    character reference, an escape, math, an emoji or struck-out words, or a character outside ASCII, it is
+    refused when its letters hold s, t, a, t, u and s in that order. Below the section, the lines of a block
+    of code whose opening fence begins its line are not read, since GFM shows none of them as a heading. But
+    from a fence after one to three spaces on, every line is read, since this check does not follow where
+    that fence's block ends;
   - from its first line to the last line of that section, each line is of a kind that the grammar above
     check_front allows, and any other line is refused, with its number. Line 1 is "# " and a title. Above
     the heading come prose and empty lines; in the section, prose, empty lines and the one table. A line
@@ -103,9 +104,9 @@ or a number written another way fails, where this check can see it:
     and each ")*" or ")_" closes one. A "(Changed", "(Added", "(Corrected" or "(Written", white space and a
     real date, with no mark before it, opens a change note too, which closes with its ")". Since it has no
     mark to close with, the brackets of its paragraph balance. So a stray ")" in it, as "a)", is refused,
-    unless a "(" before the note, which nothing before the note closes, balances it. Marks and brackets in
-    a code span are not read as these. A change note names nothing, and counts nothing, since it may quote
-    words taken out. Of the change notes only the first fault is given.
+    unless another "(" balances it: one before the note that nothing before the note closes, or one later in
+    the note. Marks and brackets in a code span are not read as these. A change note names nothing, and counts
+    nothing, since it may quote words taken out. Of the change notes only the first fault is given.
 The register check holds the words this reads. In an entry with `texts`, `gives`, `against` and `measure` must
 each match a form this file knows (see GIVES_BESIDE, GIVES_IN_PLACE, ALONE, MORE, FULL and MEASURES), so a
 wording outside them fails there. Most of these forms end in free words, and an entry is read as its form
@@ -119,66 +120,76 @@ and on one kind of task, any of them satisfies a claim. It does not see a number
 words of emphasis, a code span or a link as words. "Fixed before it ran", above the table, is checked by
 nothing here. A finding whose comparison is shown, against, or whose `says` gives no number of this form,
 or whose runs are under `runs/_across`, cannot be in the table until check_front is changed.
-Where the grammar holds, a renderer and this check part only where the check refuses, as far as the specs
-and pandoc's reader go. These are its gaps. No spec defines GitHub's math, emoji or footnotes, so their
-rules follow GitHub's and pandoc's ways, and cmark-gfm itself was not run. Below the section only a second
-heading is looked for. There a fence that a renderer does not read as one, as in HTML, hides from this check
-the lines after it, up to the next fence or the page's end. A change note that opens with neither "*(" nor
-"_(" is read as the page's own words, unless it opens with "(", then "Changed", "Added", "Corrected" or
-"Written", white space and a date. So an old count or a pair quoted in "(Changed on 2026-12-07 ...)",
-"(Updated 2026-12-07 ...)", "(changed 2026-12-07 ...)", "*Changed 2026-12-07 ...*" or "**Changed
-2026-12-07:** ..." is read as current. A change note with no mark that holds a "(" it does not close ends at
-a later ")" of its paragraph, as an "a)", where that leaves the paragraph's brackets balanced. The words up
-to that ")" are then not read. And where a "(" before a change note with no mark is still open, a stray ")"
-in the note, as an "a)", leaves the paragraph's brackets balanced. The note then ends at that ")", and the
-words after it are read as the page's own: a pair quoted there counts as named, and an old count is read.
-Refusing that would also refuse an honest note set inside brackets, as "(see the new row (Added 2026-12-07
-by ...))". Only the paragraph right above the table is read for a count of runs, past any paragraph of
-change notes alone, and in it only the first count. So a later count in it may be wrong unseen, as may a
-count in another paragraph of the section, above the table or below it, or a count of rows, as "the table's
-five rows". Nor is a count in another form read: with a word between its number and "runs", as "five
-independent runs"; joined to "run" by a dash, as "a five-run study"; of one run, as "one run"; or with no
-number, as "both runs". Reading these would refuse honest words, as "two or more independent runs" and "One
-try, or one run, is data." in AGENTS.md.
-To fail closed, this check also refuses some honest forms that render as written. Reword them, or teach the
-grammar the new kind, with its reason: a "\\", "&", "<", "$" or a time as 14:05:00, in a code span too, as in
-"A & B" or `a && b`; a "~" outside a code span, as in "about ~5"; a character outside printable ASCII but the
-minus sign, as a tab, the "\u00e9" of "caf\u00e9", a curly quote or a dash; a line that begins with another
-mark, or with a number and "." or ")" where that may open a list; white space at the start or the end of a
-line, and a line of only no-break spaces; a "#" in the title; a link or a code span written another way;
-italic or bold words that begin or end with a bracket, as "*(see below)*", "_the runs (above)_" or "**the
-runs (see below)**"; a dated note in a form that AGENTS.md or a run's note writes, and this check does not
-read, as "*(The last sentence was added 2026-12-06 by ...)*" or "*(On 2026-12-01, ...)*": write it "*(Added
-2026-12-06 by ...)*"; a change note whose brackets do not balance, one with no mark in a paragraph whose
-brackets do not balance, as in "(Changed 2026-12-07: a) a row went; b) ...)", one that runs over an empty
-line, and one that quotes italic words with a bracket, as "_(above)_"; above the table, a number right
-before "runs" that comes first and is not the count, as in "the two runs of 2026-11-15 used other tasks";
-and, below the section, a heading with a link, a tag, a character reference, two "~" or a character outside
-ASCII, whose letters hold s, t, a, t, u and s in order, as "## Setup and [tasks](x) used", and such a line,
-or "## Status", where GFM shows no heading: in HTML, or in a block of code that is indented, or whose fence
-is indented or follows the mark of a quote or a list item, as the comment "# the status of ~/a and ~/b", or
-in any block of code below a fence after one to three spaces, as a list item's fence may be, even when the
-block's own fence begins its line.
-`selfcheck` tries both checks on made-up registers and front pages. Some must pass, as honest edits do: a
-new row, a new change note, a link, a "|" or brackets in a code span, a minus sign, a run of spaces, lines
-that begin with a sign, a line that goes on a paragraph with "78." or with "1." alone, a change note that
+Where the grammar holds, a renderer and this check may still part. These are the gaps that its reviews found,
+as far as the specs and pandoc's reader go. Others likely remain, since this check reads Markdown by hand. No
+spec defines GitHub's math, emoji or footnotes, so their rules follow GitHub's and pandoc's ways, and
+cmark-gfm itself was not run. Below the section only a second heading is looked for. There a fence that a
+renderer does not read as one, as in HTML, may hide from this check any line after it, to the page's end,
+since every later fence may then be paired wrong. A change note that opens with neither "*(" nor "_(" is read
+as the page's own words, unless it opens with "(", then "Changed", "Added", "Corrected" or "Written", white
+space and a date. So an old count or a pair quoted in "(Changed on 2026-12-07 ...)", "(Updated 2026-12-07
+...)", "(changed 2026-12-07 ...)", "*Changed 2026-12-07 ...*" or "**Changed 2026-12-07:** ..." is read as
+current. A change note with no mark that holds a "(" it does not close ends at a later ")" of its paragraph,
+as an "a)", where that leaves the paragraph's brackets balanced. The words up to that ")" are then not read.
+And a stray ")" in a change note with no mark, as an "a)", leaves the paragraph's brackets balanced where
+another "(" balances it: one before the note that is still open, or one later in the note, as in "(Changed
+2026-12-07: a) a row went; this said X (see below.)". The note then ends at that ")", and the words after it
+are read as the page's own: a pair quoted there counts as named, and an old count is read. Honest words set
+their brackets the same way: a note set inside brackets, as "(see the new row (Added 2026-12-07 by ...))", or
+a note that the page's own words in brackets follow, as "(Added 2026-12-07 by ...) The runs (below) are
+these:". So no rule on brackets alone can tell them apart. Only the paragraph right above the table is read
+for a count of runs, past any paragraph of change notes alone, and in it only the first count. So a later
+count in it may be wrong unseen, as may a count in another paragraph of the section, above the table or below
+it, or a count of rows, as "the table's five rows". Nor is a count in another form read: with a word between
+its number and "runs", as "five independent runs"; joined to "run" by a dash, as "a five-run study"; of one
+run, as "one run"; or with no number, as "both runs". Reading these would refuse honest words, as "two or more
+independent runs" and "One try, or one run, is data." in AGENTS.md.
+To fail closed, this check also refuses honest forms that render as written. These are the ones that its
+reviews found; others likely remain. Reword them, or teach the grammar the new kind, with its reason: a "\\",
+"&", "<", "$" or a time as 14:05:00, in a code span too, as in "A & B" or `a && b`; a "~" outside a code span,
+as in "about ~5"; a character outside printable ASCII but the minus sign, as a tab, the "\u00e9" of
+"caf\u00e9", a curly quote or a dash; a line that begins with another mark, or with a number and "." or ")"
+where that may open a list; white space at the start or the end of a line, and a line of only no-break spaces;
+a "#" in the title; a link or a code span written another way; italic or bold words that begin or end with a
+bracket, as "*(see below)*", "_the runs (above)_" or "**the runs (see below)**"; a dated note in a form that
+AGENTS.md or a run's note writes, and this check does not read, as "*(The last sentence was added 2026-12-06
+by ...)*" or "*(On 2026-12-01, ...)*": write it "*(Added 2026-12-06 by ...)*"; a change note whose brackets do
+not balance, one with no mark in a paragraph whose brackets do not balance, as in "(Changed 2026-12-07: a) a
+row went; b) ...)", one that runs over an empty line, and one that quotes italic words with a bracket, as
+"_(above)_"; above the table, a number right before "runs" that comes first and is not the count, as in "the
+two runs of 2026-11-15 used other tasks"; and, below the section, a heading with a link, a tag, a character
+reference, a "\\", a "$", a word between colons, two "~" or a character outside ASCII, whose letters hold s,
+t, a, t, u and s in order, as "## Setup and [tasks](x) used"; and such a line, or one whose letters are
+"status" at any level, as "# Status" or "## Status", where GFM shows no heading: in HTML, or in a block of
+code that is indented, or whose fence is indented or follows the mark of a quote or a list item, as the
+comments "# the status of ~/a and ~/b" and, after a list item's fence, "# keep the status of each run in
+$OUT", or in any block of code below a fence after one to three spaces, as a list item's fence may be, even
+when the block's own fence begins its line.
+`selfcheck` tries both checks on made-up registers and front pages. Some must pass, as honest edits do: a new
+row, a new change note, a link, a "|" or brackets in a code span, a minus sign, a run of spaces, lines that
+begin with a sign, a line that goes on a paragraph with "78.", or with "1." or "+" alone, a change note that
 fills a line, an old count quoted in a change note with "*", "_" or no mark, a change note on a line of its
 own, one with brackets in it, one with no mark whose brackets balance, one with no mark set inside brackets,
 one wrapped between its word and its date, a count in capitals, a count with a word between its number and
-"runs", which is not read, so that a wrong one passes, a date or a number in the sentence before "runs",
-numbers near "run" or "runs" that are no count, as the words of AGENTS.md, and, below the section, a heading
-with struck-out words, one with a lone "~", and blocks of code fenced at a line's start that hold "## Status",
-"<h2>Status</h2>", a comment whose letters hold "status", and "Status" over the closing fence and a line of
-"-". Each of the others holds a fault, and the check must name it. They try the grammar, kind by kind: the
-title, the characters, code spans, brackets and links; list items; the table's form, its cells and the ends
-of its lines; a second heading, and the fences of a block of code below the section, as fences after one to
-four spaces; the count of runs, in the forms it reads, and the paragraph it is read in; the change notes,
-and the brackets of a paragraph that holds one with no mark; the naming of pairs; each part of the kind; the
-forms of an entry with `texts`; and a number in no note of its run. Some are stricter than any renderer
-known here needs, and say so. They do not try a row's cells written another way within the table's form:
-its first cell, a number with a sign in its second, a claim's numbers written another way, a claim whose
-comparison is not in the register, a run twice or not there, or a register not there. Nor do they try a
-claim with no arms whose run has no comparison, or several, shown, for.
+"runs", which is not read, so that a wrong one passes, a wrong count in an earlier paragraph, which is not
+read either, a date or a number in the sentence before "runs", numbers near "run" or "runs" that are no count,
+as the words of AGENTS.md, and, below the section, a heading with struck-out words, one with a lone "~", and
+blocks of code fenced at a line's start that hold "## Status", "<h2>Status</h2>", a comment whose letters hold
+"status", "Status" over the closing fence and a line of "-", and "## Status" after a line of three "~" in a
+block fenced with four. Each of the others holds a fault, and the check must name it. They try the grammar,
+kind by kind: the title, the characters, code spans, brackets and links; list items; the table's form, its
+cells and the ends of its lines; a second heading, and the fences of a block of code below the section, as
+fences after one to four spaces; the count of runs, in the forms it reads, and the paragraph it is read in;
+the change notes, and the brackets of a paragraph that holds one with no mark; the naming of pairs; each part
+of the kind; the forms of an entry with `texts`; and a number in no note of its run. Some are stricter than
+any renderer known here needs, and say so. They do not try a row's cells written another way within the
+table's form: its first cell, a number with a sign in its second, a claim's numbers written another way, a
+claim whose comparison is not in the register, a run twice or not there, or a register not there. Nor do they
+try a claim with no arms whose run has no comparison, or several, shown, for. And some parts of a rule have no
+case of their own, so that a change to one alone leaves selfcheck passing. Among them: a "(" that nothing
+closes, in a paragraph with a change note with no mark, is refused; a fence after a tab closes no block; a
+fence after four spaces does not end the walk below the section; and a word over nine after a word for tens,
+as "twenty twelve runs", is no count.
 (Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask, and made strict after a review. The kind,
 the naming of every comparison of it, the forms of an entry with `texts`, the refusals in the section and
 `selfcheck` added 2026-12-07 by Claude Opus 5.5: a review found a run of that kind that the section had
@@ -206,7 +217,11 @@ on a paragraph. This said that a "~" in a code span is refused, and that the fir
 read, where only the paragraph right above it was. It named fewer gaps, and fewer of the honest forms
 refused. Changed again that day by Claude Opus 5.5, after a review of that change: below the section, a
 fence after one to three spaces ends the walk over blocks of code, and every line from it on is read. This
-said that a stray ")" in a change note with no mark is refused, wherever the note stands.)
+said that a stray ")" in a change note with no mark is refused, wherever the note stands. Changed again that
+day by Claude Opus 5.5, after a review of that change, in words and `selfcheck` only: it names more of the
+honest forms refused and of the gaps, and says that others likely remain. This said that check_front refuses
+no honest page but the forms named here, and names each gap; that only a "(" before a change note with no mark
+balances a stray ")" in it; and that a fence in HTML hides lines only up to the next fence.)
 
 It exits with 1 when anything is wrong. It cannot tell that a quote answers this pair and not another of
 the same run, that `outcome` and `way` follow from the quote, that the arms are the right way round, that a
@@ -378,7 +393,8 @@ COUNT_OF_RUNS = re.compile(r"(?<![\w-])((?:" + "|".join(TENS) + r")[- ][a-z]+|[a
 # kind here is refused, with its number. Each kind is one whose reading the specs state: CommonMark 0.31.2 ("CM")
 # and, for tables and strikethrough, the GFM spec 0.29. GitHub renders with cmark-gfm, which adds footnotes, and it
 # shows math and emoji. Where a reading below was run, it was run with pandoc 3.1.3's gfm reader, on 2026-12-08. So
-# a renderer and this check part only where the check refuses, save for the gaps the docstring names.
+# a renderer and this check should part only where the check refuses, save for the gaps the docstring names, and
+# likely others that no review has found.
 #   - An empty line. CM 2.1 calls a line of spaces and tabs blank too. Such a line is refused, so that what ends a
 #     paragraph or a table is plain to see.
 #   - Line 1: "# " and a title, an ATX heading of level 1 (CM 4.2). The title holds no "#", since a closing run of
@@ -769,9 +785,11 @@ def change_notes(marks):
     ")" that closes its "(", and then the same mark, if it has one. It holds no other "*(", "_(", ")*" or ")_". So it
     ends where a reader sees its brackets end, and in its paragraph, since emphasis does not run past a paragraph
     (CM 6.2). A note with no mark has no mark to close with, so its paragraph's brackets must balance. Then a stray
-    ")" in it, as in "a)", which would end it before a reader sees it end, is refused, unless a "(" before the note,
-    which nothing before the note closes, balances it. The note then ends at that ")". Its brackets are not held to
-    balance from its "(" on, since that would refuse a note set inside brackets, as "(see the row (Added ...))"."""
+    ")" in it, as in "a)", which would end it before a reader sees it end, is refused, unless another "(" balances
+    it: one before the note that nothing before the note closes, or one later in the note, as in "(Changed ...: a)
+    this said X (see below.)". The note then ends at that ")". Its brackets are not held to balance from its "(" on,
+    since that would refuse a note set inside brackets, as "(see the row (Added ...))", and would still not refuse a
+    stray ")" that a "(" later in the note balances."""
     notes, at = [], 0
     while m := NOTE_PLACES.search(marks, at):
         if m.group().startswith(")"):
@@ -828,9 +846,10 @@ def counts_of_runs(words):
 
 def check_front(path):
     """This check guards against honest mistakes by a writer, human or agent, who follows AGENTS.md, and not against a
-    writer who means to hide something. It fails closed where that is cheap and refuses no honest page, save for the
-    forms that the module's docstring names, so that a writer can reword them. Where failing closed would refuse
-    more, it leaves a gap, and the docstring names each gap too.
+    writer who means to hide something. It fails closed where that is cheap, and leaves a gap where failing closed
+    would refuse more honest pages. It reads Markdown by hand, and cannot match a renderer exactly. The module's
+    docstring names the honest forms it refuses, so that a writer can reword them, and its gaps, as its reviews
+    found them. Others likely remain.
 
     It holds the front page to the grammar above, from its first line to the end of `## Status`, and the table under
     Status to the registers and the notes of the runs it names."""
@@ -1183,6 +1202,8 @@ FRONTS = [
      "line 13: `## Status` holds a line that begins as a list item"),
     (False, made_front(after=("2. " + TWO, NOTE)), "a pair named only in a list item that begins with 2, at a paragraph's start",
      "line 12: `## Status` holds a line that begins as a list item"),
+    (False, made_front(after=("1.\n" + TWO, NOTE)), "\"1.\" alone at a paragraph's start, which opens a list there",
+     "line 12: `## Status` holds a line that begins as a list item"),
     (False, made_front(after=("A made-up paragraph.\n- " + TWO, NOTE)), "a pair named only in a bulleted list item inside a paragraph",
      "line 13: `## Status` holds a line that begins as a list item"),
     (False, made_front(after=("A made-up paragraph.\n+ " + TWO, NOTE)), "a pair named only in a list item with \"+\" inside a paragraph",
@@ -1238,6 +1259,10 @@ FRONTS = [
      "a pair named only in a change note with no \"*\" or \"_\"", "should name `notes` against `names` of 2026-01-02-two"),
     (False, made_front(after=("One more note. (Changed 2026-01-04 by a made-up writer: two things: a) a row; b) this said " + TWO + ")",)),
      "a pair named only in a change note with no \"*\" or \"_\", after a stray \")\" in it",
+     "line 12: under `## Status`, a change note with no \"*\" or \"_\" in a paragraph whose brackets do not balance"),
+    (False, made_front(after=("One more note. (Changed 2026-01-04 by a made-up writer: a) a row went; this said " + TWO + ") (and see",)),
+     "a pair named only in a change note with no \"*\" or \"_\", after a stray \")\", in a paragraph with as many \"(\" as \")\", "
+     "where a \")\" closes nothing",
      "line 12: under `## Status`, a change note with no \"*\" or \"_\" in a paragraph whose brackets do not balance"),
     (False, made_front(after=(TWO, "(Changed 2026-02-30 by a made-up writer: this said \"one run\".)")),
      "a change note with no \"*\" or \"_\" whose date is no date", "2026-02-30, is no date"),
@@ -1300,6 +1325,10 @@ FRONTS = [
     (True, made_front(rows=(ROW_ONE, ROW_THREE, ROW_FOUR)).replace("The runs", "The made-up rows used 23 tasks in each run. The runs"),
      "a number of tasks before \"each run\"", "",
      MADE_REGISTER + made_entry("2026-01-05-four", "+0.27 (+0.07 to +0.47) | shown: passes more")),
+    (True, made_front(rows=(ROW_ONE, ROW_THREE, ROW_FOUR)).replace(
+        "**A made-up finding.**", "The two runs of 2026-01-01 used other tasks.\n\n**A made-up finding.**"),
+     "a number right before \"runs\" in an earlier paragraph, which is not read", "",
+     MADE_REGISTER + made_entry("2026-01-05-four", "+0.27 (+0.07 to +0.47) | shown: passes more")),
     (True, made_front().replace("The runs", "(Corrected 2026-01-04, later, by a made-up writer: this said \"five runs\".) The two runs"),
      "a count of runs that is right, after an old count quoted in a change note with no \"*\" or \"_\"", ""),
     (True, made_front(after=(TWO + " *(Changed\n2026-01-04 by a made-up writer: this said \"one run\".)*",)),
@@ -1308,6 +1337,8 @@ FRONTS = [
      "a paragraph wrapped so that a line goes on it with \"78.\", which opens no list there", ""),
     (True, made_front(after=(TWO + "\nThe made-up tasks that no arm passed numbered\n1.", NOTE)),
      "a paragraph wrapped so that a line goes on it with \"1.\" alone, which opens no list there", ""),
+    (True, made_front(after=(TWO + "\nThe made-up tasks were\n+\nthe made-up drills.", NOTE)),
+     "a paragraph wrapped so that a line goes on it with \"+\" alone, which opens no list there", ""),
     (True, made_front().replace("The runs behind it:", "(Changed 2026-01-04 by a made-up writer: (a) a row went; (b) this said "
                                                        "\"five runs\".) The two runs behind it:"),
      "a change note with no \"*\" or \"_\" whose brackets balance, with brackets in it", ""),
@@ -1324,6 +1355,8 @@ FRONTS = [
      "below the section, \"Status\" in a block of code fenced at a line's start, over its closing fence and a line of \"-\"", ""),
     (True, made_front().replace("\nEnd.\n", "\nEnd.\n\n```\n<h2>Status</h2>\n```\n"),
      "below the section, a heading in HTML in a block of code fenced at a line's start", ""),
+    (True, made_front().replace("\nEnd.\n", "\nEnd.\n\n~~~~\n~~~\n## Status\n~~~~\n"),
+     "below the section, \"## Status\" after a line of three \"~\" in a block of code fenced with four", ""),
     # A row a renderer splits otherwise than the check did.
     (False, made_front(rows=("|" + ROW_ONE, ROW_THREE)), "a row with one more \"|\" at its start, whose claim a renderer drops",
      "row 1 of the table under Status: it should have three cells: the run, the subject, and what the run showed; it has 4"),
@@ -1401,6 +1434,9 @@ FRONTS = [
     (False, made_front().replace("The runs behind it:", "Five runs are behind it:\n\n*(Added 2026-01-04 by a made-up writer: the "
                                  "row of `2026-01-03-three`.)*"),
      "a count of runs above a paragraph that holds only a change note", "it says \"Five runs\" above a table of 2"),
+    (False, made_front().replace("The runs behind it:", "Five runs are behind it:\n\n*(Added 2026-01-04 by a made-up writer: the "
+                                 "row of\n`2026-01-03-three`.)*"),
+     "a count of runs above a paragraph of two lines that holds only a change note", "it says \"Five runs\" above a table of 2"),
     (False, made_front().replace("The runs behind it:", "Five runs are behind it:\n\n(Added 2026-01-04 by a made-up writer: the "
                                  "row of `2026-01-03-three`.)"),
      "a count of runs above a paragraph that holds only a change note with no \"*\" or \"_\"",
