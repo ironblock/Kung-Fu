@@ -306,6 +306,8 @@ EXPORTED_TYPE = re.compile(rf"export\s+(?:declare\s+)?(?:type|interface)\s+{IDEN
 EXPORT_LIST = re.compile(r'export\s*\{([^{}]*)\}\s*(?:from\s*(?:"[^"]*"|\'[^\']*\'))?\s*;', re.S)
 NOT_ASCII = re.compile(r"[^\x00-\x7f\u2028\u2029]|\\")
 OTHER_MODULE = re.compile(r"declare\s+(?:module\s*[\"']|global\b)")
+CONFLICT_MARKER = re.compile(r"^(?:<{7}|={7}|>{7}|\|{7})", re.M)
+LOCAL_TYPE = re.compile(rf"(?:export\s+)?(?:declare\s+)?(?:interface|type)\s+({IDENT})")
 TYPE_IMPORTS = re.compile(rf"import\s+type\s+(?:\{{([^{{}}]*)\}}|\*\s+as\s+({IDENT})|({IDENT}))")
 LOCAL_STATEMENT = re.compile(r"(?:declare\s+|import\b|(?:abstract\s+)?"
                              r"(?:class|function|const|let|var|enum|namespace|interface|type)\s)")
@@ -378,13 +380,16 @@ def blanked(source):
 def statements(text):
     """(statements, rest): the top-level statements of a text that `blanked` gave. A statement ends at a `;`
     outside any bracket, or at the `}` that closes a class, interface, enum, namespace, module or global block.
-    `rest` is what is left at the end with no end; the caller refuses it."""
+    `rest` is what is left at the end with no end, or from the statement that holds a bracket that closes none;
+    the caller refuses it."""
     out, start, depth = [], 0, 0
     for i, ch in enumerate(text):
         if ch in "({[":
             depth += 1
         elif ch in ")}]":
             depth -= 1
+            if depth < 0:  # a bracket that closes none: the rest is refused
+                return [s for s in out if s and s != ";"], text[start:].strip()
             if depth == 0 and ch == "}" and BLOCK_START.match(text[start:i].strip()):
                 out.append(text[start:i + 1].strip())
                 start = i + 1
@@ -430,28 +435,41 @@ def offered_values(source, ambient=False):
     statements. A function, class, enum or namespace marked `export` offers its name. An `export const|let|var`
     statement offers each name it declares, all of them when it declares several. An `export { ... }` list, with or
     without `from`, offers each name in it that is not marked `type`, under its name after `as`. Types and
-    interfaces are not values, and neither is a name the file imports with `import type`. A name in an
-    `export { ... } from` list counts as a value unless it is marked `type`: the module it comes from is not read.
-    A namespace counts as a value, even one that holds only types. A declaration without `export` is not offered.
+    interfaces are not values. A name in an `export { ... } from` list counts as a value unless it is marked
+    `type`: the module it comes from is not read. A namespace counts as a value, even one that holds only types. A
+    declaration without `export` is not offered.
+
+    The two sides of the check read a doubt each in the way that refuses. The package's index (not `ambient`)
+    offers no value by a name in an `export { ... }` list with no `from` when the file imports that name with
+    `type`, or declares it as an interface or a type alias, even when it is also a value. A declaration file
+    (`ambient`) offers a value by such a name in every case.
     In a declaration file (`ambient`)
     with no `export { ... }` statement TypeScript offers every top-level declaration, with `export` or not, so
     such a file is refused, and `export {};` makes it readable. `unread` holds each statement this
     cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
-    a `declare module "..."` or `declare global` block, an `export const` with a `<` or `>` after an `=`, or else
-    what `blanked` cannot read. Outside strings and comments, a backslash is refused too, and so is a character
-    outside ASCII but U+2028 and U+2029: this reads ASCII names only. The caller refuses then, and nothing is
-    guessed. A BOM at the
-    start is no part of the text."""
+    a `declare module "..."` or `declare global` block anywhere in a statement, an `export const` with a `<` or `>`
+    after an `=`, a bracket that closes none, or else what `blanked` cannot read. Outside strings and comments, a
+    backslash is refused too, and so is a character outside ASCII but U+2028 and U+2029: this reads ASCII names
+    only. So is a line that begins as a merge conflict's marker does. The caller refuses then, and nothing is
+    guessed. A BOM at the start is no part of the text.
+
+    This reads TypeScript as people and tools write it, and was held to TypeScript's own compiler on the texts the
+    bench uses. It is not a TypeScript parser, and a text made to mislead it can still get past it."""
     text, unread = blanked(source[1:] if source.startswith("\ufeff") else source)
     if unread:
         return set(), unread
     if bad := NOT_ASCII.search(text):
         return set(), [f"line {text.count(chr(10), 0, bad.start()) + 1}: a character outside ASCII, or a backslash, "
                        f"outside any string and comment"]
+    if bad := CONFLICT_MARKER.search(text):
+        return set(), [f"line {text.count(chr(10), 0, bad.start()) + 1}: a line that begins as a merge conflict's "
+                       f"marker does, which TypeScript reads past"]
     values, listed, type_only = set(), False, set()
     found, rest = statements(text)
-    for st in found:
-        if m := TYPE_IMPORTS.match(st):
+    for st in found if not ambient else ():
+        if m := LOCAL_TYPE.match(st):
+            type_only.add(m.group(1))
+        elif m := TYPE_IMPORTS.match(st):
             type_only |= {p.split(" as ")[-1] for p in (" ".join(x.split()) for x in (m.group(1) or "").split(","))
                           if p} | {m.group(2), m.group(3)} - {None}
         elif st.startswith("import") and (m := re.match(r"import\s*(?:\w+\s*,\s*)?\{([^{}]*)\}", st)):
@@ -460,7 +478,7 @@ def offered_values(source, ambient=False):
     for st in found:
         if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
             unread.append(st[:100])  # two statements run together, as after a function's body
-        elif OTHER_MODULE.match(st):
+        elif OTHER_MODULE.search(outside_brackets(st)):
             unread.append(st[:100])  # it adds to another module, or to the global scope
         elif m := EXPORTED_VALUE.match(st):
             values.add(m.group(1))
@@ -487,7 +505,7 @@ def offered_values(source, ambient=False):
                     unread.append(st[:100])
                     break
                 if "from" not in st[m.end(1):] and part.split(" as ")[0] in type_only:
-                    continue  # a name imported with `import type` is exported as a type
+                    continue  # on the index side, a name imported as a type, or declared as one, is no value
                 values.add(part.split(" as ")[-1])
         elif st.startswith("export") or not LOCAL_STATEMENT.match(st):
             unread.append(st[:100])
@@ -502,7 +520,7 @@ def offered_values(source, ambient=False):
 def is_declarations(texts, where, name):
     """A declarations text: handed under a name ending .d.ts, or its `path` or `file` ends .d.ts, or its `made`
     begins `box.py declarations`. `texts` is run.json's."""
-    text = texts.get(name)
+    text = texts.get(name) if isinstance(texts, dict) and isinstance(name, str) else None
     text = text if isinstance(text, dict) else {}
     where = str(where or "")
     return where.endswith(".d.ts") or str(text.get("path") or text.get("file") or "").endswith(".d.ts") \
@@ -1024,12 +1042,25 @@ def setup(args):
               f"{found['not exported']} of them" + (", and run.json names those" if found["not exported"] else ""))
     # Every try is made ready and checked before any is written, so a setup that stops writes nothing. Changed
     # 2026-12-10 by Claude Opus 5.5: it wrote each try in turn, so a stop at a later try left the earlier written.
-    ready, noted = [], set()
+    # A stop, or any error, before the writing removes every box made so far.
+    ready, noted, made = [], set(), []
+    try:
+        ready_tries(run, pending, boxes, checked, ready, noted, made)
+    except BaseException:
+        for box in made:
+            if os.path.isdir(box):
+                shutil.rmtree(box)
+        raise
+    for kept, request, setup_json, _ in ready:
+        os.makedirs(kept, exist_ok=True)
+        write_text(os.path.join(kept, "request.md"), request)
+        write_json(os.path.join(kept, "setup.json"), setup_json)
+    print(f"{len(ready)} tries set up now; {len(run.all_tries())} set up in all")
 
-    def stop(why):
-        for *_, made_box in ready:
-            shutil.rmtree(made_box)
-        sys.exit(why)
+
+def ready_tries(run, pending, boxes, checked, ready, noted, made):
+    """Make the box, the request and setup.json of each pending try, and check them, writing nothing in the
+    repository. Each box goes into `made` before it is made, and each ready try into `ready`."""
 
     for arm, task, n in pending:
         cfg = run.arms[arm]
@@ -1038,6 +1069,7 @@ def setup(args):
             box = os.path.join(boxes, secrets.token_hex(3))
             if not os.path.exists(box):
                 break
+        made.append(box)
         handed = make_box(run, arm, task, n, box)
         request = request_of(run, arm, task, box)
         held = holds_of(run, arm, task)
@@ -1049,8 +1081,7 @@ def setup(args):
                 if re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", seen) and t not in mine]
         named = [t for t in hits if t not in run.arms or not re.fullmatch(r"[a-z]+", t)]
         if named:
-            shutil.rmtree(box)
-            stop(f"box.py: the request for {arm}/{task}/{n} would name {named}. Nothing written. Stopped.")
+            sys.exit(f"box.py: the request for {arm}/{task}/{n} would name {named}. Nothing written. Stopped.")
         for word in sorted(set(hits) - set(named) - noted):
             noted.add(word)
             print(f"note: the request holds the word {word!r}, which is also an arm's name")
@@ -1070,14 +1101,8 @@ def setup(args):
             ("request.md", private_in(request)), ("setup.json", private_in(json.dumps(setup_json))))
             if f]
         if found:
-            shutil.rmtree(box)
-            stop(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
+            sys.exit(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
         ready.append((kept, request, setup_json, box))
-    for kept, request, setup_json, _ in ready:
-        os.makedirs(kept, exist_ok=True)
-        write_text(os.path.join(kept, "request.md"), request)
-        write_json(os.path.join(kept, "setup.json"), setup_json)
-    print(f"{len(ready)} tries set up now; {len(run.all_tries())} set up in all")
 
 
 # ------------------------------------------------------------------------------------------------- privacy
@@ -1957,7 +1982,7 @@ def setup_faults(root, start=EXPORTS_CHECKED_FROM):
             continue
         if not isinstance(cfg, dict) or not isinstance(cfg.get("arms"), dict):
             continue
-        texts = cfg.get("texts") or {}
+        texts = cfg.get("texts") if isinstance(cfg.get("texts"), dict) else {}
         for path in sorted(glob.glob(os.path.join(os.path.dirname(config), "tries", "*", "*", "*", "setup.json"))):
             at = os.path.relpath(path, root)
             try:
@@ -1986,7 +2011,8 @@ def setup_faults(root, start=EXPORTS_CHECKED_FROM):
                     faults.append(f"{at}: it was handed {name}, a declarations text, and its setup.json holds no "
                                   f"\"exports checked\" for it. Was it set up by a box.py without the export check?")
                     continue
-                said = (texts.get(name) or {}).get("not exported")
+                entry = texts.get(name) if isinstance(name, str) else None
+                said = entry.get("not exported") if isinstance(entry, dict) else None
                 named = said.get("names") if isinstance(said, dict) else None
                 if names_sum(named if isinstance(named, list) else []) != found.get("names sha256"):
                     faults.append(f"{at}: setup found {found.get('not exported')} values in {name} that src/index.ts "
@@ -2105,6 +2131,33 @@ EXPORT_CASES = [
     ("an index that exports a name imported with `type` in a list exports no value by it: refused",
      CLEAN_TEXT + "export declare function hidden(): void;\n", None,
      INDEX + 'import { type hidden, e } from "./h.js";\nexport { hidden, e };\n', NOTE, None, 1, "hidden"),
+    # Added 2026-12-10 by Claude Opus 5.5, from the second review of the gate's pull request.
+    ("a declaration file that imports a name as a type and declares it as a value offers it: refused",
+     CLEAN_TEXT + 'import type { T as hidden } from "./x.js";\ndeclare const hidden: number;\nexport { hidden };\n',
+     None, None, NOTE, None, 1, '["hidden"]'),
+    ("a declaration file whose default import is named `type` offers the value it declares: refused",
+     CLEAN_TEXT + 'import type from "./x.js";\ndeclare const from: number;\nexport { from };\n',
+     None, None, NOTE, None, 1, '["from"]'),
+    ("a block that adds to the global scope, run into the statement before it: refused",
+     "export {};\nexport declare function a(): void;\ndeclare const q: number\n"
+     "declare global { function hidden(): void; }\ndeclare const r: number;\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a block that adds to another module, run into the statement before it: refused",
+     'export {};\nexport declare function a(): void;\ndeclare const q: number\n'
+     'declare module "./m2" { export function hidden(): void; }\ndeclare const r: number;\n',
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a bracket that closes none, before an export: refused",
+     "declare const x: number)\nexport declare function hidden(): void;\ndeclare const y: (number;\nexport {};\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's markers, which TypeScript reads past: refused",
+     "export declare function a(): void;\nexport declare function hidden(): void;\ndeclare const q: number\n"
+     "=======\n;export {} /*\n>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an index that exports a local interface by a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "interface hidden {}\nexport { hidden };\n", NOTE, None, 1, "hidden"),
+    ("an index that exports a local type alias by a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "type hidden = number;\nexport { hidden };\n", NOTE, None, 1, "hidden"),
     ("a name twice in run.json's list: refused", FAULTY, {"names": ["c", "hidden", "hidden"], "counted": COUNTED},
      None, NOTE, None, 1, "names 3"),
 ]
@@ -2210,6 +2263,21 @@ def selfcheck(_args=None):
                 "values": 3, "not exported": 2, "names sha256": names_sum(["c", "hidden"])}
         must("setup of a named text: set up, and setup.json holds the count and the sha256", found == want,
              (said, found))
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, CLEAN_TEXT, note=NOTE)
+        cfg = json_of(os.path.join(run.dir, "run.json"))
+        cfg["arms"]["later"] = {"model": "haiku", "files": {"lib-api.d.ts": "bare"}, "tries": 1}  # no "effort"
+        write_json(os.path.join(run.dir, "run.json"), cfg)
+        boxes, err = os.path.join(tmp, "boxes"), None
+        try:
+            set_up(Run(run.dir), pristine, boxes)
+        except KeyError as error:
+            err = error
+        must("setup that meets an error at a later try: no box is left, and nothing is written",
+             err is not None and not (os.path.isdir(boxes) and os.listdir(boxes)) and not os.path.exists(run.tries),
+             err)
+    must("is_declarations, given texts that are a list, or a name that is a list: no error",
+         is_declarations([], "x.d.ts", "a") and not is_declarations({"a": "x"}, "", ["a"]), None)
 
     # check-setups, on made-up trees of runs: each case gives the faults and the hand-outs it must count.
     start = "2026-12-08T00:00:00Z"
@@ -2251,6 +2319,17 @@ def selfcheck(_args=None):
         unreadable = not setup_time or checked == "of the wrong type"
         must(what, len(got[0]) == faults and got[1] == held
              and (not unreadable or all("cannot be read" in f for f in got[0])), got)
+    with tempfile.TemporaryDirectory(prefix="tree-") as tmp:
+        run_dir = os.path.join(tmp, "runs", "x", "y", "r")
+        os.makedirs(os.path.join(run_dir, "tries", "bare", "K1", "1"))
+        write_json(os.path.join(run_dir, "run.json"), {"texts": {"bare": "a string"}, "arms": {"bare": {
+            "model": "haiku", "effort": "low", "files": {"api.d.ts": "bare"}, "tries": 1}}})
+        write_json(os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json"), {
+            "set up": "2026-12-09T10:00:00Z", "files": [{"in app as": "api.d.ts", "text": "bare"}],
+            "exports checked": {"bare": {"names sha256": names_sum(["c"])}}})
+        got = setup_faults(tmp, start)
+        must("check-setups: a text in run.json that is a string, not an object: a fault, and no error",
+             len(got[0]) == 1 and got[1] == 1, got)
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 

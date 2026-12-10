@@ -149,7 +149,9 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
 
    It also stops on a declarations text that offers values the package's `src/index.ts` does not export. It goes on when `run.json` names those values exactly under `"not exported"`, with a `"counted"` sentence that the run's note holds. For this it reads the pristine checkout. It records what it found in the `setup.json` of each try handed such a text.
 
-   A try already set up is not checked again, so a finished run is not refused. When setup stops, it writes no try. *(These two paragraphs were added 2026-12-07 by Claude Opus 5.5, and the last sentence on 2026-12-10.)*
+   The check reads TypeScript as people and tools write it, and it stops on what it cannot read. It is no TypeScript parser, and a text made to mislead it can still get past it.
+
+   A try already set up is not checked again, so a finished run is not refused. When setup stops, it writes no try. *(These three paragraphs were added 2026-12-07 and 2026-12-10 by Claude Opus 5.5.)*
 3. `box.py launch RUN [--parallel 8] [--timeout 900]` starts a subject for each try that has no kept result. When a subject ends, the try is kept. A try whose process failed, timed out, or ended without a result of subtype `success` is not kept. It is listed as "did not run", with the reason. The same command launches it again, in a box made again. Before the box is made again, the sha256 of each text is checked against the one in `setup.json`; a text that changed stops that try. Each launch and each relaunch is counted in `setup.json`, and so is a launch whose launcher was stopped. When the launcher is stopped, it stops the subjects it started. The raw stream of an earlier launch is kept beside the new one.
 4. `box.py grade RUN` runs each kept try's hidden check. In a question task a number in the answer must equal the expected number. It may be written as a string.
 5. `box.py tally RUN [--strict]` gives each arm's passes by task and in sum, the tries kept, not run and spoiled, the output tokens and the cost, and the failures by sort. `--strict` fails while a failure has no `whose.txt`.
@@ -177,7 +179,7 @@ In `RUN/tries/<arm>/<task>/<n>/`:
 
 - `request.md`: the request as the subject got it.
 - `setup.json`: the arm, the task, n, the box, the model, the effort, each file handed over with its text's name, sha256 and bytes, and the command line without the request. It also lists each time the try did not run, and why.
-- `"exports checked"` in `setup.json`: a try set up since the export check began holds it, for each declarations text it is handed. It gives how many values the text offers, and how many of them `src/index.ts` does not export. It also gives the sha256 of the index and of those names. *(This item was added 2026-12-07 by Claude Opus 5.5, as a sentence of the one before.)*
+- `"exports checked"` in `setup.json`: a try set up since the export check began holds it, for each declarations text it is handed. It gives how many values the text offers, and how many of them `src/index.ts` does not export. It also gives the sha256 of the index and of those names. *(This item was added 2026-12-07 by Claude Opus 5.5.)*
 - `report.txt`: the subject's last words.
 - `app/`: the app as the subject left it. A text that is still as it was handed over is removed. It is kept by its sha256.
 - `steps.json`: from the stream, in order: each message's text, its reasoning where the stream holds any, each call, and each tool result's length and first 300 bytes. One message can be cut in steps by tool results; its steps share its number. Each step has the tokens its message's request held when it began. The stream does not give a message's own output tokens, so only their sum is kept, in `record.json`. A thinking block with no text is counted, not kept. A written file's content is cut to its first 200 bytes, with its length and sha256.

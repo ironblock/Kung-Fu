@@ -102,7 +102,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after.
 
-   As the run stands on 2026-12-07, setup refuses it. The scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(This paragraph was added 2026-12-07 by Claude Opus 5.5.)*
+   As the run stands on 2026-12-10, setup refuses it, so it makes none of those tries yet. The scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(This paragraph was added 2026-12-07 by Claude Opus 5.5, and checked again on 2026-12-10.)*
 
 7. Make the run's directory, for example `runs/babylon-lite/camera/2026-12-10-small-public`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
 
