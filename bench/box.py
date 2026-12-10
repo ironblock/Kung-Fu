@@ -292,8 +292,8 @@ def check_texts(run):
 # Claude Opus 5.5.
 
 # A try set up at or after this time must hold "exports checked" for each declarations text it is handed. It is
-# the time the check was readied to land, on 2026-12-10; a try set up before it was set up by a box.py without
-# the check. No try was set up between that time and the merge.
+# the time the check was readied to land on main, set just before the merge, as the maintainer asked. A try set up
+# before it was set up by a box.py without the check.
 EXPORTS_CHECKED_FROM = "2026-12-10T05:00:00Z"
 IDENT = r"[A-Za-z_$][\w$]*"
 QUOTE_OR_SLASH = re.compile(r"[\"'`/]")
@@ -304,6 +304,9 @@ EXPORTED_VALUE = re.compile(rf"export\s+(?:declare\s+)?(?:abstract\s+)?"
 EXPORTED_VARIABLES = re.compile(r"export\s+(?:declare\s+)?(?:const|let|var)\s+(.*);", re.S)
 EXPORTED_TYPE = re.compile(rf"export\s+(?:declare\s+)?(?:type|interface)\s+{IDENT}|export\s+type\s*\{{")
 EXPORT_LIST = re.compile(r'export\s*\{([^{}]*)\}\s*(?:from\s*(?:"[^"]*"|\'[^\']*\'))?\s*;', re.S)
+NOT_ASCII = re.compile(r"[^\x00-\x7f\u2028\u2029]|\\")
+OTHER_MODULE = re.compile(r"declare\s+(?:module\s*[\"']|global\b)")
+TYPE_IMPORTS = re.compile(rf"import\s+type\s+(?:\{{([^{{}}]*)\}}|\*\s+as\s+({IDENT})|({IDENT}))")
 LOCAL_STATEMENT = re.compile(r"(?:declare\s+|import\b|(?:abstract\s+)?"
                              r"(?:class|function|const|let|var|enum|namespace|interface|type)\s)")
 # The "counted" sentence is held to the run's note by the test bench/register.py holds a quote to: each run of
@@ -322,7 +325,7 @@ def string_end(source, i):
             j += 2
         elif source[j] == quote:
             return j + 1
-        elif source[j] == "\n" and quote != "`":
+        elif source[j] in "\n\r" and quote != "`":
             return None
         elif quote == "`" and source.startswith("${", j):
             depth, j = 1, j + 2
@@ -351,8 +354,9 @@ def blanked(source):
         out.append(source[i:m.start()])
         i = m.start()
         if source.startswith("//", i):
-            # a line comment ends at a line break, and TypeScript takes U+2028 and U+2029 as line breaks too
-            ends = [e for e in (source.find(c, i) for c in "\n\u2028\u2029") if e >= 0]
+            # a line comment ends at a line break, and TypeScript takes a lone CR, U+2028 and U+2029 as line
+            # breaks too
+            ends = [e for e in (source.find(c, i) for c in "\n\r\u2028\u2029") if e >= 0]
             out.append(" ")
             i = min(ends) if ends else len(source)
         elif source.startswith("/*", i):
@@ -426,26 +430,47 @@ def offered_values(source, ambient=False):
     statements. A function, class, enum or namespace marked `export` offers its name. An `export const|let|var`
     statement offers each name it declares, all of them when it declares several. An `export { ... }` list, with or
     without `from`, offers each name in it that is not marked `type`, under its name after `as`. Types and
-    interfaces are not values. A declaration without `export` is not offered. In a declaration file (`ambient`)
+    interfaces are not values, and neither is a name the file imports with `import type`. A name in an
+    `export { ... } from` list counts as a value unless it is marked `type`: the module it comes from is not read.
+    A namespace counts as a value, even one that holds only types. A declaration without `export` is not offered.
+    In a declaration file (`ambient`)
     with no `export { ... }` statement TypeScript offers every top-level declaration, with `export` or not, so
     such a file is refused, and `export {};` makes it readable. `unread` holds each statement this
     cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
-    or else what `blanked` cannot read; the caller refuses then, and nothing is guessed. A BOM at the start is no
-    part of the text."""
+    a `declare module "..."` or `declare global` block, an `export const` with a `<` or `>` after an `=`, or else
+    what `blanked` cannot read. Outside strings and comments, a backslash is refused too, and so is a character
+    outside ASCII but U+2028 and U+2029: this reads ASCII names only. The caller refuses then, and nothing is
+    guessed. A BOM at the
+    start is no part of the text."""
     text, unread = blanked(source[1:] if source.startswith("\ufeff") else source)
     if unread:
         return set(), unread
-    values, listed = set(), False
+    if bad := NOT_ASCII.search(text):
+        return set(), [f"line {text.count(chr(10), 0, bad.start()) + 1}: a character outside ASCII, or a backslash, "
+                       f"outside any string and comment"]
+    values, listed, type_only = set(), False, set()
     found, rest = statements(text)
+    for st in found:
+        if m := TYPE_IMPORTS.match(st):
+            type_only |= {p.split(" as ")[-1] for p in (" ".join(x.split()) for x in (m.group(1) or "").split(","))
+                          if p} | {m.group(2), m.group(3)} - {None}
+        elif st.startswith("import") and (m := re.match(r"import\s*(?:\w+\s*,\s*)?\{([^{}]*)\}", st)):
+            parts = (" ".join(x.split()) for x in m.group(1).split(","))
+            type_only |= {p[len("type "):].split(" as ")[-1] for p in parts if p.startswith("type ")}
     for st in found:
         if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
             unread.append(st[:100])  # two statements run together, as after a function's body
+        elif OTHER_MODULE.match(st):
+            unread.append(st[:100])  # it adds to another module, or to the global scope
         elif m := EXPORTED_VALUE.match(st):
             values.add(m.group(1))
         elif m := EXPORTED_VARIABLES.fullmatch(st):
             parts = top_commas(m.group(1)) or []
             names = [re.fullmatch(rf"\s*({IDENT})\s*(?:[:=][\s\S]*)?", p) for p in parts]
-            if names and all(names):
+            declared = m.group(1).replace("=>", "~~")
+            if "=" in declared and re.search(r"[<>]", declared[declared.index("="):]):
+                unread.append(st[:100])  # after `=`, `<` and `>` may be comparisons, so the commas are unsure
+            elif names and all(names):
                 values |= {n.group(1) for n in names}
             else:
                 unread.append(st[:100])
@@ -461,6 +486,8 @@ def offered_values(source, ambient=False):
                 if not re.fullmatch(rf"{IDENT}(?: as {IDENT})?", part) or part.split(" as ")[-1] == "default":
                     unread.append(st[:100])
                     break
+                if "from" not in st[m.end(1):] and part.split(" as ")[0] in type_only:
+                    continue  # a name imported with `import type` is exported as a type
                 values.add(part.split(" as ")[-1])
         elif st.startswith("export") or not LOCAL_STATEMENT.match(st):
             unread.append(st[:100])
@@ -475,7 +502,9 @@ def offered_values(source, ambient=False):
 def is_declarations(texts, where, name):
     """A declarations text: handed under a name ending .d.ts, or its `path` or `file` ends .d.ts, or its `made`
     begins `box.py declarations`. `texts` is run.json's."""
-    text = texts.get(name) or {}
+    text = texts.get(name)
+    text = text if isinstance(text, dict) else {}
+    where = str(where or "")
     return where.endswith(".d.ts") or str(text.get("path") or text.get("file") or "").endswith(".d.ts") \
         or str(text.get("made") or "").startswith("box.py declarations")
 
@@ -993,7 +1022,15 @@ def setup(args):
     for name, found in checked.items():
         print(f"exports checked: {name} offers {found['values']} values; src/index.ts does not export "
               f"{found['not exported']} of them" + (", and run.json names those" if found["not exported"] else ""))
-    made, noted = 0, set()
+    # Every try is made ready and checked before any is written, so a setup that stops writes nothing. Changed
+    # 2026-12-10 by Claude Opus 5.5: it wrote each try in turn, so a stop at a later try left the earlier written.
+    ready, noted = [], set()
+
+    def stop(why):
+        for *_, made_box in ready:
+            shutil.rmtree(made_box)
+        sys.exit(why)
+
     for arm, task, n in pending:
         cfg = run.arms[arm]
         kept = run.try_dir(arm, task, n)
@@ -1013,7 +1050,7 @@ def setup(args):
         named = [t for t in hits if t not in run.arms or not re.fullmatch(r"[a-z]+", t)]
         if named:
             shutil.rmtree(box)
-            sys.exit(f"box.py: the request for {arm}/{task}/{n} would name {named}. Stopped.")
+            stop(f"box.py: the request for {arm}/{task}/{n} would name {named}. Nothing written. Stopped.")
         for word in sorted(set(hits) - set(named) - noted):
             noted.add(word)
             print(f"note: the request holds the word {word!r}, which is also an arm's name")
@@ -1034,12 +1071,13 @@ def setup(args):
             if f]
         if found:
             shutil.rmtree(box)
-            sys.exit(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
+            stop(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
+        ready.append((kept, request, setup_json, box))
+    for kept, request, setup_json, _ in ready:
         os.makedirs(kept, exist_ok=True)
         write_text(os.path.join(kept, "request.md"), request)
         write_json(os.path.join(kept, "setup.json"), setup_json)
-        made += 1
-    print(f"{made} tries set up now; {len(run.all_tries())} set up in all")
+    print(f"{len(ready)} tries set up now; {len(run.all_tries())} set up in all")
 
 
 # ------------------------------------------------------------------------------------------------- privacy
@@ -2048,6 +2086,25 @@ EXPORT_CASES = [
     ("an index whose line comment ends at U+2029 opens a block comment, and exports no name in it: refused",
      CLEAN_TEXT + "export declare function hidden(): void;\n", None,
      INDEX + "// a note\u2029/*\nexport { hidden } from \"./h.js\";\n// */\n", NOTE, None, 1, "hidden"),
+    # Added 2026-12-10 by Claude Opus 5.5, from the review of the gate's pull request.
+    ("a lone CR ends a line comment, which hides no name: refused",
+     "export declare function a(): void;\n// a note\rexport declare function hidden(): void;\nexport {};\n",
+     None, None, NOTE, None, 1, "hidden"),
+    ("a joiner after a name, which is no end of it: refused",
+     "export declare function a\u200dhidden(): void;\nexport {};\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an escaped letter in a name: refused",
+     "export declare function a\\u0062(): void;\nexport {};\n", None, None, NOTE, None, 1, "cannot read"),
+    ("comparisons in a constant's value hide no second name: refused",
+     "export declare const a = x < y, hidden = y > z;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a block that adds to another module: refused",
+     'export declare function a(): void;\ndeclare module "lib" { export function hidden(): void; }\nexport {};\n',
+     None, None, NOTE, None, 1, "cannot read"),
+    ("an index that exports a name it imports as a type exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + 'import type { hidden } from "./h.js";\nexport { hidden };\n', NOTE, None, 1, "hidden"),
+    ("an index that exports a name imported with `type` in a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + 'import { type hidden, e } from "./h.js";\nexport { hidden, e };\n', NOTE, None, 1, "hidden"),
     ("a name twice in run.json's list: refused", FAULTY, {"names": ["c", "hidden", "hidden"], "counted": COUNTED},
      None, NOTE, None, 1, "names 3"),
 ]

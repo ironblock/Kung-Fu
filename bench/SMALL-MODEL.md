@@ -20,6 +20,8 @@ The request still names the box's path, as `box.py setup` wrote it. It says "Rea
 
 The first thing to run is the known case, `runs/babylon-lite/scene/2026-11-16-known-case`: six tasks that were made from a record of one small model going wrong, with the bare declarations, on the model that made that record. Its note says why, and fixes beforehand what each outcome means. If that model passes those tasks, they do not hold its failure, and no text can be tested on them. On any other model, the first run is `runs/babylon-lite/camera/2026-11-16-small-screen`: the camera tasks with the bare declarations, and with the merged notes beside them. It shows where the model stands, and its note says what to look at after the first 23 requests. That run is in the repository too, with arms named for two models; for it you also skip step 7.
 
+As both runs stand on 2026-12-10, `box.py setup` refuses a new try of either. Each hands a bare text that offers values the package does not export, and neither `run.json` names them, as step 6 says. Until one does, start with the worked example of steps 6 to 11. *(Added 2026-12-10 by Claude Opus 5.5.)*
+
 ## What you need
 
 - Python 3. `box.py` and `small.py` use the standard library only.
@@ -78,7 +80,9 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    It writes `/work/texts/declarations-bare.d.ts` and prints its sha256. It must be `6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6`, 14,002 bytes, as in `runs/babylon-lite/camera/2026-11-15-camera-union/run.json` under `texts.names`. The tool says whether it is. If it is not, stop: the subject would be handed a different text.
 
-   `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. `box.py setup` refuses such a text unless the run's `run.json` names those values; `bench/README.md`, step 2 under "Runs with headless subjects", says how. `box.py`'s docstring says what the cut keeps. *(Changed 2026-12-07 by Claude Opus 5.5. This said: "A run on such a text must say which it handed over." The check now holds that rule.)*
+   `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. `box.py`'s docstring says what the cut keeps.
+
+   `box.py setup` refuses such a text unless the run's `run.json` names those values. Step 2 under "Runs with headless subjects" in `bench/README.md` says how. *(Changed 2026-12-07 by Claude Opus 5.5: this said "A run on such a text must say which it handed over", a rule that the check now holds.)*
 
    The worked example below hands a cut of that text, with only the names the package exports:
 
@@ -96,7 +100,9 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/box.py declarations --dirs mesh light shadow scene --name scene --no-comments --out /work/texts
    ```
 
-   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after. As the run stands on 2026-12-07, setup refuses it: the scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(That sentence was added 2026-12-07 by Claude Opus 5.5.)*
+   It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after.
+
+   As the run stands on 2026-12-07, setup refuses it. The scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(This paragraph was added 2026-12-07 by Claude Opus 5.5.)*
 
 7. Make the run's directory, for example `runs/babylon-lite/camera/2026-12-10-small-public`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
 
@@ -123,13 +129,15 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    `"model": "small"` tells `box.py` that `small.py` launches this arm. `box.py launch` leaves it alone. Write down what the run is for before any try, as `AGENTS.md` asks.
 
+   *(Changed 2026-12-10 by Claude Opus 5.5, at the maintainer's ask. This run was `2026-11-20-small-bare`, and it handed the bare camera text, `declarations-bare.d.ts`, in an arm named `bare`. Steps 8 to 11 used those names too. That text offers 12 values the package does not export, so setup now refuses it.)*
+
 8. Set the run up.
 
    ```sh
    python3 bench/box.py setup runs/babylon-lite/camera/2026-12-10-small-public
    ```
 
-   As step 7 writes it, setup takes it: the cut text offers 32 values, and the package exports each of them. *(Changed 2026-12-10 by Claude Opus 5.5, at the maintainer's ask. Step 7 handed the bare camera text, `declarations-bare.d.ts`, in an arm named `bare`, in a run named `2026-11-20-small-bare`, and the later steps used those names. That text offers 12 values the package does not export, so this said: "As step 7 writes it, this is refused: the bare camera text offers 12 values the package does not export, and setup prints them.")*
+   As step 7 writes it, setup takes it: the cut text offers 32 values, and the package exports each of them. *(Added 2026-12-10 by Claude Opus 5.5.)*
 
 9. Check that `small.py` reads a reply as it must, then look at one message before you send any.
 
