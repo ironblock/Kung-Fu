@@ -11,7 +11,7 @@
 
 Written by Claude Fable 5.2 on 2026-12-06, while the first group was being sent and before any of its
 tries was graded or read. `models` was added on 2026-12-07 by Claude Opus 5.5, after the run's third
-review: the raw streams are kept outside the repository, where `box.py` writes them, and no model
+review, and changed on 2026-12-10 to read both tallies and to count the lines it cannot read: the raw streams are kept outside the repository, where `box.py` writes them, and no model
 identifier may go into the repository, so it says how many identifiers there are and not what they are.
 
 Every count but `models` is made from each try's `setup.json`, `record.json` and `grade.json`. The rule that compares is
@@ -263,10 +263,12 @@ def raw_root():
     """Where `box.py` writes each try's stream, outside the repository: `bench/box.local.json`'s "raw", or
     /home/raw, as `box.py` takes it."""
     local = os.path.join(HERE, "..", "..", "..", "..", "bench", "box.local.json")
-    if os.path.exists(local):
+    try:
         with open(local, encoding="utf-8") as f:
-            return json.load(f).get("raw", "/home/raw")
-    return "/home/raw"
+            raw = json.load(f).get("raw")
+    except (OSError, ValueError, AttributeError):
+        raw = None
+    return raw if isinstance(raw, str) and raw else "/home/raw"
 
 
 HAIKU_RUNS = (os.path.basename(HERE), "2026-11-15-camera-notes", "2026-11-15-camera-union")
@@ -303,13 +305,14 @@ def models(runs):
     haiku_names = set()
     for run in runs:
         streams = sorted(glob.glob(os.path.join(raw, run, "*", "*", "*", "record.jsonl")))
-        haiku = two = 0
+        haiku = two = unread = 0
         for stream in streams:
             names = set()
             for line in open(stream, encoding="utf-8", errors="replace"):
                 try:
                     event = json.loads(line)
                 except ValueError:
+                    unread += bool(line.strip())
                     continue
                 if not isinstance(event, dict):
                     continue
@@ -318,7 +321,8 @@ def models(runs):
             if any("haiku" in name.lower() for name in names):
                 haiku += 1
                 haiku_names |= names
-        print(f"{run}: {len(streams)} streams; {haiku} name a Haiku model; {two} name two model identifiers or more")
+        print(f"{run}: {len(streams)} streams; {haiku} name a Haiku model; {two} name two model identifiers or more; "
+              f"{unread} lines could not be read")
     print(f"Distinct model identifiers in the streams that name a Haiku model, across these runs: {len(haiku_names)}")
 
 
