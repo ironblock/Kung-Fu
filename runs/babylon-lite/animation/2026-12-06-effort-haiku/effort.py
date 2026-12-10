@@ -11,8 +11,9 @@
 
 Written by Claude Fable 5.2 on 2026-12-06, while the first group was being sent and before any of its
 tries was graded or read. `models` was added on 2026-12-07 by Claude Opus 5.5, after the run's third
-review, and changed on 2026-12-10 to read both tallies and to count the lines it cannot read: the raw streams are kept outside the repository, where `box.py` writes them, and no model
-identifier may go into the repository, so it says how many identifiers there are and not what they are.
+review, and changed on 2026-12-10 to read both tallies and to count the lines it cannot read. The raw
+streams are kept outside the repository, where `box.py` writes them, and no model identifier may go into
+the repository, so it says how many identifiers there are and not what they are.
 
 Every count but `models` is made from each try's `setup.json`, `record.json` and `grade.json`. The rule that compares is
 `bench/rule.py`'s `passes_rule`, the function `box.py compare` asks, with its seed and its number of draws.
@@ -296,9 +297,9 @@ def named_models(event):
 
 
 def models(runs):
-    """For each run: its streams, those that name a Haiku model, and those that name two model identifiers or
-    more. Then the number of distinct model identifiers among the streams that name a Haiku model, across all
-    the runs."""
+    """For each run: its streams, those that name a Haiku model, those that name two model identifiers or
+    more, and the lines that are not one JSON value each. Then the number of distinct model identifiers among
+    the streams that name a Haiku model, across all the runs."""
     raw = raw_root()
     if not os.path.isdir(raw):
         sys.exit(f"no folder of raw streams at {raw}: `box.py` writes them there, outside the repository")
