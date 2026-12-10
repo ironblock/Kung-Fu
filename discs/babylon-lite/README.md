@@ -12,4 +12,6 @@ Each area's `items/` holds `items.toml`, every note and recipe the runs' writers
 
 This disc has no `USE` area yet.
 
+What is found about this disc is on the front page, under "Status" in [`README.md`](../../README.md), with the runs behind it. *(Added 2026-12-07 by Claude Opus 5.5, so that a reader of this disc finds what the front page holds about it.)*
+
 The runs that used these drills and items are under `runs/babylon-lite/`, listed in [`runs/README.md`](../../runs/README.md). [`register.toml`](register.toml) is the disc's register: comparisons from its runs, each with the run's own words for what its rule answered. Its header says what it leaves out, and why.
