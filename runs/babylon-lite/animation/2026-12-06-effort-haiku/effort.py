@@ -6,7 +6,8 @@
     effort.py rule      the rule that compares, for each pair README.md fixes (rules 2, 3, 4, 6 and 10)
     effort.py cost      the rule for output tokens (rule 8)
     effort.py models [RUN ...]
-                        how many model names the raw streams hold; it prints counts and never a name
+                        how many model identifiers the raw streams of the Haiku tries name; it prints counts
+                        and never an identifier
 
 Written by Claude Fable 5.2 on 2026-12-06, while the first group was being sent and before any of its
 tries was graded or read. `models` was added on 2026-12-07 by Claude Opus 5.5, after the run's third
@@ -258,22 +259,35 @@ def cost():
                   f"{sum(one[k] for k in both) / len(both):,.0f} against {sum(other[k] for k in both) / len(both):,.0f}: {answer}")
 
 
-RAW = "/home/raw"  # where box.py writes each try's stream, outside the repository
+def raw_root():
+    """Where `box.py` writes each try's stream, outside the repository: `bench/box.local.json`'s "raw", or
+    /home/raw, as `box.py` takes it."""
+    local = os.path.join(HERE, "..", "..", "..", "..", "bench", "box.local.json")
+    if os.path.exists(local):
+        with open(local, encoding="utf-8") as f:
+            return json.load(f).get("raw", "/home/raw")
+    return "/home/raw"
+
+
 HAIKU_RUNS = (os.path.basename(HERE), "2026-11-15-camera-notes", "2026-11-15-camera-union")
 
 
 def named_models(event):
     """Each model identifier an event of a stream names: a `system` event's `model`, a message's `model`, the
-    `model` of the message a `stream_event` carries, and the keys of a `result` event's `modelUsage`."""
+    `model` of the message a `stream_event` carries, and, in a `result` event's two tallies, `modelUsage` and
+    `model_usage_since_last_result`, each key and each `canonicalModel` under it."""
     found = set()
     message = event.get("message")
     inner = event.get("event")
-    usage = event.get("modelUsage")
+    tallies = [tally for tally in (event.get("modelUsage"), event.get("model_usage_since_last_result"))
+               if isinstance(tally, dict)]
     for name in (event.get("model") if event.get("type") == "system" else None,
                  message.get("model") if isinstance(message, dict) else None,
                  inner.get("message", {}).get("model") if isinstance(inner, dict)
                  and isinstance(inner.get("message"), dict) else None,
-                 *(usage if isinstance(usage, dict) else ())):
+                 *(key for tally in tallies for key in tally),
+                 *(entry.get("canonicalModel") for tally in tallies for entry in tally.values()
+                   if isinstance(entry, dict))):
         if isinstance(name, str) and name:
             found.add(name)
     return found
@@ -283,9 +297,12 @@ def models(runs):
     """For each run: its streams, those that name a Haiku model, and those that name two model identifiers or
     more. Then the number of distinct model identifiers among the streams that name a Haiku model, across all
     the runs."""
+    raw = raw_root()
+    if not os.path.isdir(raw):
+        sys.exit(f"no folder of raw streams at {raw}: `box.py` writes them there, outside the repository")
     haiku_names = set()
     for run in runs:
-        streams = sorted(glob.glob(os.path.join(RAW, run, "*", "*", "*", "record.jsonl")))
+        streams = sorted(glob.glob(os.path.join(raw, run, "*", "*", "*", "record.jsonl")))
         haiku = two = 0
         for stream in streams:
             names = set()
