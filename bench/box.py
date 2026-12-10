@@ -14,6 +14,8 @@ can read and write files and do nothing else.
     box.py answers RUN --task T [--arm A]
     box.py check-tasks SET [--window stub|none]
     box.py scan FILE ...
+    box.py check-setups
+    box.py selfcheck
 
 `declarations` cuts the type declarations of the .ts files directly in each of `--dirs`, the library's source
 directories under `src` (default `camera`), and joins them in that order into NAME.d.ts, or NAME-bare.d.ts with
@@ -35,6 +37,18 @@ node_modules does the reading, through node: its type checker gives what src/ind
 gives each declaration whole. Each file of the result must parse with no syntax error, or nothing is written.
 Without --public the text is byte for byte as before (2026-11-19).
 
+`setup` refuses to hand a declarations text that offers a value src/index.ts does not export, unless run.json
+names exactly those values under the text's "not exported", with a "counted" sentence that the run's README.md or
+STUDY.md holds. A file offers a value by each function, class, enum or namespace it marks `export`, by each name of
+its `export const|let|var` statements, and by each name in its `export { ... }` lists that is not marked `type`,
+under the name after `as`. A declarations text is one handed under a name ending .d.ts, or whose `path` or `file`
+ends .d.ts, or whose `made` begins `box.py declarations`. `setup` checks only the texts that the tries it is about
+to set up are handed. It reads src/index.ts in the pristine, and it records what it found in each of those tries'
+setup.json, under "exports checked": counts and sha256 sums, not the names. `check-setups` needs no library. Each
+try set up from EXPORTS_CHECKED_FROM on must hold that record for each declarations text it was handed, and
+run.json's "not exported" names must give the sha256. `selfcheck` tries both on made-up texts and packages.
+(Added 2026-12-07 by Claude Opus 5.5.)
+
 RUN is a run's directory. It holds `run.json`, the request form and its own texts. Each try is kept in
 `RUN/tries/<arm>/<task>/<n>/`. The machine's paths come from options or from `bench/box.local.json`,
 which git ignores: {"pristine": P, "runner": R, "boxes": "/home/dev", "raw": "/home/raw", "texts": T}.
@@ -48,7 +62,8 @@ run.json:
       "window": "stub",                      "stub" or "none": a stand-in `window` in the grader
       "texts": {
         "bare": {"path": "/abs/outside/bare.d.ts", "sha256": "...", "bytes": 14002,
-                 "made": "box.py declarations --no-comments, tsc 6.0.3"},
+                 "made": "box.py declarations --no-comments, tsc 6.0.3",
+                 "not exported": {"names": [...], "counted": "..."}},   optional; see `setup` above
         "note": {"file": "note.md", "sha256": "..."}   a file in RUN; every text needs its sha256
       },                                     a `path` not from the root is taken from box.local.json's "texts"
       "arms": {
@@ -85,8 +100,10 @@ bench/README.md, under "Runs with headless subjects", says how a run goes and wh
 """
 import argparse
 import concurrent.futures
+import contextlib
 import glob
 import hashlib
+import io
 import json
 import math
 import os
@@ -268,6 +285,339 @@ def check_texts(run):
         if text.get("bytes") is not None and os.path.getsize(path) != text["bytes"]:
             bad.append(f"{name}: {os.path.getsize(path)} bytes, run.json says {text['bytes']}")
     return bad
+
+
+# --------------------------------------------------------------------------------------------- exports
+# What a declarations text offers, against what the package exports. See the docstring. Added 2026-12-07 by
+# Claude Opus 5.5.
+
+# A try set up at or after this time must hold "exports checked" for each declarations text it is handed. It is
+# the time the check was readied to land on main, set just before the merge, as the maintainer asked. A try set up
+# before it was set up by a box.py without the check.
+EXPORTS_CHECKED_FROM = "2026-12-10T07:10:24Z"
+IDENT = r"[A-Za-z_$][\w$]*"
+QUOTE_OR_SLASH = re.compile(r"[\"'`/]")
+BLOCK_START = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"
+                         r"(?:class|interface|enum|const\s+enum|namespace|module|global)\b")
+EXPORTED_VALUE = re.compile(rf"export\s+(?:declare\s+)?(?:abstract\s+)?"
+                            rf"(?:function\s*\*?|class|enum|const\s+enum|namespace|module)\s+({IDENT})")
+EXPORTED_VARIABLES = re.compile(r"export\s+(?:declare\s+)?(?:const|let|var)\s+(.*);", re.S)
+EXPORTED_TYPE = re.compile(rf"export\s+(?:declare\s+)?(?:type|interface)\s+{IDENT}|export\s+type\s*\{{")
+EXPORT_LIST = re.compile(r'export\s*\{([^{}]*)\}\s*(?:from\s*(?:"[^"]*"|\'[^\']*\'))?\s*;', re.S)
+NOT_ASCII = re.compile(r"[^\x00-\x7f\u2028\u2029]|\\")
+OTHER_MODULE = re.compile(r"declare\s+(?:module\s*[\"']|global\b)")
+CONFLICT_MARKER = re.compile(r"(?:^|(?<=[\r\u2028\u2029]))(?:<{7}|={7}|>{7}|\|{7})", re.M)
+LOCAL_TYPE = re.compile(rf"(?:export\s+)?(?:declare\s+)?(?:interface|type)\s+({IDENT})")
+LOCAL_VALUE = re.compile(rf"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"
+                         rf"(?:function\s*\*?|class|enum|const\s+enum|namespace|module)\s+({IDENT})")
+LOCAL_VARIABLES = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:const|let|var)\s+([\s\S]*?);?$")
+TYPE_IMPORTS = re.compile(rf"import\s+type\s+(?:\{{([^{{}}]*)\}}|\*\s+as\s+({IDENT})|({IDENT}))")
+LOCAL_STATEMENT = re.compile(r"(?:declare\s+|import\b|(?:abstract\s+)?"
+                             r"(?:class|function|const|let|var|enum|namespace|interface|type)\s)")
+# The "counted" sentence is held to the run's note by the test bench/register.py holds a quote to: each run of
+# white space is taken as one space, and a sentence shorter than this could be found in nearly any note.
+SHORTEST = 20
+NOTES = ("README.md", "STUDY.md")
+
+
+def string_end(source, i):
+    """The index just past the string or template literal that begins at source[i]. None when it has no end, or
+    when a `${...}` in a template literal holds a quote, a backtick or a `/`: this does not read code in a template
+    literal."""
+    quote, j = source[i], i + 1
+    while j < len(source):
+        if source[j] == "\\":
+            j += 2
+        elif source[j] == quote:
+            return j + 1
+        elif source[j] in "\n\r" and quote != "`":
+            return None
+        elif quote == "`" and source.startswith("${", j):
+            depth, j = 1, j + 2
+            while depth and j < len(source):
+                if source[j] in "\"'`/":
+                    return None
+                depth += {"{": 1, "}": -1}.get(source[j], 0)
+                j += 1
+        else:
+            j += 1
+    return None
+
+
+def blanked(source):
+    """(text, unread): a TypeScript file with its comments taken out and the insides of its strings and template
+    literals taken out. A comment leaves its line breaks, or one space. A string keeps its quotes. `unread` names
+    the first thing this cannot read safely: a comment or a string with no end, a template literal whose `${...}`
+    holds a quote, a backtick or a `/`, or a `/` outside any comment and string, as in a regex literal. The text
+    stops there, and the caller refuses."""
+    out, i = [], 0
+
+    def fault(what):
+        return "".join(out), [f"line {source.count(chr(10), 0, i) + 1}: {what}"]
+
+    while m := QUOTE_OR_SLASH.search(source, i):
+        out.append(source[i:m.start()])
+        i = m.start()
+        if source.startswith("//", i):
+            # a line comment ends at a line break, and TypeScript takes a lone CR, U+2028 and U+2029 as line
+            # breaks too
+            ends = [e for e in (source.find(c, i) for c in "\n\r\u2028\u2029") if e >= 0]
+            out.append(" ")
+            i = min(ends) if ends else len(source)
+        elif source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            if end < 0:
+                return fault("a comment with no end")
+            out.append("\n" * source.count("\n", i, end) or " ")
+            i = end + 2
+        elif source[i] == "/":
+            return fault("a / outside any comment and string, as in a regex literal")
+        elif (end := string_end(source, i)) is None:
+            return fault("a string with no end, or a template literal whose ${...} holds a quote, a backtick or a /")
+        else:
+            out.append(source[i] * 2)
+            i = end
+    return "".join(out) + source[i:], []
+
+
+def statements(text):
+    """(statements, rest): the top-level statements of a text that `blanked` gave. A statement ends at a `;`
+    outside any bracket, or at the `}` that closes a class, interface, enum, namespace, module or global block.
+    `rest` is what is left at the end with no end, or from the statement that holds a bracket that closes none;
+    the caller refuses it."""
+    out, start, depth = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            depth -= 1
+            if depth < 0:  # a bracket that closes none: the rest is refused
+                return [s for s in out if s and s != ";"], text[start:].strip()
+            if depth == 0 and ch == "}" and BLOCK_START.match(text[start:i].strip()):
+                out.append(text[start:i + 1].strip())
+                start = i + 1
+        elif ch == ";" and depth == 0:
+            out.append(text[start:i + 1].strip())
+            start = i + 1
+    return [s for s in out if s and s != ";"], text[start:].strip()
+
+
+def top_commas(s):
+    """s split at each comma outside (), [], {} and <>; `=>` is no bracket. None when the brackets do not close."""
+    parts, depth, part = [], 0, []
+    for ch in s.replace("=>", "~~"):
+        depth += ch in "([{<"
+        depth -= ch in ")]}>"
+        if depth < 0:
+            return None
+        if ch == "," and depth == 0:
+            parts.append("".join(part))
+            part = []
+        else:
+            part.append(ch)
+    return None if depth else parts + ["".join(part)]
+
+
+def outside_brackets(s):
+    """s with whatever is inside (), [] and {} taken out; each bracket leaves a space."""
+    out, depth = [], 0
+    for ch in s:
+        if ch in "({[":
+            depth += 1
+            out.append(" ")
+        elif ch in ")}]":
+            depth -= 1
+            out.append(" ")
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
+def offered_values(source, ambient=False):
+    """(values, unread): the names a reader can import as values from a file, by the file's own `export`
+    statements. A function, class, enum or namespace marked `export` offers its name. An `export const|let|var`
+    statement offers each name it declares, all of them when it declares several. An `export { ... }` list, with or
+    without `from`, offers each name in it that is not marked `type`, under its name after `as`. Types and
+    interfaces are not values. A name in an `export { ... } from` list counts as a value unless it is marked
+    `type`: the module it comes from is not read. A namespace counts as a value, even one that holds only types. A
+    declaration without `export` is not offered.
+
+    A name in an `export { ... }` list with no `from`, which the file imports with `type` or declares only as an
+    interface or a type alias, is read in the way that refuses on each side. The package's index (not `ambient`)
+    offers no value by it, and a declaration file (`ambient`) offers a value by it.
+
+    In the index, this sees a declaration only where it begins a statement. So an interface or type alias that
+    follows a function's body in the same statement is not seen, and its name counts as a value. A name declared
+    both as a type and as a value counts as a value. So does each name that a `const`, `let` or `var` declares.
+    But a `<` or `>` may be a comparison, so where one stands in a statement that declares more than one name, only
+    the first name counts. A name that a destructuring pattern declares does not count, so it stays a type if it is
+    also declared as one. The trusts above go the other way in the index: a name exported `from` another module
+    unmarked, a name imported without `type` and exported, and a namespace that holds only types, each count as a
+    value there. The library compiles with `isolatedModules`. Under it, TypeScript refuses each of these in an
+    `export { ... }` list when the name is only a type, and the unseen type alias too. It does not refuse
+    `export namespace` with only types in it, so that one is taken on trust.
+
+    In a declaration file (`ambient`) with no `export { ... }` statement, TypeScript offers every top-level
+    declaration, with `export` or not. So such a file is refused, and `export {};` makes it readable.
+
+    `unread` holds each statement this cannot read whole. Such are `export default`, `export *`, `export =`, and a
+    list that offers a name as `default`. So is a `declare module "..."` or `declare global` block anywhere in a
+    statement, and a bracket that closes none. So is an `export const|let|var` with a `<` or `>` after an `=`. In
+    the index, so is one that declares more than one name and holds a `<` or `>` anywhere. A declaration file holds
+    no expression, so there a `<` or `>` before any `=` is a type's bracket. `unread` also holds what `blanked`
+    cannot read. Outside strings and comments, a backslash is refused too, and so is a character outside ASCII but
+    U+2028 and U+2029: this reads ASCII names only. So is a line that begins as a merge conflict's marker does. The
+    caller refuses then, and nothing is guessed. A BOM at the start is no part of the text.
+
+    This reads TypeScript as people and tools write it, and was held to TypeScript's own compiler on the texts the
+    bench uses. It is not a TypeScript parser, and a text made to mislead it can still get past it."""
+    text, unread = blanked(source[1:] if source.startswith("\ufeff") else source)
+    if unread:
+        return set(), unread
+    if bad := NOT_ASCII.search(text):
+        return set(), [f"line {text.count(chr(10), 0, bad.start()) + 1}: a character outside ASCII, or a backslash, "
+                       f"outside any string and comment"]
+    if bad := CONFLICT_MARKER.search(text):
+        return set(), [f"line {text.count(chr(10), 0, bad.start()) + 1}: a line that begins as a merge conflict's "
+                       f"marker does, which TypeScript reads past"]
+    values, listed, type_only = set(), False, set()
+    found, rest = statements(text)
+    local_values = set()
+    for st in found if not ambient else ():
+        if m := LOCAL_VALUE.match(st):
+            local_values.add(m.group(1))
+        elif m := LOCAL_VARIABLES.match(st):
+            declared = m.group(1).replace("=>", "~~")
+            parts = top_commas(declared) or [declared]
+            if len(parts) > 1 and re.search(r"[<>]", declared):
+                parts = parts[:1]  # `<` and `>` may be comparisons, so only the first name is sure
+            local_values |= {n.group(1) for p in parts if (n := re.match(rf"\s*({IDENT})", p))}
+        elif m := LOCAL_TYPE.match(st):
+            type_only.add(m.group(1))
+        elif m := TYPE_IMPORTS.match(st):
+            type_only |= {p.split(" as ")[-1] for p in (" ".join(x.split()) for x in (m.group(1) or "").split(","))
+                          if p} | {m.group(2), m.group(3)} - {None}
+        elif st.startswith("import") and (m := re.match(r"import\s*(?:\w+\s*,\s*)?\{([^{}]*)\}", st)):
+            parts = (" ".join(x.split()) for x in m.group(1).split(","))
+            type_only |= {p[len("type "):].split(" as ")[-1] for p in parts if p.startswith("type ")}
+    type_only -= local_values
+    for st in found:
+        if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
+            unread.append(st[:100])  # two statements run together, as after a function's body
+        elif OTHER_MODULE.search(outside_brackets(st)):
+            unread.append(st[:100])  # it adds to another module, or to the global scope
+        elif m := EXPORTED_VALUE.match(st):
+            values.add(m.group(1))
+        elif m := EXPORTED_VARIABLES.fullmatch(st):
+            parts = top_commas(m.group(1)) or []
+            names = [re.fullmatch(rf"\s*({IDENT})\s*(?:[:=][\s\S]*)?", p) for p in parts]
+            declared = m.group(1).replace("=>", "~~")
+            if ("=" in declared and re.search(r"[<>]", declared[declared.index("="):])
+                    or not ambient and len(parts) > 1 and re.search(r"[<>]", declared)):
+                unread.append(st[:100])  # `<` and `>` may be comparisons, so the commas are unsure
+            elif names and all(names):
+                values |= {n.group(1) for n in names}
+            else:
+                unread.append(st[:100])
+        elif EXPORTED_TYPE.match(st):
+            pass
+        elif m := EXPORT_LIST.fullmatch(st):
+            listed = True
+            for part in m.group(1).split(","):
+                part = " ".join(part.split())
+                if not part or re.fullmatch(rf"type {IDENT}(?: as {IDENT})?", part):
+                    continue
+                # `x as default` is a default export, as `export default` is, and it is refused the same way
+                if not re.fullmatch(rf"{IDENT}(?: as {IDENT})?", part) or part.split(" as ")[-1] == "default":
+                    unread.append(st[:100])
+                    break
+                if "from" not in st[m.end(1):] and part.split(" as ")[0] in type_only:
+                    continue  # on the index side, a name imported as a type, or declared as one, is no value
+                values.add(part.split(" as ")[-1])
+        elif st.startswith("export") or not LOCAL_STATEMENT.match(st):
+            unread.append(st[:100])
+    if rest:
+        unread.append(rest[:100])
+    if ambient and not listed and not unread:
+        unread.append("no `export { ... }` statement, so TypeScript offers every top-level declaration; "
+                      "add `export {};`")
+    return values, unread
+
+
+def is_declarations(texts, where, name):
+    """A declarations text: handed under a name ending .d.ts, or its `path` or `file` ends .d.ts, or its `made`
+    begins `box.py declarations`. `texts` is run.json's."""
+    text = texts.get(name) if isinstance(texts, dict) and isinstance(name, str) else None
+    text = text if isinstance(text, dict) else {}
+    where = str(where or "")
+    return where.endswith(".d.ts") or str(text.get("path") or text.get("file") or "").endswith(".d.ts") \
+        or str(text.get("made") or "").startswith("box.py declarations")
+
+
+def declarations_handed(run, tries):
+    """The declarations texts that the tries, each (arm, task, n), are handed."""
+    return sorted({name for arm, _, n in tries for where, name in run.files_of(arm, n).items()
+                   if is_declarations(run.texts, where, name)})
+
+
+def names_sum(names):
+    return hashlib.sha256("\n".join(sorted(str(n) for n in names)).encode()).hexdigest()
+
+
+def flat(text):
+    return re.sub(r"\s+", " ", text)
+
+
+def check_exports(run, pristine, texts):
+    """The setup gate. Each declarations text in `texts` must offer, as values, only names that the package's
+    src/index.ts in the pristine exports. Or run.json must name the others exactly, under the text's "not
+    exported", with a "counted" sentence that the run's README.md or STUDY.md holds. Returns (faults, found):
+    found[text] is what setup writes, under "exports checked", into the setup.json of each try handed it."""
+    if not texts:
+        return [], {}
+    index = os.path.join(pristine or "", "packages", "babylon-lite", "src", "index.ts")
+    if not pristine or not os.path.isfile(index):
+        return [f"{', '.join(texts)}: a declarations text is to be handed, and "
+                + (f"there is no {index}" if pristine else "no pristine checkout is given")
+                + f" to check it against. Give --pristine, or put \"pristine\" in {LOCAL}"], {}
+    exported, unread = offered_values(text_of(index))
+    if unread:
+        return [f"{index}: cannot read {unread[:2]}, and nothing is guessed"], {}
+    faults, found, notes = [], {}, None
+    for name in texts:
+        offered, unread = offered_values(text_of(run.text_path(name)), ambient=True)
+        if unread:
+            faults.append(f"{name}: cannot read {unread[:2]}, and nothing is guessed")
+            continue
+        missing = sorted(offered - exported)
+        found[name] = {"index sha256": sha256(index), "values": len(offered), "not exported": len(missing),
+                       "names sha256": names_sum(missing)}
+        said = run.texts[name].get("not exported")
+        if said is None and not missing:
+            continue
+        if not missing:
+            faults.append(f"{name}: run.json names values under \"not exported\", and the text offers none that "
+                          f"src/index.ts does not export. Take the key out")
+            continue
+        named = said.get("names") if isinstance(said, dict) else None
+        if not isinstance(named, list) or sorted(str(n) for n in named) != missing:
+            got = "" if said is None else \
+                f" run.json names {len(named) if isinstance(named, list) else 'no list'}, not exactly these."
+            faults.append(f"{name}: offers {len(missing)} of its {len(offered)} values that the package's "
+                          f"src/index.ts does not export. A subject that imports one fails at that call.{got} Hand "
+                          f"a text cut by `box.py declarations --public`. Or name exactly these in run.json, in the "
+                          f"text's \"not exported\": {{\"names\": [...], \"counted\": \"how a try that calls one is "
+                          f"counted\"}}, with the same sentence in the run's README.md or STUDY.md. The names: "
+                          f"{json.dumps(missing)}")
+            continue
+        counted = flat(str(said.get("counted") or "")).strip()
+        if notes is None:
+            notes = [flat(text_of(p)) for p in (os.path.join(run.dir, n) for n in NOTES) if os.path.isfile(p)]
+        if len(counted) < SHORTEST or not any(counted in note for note in notes):
+            faults.append(f"{name}: \"counted\" must be a sentence of {SHORTEST} characters or more that the run's "
+                          f"README.md or STUDY.md holds, and it is "
+                          + ("missing" if not counted else "too short" if len(counted) < SHORTEST else "in neither"))
+    return faults, found
 
 
 # ------------------------------------------------------------------------------------------ declarations
@@ -692,7 +1042,7 @@ def setup(args):
         sys.exit("box.py: nothing was set up, a text does not match:\n  " + "\n  ".join(bad))
     boxes = option(args, "boxes", "/home/dev")
     assert not boxes.startswith(REPO + os.sep), "the boxes must be outside the repository"
-    made, noted = 0, set()
+    pending = []  # (arm, task, n) of each try with no setup.json yet
     for arm, cfg in run.arms.items():
         assert cfg.get("model") in MODEL_WORDS or cfg.get("model") == ONE_SHOT, \
             f"{arm}: model must be one of {list(MODEL_WORDS) + [ONE_SHOT]}"
@@ -702,49 +1052,84 @@ def setup(args):
             if only is not None and task not in only:
                 continue
             for n in range(1, int(cfg.get("tries", 1)) + 1):
-                kept = run.try_dir(arm, task, n)
-                if os.path.exists(os.path.join(kept, "setup.json")):
-                    continue
-                while True:
-                    box = os.path.join(boxes, secrets.token_hex(3))
-                    if not os.path.exists(box):
-                        break
-                handed = make_box(run, arm, task, n, box)
-                request = request_of(run, arm, task, box)
-                held = holds_of(run, arm, task)
-                # A task id, or an arm's name that is not a plain word, must not reach the subject through the
-                # form. An arm called by a plain word ("none") is only noted: the word is common in English.
-                mine = (run.arms[arm].get("guide") or "") + text_of(task_file(run.set, task, "ask.md"))
-                seen = request + (text_of(held["path"]) if held else "")
-                hits = [t for t in set_tasks(run.set) + list(run.arms)
-                        if re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", seen) and t not in mine]
-                named = [t for t in hits if t not in run.arms or not re.fullmatch(r"[a-z]+", t)]
-                if named:
-                    shutil.rmtree(box)
-                    sys.exit(f"box.py: the request for {arm}/{task}/{n} would name {named}. Stopped.")
-                for word in sorted(set(hits) - set(named) - noted):
-                    noted.add(word)
-                    print(f"note: the request holds the word {word!r}, which is also an arm's name")
-                one_shot = cfg["model"] == ONE_SHOT
-                setup_json = {"arm": arm, "task": task, "n": n, "box": box, "model": cfg["model"],
-                              "effort": cfg.get("effort") if one_shot else cfg["effort"], "files": handed,
-                              "command": "small.py launch: one message, one reply" if one_shot else command_of(cfg),
-                              "ask sha256": sha256(task_file(run.set, task, "ask.md")),
-                              "set up": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                              "launches": 0, "relaunches": 0, "did not run": [], "forgotten": []}
-                if held:
-                    setup_json["holds"] = {k: v for k, v in held.items() if k != "path"}
-                found = [f"{name} holds {', '.join(f)}" for name, f in (
-                    ("request.md", private_in(request)), ("setup.json", private_in(json.dumps(setup_json))))
-                    if f]
-                if found:
-                    shutil.rmtree(box)
-                    sys.exit(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
-                os.makedirs(kept, exist_ok=True)
-                write_text(os.path.join(kept, "request.md"), request)
-                write_json(os.path.join(kept, "setup.json"), setup_json)
-                made += 1
-    print(f"{made} tries set up now; {len(run.all_tries())} set up in all")
+                if not os.path.exists(os.path.join(run.try_dir(arm, task, n), "setup.json")):
+                    pending.append((arm, task, n))
+    if not pending:
+        print(f"0 tries set up now; {len(run.all_tries())} set up in all")
+        return
+    # Only the declarations texts these tries are handed are checked, so a run set up before is not refused now.
+    # The pristine is needed only when there is one. Added 2026-12-07 by Claude Opus 5.5.
+    pristine = getattr(args, "pristine", None) or local().get("pristine")
+    bad, checked = check_exports(run, pristine and os.path.abspath(pristine), declarations_handed(run, pending))
+    if bad:
+        sys.exit("box.py: nothing was set up, a declarations text did not pass the export check:\n  "
+                 + "\n  ".join(bad))
+    for name, found in checked.items():
+        print(f"exports checked: {name} offers {found['values']} values; src/index.ts does not export "
+              f"{found['not exported']} of them" + (", and run.json names those" if found["not exported"] else ""))
+    # Every try is made ready and checked before any is written, so a setup that stops writes nothing. Changed
+    # 2026-12-10 by Claude Opus 5.5: it wrote each try in turn, so a stop at a later try left the earlier written.
+    # A stop, or any error, before the writing removes every box made so far.
+    ready, noted, made = [], set(), []
+    try:
+        ready_tries(run, pending, boxes, checked, ready, noted, made)
+    except BaseException:
+        for box in made:
+            if os.path.isdir(box):
+                shutil.rmtree(box)
+        raise
+    for kept, request, setup_json, _ in ready:
+        os.makedirs(kept, exist_ok=True)
+        write_text(os.path.join(kept, "request.md"), request)
+        write_json(os.path.join(kept, "setup.json"), setup_json)
+    print(f"{len(ready)} tries set up now; {len(run.all_tries())} set up in all")
+
+
+def ready_tries(run, pending, boxes, checked, ready, noted, made):
+    """Make the box, the request and setup.json of each pending try, and check them, writing nothing in the
+    repository. Each box goes into `made` before it is made, and each ready try into `ready`."""
+
+    for arm, task, n in pending:
+        cfg = run.arms[arm]
+        kept = run.try_dir(arm, task, n)
+        while True:
+            box = os.path.join(boxes, secrets.token_hex(3))
+            if not os.path.exists(box):
+                break
+        made.append(box)
+        handed = make_box(run, arm, task, n, box)
+        request = request_of(run, arm, task, box)
+        held = holds_of(run, arm, task)
+        # A task id, or an arm's name that is not a plain word, must not reach the subject through the
+        # form. An arm called by a plain word ("none") is only noted: the word is common in English.
+        mine = (run.arms[arm].get("guide") or "") + text_of(task_file(run.set, task, "ask.md"))
+        seen = request + (text_of(held["path"]) if held else "")
+        hits = [t for t in set_tasks(run.set) + list(run.arms)
+                if re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", seen) and t not in mine]
+        named = [t for t in hits if t not in run.arms or not re.fullmatch(r"[a-z]+", t)]
+        if named:
+            sys.exit(f"box.py: the request for {arm}/{task}/{n} would name {named}. Nothing written. Stopped.")
+        for word in sorted(set(hits) - set(named) - noted):
+            noted.add(word)
+            print(f"note: the request holds the word {word!r}, which is also an arm's name")
+        one_shot = cfg["model"] == ONE_SHOT
+        setup_json = {"arm": arm, "task": task, "n": n, "box": box, "model": cfg["model"],
+                      "effort": cfg.get("effort") if one_shot else cfg["effort"], "files": handed,
+                      "command": "small.py launch: one message, one reply" if one_shot else command_of(cfg),
+                      "ask sha256": sha256(task_file(run.set, task, "ask.md")),
+                      "set up": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                      "launches": 0, "relaunches": 0, "did not run": [], "forgotten": []}
+        if held:
+            setup_json["holds"] = {k: v for k, v in held.items() if k != "path"}
+        its_checks = {f["text"]: checked[f["text"]] for f in handed if f["text"] in checked}
+        if its_checks:
+            setup_json["exports checked"] = its_checks  # a count and a sha256 for each text, not the names
+        found = [f"{name} holds {', '.join(f)}" for name, f in (
+            ("request.md", private_in(request)), ("setup.json", private_in(json.dumps(setup_json))))
+            if f]
+        if found:
+            sys.exit(f"box.py: privacy: for {arm}/{task}/{n}, {'; '.join(found)}. Nothing written. Stopped.")
+        ready.append((kept, request, setup_json, box))
 
 
 # ------------------------------------------------------------------------------------------------- privacy
@@ -1607,6 +1992,424 @@ def answers(args):
             print("\n".join(tail))
 
 
+# ---------------------------------------------------------------------------------- check-setups, selfcheck
+# Added 2026-12-07 by Claude Opus 5.5.
+
+def setup_faults(root, start=EXPORTS_CHECKED_FROM):
+    """(faults, held), with no library and no text. Each try under root's runs/ that was set up at or after
+    `start`, and handed a declarations text, must hold "exports checked" for that text in its setup.json. And
+    the run.json's "not exported" names for it must give the "names sha256" that setup found. A run.json with no
+    "arms" mapping is no box run, and is passed over. `held` counts the hand-outs held so."""
+    faults, held = [], 0
+    for config in sorted(glob.glob(os.path.join(root, "runs", "**", "run.json"), recursive=True)):
+        try:
+            cfg = json_of(config)
+        except (OSError, ValueError) as err:
+            faults.append(f"{os.path.relpath(config, root)}: cannot be read: {err}")
+            continue
+        if not isinstance(cfg, dict) or not isinstance(cfg.get("arms"), dict):
+            continue
+        texts = cfg.get("texts") if isinstance(cfg.get("texts"), dict) else {}
+        for path in sorted(glob.glob(os.path.join(os.path.dirname(config), "tries", "*", "*", "*", "setup.json"))):
+            at = os.path.relpath(path, root)
+            try:
+                made = json_of(path)
+            except (OSError, ValueError) as err:
+                faults.append(f"{at}: cannot be read: {err}")
+                continue
+            if not isinstance(made, dict) or not isinstance(made.get("set up"), str):
+                faults.append(f"{at}: it gives no time it was set up")
+                continue
+            if made["set up"] < start:
+                continue
+            checked, files = made.get("exports checked") or {}, made.get("files") or []
+            if not isinstance(checked, dict) or not all(isinstance(v, dict) for v in checked.values()) \
+                    or not isinstance(files, list) or not all(isinstance(f, dict) for f in files):
+                faults.append(f"{at}: cannot be read: its \"files\" is not a list of objects, or its \"exports "
+                              f"checked\" is not an object of objects")
+                continue
+            for handed in files:
+                name = handed.get("text")
+                if name is not None and not isinstance(name, str):
+                    faults.append(f"{at}: cannot be read: a file it was handed names its text by a "
+                                  f"{type(name).__name__}, not a string")
+                    continue
+                if not is_declarations(texts, handed.get("in app as", ""), name):
+                    continue
+                held += 1
+                found = checked.get(name)
+                if found is None:
+                    faults.append(f"{at}: it was handed {name}, a declarations text, and its setup.json holds no "
+                                  f"\"exports checked\" for it. Was it set up by a box.py without the export check?")
+                    continue
+                entry = texts.get(name) if isinstance(name, str) else None
+                said = entry.get("not exported") if isinstance(entry, dict) else None
+                named = said.get("names") if isinstance(said, dict) else None
+                if names_sum(named if isinstance(named, list) else []) != found.get("names sha256"):
+                    faults.append(f"{at}: setup found {found.get('not exported')} values in {name} that src/index.ts "
+                                  f"does not export, and run.json's \"not exported\" for it is not that list: it names "
+                                  f"{len(named) if isinstance(named, list) else 'none'}. Was run.json changed after "
+                                  f"setup?")
+    return faults, held
+
+
+def check_setups(_args=None):
+    faults, held = setup_faults(REPO)
+    print(f"{held} hand-outs of a declarations text, in tries set up at or after {EXPORTS_CHECKED_FROM}, held to "
+          f"what setup found. Faults: {len(faults)}")
+    for fault in faults:
+        print("  " + fault)
+    sys.exit(1 if faults else 0)
+
+
+# The made-up package: its src/index.ts exports the values a, b and d (d is c renamed), and the type T.
+INDEX = 'export { a, b } from "./x.js";\nexport { c as d } from "./y.js";\nexport type { T } from "./x.js";\n'
+FAULTY = ("export declare function a(): void;\nexport declare function hidden(): void;\n"
+          "export declare class c {}\nexport interface T { x: number }\nexport type U = number;\nexport {};\n")
+CLEAN_TEXT = ("export declare function a(): void;\nexport declare const b: number;\n"
+              "export declare function d(): void;\nexport interface T { x: number }\n"
+              "export declare type V = string;\ndeclare const brand: unique symbol;\ntype W = number;\n"
+              "export { type W };\nexport {};\n")
+COUNTED = "Each try that dies on such a name is counted apart, by arm."
+NOTE = "## Rules\n\nEach try that dies on such a\nname is counted apart, by arm.\n"
+NAMED = {"names": ["c", "hidden"], "counted": COUNTED}
+# Each: what it tries, the text, its "not exported", the index (None: INDEX), the run's README.md, the name it is
+# handed under (None: lib-api.d.ts), how many faults the gate must give, and words each fault must hold.
+EXPORT_CASES = [
+    ("a value the package does not export, not named: refused", FAULTY, None, None, NOTE, None, 1,
+     '["c", "hidden"]'),
+    ("named in part: refused", FAULTY, {"names": ["hidden"], "counted": COUNTED}, None, NOTE, None, 1, "names 1"),
+    ("named exactly, with no counted sentence: refused", FAULTY, {"names": ["hidden", "c"]}, None, NOTE, None, 1,
+     "missing"),
+    ("named exactly, the counted sentence not in the note: refused", FAULTY, NAMED, None, "nothing here", None, 1,
+     "in neither"),
+    ("named exactly, the counted sentence in the note, wrapped: passes", FAULTY, NAMED, None, NOTE, None, 0, ""),
+    ("only exported values, types, a local declare, and a type in an export list: passes", CLEAN_TEXT, None, None,
+     NOTE, None, 0, ""),
+    ("a clean text that still names some: refused", CLEAN_TEXT, NAMED, None, NOTE, None, 1, "Take the key out"),
+    ("an index that holds export *: refused", CLEAN_TEXT, None, 'export * from "./x.js";\n', NOTE, None, 1,
+     "cannot read"),
+    ("a text that holds export default: refused", CLEAN_TEXT + "export default function z(): void;\n", None, None,
+     NOTE, None, 1, "cannot read"),
+    ("comments and line breaks in the index's lists hide no name: passes", CLEAN_TEXT, None,
+     'export {\n  a, // the first\n  b,\n} from "./x.js";\nexport { /* renamed */ c as d } from "./y.js";\n', NOTE,
+     None, 0, ""),
+    ("one statement, two constants, the second not exported: refused",
+     "export declare const a = 1, hidden = 2;\nexport {};\n", None, None, NOTE, None, 1, "hidden"),
+    ("an indented export outside any block is read: refused",
+     "export declare function a(): void;\n    export declare function hidden(): void;\nexport {};\n", None, None,
+     NOTE, None, 1,
+     "hidden"),
+    ("a name offered only by an export list: refused", "declare function hidden(): void;\nexport { hidden };\n", None,
+     None, NOTE, None, 1, "hidden"),
+    ("commas inside a constant's type: passes",
+     "export declare const b: Map<string, (x: number, y: string) => void>, a: { p: 1, q: 2 };\nexport {};\n", None,
+     None, NOTE,
+     None, 0, ""),
+    ("a string that holds a semicolon and braces: passes", 'export declare const b = "a; } {";\nexport {};\n', None,
+     None, NOTE,
+     None, 0, ""),
+    ("a declarations text handed under a .md name, known by its made line: refused", FAULTY, None, None, NOTE,
+     "api.md", 1, "hidden"),
+    ("a function's body runs into the next export, which is not missed: refused",
+     "export function a() { return 1; }\nexport declare function hidden(): void;\n", None, None, NOTE, None, 1,
+     "cannot read"),
+    ("a last statement with no end: refused", "export declare function a(): void;\nexport declare const hidden: 1",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a comparison in a constant's value hides no second name: refused",
+     "export declare const a = 1 < 2, hidden = 2;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an export list that offers a name as default: refused",
+     "declare function z(): void;\nexport { z as default };\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a template literal whose ${} holds a quoted backtick hides no name: refused",
+     "export type T = `${'`'}`;\nexport declare function hidden(): void;\nexport type U = `{${string}`;\n", None,
+     None, NOTE, None, 1, "cannot read"),
+    ("a regex literal that holds a lone backtick hides no name: refused",
+     "export declare const b = /`/;\nexport declare function hidden(): void;\nexport declare const a = /`/;\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a template literal with ${} and braces hides no name: refused",
+     "export type U = `{${string}}-${number}`;\nexport declare function hidden(): void;\nexport {};\n", None, None,
+     NOTE, None,
+     1, "hidden"),
+    ("a BOM at the start of the text and of the index: passes", "\ufeff" + CLEAN_TEXT, None, "\ufeff" + INDEX, NOTE,
+     None, 0, ""),
+    ("named exactly, the counted sentence too short: refused", FAULTY,
+     {"names": ["c", "hidden"], "counted": "Counted apart."}, None, "Counted apart.\n", None, 1, "too short"),
+    ("a declaration file with no export list, where TypeScript offers an unmarked declaration: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\n", None, None, NOTE, None, 1,
+     "no `export { ... }` statement"),
+    ("a line comment that ends at U+2028 hides no name: refused",
+     "export declare function a(): void;\n// a note\u2028export declare function hidden(): void;\nexport {};\n",
+     None, None, NOTE, None, 1, "hidden"),
+    ("an index whose line comment ends at U+2029 opens a block comment, and exports no name in it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "// a note\u2029/*\nexport { hidden } from \"./h.js\";\n// */\n", NOTE, None, 1, "hidden"),
+    # Added 2026-12-10 by Claude Opus 5.5, from the review of the gate's pull request.
+    ("a lone CR ends a line comment, which hides no name: refused",
+     "export declare function a(): void;\n// a note\rexport declare function hidden(): void;\nexport {};\n",
+     None, None, NOTE, None, 1, "hidden"),
+    ("a joiner after a name, which is no end of it: refused",
+     "export declare function a\u200dhidden(): void;\nexport {};\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an escaped letter in a name: refused",
+     "export declare function a\\u0062(): void;\nexport {};\n", None, None, NOTE, None, 1, "cannot read"),
+    ("comparisons in a constant's value hide no second name: refused",
+     "export declare const a = x < y, hidden = y > z;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a block that adds to another module: refused",
+     'export declare function a(): void;\ndeclare module "lib" { export function hidden(): void; }\nexport {};\n',
+     None, None, NOTE, None, 1, "cannot read"),
+    ("an index that exports a name it imports as a type exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + 'import type { hidden } from "./h.js";\nexport { hidden };\n', NOTE, None, 1, "hidden"),
+    ("an index that exports a name imported with `type` in a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + 'import { type hidden, e } from "./h.js";\nexport { hidden, e };\n', NOTE, None, 1, "hidden"),
+    # Added 2026-12-10 by Claude Opus 5.5, from the second review of the gate's pull request.
+    ("a declaration file that imports a name as a type and declares it as a value offers it: refused",
+     CLEAN_TEXT + 'import type { T as hidden } from "./x.js";\ndeclare const hidden: number;\nexport { hidden };\n',
+     None, None, NOTE, None, 1, '["hidden"]'),
+    ("a declaration file whose default import is named `type` offers the value it declares: refused",
+     CLEAN_TEXT + 'import type from "./x.js";\ndeclare const from: number;\nexport { from };\n',
+     None, None, NOTE, None, 1, '["from"]'),
+    ("a block that adds to the global scope, run into the statement before it: refused",
+     "export {};\nexport declare function a(): void;\ndeclare const q: number\n"
+     "declare global { function hidden(): void; }\ndeclare const r: number;\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a block that adds to another module, run into the statement before it: refused",
+     'export {};\nexport declare function a(): void;\ndeclare const q: number\n'
+     'declare module "./m2" { export function hidden(): void; }\ndeclare const r: number;\n',
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a bracket that closes none, before an export: refused",
+     "declare const x: number)\nexport declare function hidden(): void;\ndeclare const y: (number;\nexport {};\n",
+     None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's markers, which TypeScript reads past: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\n"
+     "=======\n;export {} /*\n>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's marker after U+2028: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\u2028"
+     "=======\u2028;export {} /*\u2028>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's marker after U+2029: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\u2029"
+     "=======\u2029;export {} /*\u2029>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an index whose local constant has a `>` and a `<` after its `=` takes only its first name as a value: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + 'import type { T as Mode } from "./m.js";\nconst n = 1;\nconst limits = { big: n > 10, Mode: n < 3 };\n'
+     "export { Mode };\n",
+     NOTE, None, 1, "Mode"),
+    ("an index whose destructuring has a `>` and a `<` before its `=` takes no name split off by them: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + 'import type { T as Mode } from "./m.js";\ndeclare const n: number;\ndeclare const o: Record<string, number>;\n'
+     'const { [n > 1 ? "a" : "b"]: x, Mode: y, [n < 2 ? "c" : "d"]: z } = o;\nexport { Mode };\n', NOTE, None, 1, "Mode"),
+    ("an index whose constant runs into the next line, with a `>` and a `<` and no `=`, takes no name split off: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + 'import type { T as Mode } from "./m.js";\ndeclare const n: number;\ndeclare const x: object | undefined\n'
+     "x ?? { big: n > 10, Mode: n < 3 };\nexport { Mode };\n", NOTE, None, 1, "Mode"),
+    ("an index whose exported variable runs into the next line, with a `>` and a `<`, cannot be read: refused",
+     CLEAN_TEXT, None, INDEX + "export let n: number[] | undefined\nn ?? { big: 2 > 1, Mode: 1 < 3 };\n", NOTE, None, 1,
+     "cannot read"),
+    ("an index that exports, by a list, a name that is both a type and a constant exports a value by it: passes",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + "const Mode = { a: 1 } as const;\ntype Mode = number;\nexport { Mode };\n", NOTE, None, 0, ""),
+    ("an index that exports, by a list, a name that is both an interface and a class exports a value by it: passes",
+     CLEAN_TEXT + "export declare class Box {}\n", None,
+     INDEX + "interface Box { x: number }\nclass Box {}\nexport { Box };\n", NOTE, None, 0, ""),
+    ("an index that exports a local interface by a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "interface hidden {}\nexport { hidden };\n", NOTE, None, 1, "hidden"),
+    ("an index that exports a local type alias by a list exports no value by it: refused",
+     CLEAN_TEXT + "export declare function hidden(): void;\n", None,
+     INDEX + "type hidden = number;\nexport { hidden };\n", NOTE, None, 1, "hidden"),
+    ("a name twice in run.json's list: refused", FAULTY, {"names": ["c", "hidden", "hidden"], "counted": COUNTED},
+     None, NOTE, None, 1, "names 3"),
+]
+
+
+def made_up_run(tmp, text, said=None, index=None, where="lib-api.d.ts", note="", made="by hand", file=None):
+    """A made-up pristine, set and run in tmp: the run has one arm, "bare", of one try at task K1, handed the text
+    under the name `where`. The text's file is named `file`, or `where` when no file is given. Returns (run,
+    pristine)."""
+    pristine, set_dir, run_dir = (os.path.join(tmp, d) for d in ("lib", "set", "run"))
+    src = os.path.join(pristine, "packages", "babylon-lite", "src")
+    for d in (src, os.path.join(set_dir, "app"), os.path.join(set_dir, "tasks", "K1"), run_dir):
+        os.makedirs(d, exist_ok=True)
+    write_text(os.path.join(src, "index.ts"), INDEX if index is None else index)
+    write_text(os.path.join(set_dir, "app", "main.ts"), "export {};\n")
+    write_text(os.path.join(set_dir, "tasks", "K1", "ask.md"), "Write the function.\n")
+    path = os.path.join(tmp, file or where)
+    write_text(path, text)
+    entry = {"path": path, "sha256": sha256(path), "made": made}
+    if said is not None:
+        entry["not exported"] = said
+    write_text(os.path.join(run_dir, "README.md"), note)
+    write_text(os.path.join(run_dir, "request.md"), "@GUIDE@\n\n@ASK@\n")
+    arm = {"model": "haiku", "effort": "low", "files": {where: "bare"}, "guide": "", "tries": 1}
+    write_json(os.path.join(run_dir, "run.json"),
+               {"set": set_dir, "request": "request.md", "texts": {"bare": entry}, "arms": {"bare": arm}})
+    return Run(run_dir), pristine
+
+
+def selfcheck(_args=None):
+    """The export check on made-up texts and packages: the reader, the gate, setup itself, and then
+    `check-setups` on made-up trees of runs. It needs no library."""
+    done, wrong = [], []
+
+    def must(what, ok, got):
+        done.append(what)
+        wrong.extend([] if ok else [what])
+        print(("ok     " if ok else "FAILED ") + what + ("" if ok else f": {got}"))
+
+    one = [("bare", "K1", 1)]
+    # `text_of` reads with universal newlines, so a lone CR never reaches the reader by a file. Another caller could
+    # hand it one.
+    got = offered_values("export declare function a(): void;\rdeclare const q: number\r=======\r;export {} /*\r"
+                         ">>>>>>> x */;\n", ambient=True)
+    must("the reader alone: a merge conflict's marker after a lone CR: refused", got[1] != [], got)
+    for what, text, said, index, note, where, faults, words in EXPORT_CASES:
+        with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+            run, pristine = made_up_run(tmp, text, said, index, where or "lib-api.d.ts", note,
+                                        "box.py declarations --dirs x --no-comments" if where else "by hand")
+            got, _ = check_exports(run, pristine, declarations_handed(run, one))
+        must(what, len(got) == faults and all(words in g for g in got), got)
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, _ = made_up_run(tmp, FAULTY)
+        got, _ = check_exports(run, os.path.join(tmp, "nowhere"), declarations_handed(run, one))
+        must("no index at the pristine path: refused", len(got) == 1 and "there is no" in got[0], got)
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, _ = made_up_run(tmp, "# notes\n", where="notes.md")
+        handed = declarations_handed(run, one)
+        got, _ = check_exports(run, None, handed)
+        must("a run that hands no declarations text needs no library: passes", handed == [] and got == [], got)
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, FAULTY, where="api.txt", note=NOTE, file="api.d.ts")
+        got, _ = check_exports(run, pristine, declarations_handed(run, one))
+        must("a declarations text handed under a .txt name, known by its path: refused",
+             len(got) == 1 and "hidden" in got[0], got)
+
+    # setup itself: it refuses before it makes a box, it checks only the tries it is about to set up, and it writes
+    # what it found into setup.json. A made-up run lies in the temporary directory, whose path can hold the value of
+    # an account variable; setup's privacy check would stop it then. So setup is run with those variables out of
+    # the environment.
+    def set_up(run, pristine, boxes):
+        quiet = io.StringIO()
+        away = {name: os.environ.pop(name) for name in SECRETS if name in os.environ}
+        try:
+            with contextlib.redirect_stdout(quiet):
+                setup(argparse.Namespace(run=run.dir, boxes=boxes, pristine=pristine))
+        except SystemExit as stop:
+            return str(stop.code)
+        finally:
+            os.environ.update(away)
+        return quiet.getvalue()
+
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, FAULTY, note=NOTE)
+        said = set_up(run, pristine, os.path.join(tmp, "boxes"))
+        must("setup of a faulty text: refused, and nothing written", "nothing was set up" in said
+             and not os.path.exists(os.path.join(tmp, "boxes")) and not os.path.exists(run.tries), said)
+        os.makedirs(run.try_dir("bare", "K1", 1))
+        write_json(os.path.join(run.try_dir("bare", "K1", 1), "setup.json"), {"set up": "2026-12-06T22:37:38Z"})
+        said = set_up(run, pristine, os.path.join(tmp, "boxes"))
+        must("setup again of a run whose tries are all set up: not refused", said.startswith("0 tries set up now"),
+             said)
+        clean = os.path.join(tmp, "clean.d.ts")
+        write_text(clean, CLEAN_TEXT)
+        cfg = json_of(os.path.join(run.dir, "run.json"))
+        cfg["texts"]["clean"] = {"path": clean, "sha256": sha256(clean), "made": "by hand"}
+        cfg["arms"]["clean"] = {"model": "haiku", "effort": "low", "files": {"lib-api.d.ts": "clean"}, "tries": 1}
+        write_json(os.path.join(run.dir, "run.json"), cfg)
+        said = set_up(Run(run.dir), pristine, os.path.join(tmp, "boxes"))
+        must("a new arm with a clean text, beside an old arm with a faulty one: set up", "1 tries set up now" in said,
+             said)
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, FAULTY, said=NAMED, note=NOTE)
+        said = set_up(run, pristine, os.path.join(tmp, "boxes"))
+        kept = os.path.join(run.try_dir("bare", "K1", 1), "setup.json")
+        found = (json_of(kept).get("exports checked") or {}).get("bare") if os.path.exists(kept) else None
+        want = {"index sha256": sha256(os.path.join(pristine, "packages", "babylon-lite", "src", "index.ts")),
+                "values": 3, "not exported": 2, "names sha256": names_sum(["c", "hidden"])}
+        must("setup of a named text: set up, and setup.json holds the count and the sha256", found == want,
+             (said, found))
+    with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
+        run, pristine = made_up_run(tmp, CLEAN_TEXT, note=NOTE)
+        cfg = json_of(os.path.join(run.dir, "run.json"))
+        cfg["arms"]["later"] = {"model": "haiku", "files": {"lib-api.d.ts": "bare"}, "tries": 1}  # no "effort"
+        write_json(os.path.join(run.dir, "run.json"), cfg)
+        boxes, err = os.path.join(tmp, "boxes"), None
+        try:
+            set_up(Run(run.dir), pristine, boxes)
+        except KeyError as error:
+            err = error
+        must("setup that meets an error at a later try: no box is left, and nothing is written",
+             err is not None and not (os.path.isdir(boxes) and os.listdir(boxes)) and not os.path.exists(run.tries),
+             err)
+    must("is_declarations, given texts that are a list, or a name that is a list: no error",
+         is_declarations([], "x.d.ts", "a") and not is_declarations({"a": "x"}, "", ["a"]), None)
+
+    # check-setups, on made-up trees of runs: each case gives the faults and the hand-outs it must count.
+    start = "2026-12-08T00:00:00Z"
+    for what, setup_time, checked, said, faults, held in [
+        ("check-setups: a try set up before the start, with no record: passes", "2026-12-06T22:37:38Z", None, None,
+         0, 0),
+        ("check-setups: a try set up after the start, with no record (an older box.py): refused",
+         "2026-12-09T10:00:00Z", None, None, 1, 1),
+        ("check-setups: after the start, the record and run.json agree: passes", "2026-12-09T10:00:00Z",
+         ["c", "hidden"], NAMED, 0, 1),
+        ("check-setups: after the start, run.json changed to name fewer: refused", "2026-12-09T10:00:00Z",
+         ["c", "hidden"], {"names": ["c"], "counted": COUNTED}, 1, 1),
+        # No setup time: the setup.json is cut off, and cannot be read.
+        ("check-setups: a setup.json that cannot be read: refused, with a fault and no stop", None, None, None, 1,
+         0),
+        ("check-setups: a setup.json whose \"exports checked\" is of the wrong type: refused, with a fault and no "
+         "stop", "2026-12-09T10:00:00Z", "of the wrong type", None, 1, 0),
+    ]:
+        with tempfile.TemporaryDirectory(prefix="tree-") as tmp:
+            run_dir = os.path.join(tmp, "runs", "x", "y", "r")
+            os.makedirs(os.path.join(run_dir, "tries", "bare", "K1", "1"))
+            entry = {"path": "/elsewhere/t.d.ts", "sha256": "ab" * 32, "made": "box.py declarations --no-comments"}
+            if said:
+                entry["not exported"] = said
+            write_json(os.path.join(run_dir, "run.json"), {"texts": {"bare": entry}, "arms": {"bare": {
+                "model": "haiku", "effort": "low", "files": {"api.d.ts": "bare"}, "tries": 1}}})
+            made = {"set up": setup_time, "files": [{"in app as": "api.d.ts", "text": "bare", "sha256": "ab" * 32}]}
+            if checked == "of the wrong type":
+                made["exports checked"] = {"bare": "x"}
+            elif checked is not None:
+                made["exports checked"] = {"bare": {"index sha256": "cd" * 32, "values": 3,
+                                                    "not exported": len(checked), "names sha256": names_sum(checked)}}
+            kept = os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json")
+            if setup_time:
+                write_json(kept, made)
+            else:
+                write_text(kept, json.dumps(made)[:20])
+            got = setup_faults(tmp, start)
+        unreadable = not setup_time or checked == "of the wrong type"
+        must(what, len(got[0]) == faults and got[1] == held
+             and (not unreadable or all("cannot be read" in f for f in got[0])), got)
+    with tempfile.TemporaryDirectory(prefix="tree-") as tmp:
+        run_dir = os.path.join(tmp, "runs", "x", "y", "r")
+        os.makedirs(os.path.join(run_dir, "tries", "bare", "K1", "1"))
+        write_json(os.path.join(run_dir, "run.json"), {"texts": {"bare": "a string"}, "arms": {"bare": {
+            "model": "haiku", "effort": "low", "files": {"api.d.ts": "bare"}, "tries": 1}}})
+        write_json(os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json"), {
+            "set up": "2026-12-09T10:00:00Z", "files": [{"in app as": "api.d.ts", "text": "bare"}],
+            "exports checked": {"bare": {"names sha256": names_sum(["c"])}}})
+        got = setup_faults(tmp, start)
+        must("check-setups: a text in run.json that is a string, not an object: a fault, and no error",
+             len(got[0]) == 1 and got[1] == 1, got)
+        cfg = json_of(os.path.join(run_dir, "run.json"))
+        cfg["texts"] = ["bare"]
+        write_json(os.path.join(run_dir, "run.json"), cfg)
+        got = setup_faults(tmp, start)
+        must("check-setups: run.json's texts a list, not an object: a fault, and no error",
+             len(got[0]) == 1 and got[1] == 1, got)
+        write_json(os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json"), {
+            "set up": "2026-12-09T10:00:00Z", "files": [{"in app as": "api.d.ts", "text": ["bare"]}],
+            "exports checked": {}})
+        got = setup_faults(tmp, start)
+        must("check-setups: a file handed whose text is named by a list: a fault, and no error",
+             len(got[0]) == 1 and "cannot be read" in got[0][0], got)
+    print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
+    sys.exit(1 if wrong else 0)
+
+
 # -------------------------------------------------------------------------------------------------- main
 
 def main():
@@ -1626,7 +2429,7 @@ def main():
     one.add_argument("--public", action="store_true", help="cut the text down to what src/index.ts exports; "
                      "the file is NAME-public.d.ts, or NAME-public-bare.d.ts")
     one.set_defaults(go=declarations)
-    one = machine(sub.add_parser("setup"), "boxes")
+    one = machine(sub.add_parser("setup"), "boxes", "pristine")
     one.add_argument("run")
     one.set_defaults(go=setup)
     one = machine(sub.add_parser("launch"), "raw")
@@ -1664,6 +2467,8 @@ def main():
     one = sub.add_parser("scan")
     one.add_argument("files", nargs="+")
     one.set_defaults(go=scan)
+    sub.add_parser("check-setups").set_defaults(go=check_setups)
+    sub.add_parser("selfcheck").set_defaults(go=selfcheck)
     args = parser.parse_args()
     args.go(args)
 
