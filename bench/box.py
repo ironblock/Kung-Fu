@@ -444,14 +444,21 @@ def offered_values(source, ambient=False):
 
     A name in an `export { ... }` list with no `from`, which the file imports with `type` or declares only as an
     interface or a type alias, is read in the way that refuses on each side. The package's index (not `ambient`)
-    offers no value by it, and a declaration file (`ambient`) offers a value by it. The trusts above go the other
-    way in the index: a name exported `from` another module unmarked, a name imported without `type` and
-    exported, and a namespace that holds only types, each count as a value there. The library compiles with
-    `isolatedModules`, under which TypeScript refuses the first two when the name is only a type.
-    In a declaration file (`ambient`)
-    with no `export { ... }` statement TypeScript offers every top-level declaration, with `export` or not, so
-    such a file is refused, and `export {};` makes it readable. `unread` holds each statement this
-    cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
+    offers no value by it, and a declaration file (`ambient`) offers a value by it.
+
+    In the index, this sees a declaration only where it begins a statement. So an interface or type alias that
+    follows a function's body in the same statement is not seen, and its name counts as a value. A name declared
+    both as a type and as a value counts as a value. So does each name that a `const`, `let` or `var` declares.
+    But where the commas after an `=` are unsure, as after a `<` or `>`, only the first name counts. A name that a
+    destructuring pattern declares does not count, so it stays a type if it is also declared as one. The trusts
+    above go the other way in the index: a name exported `from` another module unmarked, a name imported without
+    `type` and exported, and a namespace that holds only types, each count as a value there. The library compiles
+    with `isolatedModules`. Under it, TypeScript refuses all three when the name is only a type, and the unseen
+    type alias too.
+
+    In a declaration file (`ambient`) with no `export { ... }` statement, TypeScript offers every top-level
+    declaration, with `export` or not. So such a file is refused, and `export {};` makes it readable. `unread` holds
+    each statement this cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
     a `declare module "..."` or `declare global` block anywhere in a statement, an `export const` with a `<` or `>`
     after an `=`, a bracket that closes none, or else what `blanked` cannot read. Outside strings and comments, a
     backslash is refused too, and so is a character outside ASCII but U+2028 and U+2029: this reads ASCII names
@@ -476,8 +483,11 @@ def offered_values(source, ambient=False):
         if m := LOCAL_VALUE.match(st):
             local_values.add(m.group(1))
         elif m := LOCAL_VARIABLES.match(st):
-            local_values |= {n.group(1) for p in (top_commas(m.group(1).replace("=>", "~~")) or [m.group(1)])
-                             if (n := re.match(rf"\s*({IDENT})", p))}
+            declared = m.group(1).replace("=>", "~~")
+            parts = top_commas(declared) or [declared]
+            if "=" in declared and re.search(r"[<>]", declared[declared.index("="):]):
+                parts = parts[:1]  # after `=`, `<` and `>` may be comparisons, so only the first name is sure
+            local_values |= {n.group(1) for p in parts if (n := re.match(rf"\s*({IDENT})", p))}
         elif m := LOCAL_TYPE.match(st):
             type_only.add(m.group(1))
         elif m := TYPE_IMPORTS.match(st):
@@ -2171,6 +2181,13 @@ EXPORT_CASES = [
     ("a merge conflict's marker after U+2028: refused",
      "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\u2028"
      "=======\u2028;export {} /*\u2028>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's marker after U+2029: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\u2029"
+     "=======\u2029;export {} /*\u2029>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an index whose local constant has a `>` and a `<` after its `=` takes only its first name as a value: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + "const n = 1;\nconst limits = { big: n > 10, Mode: n < 3 };\ntype Mode = number;\nexport { Mode };\n",
+     NOTE, None, 1, "Mode"),
     ("an index that exports, by a list, a name that is both a type and a constant exports a value by it: passes",
      CLEAN_TEXT + "export declare const Mode: number;\n", None,
      INDEX + "const Mode = { a: 1 } as const;\ntype Mode = number;\nexport { Mode };\n", NOTE, None, 0, ""),
@@ -2223,6 +2240,11 @@ def selfcheck(_args=None):
         print(("ok     " if ok else "FAILED ") + what + ("" if ok else f": {got}"))
 
     one = [("bare", "K1", 1)]
+    # `text_of` reads with universal newlines, so a lone CR never reaches the reader by a file. Another caller could
+    # hand it one.
+    got = offered_values("export declare function a(): void;\rdeclare const q: number\r=======\r;export {} /*\r"
+                         ">>>>>>> x */;\n", ambient=True)
+    must("the reader alone: a merge conflict's marker after a lone CR: refused", got[1] != [], got)
     for what, text, said, index, note, where, faults, words in EXPORT_CASES:
         with tempfile.TemporaryDirectory(prefix="exports-") as tmp:
             run, pristine = made_up_run(tmp, text, said, index, where or "lib-api.d.ts", note,
