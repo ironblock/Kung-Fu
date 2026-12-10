@@ -5,11 +5,17 @@
     effort.py counts    each arm's passes by drill, by kind, and with and without the drills the ceiling failed
     effort.py rule      the rule that compares, for each pair README.md fixes (rules 2, 3, 4, 6 and 10)
     effort.py cost      the rule for output tokens (rule 8)
+    effort.py models [RUN ...]
+                        how many model identifiers the raw streams of the Haiku tries name; it prints counts
+                        and never an identifier
 
 Written by Claude Fable 5.2 on 2026-12-06, while the first group was being sent and before any of its
-tries was graded or read.
+tries was graded or read. `models` was added on 2026-12-07 by Claude Opus 5.5, after the run's third
+review, and changed on 2026-12-10 to read both tallies and to count the lines it cannot read. The raw
+streams are kept outside the repository, where `box.py` writes them, and no model identifier may go into
+the repository, so it says how many identifiers there are and not what they are.
 
-Every count is made from each try's `setup.json`, `record.json` and `grade.json`. The rule that compares is
+Every count but `models` is made from each try's `setup.json`, `record.json` and `grade.json`. The rule that compares is
 `bench/rule.py`'s `passes_rule`, the function `box.py compare` asks, with its seed and its number of draws.
 
 By rule 9 of README.md a try that has no kept result after three launches is a failure of its drill, and a
@@ -20,6 +26,7 @@ The rule for output tokens is the first ladder's (`runs/babylon-lite/camera/2026
 `cost_rule`), copied here: the first arm's output tokens a try, summed over the drills, over the second's; the
 drills drawn again; the size that matters a fifth.
 """
+import glob
 import json
 import os
 import random
@@ -253,8 +260,78 @@ def cost():
                   f"{sum(one[k] for k in both) / len(both):,.0f} against {sum(other[k] for k in both) / len(both):,.0f}: {answer}")
 
 
+def raw_root():
+    """Where `box.py` writes each try's stream, outside the repository: `bench/box.local.json`'s "raw", or
+    /home/raw, as `box.py` takes it."""
+    local = os.path.join(HERE, "..", "..", "..", "..", "bench", "box.local.json")
+    try:
+        with open(local, encoding="utf-8") as f:
+            raw = json.load(f).get("raw")
+    except (OSError, ValueError, AttributeError):
+        raw = None
+    return raw if isinstance(raw, str) and raw else "/home/raw"
+
+
+HAIKU_RUNS = (os.path.basename(HERE), "2026-11-15-camera-notes", "2026-11-15-camera-union")
+
+
+def named_models(event):
+    """Each model identifier an event of a stream names: a `system` event's `model`, a message's `model`, the
+    `model` of the message a `stream_event` carries, and, in a `result` event's two tallies, `modelUsage` and
+    `model_usage_since_last_result`, each key and each `canonicalModel` under it."""
+    found = set()
+    message = event.get("message")
+    inner = event.get("event")
+    tallies = [tally for tally in (event.get("modelUsage"), event.get("model_usage_since_last_result"))
+               if isinstance(tally, dict)]
+    for name in (event.get("model") if event.get("type") == "system" else None,
+                 message.get("model") if isinstance(message, dict) else None,
+                 inner.get("message", {}).get("model") if isinstance(inner, dict)
+                 and isinstance(inner.get("message"), dict) else None,
+                 *(key for tally in tallies for key in tally),
+                 *(entry.get("canonicalModel") for tally in tallies for entry in tally.values()
+                   if isinstance(entry, dict))):
+        if isinstance(name, str) and name:
+            found.add(name)
+    return found
+
+
+def models(runs):
+    """For each run: its streams, those that name a Haiku model, those that name two model identifiers or
+    more, and the lines that are not one JSON value each. Then the number of distinct model identifiers among
+    the streams that name a Haiku model, across all the runs."""
+    raw = raw_root()
+    if not os.path.isdir(raw):
+        sys.exit(f"no folder of raw streams at {raw}: `box.py` writes them there, outside the repository")
+    haiku_names = set()
+    for run in runs:
+        streams = sorted(glob.glob(os.path.join(raw, run, "*", "*", "*", "record.jsonl")))
+        haiku = two = unread = 0
+        for stream in streams:
+            names = set()
+            for line in open(stream, encoding="utf-8", errors="replace"):
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    unread += bool(line.strip())
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                names |= named_models(event)
+            two += len(names) > 1
+            if any("haiku" in name.lower() for name in names):
+                haiku += 1
+                haiku_names |= names
+        print(f"{run}: {len(streams)} streams; {haiku} name a Haiku model; {two} name two model identifiers or more; "
+              f"{unread} lines could not be read")
+    print(f"Distinct model identifiers in the streams that name a Haiku model, across these runs: {len(haiku_names)}")
+
+
 if __name__ == "__main__":
     commands = {"first": first, "counts": counts, "rule": rule_command, "cost": cost}
-    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+    if sys.argv[1:2] == ["models"]:
+        models(sys.argv[2:] or HAIKU_RUNS)
+    elif len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
-    commands[sys.argv[1]]()
+    else:
+        commands[sys.argv[1]]()

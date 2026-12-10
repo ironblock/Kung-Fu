@@ -15,6 +15,10 @@ drills draws its drills anew from the 24, with replacement.
 Changed 2026-12-07, after the run's second review. It no longer takes the 24 drills in order to make 48: that
 counted each drill twice as two units. `counts` now also gives rule 3 with the tries left out that died on the
 name the package does not export, the form `2026-11-19-animation-docs` fixed for that fault.
+
+Corrected 2026-12-07 by Claude Opus 5.5, after the run's third review: the column taken out had four cells.
+At 24 drills it took these 24 in order, each once, and made up only the tries: that held the drills fixed. Only
+its cell at 48 drills counted each drill twice.
 """
 import collections
 import copy
