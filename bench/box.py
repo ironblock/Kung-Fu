@@ -449,21 +449,25 @@ def offered_values(source, ambient=False):
     In the index, this sees a declaration only where it begins a statement. So an interface or type alias that
     follows a function's body in the same statement is not seen, and its name counts as a value. A name declared
     both as a type and as a value counts as a value. So does each name that a `const`, `let` or `var` declares.
-    But where the commas after an `=` are unsure, as after a `<` or `>`, only the first name counts. A name that a
-    destructuring pattern declares does not count, so it stays a type if it is also declared as one. The trusts
-    above go the other way in the index: a name exported `from` another module unmarked, a name imported without
-    `type` and exported, and a namespace that holds only types, each count as a value there. The library compiles
-    with `isolatedModules`. Under it, TypeScript refuses all three when the name is only a type, and the unseen
-    type alias too.
+    But a `<` or `>` may be a comparison, so where one stands in a statement that declares more than one name, only
+    the first name counts. A name that a destructuring pattern declares does not count, so it stays a type if it is
+    also declared as one. The trusts above go the other way in the index: a name exported `from` another module
+    unmarked, a name imported without `type` and exported, and a namespace that holds only types, each count as a
+    value there. The library compiles with `isolatedModules`. Under it, TypeScript refuses each of these in an
+    `export { ... }` list when the name is only a type, and the unseen type alias too. It does not refuse
+    `export namespace` with only types in it, so that one is taken on trust.
 
     In a declaration file (`ambient`) with no `export { ... }` statement, TypeScript offers every top-level
-    declaration, with `export` or not. So such a file is refused, and `export {};` makes it readable. `unread` holds
-    each statement this cannot read whole, such as `export default`, `export *`, `export =` or a list that offers a name as `default`,
-    a `declare module "..."` or `declare global` block anywhere in a statement, an `export const` with a `<` or `>`
-    after an `=`, a bracket that closes none, or else what `blanked` cannot read. Outside strings and comments, a
-    backslash is refused too, and so is a character outside ASCII but U+2028 and U+2029: this reads ASCII names
-    only. So is a line that begins as a merge conflict's marker does. The caller refuses then, and nothing is
-    guessed. A BOM at the start is no part of the text.
+    declaration, with `export` or not. So such a file is refused, and `export {};` makes it readable.
+
+    `unread` holds each statement this cannot read whole. Such are `export default`, `export *`, `export =`, and a
+    list that offers a name as `default`. So is a `declare module "..."` or `declare global` block anywhere in a
+    statement, and a bracket that closes none. So is an `export const|let|var` with a `<` or `>` after an `=`. In
+    the index, so is one that declares more than one name and holds a `<` or `>` anywhere. A declaration file holds
+    no expression, so there a `<` or `>` before any `=` is a type's bracket. `unread` also holds what `blanked`
+    cannot read. Outside strings and comments, a backslash is refused too, and so is a character outside ASCII but
+    U+2028 and U+2029: this reads ASCII names only. So is a line that begins as a merge conflict's marker does. The
+    caller refuses then, and nothing is guessed. A BOM at the start is no part of the text.
 
     This reads TypeScript as people and tools write it, and was held to TypeScript's own compiler on the texts the
     bench uses. It is not a TypeScript parser, and a text made to mislead it can still get past it."""
@@ -485,8 +489,8 @@ def offered_values(source, ambient=False):
         elif m := LOCAL_VARIABLES.match(st):
             declared = m.group(1).replace("=>", "~~")
             parts = top_commas(declared) or [declared]
-            if "=" in declared and re.search(r"[<>]", declared[declared.index("="):]):
-                parts = parts[:1]  # after `=`, `<` and `>` may be comparisons, so only the first name is sure
+            if len(parts) > 1 and re.search(r"[<>]", declared):
+                parts = parts[:1]  # `<` and `>` may be comparisons, so only the first name is sure
             local_values |= {n.group(1) for p in parts if (n := re.match(rf"\s*({IDENT})", p))}
         elif m := LOCAL_TYPE.match(st):
             type_only.add(m.group(1))
@@ -508,8 +512,9 @@ def offered_values(source, ambient=False):
             parts = top_commas(m.group(1)) or []
             names = [re.fullmatch(rf"\s*({IDENT})\s*(?:[:=][\s\S]*)?", p) for p in parts]
             declared = m.group(1).replace("=>", "~~")
-            if "=" in declared and re.search(r"[<>]", declared[declared.index("="):]):
-                unread.append(st[:100])  # after `=`, `<` and `>` may be comparisons, so the commas are unsure
+            if ("=" in declared and re.search(r"[<>]", declared[declared.index("="):])
+                    or not ambient and len(parts) > 1 and re.search(r"[<>]", declared)):
+                unread.append(st[:100])  # `<` and `>` may be comparisons, so the commas are unsure
             elif names and all(names):
                 values |= {n.group(1) for n in names}
             else:
@@ -2186,8 +2191,20 @@ EXPORT_CASES = [
      "=======\u2029;export {} /*\u2029>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
     ("an index whose local constant has a `>` and a `<` after its `=` takes only its first name as a value: refused",
      CLEAN_TEXT + "export declare const Mode: number;\n", None,
-     INDEX + "const n = 1;\nconst limits = { big: n > 10, Mode: n < 3 };\ntype Mode = number;\nexport { Mode };\n",
+     INDEX + 'import type { T as Mode } from "./m.js";\nconst n = 1;\nconst limits = { big: n > 10, Mode: n < 3 };\n'
+     "export { Mode };\n",
      NOTE, None, 1, "Mode"),
+    ("an index whose destructuring has a `>` and a `<` before its `=` takes no name split off by them: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + 'import type { T as Mode } from "./m.js";\ndeclare const n: number;\ndeclare const o: Record<string, number>;\n'
+     'const { [n > 1 ? "a" : "b"]: x, Mode: y, [n < 2 ? "c" : "d"]: z } = o;\nexport { Mode };\n', NOTE, None, 1, "Mode"),
+    ("an index whose constant runs into the next line, with a `>` and a `<` and no `=`, takes no name split off: refused",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + 'import type { T as Mode } from "./m.js";\ndeclare const n: number;\ndeclare const x: object | undefined\n'
+     "x ?? { big: n > 10, Mode: n < 3 };\nexport { Mode };\n", NOTE, None, 1, "Mode"),
+    ("an index whose exported variable runs into the next line, with a `>` and a `<`, cannot be read: refused",
+     CLEAN_TEXT, None, INDEX + "export let n: number[] | undefined\nn ?? { big: 2 > 1, Mode: 1 < 3 };\n", NOTE, None, 1,
+     "cannot read"),
     ("an index that exports, by a list, a name that is both a type and a constant exports a value by it: passes",
      CLEAN_TEXT + "export declare const Mode: number;\n", None,
      INDEX + "const Mode = { a: 1 } as const;\ntype Mode = number;\nexport { Mode };\n", NOTE, None, 0, ""),
