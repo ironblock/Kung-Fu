@@ -306,8 +306,11 @@ EXPORTED_TYPE = re.compile(rf"export\s+(?:declare\s+)?(?:type|interface)\s+{IDEN
 EXPORT_LIST = re.compile(r'export\s*\{([^{}]*)\}\s*(?:from\s*(?:"[^"]*"|\'[^\']*\'))?\s*;', re.S)
 NOT_ASCII = re.compile(r"[^\x00-\x7f\u2028\u2029]|\\")
 OTHER_MODULE = re.compile(r"declare\s+(?:module\s*[\"']|global\b)")
-CONFLICT_MARKER = re.compile(r"^(?:<{7}|={7}|>{7}|\|{7})", re.M)
+CONFLICT_MARKER = re.compile(r"(?:^|(?<=[\r\u2028\u2029]))(?:<{7}|={7}|>{7}|\|{7})", re.M)
 LOCAL_TYPE = re.compile(rf"(?:export\s+)?(?:declare\s+)?(?:interface|type)\s+({IDENT})")
+LOCAL_VALUE = re.compile(rf"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"
+                         rf"(?:function\s*\*?|class|enum|const\s+enum|namespace|module)\s+({IDENT})")
+LOCAL_VARIABLES = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:const|let|var)\s+([\s\S]*?);?$")
 TYPE_IMPORTS = re.compile(rf"import\s+type\s+(?:\{{([^{{}}]*)\}}|\*\s+as\s+({IDENT})|({IDENT}))")
 LOCAL_STATEMENT = re.compile(r"(?:declare\s+|import\b|(?:abstract\s+)?"
                              r"(?:class|function|const|let|var|enum|namespace|interface|type)\s)")
@@ -439,10 +442,12 @@ def offered_values(source, ambient=False):
     `type`: the module it comes from is not read. A namespace counts as a value, even one that holds only types. A
     declaration without `export` is not offered.
 
-    The two sides of the check read a doubt each in the way that refuses. The package's index (not `ambient`)
-    offers no value by a name in an `export { ... }` list with no `from` when the file imports that name with
-    `type`, or declares it as an interface or a type alias, even when it is also a value. A declaration file
-    (`ambient`) offers a value by such a name in every case.
+    A name in an `export { ... }` list with no `from`, which the file imports with `type` or declares only as an
+    interface or a type alias, is read in the way that refuses on each side. The package's index (not `ambient`)
+    offers no value by it, and a declaration file (`ambient`) offers a value by it. The trusts above go the other
+    way in the index: a name exported `from` another module unmarked, a name imported without `type` and
+    exported, and a namespace that holds only types, each count as a value there. The library compiles with
+    `isolatedModules`, under which TypeScript refuses the first two when the name is only a type.
     In a declaration file (`ambient`)
     with no `export { ... }` statement TypeScript offers every top-level declaration, with `export` or not, so
     such a file is refused, and `export {};` makes it readable. `unread` holds each statement this
@@ -466,8 +471,14 @@ def offered_values(source, ambient=False):
                        f"marker does, which TypeScript reads past"]
     values, listed, type_only = set(), False, set()
     found, rest = statements(text)
+    local_values = set()
     for st in found if not ambient else ():
-        if m := LOCAL_TYPE.match(st):
+        if m := LOCAL_VALUE.match(st):
+            local_values.add(m.group(1))
+        elif m := LOCAL_VARIABLES.match(st):
+            local_values |= {n.group(1) for p in (top_commas(m.group(1).replace("=>", "~~")) or [m.group(1)])
+                             if (n := re.match(rf"\s*({IDENT})", p))}
+        elif m := LOCAL_TYPE.match(st):
             type_only.add(m.group(1))
         elif m := TYPE_IMPORTS.match(st):
             type_only |= {p.split(" as ")[-1] for p in (" ".join(x.split()) for x in (m.group(1) or "").split(","))
@@ -475,6 +486,7 @@ def offered_values(source, ambient=False):
         elif st.startswith("import") and (m := re.match(r"import\s*(?:\w+\s*,\s*)?\{([^{}]*)\}", st)):
             parts = (" ".join(x.split()) for x in m.group(1).split(","))
             type_only |= {p[len("type "):].split(" as ")[-1] for p in parts if p.startswith("type ")}
+    type_only -= local_values
     for st in found:
         if any(m.start() for m in re.finditer(r"\bexport\b", outside_brackets(st))):
             unread.append(st[:100])  # two statements run together, as after a function's body
@@ -2003,6 +2015,10 @@ def setup_faults(root, start=EXPORTS_CHECKED_FROM):
                 continue
             for handed in files:
                 name = handed.get("text")
+                if name is not None and not isinstance(name, str):
+                    faults.append(f"{at}: cannot be read: a file it was handed names its text by a "
+                                  f"{type(name).__name__}, not a string")
+                    continue
                 if not is_declarations(texts, handed.get("in app as", ""), name):
                     continue
                 held += 1
@@ -2150,8 +2166,17 @@ EXPORT_CASES = [
      "declare const x: number)\nexport declare function hidden(): void;\ndeclare const y: (number;\nexport {};\n",
      None, None, NOTE, None, 1, "cannot read"),
     ("a merge conflict's markers, which TypeScript reads past: refused",
-     "export declare function a(): void;\nexport declare function hidden(): void;\ndeclare const q: number\n"
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\n"
      "=======\n;export {} /*\n>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("a merge conflict's marker after U+2028: refused",
+     "export declare function a(): void;\ndeclare function hidden(): void;\ndeclare const q: number\u2028"
+     "=======\u2028;export {} /*\u2028>>>>>>> x */;\n", None, None, NOTE, None, 1, "cannot read"),
+    ("an index that exports, by a list, a name that is both a type and a constant exports a value by it: passes",
+     CLEAN_TEXT + "export declare const Mode: number;\n", None,
+     INDEX + "const Mode = { a: 1 } as const;\ntype Mode = number;\nexport { Mode };\n", NOTE, None, 0, ""),
+    ("an index that exports, by a list, a name that is both an interface and a class exports a value by it: passes",
+     CLEAN_TEXT + "export declare class Box {}\n", None,
+     INDEX + "interface Box { x: number }\nclass Box {}\nexport { Box };\n", NOTE, None, 0, ""),
     ("an index that exports a local interface by a list exports no value by it: refused",
      CLEAN_TEXT + "export declare function hidden(): void;\n", None,
      INDEX + "interface hidden {}\nexport { hidden };\n", NOTE, None, 1, "hidden"),
@@ -2330,6 +2355,18 @@ def selfcheck(_args=None):
         got = setup_faults(tmp, start)
         must("check-setups: a text in run.json that is a string, not an object: a fault, and no error",
              len(got[0]) == 1 and got[1] == 1, got)
+        cfg = json_of(os.path.join(run_dir, "run.json"))
+        cfg["texts"] = ["bare"]
+        write_json(os.path.join(run_dir, "run.json"), cfg)
+        got = setup_faults(tmp, start)
+        must("check-setups: run.json's texts a list, not an object: a fault, and no error",
+             len(got[0]) == 1 and got[1] == 1, got)
+        write_json(os.path.join(run_dir, "tries", "bare", "K1", "1", "setup.json"), {
+            "set up": "2026-12-09T10:00:00Z", "files": [{"in app as": "api.d.ts", "text": ["bare"]}],
+            "exports checked": {}})
+        got = setup_faults(tmp, start)
+        must("check-setups: a file handed whose text is named by a list: a fault, and no error",
+             len(got[0]) == 1 and "cannot be read" in got[0][0], got)
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 
