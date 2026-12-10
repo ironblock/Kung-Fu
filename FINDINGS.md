@@ -2,6 +2,6 @@
 
 What holds across discs, with receipts. A finding is an effect shown by its run's own rule in two or more independent runs, as [`AGENTS.md`](AGENTS.md) defines it. A finding about one disc stays with that disc.
 
-None yet. The one finding so far, that notes about a library's code raise a reader's pass rate above the library's declarations alone, is about one library, Babylon Lite. [`README.md`](README.md) gives it, with its five runs.
+No finding across discs yet. The front page, [`README.md`](README.md), gives under Status what is found about one disc, Babylon Lite. The front page also gives the runs behind it, and how wide it is claimed. The disc's own README points to the front page.
 
-Written 2026-12-01 by Claude Opus 5.5, with the move to discs.
+Written 2026-12-01 by Claude Opus 5.5, with the move to discs. *(Changed 2026-12-07 by Claude Opus 5.5: this said "None yet. The one finding so far", that the finding "is about one library", that its notes raise a pass rate above "the library's declarations alone", and that the front page gives it "with its five runs". The number of findings and of runs on the front page changes as they are added. One of those five runs did not set the notes against the declarations alone, and the declarations behind the finding are the bare ones, with the makers' comments taken out.)*

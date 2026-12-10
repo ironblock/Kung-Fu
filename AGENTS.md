@@ -82,6 +82,7 @@ python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
+python3 bench/register.py selfcheck  # the register and front-page checks, on made-up registers and front pages
 python3 bench/ranges.py selfcheck    # how an item's range follows from its probes' outcomes, on made-up outcomes
 python3 bench/ranges.py check        # each ranges.toml is what `ranges.py table` makes from the results files it names
 python3 design/relink.py check     # every link leads somewhere; no front page names a path that moved
