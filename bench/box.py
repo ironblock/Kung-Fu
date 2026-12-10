@@ -294,7 +294,7 @@ def check_texts(run):
 # A try set up at or after this time must hold "exports checked" for each declarations text it is handed. It is
 # the time the check was readied to land on main, set just before the merge, as the maintainer asked. A try set up
 # before it was set up by a box.py without the check.
-EXPORTS_CHECKED_FROM = "2026-12-10T05:00:00Z"
+EXPORTS_CHECKED_FROM = "2026-12-10T07:10:24Z"
 IDENT = r"[A-Za-z_$][\w$]*"
 QUOTE_OR_SLASH = re.compile(r"[\"'`/]")
 BLOCK_START = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"
