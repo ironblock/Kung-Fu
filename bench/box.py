@@ -292,8 +292,9 @@ def check_texts(run):
 # Claude Opus 5.5.
 
 # A try set up at or after this time must hold "exports checked" for each declarations text it is handed. It is
-# the time the check landed; a try set up before it was set up by a box.py without the check.
-EXPORTS_CHECKED_FROM = "2026-12-08T00:00:00Z"
+# the time the check was readied to land, on 2026-12-10; a try set up before it was set up by a box.py without
+# the check. No try was set up between that time and the merge.
+EXPORTS_CHECKED_FROM = "2026-12-10T05:00:00Z"
 IDENT = r"[A-Za-z_$][\w$]*"
 QUOTE_OR_SLASH = re.compile(r"[\"'`/]")
 BLOCK_START = re.compile(r"(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?"

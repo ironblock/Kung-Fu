@@ -80,6 +80,16 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    `--public` cuts the same text down to what the package exports from its root, into a file named `NAME-public-bare.d.ts`. Without it the text declares names the package does not export, and an answer that imports one fails. `box.py setup` refuses such a text unless the run's `run.json` names those values; `bench/README.md`, step 2 under "Runs with headless subjects", says how. `box.py`'s docstring says what the cut keeps. *(Changed 2026-12-07 by Claude Opus 5.5. This said: "A run on such a text must say which it handed over." The check now holds that rule.)*
 
+   The worked example below hands a cut of that text, with only the names the package exports:
+
+   ```sh
+   python3 bench/box.py declarations --out /work/texts --no-comments --public
+   ```
+
+   It writes `/work/texts/declarations-public-bare.d.ts`: 12,445 bytes, sha256 `1e56dc50a677a69f4f48af7de8aa87419ba317940b199514490c5a7eb37f5d28`. If yours differ, stop.
+
+   No run has handed this text yet, so no `run.json` records it. These figures were made on 2026-12-10, from Babylon Lite 1.39.0 with `tsc` 6.0.3. `declarations-bare.d.ts`, made there the same way, had the sha256 given above. *(Added 2026-12-10 by Claude Opus 5.5, at the maintainer's ask.)*
+
    For the known case, cut the scene parts' declarations too:
 
    ```sh
@@ -88,7 +98,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    It writes `/work/texts/scene-bare.d.ts`: 86,233 bytes, sha256 `1b698375055afc2af9aa60a6a22a7392d4fdea0f7936648718ebddbf8261135c`. That run's directory and its `run.json` are already in the repository, so for it you skip step 7 and go on from `box.py setup runs/babylon-lite/scene/2026-11-16-known-case`. Setup makes the tries of the three arms that are yours to run, with boxes on your machine; the arm that was run elsewhere keeps its own. Launch its arm `names-small` first, and read its note for what comes after. As the run stands on 2026-12-07, setup refuses it: the scene text offers 146 values the package does not export, and the run's `run.json` does not name them. *(That sentence was added 2026-12-07 by Claude Opus 5.5.)*
 
-7. Make the run's directory, for example `runs/babylon-lite/camera/2026-11-20-small-bare`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
+7. Make the run's directory, for example `runs/babylon-lite/camera/2026-12-10-small-public`. Copy `request.md` from `runs/babylon-lite/camera/2026-11-15-camera-union`. Write `run.json`:
 
    ```json
    {
@@ -97,12 +107,12 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
     "request": "request.md",
     "window": "stub",
     "texts": {
-     "names": {"path": "/work/texts/declarations-bare.d.ts",
-               "sha256": "6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6", "bytes": 14002,
-               "made": "box.py declarations --no-comments, tsc 6.0.3, from Babylon Lite 1.39.0"}
+     "names": {"path": "/work/texts/declarations-public-bare.d.ts",
+               "sha256": "1e56dc50a677a69f4f48af7de8aa87419ba317940b199514490c5a7eb37f5d28", "bytes": 12445,
+               "made": "box.py declarations --no-comments --public, tsc 6.0.3, from Babylon Lite 1.39.0"}
     },
     "arms": {
-     "bare": {"model": "small", "files": {"camera-api.d.ts": "names"},
+     "public": {"model": "small", "files": {"camera-api.d.ts": "names"},
               "guide": "What I do have is the library's type declarations for its camera code, in @BOX@/app/camera-api.d.ts. Read them first.",
               "tries": 3}
     },
@@ -116,10 +126,10 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 8. Set the run up.
 
    ```sh
-   python3 bench/box.py setup runs/babylon-lite/camera/2026-11-20-small-bare
+   python3 bench/box.py setup runs/babylon-lite/camera/2026-12-10-small-public
    ```
 
-   As step 7 writes it, this is refused: the bare camera text offers 12 values the package does not export, and setup prints them. *(That sentence was added 2026-12-07 by Claude Opus 5.5.)*
+   As step 7 writes it, setup takes it: the cut text offers 32 values, and the package exports each of them. *(Changed 2026-12-10 by Claude Opus 5.5, at the maintainer's ask. Step 7 handed the bare camera text, `declarations-bare.d.ts`, in an arm named `bare`, in a run named `2026-11-20-small-bare`, and the later steps used those names. That text offers 12 values the package does not export, so this said: "As step 7 writes it, this is refused: the bare camera text offers 12 values the package does not export, and setup prints them.")*
 
 9. Check that `small.py` reads a reply as it must, then look at one message before you send any.
 
@@ -130,7 +140,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    It reads made-up replies, each with the files it must give, and its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`. It exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)* Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line: its closing fence opens nothing, so that file is read as usual. Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept tries came out so: `names-low/B6/2` and `names-low/C5/3` in `runs/babylon-lite/camera/2026-11-17-effort-ladder`. They are kept and graded as they were.
 
    ```sh
-   python3 bench/small.py prompt runs/babylon-lite/camera/2026-11-20-small-bare --arm bare --task K1 --n 1
+   python3 bench/small.py prompt runs/babylon-lite/camera/2026-12-10-small-public --arm public --task K1 --n 1
    ```
 
    It prints the message exactly as it would be sent, and then its size in bytes and in tokens. The tokens are an estimate: the bytes divided by 3.5.
@@ -139,7 +149,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
     ```sh
     export MY_KEY=...   # only if the endpoint needs a key
-    python3 bench/small.py launch runs/babylon-lite/camera/2026-11-20-small-bare \
+    python3 bench/small.py launch runs/babylon-lite/camera/2026-12-10-small-public \
        --base-url http://localhost:8000 --model the-name-the-endpoint-knows \
        --api-key-env MY_KEY --context-limit 32000 --max-tokens 8000 --temperature 0.6 \
        --parallel 1 --label "a 27B open-weights model"
@@ -166,10 +176,10 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 11. Grade, tally and compare.
 
     ```sh
-    python3 bench/box.py grade runs/babylon-lite/camera/2026-11-20-small-bare
-    python3 bench/box.py tally runs/babylon-lite/camera/2026-11-20-small-bare
-    python3 bench/box.py compare runs/babylon-lite/camera/2026-11-20-small-bare
-    python3 bench/box.py answers runs/babylon-lite/camera/2026-11-20-small-bare --task K1
+    python3 bench/box.py grade runs/babylon-lite/camera/2026-12-10-small-public
+    python3 bench/box.py tally runs/babylon-lite/camera/2026-12-10-small-public
+    python3 bench/box.py compare runs/babylon-lite/camera/2026-12-10-small-public
+    python3 bench/box.py answers runs/babylon-lite/camera/2026-12-10-small-public --task K1
     ```
 
     Then read every answer and sort each failure, as `AGENTS.md` says, before you explain any number.
