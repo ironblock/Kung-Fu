@@ -34,6 +34,12 @@ subject that was sent other words than the request on file is not kept, a try is
 not set up twice or kept twice, and with `--strict` a failure that nobody has
 sorted fails.
 
+`claude_code.py --remove-work` must remove the directory that `setup.py` made for
+a kept try, and the file of its calls. For three other tries, `claude_code.py`
+must remove nothing. Two of them have a `setup.json` that names another place: a
+place outside the work directory, or the work directory itself. The third try's
+directory is reached through a link. (Added 2026-12-11 by Claude Opus 5.5.)
+
 It builds the variants first. Everything else it writes goes to a temporary
 directory, which it removes at the end. `--show` also prints what `score.py` printed.
 """
@@ -277,12 +283,56 @@ def main():
               open(os.path.join(records, "agent-a1.meta.json"), "w"))
     # Run by another model than the one asked for: nothing is kept.
     expect(tool(*batch, "--model-starts", "b-", ok=False), "Nothing was kept")
-    expect(tool(*batch, "--model-starts", "a-", "--model-as", "a model", "--remove-work"), "1 kept now, 0 not kept yet")
+    expect(tool(*batch, "--model-starts", "a-", "--model-as", "a model", "--remove-work", work),
+           "1 kept now, 0 not kept yet")
     assert not os.path.exists(shut2), "the kept subject's directory should be gone"
     kept2 = os.path.join(holder, "runs", "_bench", "check", "shut2", "T14", "v0")
     assert open(os.path.join(kept2, "report.md")).read() == "A. Calls to finish whose last argument is done.\nB. unsure\n"
     assert json.load(open(os.path.join(kept2, "record.json")))["subject"] == \
         {"type": "bench-subject-closed", "tools": ["Read", "Write"]}
+
+    # ---- --remove-work removes only what setup.py made for a try, in the work directory it names.
+    # A setup.json is kept in the repository, so the paths in it are checked first. Four tries are kept at once:
+    # one as setup.py made it, one whose setup.json names a place outside the work directory, one whose
+    # setup.json names the work directory itself, and one whose place is reached through a link.
+    # (Added 2026-12-11 by Claude Opus 5.5.)
+    records_r = os.path.join(holder, "records-remove")
+    os.makedirs(records_r)
+    places = {}
+    for n, arm in enumerate(("fine", "away", "root", "link")):
+        tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if arm == "fine" else ["--closed"]))
+        places[arm] = os.path.join(work, "_bench", "remove", arm, "T14", "v0")
+        open(os.path.join(places[arm], "answer.txt"), "w").write(right[0] + "\n")
+        asked = open(os.path.join(holder, "runs", "_bench", "remove", arm, "T14", "v0", "request.md")).read()
+        write(os.path.join(records_r, f"agent-r{n}.jsonl"), [
+            {"type": "user", "message": {"role": "user", "content": asked}},
+            message("r0", 10, "SubagentHandback", "A. Calls to finish.\nB. guess")])
+    subprocess.run([os.path.join(places["fine"], "bin", "ast-grep"), "--version"], cwd=places["fine"],
+                   capture_output=True)
+    assert os.path.isfile(places["fine"] + ".calls.jsonl")
+    decoy = os.path.join(holder, "decoy")
+    os.makedirs(decoy)
+    open(os.path.join(decoy, "answer.txt"), "w").write(right[0] + "\n")
+    open(decoy + ".calls.jsonl", "w").write("")
+    open(os.path.join(work, "answer.txt"), "w").write(right[0] + "\n")
+    for arm, there_now in (("away", decoy), ("root", work)):
+        path = os.path.join(holder, "runs", "_bench", "remove", arm, "T14", "v0", "setup.json")
+        changed = dict(json.load(open(path)), work=there_now, calls=there_now + ".calls.jsonl")
+        json.dump(changed, open(path, "w"))
+    elsewhere = os.path.join(holder, "elsewhere")
+    os.rename(os.path.join(work, "_bench", "remove", "link"), elsewhere)
+    os.symlink(elsewhere, os.path.join(work, "_bench", "remove", "link"))
+    printed = tool("claude_code.py", "_bench/remove", "--records", records_r, "--remove-work", work)
+    expect(printed, "_bench/remove: 4 kept now, 0 not kept yet")
+    refused = f"not removed, because it is not what setup.py makes for this try in {os.path.realpath(work)}: "
+    for arm, path in (("away", decoy), ("away", decoy + ".calls.jsonl"), ("root", work), ("link", places["link"])):
+        assert f"{arm} T14 v0: {refused}{path}" in printed.splitlines(), printed
+    assert "fine T14 v0: not removed" not in printed, printed
+    assert not os.path.exists(places["fine"]) and not os.path.exists(places["fine"] + ".calls.jsonl")
+    assert os.path.isfile(os.path.join(decoy, "answer.txt")) and os.path.isfile(decoy + ".calls.jsonl")
+    assert os.path.isfile(os.path.join(work, "answer.txt")) and os.path.isdir(places["away"])
+    assert os.path.isfile(os.path.join(elsewhere, "T14", "v0", "answer.txt"))
+    os.remove(os.path.join(work, "answer.txt"))
 
     runs = os.path.join(holder, "runs", "_bench", "check")
     printed = tool("score.py", binary, runs)

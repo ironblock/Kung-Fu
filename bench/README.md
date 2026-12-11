@@ -104,7 +104,8 @@ Claude Code reads a new directory of definitions when a session starts. `bench-s
 
 ```sh
 python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/session/subagents \
-    --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" --remove-work
+    --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" \
+    --remove-work /a/work/directory
 ```
 
 `claude_code.py` does the following:
@@ -115,6 +116,12 @@ python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/sess
 - It keeps every finished try through `keep.py`.
 - It prints each sign that a subject left its directory.
 - It removes the directory of each subject it has kept.
+
+`--remove-work` takes the path of the work directory that was given to `setup.py`. Each `setup.json` is a file in this repository, and a commit may have changed it. So `claude_code.py` checks each path in a `setup.json` before it removes that path.
+
+`claude_code.py` removes the subject's directory only when its path in `setup.json` is exactly the path that `setup.py` gives the try inside the work directory. Before the comparison, `claude_code.py` follows any symbolic link in the path. The file that `calls` in `setup.json` names must be that path with `.calls.jsonl` added. When a path fails the check, `claude_code.py` does not remove it, and prints a line that names that path.
+
+*(The two paragraphs before this note were added 2026-12-11 by Claude Opus 5.5.)*
 
 The harness runs 20 subagents at once. So a run starts in groups. Each group should hold every arm.
 

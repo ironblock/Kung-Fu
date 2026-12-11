@@ -2,7 +2,7 @@
 """Keep every finished try of one run, when the subjects were subagents of Claude Code.
 
 Usage: claude_code.py <run> --records DIR [--wait SECONDS] [--need N]
-                      [--model-starts PREFIX] [--model-as WORDS] [--remove-work]
+                      [--model-starts PREFIX] [--model-as WORDS] [--remove-work WORK]
 
 `keep.py` keeps one try from one record. A run has many tries, and Claude Code
 names a subagent's record by an id that says nothing of the try. This finds each
@@ -23,6 +23,20 @@ In order, this:
     changed the code
   removes, with `--remove-work`, the directory of each subject it has just kept:
     it holds an answer to a task that later subjects get
+
+`--remove-work` takes WORK, the path of the work directory that was given to
+`setup.py`. Each `setup.json` is a file in this repository, and a commit may
+have changed it. So this program checks each path in a `setup.json` before it
+removes that path.
+
+This program removes the subject's directory only when its path in `setup.json`
+is exactly the path that `setup.py` gives the try inside WORK. Before the
+comparison, this program follows any symbolic link in the path. The file that
+`calls` in `setup.json` names must be that path with `.calls.jsonl` added. When
+a path fails the check, this program does not remove it, and prints a line that
+names that path.
+
+(The two paragraphs before this line were added 2026-12-11 by Claude Opus 5.5.)
 
 `--model-as` is passed on to `keep.py`: these words are written where a record
 names the model. Check the names with `--model-starts` before you hide them.
@@ -85,6 +99,13 @@ def finished(records, wanted):
     return found
 
 
+def made_there(path, made, root):
+    """Whether `path`, with its links resolved, is `made`, a place strictly inside the directory `root`."""
+    if not isinstance(path, str) or not os.path.isabs(path) or os.path.normpath(made) != made:
+        return False
+    return made != root and os.path.commonpath([root, made]) == root and os.path.realpath(path) == made
+
+
 def main():
     parser = argparse.ArgumentParser(description="Keep every finished try of one run of Claude Code subagents.")
     parser.add_argument("run")
@@ -93,9 +114,11 @@ def main():
     parser.add_argument("--need", type=int, metavar="N", help="with --wait: stop waiting once N have finished")
     parser.add_argument("--model-starts", metavar="PREFIX", help="every finished record must name a model that starts so")
     parser.add_argument("--model-as", metavar="WORDS", help="write these words in place of the model's name")
-    parser.add_argument("--remove-work", action="store_true", help="remove the directory of each subject just kept")
+    parser.add_argument("--remove-work", metavar="WORK",
+                        help="remove the directory of each subject just kept: WORK is the work directory given to setup.py")
     args = parser.parse_args()
 
+    root = os.path.realpath(args.remove_work) if args.remove_work else None
     wanted = waiting(args.run)
     if not wanted and not glob.glob(os.path.join(RUNS, args.run, "*", "*", "v*", "setup.json")):
         sys.exit(f"claude_code.py: the run `{args.run}` has no try set up")
@@ -136,9 +159,19 @@ def main():
         if record.get("code_unchanged") is False:
             print(f"{tag}: the subject changed the code under src")
         if args.remove_work:
-            shutil.rmtree(setup["work"], ignore_errors=True)
-            if setup.get("calls") and os.path.exists(setup["calls"]):
-                os.remove(setup["calls"])
+            # A setup.json is kept in this repository, so it may have been changed. Remove only what setup.py
+            # makes for this try in the work directory it was given. (Added 2026-12-11 by Claude Opus 5.5.)
+            made = os.path.join(root, os.path.relpath(where, RUNS))
+            refused = f"{tag}: not removed, because it is not what setup.py makes for this try in {root}:"
+            if made_there(setup["work"], made, root):
+                shutil.rmtree(made, ignore_errors=True)
+            else:
+                print(refused, setup["work"])
+            if setup.get("calls"):
+                if not made_there(setup["calls"], made + ".calls.jsonl", root):
+                    print(refused, setup["calls"])
+                elif os.path.isfile(made + ".calls.jsonl"):
+                    os.remove(made + ".calls.jsonl")
     left = len(waiting(args.run))
     print(f"{args.run}: {kept} kept now, {left} not kept yet")
 
