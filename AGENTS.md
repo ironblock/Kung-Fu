@@ -68,6 +68,17 @@ So do these steps in order. Write no reason for any number until the last step i
 - A public tool or project is fine. It is named, with its version. Its own words are quoted exactly. Its files are pointed at by repository and commit, and are not copied in.
 - Put your own name on what you write. Put another person's name on something only after they have told you they approve it.
 
+## Before you publish text
+
+Run each issue, and each page of docs, through the plain English skill before you publish it. The skill is [`writing-plain-english`](https://github.com/ironblock/skills/tree/main/skills/writing-plain-english), in the public repository `ironblock/skills`. Use the newest version on its `main`.
+
+- For new text: `python3 <skill>/check.py NEW.md`
+- For a rewrite of a page: `python3 <skill>/check.py OLD.md NEW.md`
+
+Do what each "fix" line says, and read each "check" line. Then follow the rest of the skill's `SKILL.md`, because the check finds only some of what it asks.
+
+A run's records are evidence, so they keep the words they were written in. The rule is for pages that a reader is meant to read now, such as the front pages, `design/` and the READMEs of discs.
+
 ## Before you commit
 
 The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names. `holds.py` refuses another. `setup.py` tells a subject the version of the binary it is handed, and notes on its standard error when that is not the one named.
