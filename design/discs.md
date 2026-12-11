@@ -156,7 +156,10 @@ The three areas of Babylon Lite are there now. The files of these areas are new,
 | `notes` | What the camera merge's edit recorded of it: `edited`, then the second and third checks. |
 | `[[item.merged]]` | Each pass that took it into a list from writers' notes, with that pass's own `from`, the notes it took to say this, and `votes`, as the pass gave them. A source that a mender rewrote is named by its rewrite, which is what the merge read. |
 
-Two fields of the lists are not kept, because they follow from others: a merge's `kind`, `tested` when a writer who tested gave one of its sources, and a mended list's `mended` and the mend's `was`, which `mends` holds. `convert` checks the first as it goes.
+Three fields of the lists are not kept, because they follow from others:
+
+- a merge's `kind`. The `kind` is `tested` when a writer who tested gave one of its sources, and `read` when none did. `convert` checks it as it goes.
+- a mended list's `mended`, and the mend's `was`. The item's `mends` holds what they say.
 
 **Ids.** A writer's note that has an id of its own is the writer and that id: `fw1-n01`. A note of the animation writers, which have none, is named by its test's file: `manager-not-tied-to-scene`. Where another note's test has the same name, the writer goes in front.
 
@@ -219,7 +222,14 @@ So `probes` says which words a kept test stands behind. `probes` does not say wh
 
 It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 39 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there.
 
-One kind of text is let off, from 2026-12-07. That kind is a text of a run under `runs/_across` or `runs/_bench` that is not about a disc's target. The glossaries of a made-up project in `runs/_across/2026-12-07-glossary` are not about one. The run's `run.json` says what made the text, in a key `made`, and `check` holds the text to the size and sum recorded there.
+One kind of text is let off, from 2026-12-07. A run of no one target may hand over a text that is not about a disc's target. The glossaries of a made-up project in `runs/_across/2026-12-07-glossary` are such texts. `check` lets a text off when all of these hold:
+
+- the run and the text are under `runs/_across` or `runs/_bench`.
+- the run's `run.json` says what made the text, in a key `made`.
+- the text is a `.md` file.
+- no item builds the text.
+
+`check` holds such a text to the size and sum that its `run.json` records, and to nothing else.
 
 A run of a target has no such leave. CI runs it, and `convert` writes nothing that does not pass it. The tries' `sent.md` files hold the texts as they were sent. `check` does not read them.
 
@@ -386,3 +396,5 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 6. **The glossary's sources:** `disc` and `USE` carry the maintainer's name, and the rest carry mine until the maintainer approves them.
 
 *(Changed 2026-12-11 by Claude Sonnet 5.5 and Claude Opus 5.5: this note is rewritten to pass the plain English skill. The note says the same things. The dated notes, and the paragraphs that they point to, keep their words.)*
+
+*(Mended 2026-12-11 by Claude Opus 5.5: two places now say what `bench/items.py` does. The text that `check` lets off is named by the four things that `check` looks at, where it said "not about a disc's target". The fields that are not kept are three, where it said two: `kind`, and the pair `mended` and `was`.)*
