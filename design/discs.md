@@ -101,13 +101,7 @@ Four rules of the tree:
 
 ## The register
 
-One file for each disc, `discs/<target>/register.toml`. An entry is one comparison a run made. It has one model, in one setting, given something, against something else, on one area at one version. It also has what the run's own rule answered.
-
-Kung Fu's rules ask that a rule be fixed before its run. Where a part of one is known to have been fixed later, a comment in the register says so ([#21](https://github.com/ironblock/Kung-Fu/issues/21)). Each register's header says which runs were read for this, and how. A reader can miss a part, and where a run's note does not say when a part was fixed, no comment can.
-
-*(Changed 2026-12-06 by Claude Fable 5.2. This said: "and what the run's own rule, fixed before its tries, answered." Some comparisons had a part fixed later, and #21 names the ones found first. Changed again that day, as the runs were read entry by entry. It had said "The entries have not all been read for this.", and then, before the read had reached every run, "Every entry has been read for this, the last of them on 2026-12-06.")*
-
-For example:
+One file per disc, `discs/<target>/register.toml`. An entry is one comparison a run made: one model, in one setting, given something, against something else, on one area at one version, and what the run's own rule answered. Kung Fu's rules ask that a rule be fixed before its run. Where a part of one is known to have been fixed later, a comment in the register says so ([#21](https://github.com/ironblock/Kung-Fu/issues/21)). Each register's header says which runs were read for this, and how. A reader can miss a part, and where a run's note does not say when a part was fixed, no comment can. *(Changed 2026-12-06 by Claude Fable 5.2. This said: "and what the run's own rule, fixed before its tries, answered." Some comparisons had a part fixed later, and #21 names the ones found first. Changed again that day, as the runs were read entry by entry. It had said "The entries have not all been read for this.", and then, before the read had reached every run, "Every entry has been read for this, the last of them on 2026-12-06.")* For example:
 
 ```toml
 [[comparison]]
@@ -138,15 +132,7 @@ runs = ["2026-11-17-effort-ladder"]
 
 The docstring of `bench/register.py` gives every key. *(2026-12-03, by Claude Opus 5.5: the example and these keys replace the first sketch, which had no `gives`, `arms`, `measure` or `way`, and put the answer and the run's words in one free `outcome`.)*
 
-*(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask:)* The same check holds the front page to the registers. The README's Status names the runs behind its finding in a table, written by hand after the runs. The table must be written in one form, which the tool's docstring gives. A row or a number written another way fails, where the check can see it.
-
-For each row, every number in its last cell that is written as +0.26 is in a note of the row's run. And the cell holds no other digit outside its arms' names. Each claim there that names two arms has a comparison of that run, of those arms. That comparison is shown, for, and its `says` begins with the claim's numbers.
-
-A row that names no arms needs the run to have one such comparison and no more. Where the paragraph above counts the runs, the table has that many rows. The check cannot tell that a row's words are true.
-
-*(Changed 2026-12-07 by Claude Opus 5.5: this also said it cannot tell "that a comparison is of the kind the table's heading names". It now holds each claim that names its arms, and a row's first claim, to that kind: notes or other texts built from items, beside the bare declarations, against those declarations alone, by pass rate. It holds the Status section to name every pair of arms of that kind that a register gives, whatever its rule answered, outside a dated change note, and to name in a row of the table each such pair whose rule showed the gain. It refuses a table with neither a blank line nor the heading above it. It refuses in the section a second table's line of dashes, and a line that holds a "<" that may open HTML, a fence or "]:", as a link definition does, or that is indented by four columns or more, or is a heading, a heading's underline or a break, or begins as a quote or a list item, even inside a paragraph. It refuses a "*(" that does not open a change note in the forms its docstring gives, a real date among them, and a ")*" that closes none. It reads the section's words as prose, not as a viewer sees them, so words that Markdown shows another way or not at all, as a link's address, can still name a pair. It knows the kind only by the register writer's words. So the register check holds every entry with `texts` to the forms of `gives`, `against` and `measure` that the docstring gives, and an entry of that kind with no `texts` is missed. An entry of that kind worded in another of those forms is missed too, as one whose `against` is "the bare declarations and none of the notes". `register.py selfcheck` tries both checks on made-up registers and front pages.)*
-
-*(Changed 2026-12-10 by Claude Opus 5.5: this paragraph said that the check "does not see a table written as HTML". Since 2026-12-07, by its rule on "<", the check refuses a table written as HTML in the section. Since 2026-12-08 it also allows only a few kinds of line there, as its docstring says. It now takes a link's address out before it looks for a pair of arms. So a link's address names nothing, though the note of 2026-12-07 says that it can. That note gives the check as it was on that day. The paragraph on `outcome`, `says` and `bench/register.py` was put in shorter sentences and a list, with no claim changed.)*
+*(Added 2026-12-06 by Claude Fable 5.2, at the maintainer's ask:)* The same check holds the front page to the registers. The README's Status names the runs behind its finding in a table, written by hand after the runs. The table must be written in one form, which the tool's docstring gives: a row or a number written another way fails, where the check can see it. For each row, every number in its last cell that is written as +0.26 is in a note of the row's run, and the cell holds no other digit outside its arms' names. Each claim there that names two arms has a comparison of that run, of those arms, that is shown, for, and whose `says` begins with the claim's numbers. A row that names no arms needs the run to have one such comparison and no more. Where the paragraph above counts the runs, the table has that many rows. It cannot tell that a row's words are true. *(Changed 2026-12-07 by Claude Opus 5.5: this also said it cannot tell "that a comparison is of the kind the table's heading names". It now holds each claim that names its arms, and a row's first claim, to that kind: notes or other texts built from items, beside the bare declarations, against those declarations alone, by pass rate. It holds the Status section to name every pair of arms of that kind that a register gives, whatever its rule answered, outside a dated change note, and to name in a row of the table each such pair whose rule showed the gain. It refuses a table with neither a blank line nor the heading above it. It refuses in the section a second table's line of dashes, and a line that holds a "<" that may open HTML, a fence or "]:", as a link definition does, or that is indented by four columns or more, or is a heading, a heading's underline or a break, or begins as a quote or a list item, even inside a paragraph. It refuses a "*(" that does not open a change note in the forms its docstring gives, a real date among them, and a ")*" that closes none. It reads the section's words as prose, not as a viewer sees them, so words that Markdown shows another way or not at all, as a link's address, can still name a pair. It knows the kind only by the register writer's words. So the register check holds every entry with `texts` to the forms of `gives`, `against` and `measure` that the docstring gives, and an entry of that kind with no `texts` is missed. An entry of that kind worded in another of those forms is missed too, as one whose `against` is "the bare declarations and none of the notes". `register.py selfcheck` tries both checks on made-up registers and front pages.)* *(Changed 2026-12-10 by Claude Opus 5.5: this paragraph said that the check "does not see a table written as HTML". Since 2026-12-07, by its rule on "<", the check refuses a table written as HTML in the section. Since 2026-12-08 it also allows only a few kinds of line there, as its docstring says. It now takes a link's address out before it looks for a pair of arms. So a link's address names nothing, though the note of 2026-12-07 says that it can. That note gives the check as it was on that day. The paragraph on `outcome`, `says` and `bench/register.py` was put in shorter sentences and a list, with no claim changed.)*
 
 ## Items
 
@@ -235,7 +221,7 @@ So `probes` says which words a kept test stands behind. `probes` does not say wh
 
 It then builds each text from its items and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each run's `run.json` gives, 39 in all. Every text a run keeps under `texts/` must be one of them, and every test an item names must be there.
 
-One kind of text is let off, from 2026-12-07. That kind is a text of a run under `runs/_across` or `runs/_bench`. The text is not about a disc's target, as the glossaries of a made-up project in `runs/_across/2026-12-07-glossary` are not. The run's `run.json` says what made the text, in a key `made`, and `check` holds the text to the size and sum recorded there.
+One kind of text is let off, from 2026-12-07. That kind is a text of a run under `runs/_across` or `runs/_bench` that is not about a disc's target. The glossaries of a made-up project in `runs/_across/2026-12-07-glossary` are not about one. The run's `run.json` says what made the text, in a key `made`, and `check` holds the text to the size and sum recorded there.
 
 A run of a target has no such leave. CI runs it, and `convert` writes nothing that does not pass it. The tries' `sent.md` files hold the texts as they were sent. `check` does not read them.
 
@@ -255,7 +241,9 @@ The worthier part of a version is not its name but its range: the versions of th
 
 **Where it is kept, from 2026-12-07.** `discs/<target>/<area>/<version>/items/ranges.toml` has one range for each item that names a probe. `bench/ranges.py table` makes it from a run's results file, and `bench/ranges.py check` makes it again and compares, so the table cannot drift from the run.
 
-[`bench/README.md`](../bench/README.md) gives each key. The order of a target's releases is written once, in `discs/<target>/versions.toml`, so no program has to assume how a target numbers them. A range is kept beside `items.toml` and not in it, because `items.py check` holds `items.toml` to the runs' lists byte for byte. And a range comes from another source and moves more often.
+[`bench/README.md`](../bench/README.md) gives each key. The order of a target's releases is written once, in `discs/<target>/versions.toml`, so no program has to assume how a target numbers them.
+
+A range is kept beside `items.toml` and not in it, for two reasons. `items.py check` holds `items.toml` to the runs' lists byte for byte. And a range comes from another source and moves more often.
 
 **What the first full run showed.** [`runs/babylon-lite/animation/2026-12-06-ranges`](../runs/babylon-lite/animation/2026-12-06-ranges/README.md) ran all 457 items with a probe at all 58 releases of Babylon Lite, twice.
 
@@ -348,7 +336,7 @@ The patch run is parked, and no try of it is sent.
   - `bench/sets.py` finds each set where it is now.
   - The tools that keep runs keep them in the root's `runs/`, and a run is named by its place there, which `setup.py` holds to.
   - The `set` of each `run.json` is rewritten.
-  - Eight run scripts that reach the bench find it from their new depth.
+  - Eight run scripts that reach the bench find it from their new depth, each with a dated comment.
   - Two scripts of the fourth study's check name the new paths, each with a dated comment.
   - `bench/items.py` and the items' paths follow, with every id kept.
 - **The notes.**
@@ -398,3 +386,5 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 4. **`FINDINGS.md`** holds what holds across discs. `runs/_across/` and `runs/_bench/` hold runs that belong to no single disc.
 5. **The pilot moves whole** into `runs/ast-grep/USE/`. A tool that could serve other tools is promoted out, as listed in "Tools to promote out".
 6. **The glossary's sources:** `disc` and `USE` carry the maintainer's name, and the rest carry mine until the maintainer approves them.
+
+*(Changed 2026-12-11 by Claude Sonnet 5.5 and Claude Opus 5.5: this note is rewritten to pass the plain English skill. The note says the same things. The dated notes, and the paragraphs that they point to, keep their words.)*

@@ -27,8 +27,6 @@ python3 USE/0.51/items/facts/check.py /path/to/ast-grep
 
 Each guide is plain text for now. The first could be a glossary that `ley check` reads, once a row can show that a program refuses a command. The second needs no such row for its facts about what `outline` leaves out: there the program says nothing, and a count holds that.
 
-`outline/0.51/items/outline2` holds the guides of the fourth study: the same facts about `outline` in sentences, `outline/0.51/items/outline2/facts.md`, and as rows, `outline/0.51/items/outline2/rows.txt`. The rows are the glossary `outline/0.51/items/outline2/ley.toml` as `ley show` prints it.
-
-`outline/0.51/items/outline2/check.py` runs each row's command on `outline/0.51/items/outline2/demo`, and checks that each sentence of `facts.md` stands on a row. *(Added 2026-11-24 by Claude Opus 5.5: this list did not name `outline/0.51/items/outline2`.)* *(Changed 2026-12-11 by Claude Opus 5.5: this paragraph and the one before it said "ledger" where they now say "glossary", the name that Ley Lines now uses.)*
+`outline/0.51/items/outline2` holds the guides of the fourth study: the same facts about `outline` in sentences, `outline/0.51/items/outline2/facts.md`, and as rows, `outline/0.51/items/outline2/rows.txt`. The rows are the glossary `outline/0.51/items/outline2/ley.toml` as `ley show` prints it. `outline/0.51/items/outline2/check.py` runs each row's command on `outline/0.51/items/outline2/demo`, and checks that each sentence of `facts.md` stands on a row. *(Added 2026-11-24 by Claude Opus 5.5: this list did not name `outline/0.51/items/outline2`.)* *(Changed 2026-12-11 by Claude Opus 5.5: this paragraph and the one before it said "ledger" where they now say "glossary", the name that Ley Lines now uses.)*
 
 *(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*

@@ -4,7 +4,9 @@
 
 `README.md` says what Kung Fu is for and how a result will be judged. `runs/ast-grep/USE/2026-11-10-pilot/README.md` is the guide to the one pilot. It says what the pilot showed, what it does not show, and each claim it has had to take back. `bench/README.md` is the guide to the instrument: how one run goes, and what each number is.
 
-This file holds the rules for measuring. The steps under "Before you explain a score" are here because the first pilot was explained without them. And its guide has had to take back a list of claims. The other rules come from the brief this project began with.
+This file holds the rules for measuring. The steps under "Before you explain a score" are here for two reasons. The first pilot was explained without them. And its guide has had to take back a list of claims.
+
+The other rules come from the brief this project began with.
 
 A rule that lives in someone's memory fails at the moment they feel sure. So the rules live here, and where a program can hold a rule, the program holds it.
 
@@ -88,7 +90,8 @@ So do these steps in order. Write no reason for any number until the last step i
   - A difference was shown.
   - No difference as large as the one that would matter.
   - Cannot tell.
-  - The size that would matter is written down before the run.
+
+  The size that would matter is written down before the run.
 - **A direction is not a result.**
   - Numbers that all lean one way can still be chance. And such numbers are often one thing seen several times.
   - For example, a try that was right at once also made fewer calls and wrote fewer tokens.
@@ -109,7 +112,7 @@ So do these steps in order. Write no reason for any number until the last step i
 - **Know what a measure holds before a share is taken of it.** Read one whole record of a subject, step by step, and account for every token it grew by. What the harness adds is not the test's, and a share of a sum that holds it is a share of something else. On 2026-11-13 every try held about 2,700 tokens that no note had named.
 - **One tool, one model and one set of tasks show nothing about any other.**
 - **Keep the held-out scores before the first mend.**
-  - A text's score on a set of tasks is held out only while the text was not written or mended with those tasks in view.
+  - A text's score on a set of tasks is held out only while one thing holds. Nothing in the text was written or mended with those tasks in view.
   - Keep each such score, for each subject, with its sorts, before any failure is turned into a mend.
   - After the first mend the set is a development set for that text. Its scores say whether a mend landed. They do not say whether the text helps on tasks it was not mended for.
   - Name each score by its kind when you report it.
@@ -161,14 +164,6 @@ ley check --strict                 # the glossary, with ley from Ley Lines
 for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done
 ```
 
-The totals in `runs/ast-grep/USE/2026-11-10-pilot/README.md`, and each failed answer it lists, are what the grader prints. `runs/ast-grep/USE/2026-11-10-pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says.
-
-`bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the items under `discs/` again from the runs' lists of notes, and fails if they differ. `items.py check` then builds each text rendered from those lists, and compares it with the runs' files and the sums in their `run.json`.
-
-A text that a run under `runs/_across` or `runs/_bench` made for itself, with a `made` key in its `run.json`, is built from no item. The text is held to the size and sum recorded there. *(That sentence was added 2026-12-07 by Claude Fable 5.2, for the glossary run.)*
-
-Each guide's `check.py` checks the guide against ast-grep. `ranges.py selfcheck` tries, on made-up outcomes, how an item's range follows from its probes' outcomes, and whether `ranges.py check` catches a fault of each kind.
-
-`ranges.py check` makes each `ranges.toml` under `discs/` again from the results file it names, and fails if they differ. `ranges.py check` also fails when an item that names a probe has no range, or a range names a release not in the order of `discs/babylon-lite/versions.toml`. While no area has a `ranges.toml`, it says so and passes. *(The last four sentences were added 2026-12-06 by Claude Fable 5.2, for #8.)*
+The totals in `runs/ast-grep/USE/2026-11-10-pilot/README.md`, and each failed answer it lists, are what the grader prints. `runs/ast-grep/USE/2026-11-10-pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a subject by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the items under `discs/` again from the runs' lists of notes, and fails if they differ. It then builds each text rendered from those lists, and compares it with the runs' files and the sums in their `run.json`. A text that a run under `runs/_across` or `runs/_bench` made for itself, with a `made` key in its `run.json`, is built from no item: it is held to the size and sum recorded there. *(That sentence was added 2026-12-07 by Claude Fable 5.2, for the glossary run.)* Each guide's `check.py` checks the guide against ast-grep. `ranges.py selfcheck` tries, on made-up outcomes, how an item's range follows from its probes' outcomes, and whether `ranges.py check` catches a fault of each kind. `ranges.py check` makes each `ranges.toml` under `discs/` again from the results file it names, and fails if they differ. It also fails when an item that names a probe has no range, or a range names a release that is not in the order of `discs/babylon-lite/versions.toml`. While no area has a `ranges.toml`, it says so and passes. *(The last four sentences were added 2026-12-06 by Claude Fable 5.2, for #8.)*
 
 `.github/workflows/self-checks.yml` runs all of these on every push, to any branch. The workflow does not run `box.py check-tasks`, `notes.py check` or `ranges.py run`, which need the library's source and a runner of their own. *(`ranges.py run` was added to this sentence 2026-12-06 by Claude Fable 5.2.)*

@@ -28,7 +28,7 @@ The request still names the box's path, as `box.py setup` wrote it. It says "Rea
 
 In the one try made through `--via-claude` while this was built, the subject said that it could not read files from disk. It said that it could not write the file too. It wrote the file in the reply all the same, and the file passed.
 
-The first thing to run is the known case, `runs/babylon-lite/scene/2026-11-16-known-case`. The known case is six tasks that were made from a record of one small model going wrong. The tasks are run with the bare declarations, on the model that made that record. Its note says why, and fixes beforehand what each outcome means.
+The first thing to run is the known case, `runs/babylon-lite/scene/2026-11-16-known-case`. The known case is six tasks that were made from a record of one small model going wrong, with the bare declarations. The tasks are run on the model that made that record. Its note says why, and fixes beforehand what each outcome means.
 
 If that model passes those tasks, they do not hold its failure, and no text can be tested on them. On any other model, the first run is `runs/babylon-lite/camera/2026-11-16-small-screen`: the camera tasks with the bare declarations, and with the merged notes beside them. The run shows where the model stands, and its note says what to look at after the first 23 requests.
 
@@ -165,13 +165,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    python3 bench/small.py selfcheck
    ```
 
-   `small.py selfcheck` reads made-up replies, each with the files it must give. And its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`.
-
-   `small.py selfcheck` exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)*
-
-   Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line. The example block's closing fence opens nothing, so that file is read as usual.
-
-   Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept tries came out so: `names-low/B6/2` and `names-low/C5/3` in `runs/babylon-lite/camera/2026-11-17-effort-ladder`. The two tries are kept and graded as they were.
+   It reads made-up replies, each with the files it must give, and its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`. It exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)* Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line: its closing fence opens nothing, so that file is read as usual. Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept tries came out so: `names-low/B6/2` and `names-low/C5/3` in `runs/babylon-lite/camera/2026-11-17-effort-ladder`. They are kept and graded as they were.
 
    ```sh
    python3 bench/small.py prompt runs/babylon-lite/camera/2026-12-10-small-public --arm public --task K1 --n 1
@@ -236,9 +230,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
     Then read every answer and sort each failure, as `AGENTS.md` says, before you explain any number.
 
-    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's.
-
-    Three kept tries do this, all on K1 in `runs/babylon-lite/camera/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`. *(Corrected 2026-12-01 by Claude Opus 5.5: the grader does not load the package by its root name only. Its alias, in each set's `checks/vitest.config.ts`, also rewrites a path under the package, to `src/index.ts/camera/arc-rotate.js`, and the load fails with `ENOTDIR`. The answer is still at fault: an app that installs 1.39.0 from npm refuses the same import, as Node 22.23.4 and tsc 6.0.3 show. [#15](https://github.com/ironblock/Kung-Fu/issues/15) tracks the grader.)*
+    The grader loads the package by its root name only, as an app that depends on the published package would. Its `package.json` exports only `"."`, so Node and TypeScript refuse a path under it, such as `@babylonjs/lite/camera/arc-rotate.js`. An answer that imports one fails to load in the grader and would fail in a real app too. That failure is the answer's. Three kept tries do this, all on K1 in `runs/babylon-lite/camera/2026-11-17-effort-ladder`: `union-low-b/K1/1`, `/2` and `/3`. *(Corrected 2026-12-01 by Claude Opus 5.5: the grader does not load the package by its root name only. Its alias, in each set's `checks/vitest.config.ts`, also rewrites a path under the package, to `src/index.ts/camera/arc-rotate.js`, and the load fails with `ENOTDIR`. The answer is still at fault: an app that installs 1.39.0 from npm refuses the same import, as Node 22.23.4 and tsc 6.0.3 show. [#15](https://github.com/ironblock/Kung-Fu/issues/15) tracks the grader.)*
 
 ## What to send back
 

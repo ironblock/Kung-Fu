@@ -22,7 +22,14 @@ Each command below but `keep.py` takes the path of an ast-grep binary. The bench
 
 The studies of 2026-11-11 to 2026-11-13 ran with 0.51.1. The guides that they were handed are in the `items/` of each area of `../discs/ast-grep`. They still say 0.51.1 in their headings. The guides are kept as they were given.
 
-`holds.py` has asked for 0.51.2 since 2026-11-20, and refuses any other. Since 2026-12-01, `setup.py` asks the binary its version. `setup.py` tells the subject that version and keeps it in `setup.json`. It says so when the version is not the one that `versions.py` names.
+`holds.py` has asked for 0.51.2 since 2026-11-20, and refuses any other.
+
+Since 2026-12-01 `setup.py` does four things:
+
+- It asks the binary its version.
+- It tells the subject that version.
+- It keeps that version in `setup.json`.
+- It says so when the version is not the one that `versions.py` names.
 
 `build.py`, `score.py` and `compare.py` do not yet check it: [#9](https://github.com/ironblock/Kung-Fu/issues/9).
 
@@ -117,7 +124,7 @@ A run can be launched from a session made for that and for nothing else. This se
 
 A runner sets the tries up, launches the subjects by hand, keeps them with the programs above, pushes, and reports. Two runs on 2026-11-13 tried it, `../runs/_bench/2026-11-13-runner-check` and `../runs/_bench/2026-11-13-runner-check-b`. The second note holds the steps that worked.
 
-- **Why.** The session that runs a study then never sees a subject's report before the tries are kept. And the session does not read its own long memory again at every launch. A runner's requests were about half as large.
+- **Why.** With a runner, the session that runs a study never sees a subject's report before the tries are kept. And that session does not read its own long memory again at every launch. A runner's requests were about half as large.
 - **A runner starts at the repository's root, so the harness would hand `AGENTS.md` to every subject.** Both kinds of subject in `.claude/agents/` carry `omitClaudeMd: true`, which leaves it out. `start.py` shows whether it worked: no note called `instructions` before the subject's first message.
 - **What still differs from a subject launched elsewhere** is bound to the session:
   - the path of its directory
@@ -188,7 +195,7 @@ The reasoning itself is not kept: the harness's record stores it empty.
 
 What a subject with a shell read holds text that is not the test's. After its first message, the harness hands the subject instructions for the services connected to the session. These instructions are 8,401 characters, about 2,700 tokens, in every try of 2026-11-13. `score.py` says how much of what a subject read is that text.
 
-And `compare.py` leaves it out of what it sets arm against arm. No program here can count the text's tokens, so the text is taken at 2,728 tokens for 8,401 characters, a fit made on 2026-11-13. `keep.py` writes what the harness added into each new record.
+And `compare.py` leaves that text out of what it sets arm against arm. No program here can count the text's tokens, so the text is taken at 2,728 tokens for 8,401 characters, a fit made on 2026-11-13. `keep.py` writes what the harness added into each new record.
 
 `lines.py <run directory> --records DIR` keeps each subject's steps in `lines.json` beside its record: the commands, how much came back for each, and what the harness added. `lines.py` was run on every run kept before, and the same 8,401 characters are in every try of every study.
 
@@ -258,7 +265,7 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
    `--strict` fails while a failure has no `whose.txt`.
 6. `box.py compare RUN` asks the reader test's rule about the pairs in `run.json`. `box.py compare` leaves spoiled tries out, as `tally` does. `--with-spoiled` counts them.
 
-   `../runs/babylon-lite/camera/2026-11-15-text-only/text.py compare` counted them unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate RUN` asks the same rule about made-up subjects of the run's size.
+   `../runs/babylon-lite/camera/2026-11-15-text-only/text.py compare` counted spoiled tries unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate RUN` asks the same rule about made-up subjects of the run's size.
 
 An arm whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its tries one message and takes one reply, from a model behind an OpenAI-compatible endpoint. And `small.py launch` keeps the try in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
@@ -287,7 +294,7 @@ In `RUN/tries/<arm>/<task>/<n>/`:
   - the command line without the request
 
   `setup.json` also lists each time the try did not run, and why.
-- `"exports checked"` in `setup.json`: a try set up since the export check began holds it, for each declarations text it is handed. The item gives how many values the text offers, and how many of them `src/index.ts` does not export. The item also gives the sha256 of the index and of those names. *(This item was added 2026-12-07 by Claude Opus 5.5.)*
+- `"exports checked"` in `setup.json`: a try set up since the export check began holds it, for each declarations text it is handed. It gives how many values the text offers, and how many of them `src/index.ts` does not export. It also gives the sha256 of the index and of those names. *(This item was added 2026-12-07 by Claude Opus 5.5.)*
 - `report.txt`: the subject's last words.
 - `app/`: the app as the subject left it. A text that is still as it was handed over is removed. The text is kept by its sha256.
 - `steps.json`: from the stream, in order:
@@ -360,7 +367,7 @@ With few tasks, `compare` still answers. `simulate` at 5 tasks and 3 tries calls
 
 `box.py compare` and the runs' own scripts ask the same function. Until 2026-12-06 it was in `box.py`, where the two commands that ask it, `compare` and `simulate`, can ask it only about a run's directory. For the first pair `box.py compare` asks about in a run, `rule.py compare` gives the same interval.
 
-For a later pair an end can differ, because `box.py` draws all of a run's pairs from one stream. The end differs by 0.02 in runs of 23 tasks, and by more with fewer. `box.passes_rule`, `box.interval` and `box.DRAWS` are still there, because six scripts kept in runs ask `box` for them by those names. And each now passes to `rule.py`.
+For a later pair an end can differ, because `box.py` draws all of a run's pairs from one stream. The end can differ by 0.02 in runs of 23 tasks, and by more with fewer. `box.passes_rule`, `box.interval` and `box.DRAWS` are still there, because six scripts kept in runs ask `box` for them by those names. And `box.passes_rule`, `box.interval` and `box.DRAWS` each now pass to `rule.py`.
 
 The move changed no output: fourteen commands of `box.py` and of those six scripts printed the same bytes before it and after. One more kept script, `reader.py`, holds a copy of the rule of its own, and `text.py` asks that copy. Neither was touched.
 
@@ -428,7 +435,7 @@ Two paths can hold the same probe, byte for byte: the animation merge's probes a
 
 `run` loads `webgpu-flags.mjs` into node before vitest. That file defines the WebGPU constants, which node does not have. Without it every animation probe could not run at releases 1.3.0 to 1.7.0.
 
-`--no-shim` leaves it out. The results file says, for each command, whether it was loaded.
+`--no-shim` leaves that file out. The results file says, for each command, whether it was loaded.
 
 ### What each outcome means
 
@@ -530,7 +537,7 @@ While no area has a `ranges.toml`, `check` says so and passes. After one area ha
 
     By the study's rule the guide passes more, by 5 of 20 or more. Over three rounds that guide passed 60 of 60. The third study is one study of one model on five tasks from one hand, and `../runs/ast-grep/outline/2026-11-12-third-a/STUDY.md` says what it cannot carry.
   - With the tool in hand and no guide the same model then passed 20 tries of 20 on those tasks, `../runs/ast-grep/outline/2026-11-13-third-shell`. Each subject had the tool, the code, and the tool's long help, which all 20 asked for. In those 20 tries there was no failure for a guide to prevent.
-  - The fourth study then asked what a guide saves such a subject. The study is `../runs/ast-grep/outline/2026-11-13-fourth-a`, with its ceiling `../runs/ast-grep/outline/2026-11-13-fourth-ceiling`. The ceiling is the first one to give a guide and the tool together. All 60 tries of its one round passed.
+  - The fourth study then asked what a guide saves such a subject. The study is `../runs/ast-grep/outline/2026-11-13-fourth-a`, with its ceiling `../runs/ast-grep/outline/2026-11-13-fourth-ceiling`. The ceiling is the first one to give a guide and the tool together. All 60 tries of the one round of `../runs/ast-grep/outline/2026-11-13-fourth-a` passed.
     - In that round a try with a guide of 1,099 characters in sentences spent about 2,300 tokens less than a try with none. The saving is in what a try read and wrote before its first right call. And the tool's help left unread is nearly all of that. By the study's rule it was a saving.
     - Whether it is under a third is not settled. Each try holds about 2,700 tokens of the harness's own text, and with those out the rule cannot tell. The same facts as rows were not shown to save. `../runs/ast-grep/outline/2026-11-13-fourth-a/STUDY.md` says what it cannot carry, and what an independent check changed.
 - **A subject with a shell and its files only, seen to work.** *(Done on 2026-11-13. Marked so on 2026-11-24 by Claude Opus 5.5.)* The two kinds are defined, and the bench keeps a try only from the kind it is for.
