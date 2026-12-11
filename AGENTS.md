@@ -75,9 +75,11 @@ Run each issue, and each page of docs, through the plain English skill before yo
 - For new text: `python3 <skill>/check.py NEW.md`
 - For a rewrite of a page: `python3 <skill>/check.py OLD.md NEW.md`
 
-Do what each "fix" line says, and read each "check" line. Then follow the rest of the skill's `SKILL.md`, because the check finds only some of what it asks.
+`<skill>` is the folder `skills/writing-plain-english` in a clone of `ironblock/skills`. To check an issue, save its text to a file first.
 
-A run's records are evidence, so they keep the words they were written in. The rule is for pages that a reader is meant to read now, such as the front pages, `design/` and the READMEs of discs.
+Do what each "fix" line says, and read each "check" line. Then follow the rest of the skill's `SKILL.md`, because the check finds only some of what it asks. In a page that you change only in part, the lines that you write must pass. The findings in the rest of that page are not yours to fix in that change.
+
+The rule is for the front pages, as `design/relink.py` names them, and for the notes under `design/`. Any other note under `runs/` or `discs/`, such as a run's note or a set's README, passes the skill when it is first written. After that, the note is evidence, and keeps the words it was written in. A record, such as what a subject was given or wrote, is never changed.
 
 ## Before you commit
 
