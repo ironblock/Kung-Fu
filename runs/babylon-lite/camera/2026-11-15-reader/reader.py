@@ -343,12 +343,27 @@ def same(got, want):
 
 
 def grade_one(kept, args):
-    made = json.load(open(os.path.join(kept, "setup.json")))
-    task = made["task"]
+    """The grade of one try, or None when the try is not graded."""
+    # Changed 2026-12-11 by Claude Opus 5.5: this took the task from setup.json and read the answer through any
+    # link. A setup.json is kept in the repository, so a commit may have changed it. Now a try under tries/ takes
+    # its task from its place there. The task must be one of tasks/.
+    #
+    # The answer is not read when it is a link, or when a link is on the way to it from the try's folder. Such
+    # a link may have been committed, or the subject may have made it in its box.
+    place = os.path.relpath(os.path.abspath(kept), os.path.abspath(TRIES)).split(os.sep)
+    tried = len(place) == 3 and os.pardir not in place  # a try under tries/, and not a check of check-tasks
+    task = place[1] if tried else json.load(open(os.path.join(kept, "setup.json")))["task"]
+    if task not in tasks():
+        print(f"NOT GRADED, {json.dumps(task)} is not a task of tasks/: {kept}")
+        return None
     where = answer_file(task)
     if where:
         want = json.load(open(task_file(task, "expected.json")))
         path = os.path.join(kept, "app", where)
+        linked = bench_keep.no_link(os.path.dirname(path), (os.path.basename(path),), kept)
+        if linked or (tried and bench_keep.no_link(kept, (), TRIES)):
+            print(f"NOT GRADED, a link is on the way to the answer: {linked or kept}")
+            return None
         try:
             got = json.load(open(path, encoding="utf-8"))
             each = {k: same(got.get(k), v) for k, v in want.items()} if isinstance(got, dict) else {}
@@ -400,6 +415,8 @@ def grade(args):
         if os.path.exists(os.path.join(kept, "grade.json")) and not args.again:
             continue
         result = grade_one(kept, args)
+        if result is None:
+            continue
         print("passed" if result["passed"] else "FAILED", os.path.relpath(kept, TRIES),
               "" if result["passed"] else json.dumps(result["each"])[:300])
 

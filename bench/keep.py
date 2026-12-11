@@ -252,9 +252,10 @@ def main():
     for path, must in ((setup.get("work"), made), (setup.get("calls"), calls_made)):
         if must and not made_there(path, must, root):
             sys.exit(f"keep.py: {path} is not what setup.py makes for this try in {root}. Nothing was kept.")
-    # The task and the variant are taken from the try's place, and the set must be a name. For a closed try,
-    # setup.py writes no `calls` and makes no `bin`, so `closed` must agree with both. A link in the try's folder
-    # under runs/ is not written through. (Added 2026-12-11 by Claude Opus 5.5.)
+    # The task and the variant are taken from the try's place, and the set must be a name. For a try that is not
+    # closed, setup.py makes `bin` and writes `calls`, and for a closed try it does neither. So `closed` must
+    # agree with both. A link in the try's folder under runs/ is not written through.
+    # (Added 2026-12-11 by Claude Opus 5.5.)
     closed, set_name = setup.get("closed"), setup.get("set", "pilot")
     if closed not in (True, False) or (setup.get("calls") is None) != closed:
         sys.exit(f"keep.py: in setup.json, `closed` is {json.dumps(closed)} and `calls` is"
@@ -263,6 +264,9 @@ def main():
     if closed and os.path.lexists(os.path.join(made, "bin")):
         sys.exit(f"keep.py: setup.json says the try is closed, and {os.path.join(made, 'bin')} is there."
                  " setup.py makes `bin` only for a try that is not closed. Nothing was kept.")
+    if not closed and not os.path.isfile(os.path.join(made, "bin", "ast-grep")):
+        sys.exit(f"keep.py: setup.json says the try is not closed, and {os.path.join(made, 'bin', 'ast-grep')} is"
+                 " not there. setup.py makes it for every try that is not closed. Nothing was kept.")
     if not isinstance(set_name, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", set_name):
         sys.exit(f"keep.py: {json.dumps(set_name)}, the set in setup.json, is not the name of a set. Nothing was kept.")
     linked = no_link(kept, ("answer.txt", "report.md", "record.json", "calls.jsonl"), RUNS)

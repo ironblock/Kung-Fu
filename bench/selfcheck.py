@@ -309,12 +309,13 @@ def main():
     # - lie: its setup.json says that the try is closed, and it is not.
     # - set: its setup.json names a set that climbs out with `..`.
     # - linked: a file in its folder under runs/ is a link to a file outside.
-    # Only keep.py is run on the last five.
+    # - posed: it is closed, and its setup.json says that it is not.
+    # Only keep.py is run on the last six.
     # (Added 2026-12-11 by Claude Opus 5.5. Changed that day, when keep.py began to check more.)
     records_r = os.path.join(holder, "records-remove")
     os.makedirs(records_r)
     places = {}
-    alone = ("peek", "variant", "lie", "set", "linked")
+    alone = ("peek", "variant", "lie", "set", "linked", "posed")
     for n, arm in enumerate(("fine", "away", "root", "link") + alone):
         is_open = arm in ("fine", "peek", "variant", "lie")
         tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if is_open else ["--closed"]))
@@ -365,6 +366,9 @@ def main():
     expect(keep_alone("lie", calls=None), f"{os.path.join(real_work, '_bench', 'remove', 'lie', 'T14', 'v0', 'bin')}"
                                           " is there. setup.py makes `bin` only for a try that is not closed.")
     expect(keep_alone("set", set="../../.."), '"../../..", the set in setup.json, is not the name of a set.')
+    os.makedirs(os.path.join(places["posed"], "src"))
+    expect(keep_alone("posed", closed=False, calls=places["posed"] + ".calls.jsonl"),
+           f"{os.path.join(real_work, '_bench', 'remove', 'posed', 'T14', 'v0', 'bin', 'ast-grep')} is not there.")
     # keep.py writes no file through a link: not to a file outside, and not to make a file outside.
     victim, made_outside = os.path.join(holder, "victim.txt"), os.path.join(holder, "made-by-keep.json")
     open(victim, "w").write("precious\n")
@@ -375,10 +379,10 @@ def main():
     os.remove(os.path.join(linked, "answer.txt"))
     expect(keep_alone("linked"), f"keep.py: {linked}/record.json is a link, or is reached through one.")
     assert open(victim).read() == "precious\n" and not os.path.lexists(made_outside)
-    for arm in ("lie", "set", "linked"):
+    for arm in ("lie", "set", "linked", "posed"):
         assert not os.path.exists(os.path.join(kept_r, arm, "T14", "v0", "report.md")), arm
     printed = tool("claude_code.py", "_bench/remove", "--records", records_r, "--work", work, "--remove-work")
-    expect(printed, "_bench/remove: 1 kept now, 7 not kept yet")
+    expect(printed, "_bench/remove: 1 kept now, 8 not kept yet")
     for arm, path in (("away", decoy), ("root", work), ("link", places["link"])):
         assert f"{arm} T14 v0: not kept. keep.py: {path} {refused}" in printed.splitlines(), printed
         assert not os.path.exists(os.path.join(kept_r, arm, "T14", "v0", "answer.txt")), arm
@@ -460,6 +464,45 @@ def main():
     expect(said, "NOT KEPT, a link is on the way to this file of the try: "
            + os.path.join(reader.TRIES, "plain-d", "t", "1", "lib-changes.txt"))
     assert open(victim).read() == "precious\n" and os.path.isdir(reader.box_of(reader_work, "plain-d", "t", 1))
+
+    # ---- `reader.py grade` takes the task of a try from its place under tries/. It reads no answer through a
+    # link: not one at the answer, and not one on the way to it. (Added 2026-12-11 by Claude Opus 5.5.)
+    secret = os.path.join(holder, "secret.json")
+    json.dump({"a": "a secret"}, open(secret, "w"))
+    where = reader.answer_file("I1")
+    grading = argparse.Namespace(pristine=holder, runner=holder, again=True)
+
+    def to_grade(arm, task="I1"):
+        """A kept try of the task I1, as `keep` leaves it, with no answer yet."""
+        kept = os.path.join(reader.TRIES, arm, "I1", "1")
+        os.makedirs(os.path.join(kept, "app"))
+        json.dump({"arm": arm, "task": task, "n": 1, "box": "/x", "subject": "bench-subject"},
+                  open(os.path.join(kept, "setup.json"), "w"))
+        return kept
+    # setup.json names a task outside tasks/, whose answer file is the secret.
+    evil = os.path.join(holder, "evil-task")
+    os.makedirs(evil)
+    open(os.path.join(evil, "answer-file.txt"), "w").write(secret + "\n")
+    json.dump({"a": True}, open(os.path.join(evil, "expected.json"), "w"))
+    kept = to_grade("grade-a", task=evil)
+    with contextlib.redirect_stdout(io.StringIO()):
+        reader.grade_one(kept, grading)
+    assert "a secret" not in open(os.path.join(kept, "grade.json")).read()
+    # A link at the answer, and a link to a folder on the way to it.
+    kept_b, kept_c = to_grade("grade-b"), to_grade("grade-c")
+    os.makedirs(os.path.join(kept_b, "app", os.path.dirname(where)))
+    os.symlink(secret, os.path.join(kept_b, "app", where))
+    secret_notes = os.path.join(holder, "secret-notes")
+    os.makedirs(secret_notes)
+    shutil.copy(secret, os.path.join(secret_notes, os.path.basename(where)))
+    os.symlink(secret_notes, os.path.join(kept_c, "app", os.path.dirname(where)))
+    for kept, linked in ((kept_b, os.path.join(kept_b, "app", where)),
+                         (kept_c, os.path.join(kept_c, "app", os.path.dirname(where)))):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            assert reader.grade_one(kept, grading) is None, said.getvalue()
+        expect(said.getvalue(), f"NOT GRADED, a link is on the way to the answer: {linked}")
+        assert not os.path.exists(os.path.join(kept, "grade.json")) and not os.path.exists(os.path.join(kept, "grade.txt"))
 
     runs = os.path.join(holder, "runs", "_bench", "check")
     printed = tool("score.py", binary, runs)
