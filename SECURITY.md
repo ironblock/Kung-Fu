@@ -12,6 +12,6 @@ Kung Fu holds scripts that set up, run and grade tests of models, and the record
 
 ## What the bench runs
 
-The bench runs code that a subject model wrote. `bench/box.py grade` runs each try's tests with `npx vitest`, on the grader's machine, with no sandbox and with the grader's environment. Run the bench only on a machine, and as a user, where running such code is acceptable.
+The bench runs code that a subject model wrote. For a task with checks, `bench/box.py grade` runs the task's checks against the try's code with `npx vitest`. It runs them on the grader's machine, with no sandbox and with the grader's environment. Run the bench only on a machine, and as a user, where running such code is acceptable.
 
-That the bench runs such code is how it works, and not a security problem to report. A way for a try to reach past what its grading step gives it may be one.
+That the bench runs such code is how it works, and not a security problem to report.
