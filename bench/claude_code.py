@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Keep every finished try of one run, when the subjects were subagents of Claude Code.
 
-Usage: claude_code.py <run> --records DIR [--wait SECONDS] [--need N]
-                      [--model-starts PREFIX] [--model-as WORDS] [--remove-work WORK]
+Usage: claude_code.py <run> --records DIR --work WORK [--wait SECONDS] [--need N]
+                      [--model-starts PREFIX] [--model-as WORDS] [--remove-work]
 
 `keep.py` keeps one try from one record. A run has many tries, and Claude Code
 names a subagent's record by an id that says nothing of the try. This finds each
@@ -24,19 +24,18 @@ In order, this:
   removes, with `--remove-work`, the directory of each subject it has just kept:
     it holds an answer to a task that later subjects get
 
-`--remove-work` takes WORK, the path of the work directory that was given to
+`--work` takes WORK, the path of the work directory that was given to
 `setup.py`. Each `setup.json` is a file in this repository, and a commit may
-have changed it. So this program checks each path in a `setup.json` before it
-removes that path.
+have changed it. So `keep.py` and this program check each path in a `setup.json`
+before they use it. (Added 2026-12-11 by Claude Opus 5.5.)
 
-This program removes the subject's directory only when its path in `setup.json`
-is exactly the path that `setup.py` gives the try inside WORK. Before the
-comparison, this program follows any symbolic link in the path. The file that
-`calls` in `setup.json` names must be that path with `.calls.jsonl` added. When
-a path fails the check, this program does not remove it, and prints a line that
-names that path.
+The check passes only when `work` in `setup.json` is exactly the path that
+`setup.py` gives the try inside WORK. Before the comparison, the check follows
+any symbolic link in the path. The file that `calls` in `setup.json` names must
+be that path with `.calls.jsonl` added.
 
-(The two paragraphs before this line were added 2026-12-11 by Claude Opus 5.5.)
+When a path fails the check, `keep.py` keeps nothing of the try, and prints a
+line that names that path. This program then removes nothing of that try.
 
 `--model-as` is passed on to `keep.py`: these words are written where a record
 names the model. Check the names with `--model-starts` before you hide them.
@@ -46,6 +45,8 @@ Another harness needs a program of its own in this one's place.
 import argparse, collections, glob, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from keep import made_there  # noqa: E402  whether a path is what setup.py makes for a try
 RUNS = os.environ.get("KUNG_FU_RUNS") or os.path.join(os.path.dirname(HERE), "runs")  # bench/runs until the move, 2026-12-01
 _seen = {}
 
@@ -99,13 +100,6 @@ def finished(records, wanted):
     return found
 
 
-def made_there(path, made, root):
-    """Whether `path`, with its links resolved, is `made`, a place strictly inside the directory `root`."""
-    if not isinstance(path, str) or not os.path.isabs(path) or os.path.normpath(made) != made:
-        return False
-    return made != root and os.path.commonpath([root, made]) == root and os.path.realpath(path) == made
-
-
 def main():
     parser = argparse.ArgumentParser(description="Keep every finished try of one run of Claude Code subagents.")
     parser.add_argument("run")
@@ -114,11 +108,11 @@ def main():
     parser.add_argument("--need", type=int, metavar="N", help="with --wait: stop waiting once N have finished")
     parser.add_argument("--model-starts", metavar="PREFIX", help="every finished record must name a model that starts so")
     parser.add_argument("--model-as", metavar="WORDS", help="write these words in place of the model's name")
-    parser.add_argument("--remove-work", metavar="WORK",
-                        help="remove the directory of each subject just kept: WORK is the work directory given to setup.py")
+    parser.add_argument("--work", required=True, help="the work directory that was given to setup.py")
+    parser.add_argument("--remove-work", action="store_true", help="remove the directory of each subject just kept")
     args = parser.parse_args()
 
-    root = os.path.realpath(args.remove_work) if args.remove_work else None
+    root = os.path.realpath(args.work)
     wanted = waiting(args.run)
     if not wanted and not glob.glob(os.path.join(RUNS, args.run, "*", "*", "v*", "setup.json")):
         sys.exit(f"claude_code.py: the run `{args.run}` has no try set up")
@@ -143,9 +137,12 @@ def main():
     for request, path in found.items():
         where = wanted[request]
         setup = json.load(open(os.path.join(where, "setup.json"), encoding="utf-8"))
-        tag = f"{setup['arm']} {setup['task']} v{setup['variant']}"
-        command = [sys.executable, os.path.join(HERE, "keep.py"), args.run, setup["arm"], setup["task"],
-                   "--variant", str(setup["variant"]), "--claude-code", path]
+        # The try is named by its place under runs/, not by what its setup.json says. (Changed 2026-12-11 by
+        # Claude Opus 5.5.)
+        arm, task, leaf = os.path.relpath(where, os.path.join(RUNS, args.run)).split(os.sep)
+        tag = f"{arm} {task} {leaf}"
+        command = [sys.executable, os.path.join(HERE, "keep.py"), args.run, arm, task,
+                   "--variant", leaf[1:], "--claude-code", path, "--work", args.work]
         if args.model_as:
             command += ["--model-as", args.model_as]
         ran = subprocess.run(command, capture_output=True, text=True)

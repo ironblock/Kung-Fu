@@ -34,11 +34,18 @@ subject that was sent other words than the request on file is not kept, a try is
 not set up twice or kept twice, and with `--strict` a failure that nobody has
 sorted fails.
 
-`claude_code.py --remove-work` must remove the directory that `setup.py` made for
-a kept try, and the file of its calls. For three other tries, `claude_code.py`
-must remove nothing. Two of them have a `setup.json` that names another place: a
-place outside the work directory, or the work directory itself. The third try's
-directory is reached through a link. (Added 2026-12-11 by Claude Opus 5.5.)
+`keep.py` must read, and `claude_code.py --remove-work` must remove, only what
+`setup.py` made for a try. One try is as `setup.py` made it. That try is kept,
+and its directory and file of calls are removed.
+
+For four other tries, nothing may be read or removed. Three of them have a
+`setup.json` that names another place. The three places are a directory outside
+the work directory, the work directory itself, and a file of calls outside the
+work directory. The directory of the fourth try is reached through a link.
+
+The script of the reader test,
+`runs/babylon-lite/camera/2026-11-15-reader/reader.py`, is held to the same rule
+for the directory of each try. (Added 2026-12-11 by Claude Opus 5.5.)
 
 It builds the variants first. Everything else it writes goes to a temporary
 directory, which it removes at the end. `--show` also prints what `score.py` printed.
@@ -219,11 +226,11 @@ def main():
         time.sleep(0.02)
     # The subject has written no report yet: nothing is kept.
     open(os.path.join(there, "answer.txt"), "w").write(right[0] + "\n")
-    expect(tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "has not finished")
+    expect(tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "has not finished")
     write(transcript, [message("m3", 50, "Grep", given={"pattern": "finish"}),
                        message("m3", 50, "SubagentHandback", "A. Calls to finish whose last argument is done.\nB. sure")])
-    tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, "--model-as", "a model")
-    expect(tool("keep.py", "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "A try is kept once")
+    tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, "--model-as", "a model")
+    expect(tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "A try is kept once")
     expect(tool("setup.py", binary, work, "_bench/check", "open", "T14", "--again", ok=False), "A kept try is not made anew")
 
     # ---- variant 1, with the tool: the answer that was right on variant 0
@@ -239,7 +246,7 @@ def main():
                    cwd=there, capture_output=True)
     open(os.path.join(there, "answer.txt"), "w").write(right[0] + "\n")
     write(transcript, [message("m1", 20, "SubagentHandback", "A. Calls to close.\nB. sure")])
-    tool("keep.py", "_bench/check", "open", "T14", "--variant", "1", "--claude-code", transcript, "--model-as", "a model")
+    tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--variant", "1", "--claude-code", transcript, "--model-as", "a model")
 
     # ---- variant 0, with no tool and a wrong answer: a failure that somebody has to sort
     tool("setup.py", binary, work, "_bench/check", "shut", "T14", "--closed")
@@ -249,10 +256,10 @@ def main():
     done = message("m0", 900, "SubagentHandback", "A. Calls to finish.\nB. guess")
     other = os.path.join(holder, "other.jsonl")
     write(other, [sent("shut", "v0", "Write an ast-grep command, please."), done])
-    expect(tool("keep.py", "_bench/check", "shut", "T14", "--claude-code", other, ok=False), "was sent other words")
+    expect(tool("keep.py", "--work", work, "_bench/check", "shut", "T14", "--claude-code", other, ok=False), "was sent other words")
     transcript = os.path.join(holder, "shut.jsonl")
     write(transcript, [sent("shut", "v0"), done])
-    tool("keep.py", "_bench/check", "shut", "T14", "--claude-code", transcript, "--model-as", "a model")
+    tool("keep.py", "--work", work, "_bench/check", "shut", "T14", "--claude-code", transcript, "--model-as", "a model")
 
     # ---- a second try with no tool, by a subject that has only its files, kept through claude_code.py
     tool("setup.py", binary, work, "_bench/check", "shut2", "T14", "--closed", "--subject", "bench-subject-closed",
@@ -272,7 +279,7 @@ def main():
                          "content": [{"type": "text", "text": "A. Calls to finish whose last argument is done.\nB. unsure"}]}}
     write(record2, [sent("shut2", "v0"), message("w0", 600, "Write", given={"file_path": shut2 + "/answer.txt"}), words])
     json.dump({"state": {"toolNames": ["Read", "Write"]}}, open(os.path.join(records, "agent-a1.prefix.json"), "w"))
-    batch = ("claude_code.py", "_bench/check", "--records", records)
+    batch = ("claude_code.py", "_bench/check", "--records", records, "--work", work)
     # No word yet from the harness that it has finished: nothing is kept.
     expect(tool(*batch), "0 of 1 tries that are not kept have a subject that has finished", "0 kept now, 1 not kept yet")
     # Finished, and of another kind than the try is for: not kept.
@@ -283,56 +290,107 @@ def main():
               open(os.path.join(records, "agent-a1.meta.json"), "w"))
     # Run by another model than the one asked for: nothing is kept.
     expect(tool(*batch, "--model-starts", "b-", ok=False), "Nothing was kept")
-    expect(tool(*batch, "--model-starts", "a-", "--model-as", "a model", "--remove-work", work),
-           "1 kept now, 0 not kept yet")
+    expect(tool(*batch, "--model-starts", "a-", "--model-as", "a model", "--remove-work"), "1 kept now, 0 not kept yet")
     assert not os.path.exists(shut2), "the kept subject's directory should be gone"
     kept2 = os.path.join(holder, "runs", "_bench", "check", "shut2", "T14", "v0")
     assert open(os.path.join(kept2, "report.md")).read() == "A. Calls to finish whose last argument is done.\nB. unsure\n"
     assert json.load(open(os.path.join(kept2, "record.json")))["subject"] == \
         {"type": "bench-subject-closed", "tools": ["Read", "Write"]}
 
-    # ---- --remove-work removes only what setup.py made for a try, in the work directory it names.
-    # A setup.json is kept in the repository, so the paths in it are checked first. Four tries are kept at once:
-    # one as setup.py made it, one whose setup.json names a place outside the work directory, one whose
-    # setup.json names the work directory itself, and one whose place is reached through a link.
-    # (Added 2026-12-11 by Claude Opus 5.5.)
+    # ---- keep.py reads, and claude_code.py --remove-work removes, only what setup.py made for a try in the work
+    # directory that --work names. A setup.json is kept in the repository, so the paths in it are checked first.
+    # Five tries: one as setup.py made it, one whose setup.json names a place outside the work directory, one
+    # whose setup.json names the work directory itself, one whose place is reached through a link, and one whose
+    # setup.json names a file of calls outside the work directory.
+    # (Added 2026-12-11 by Claude Opus 5.5. Changed that day, when keep.py began to check the paths too.)
     records_r = os.path.join(holder, "records-remove")
     os.makedirs(records_r)
     places = {}
-    for n, arm in enumerate(("fine", "away", "root", "link")):
-        tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if arm == "fine" else ["--closed"]))
+    for n, arm in enumerate(("fine", "away", "root", "link", "peek")):
+        tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if arm in ("fine", "peek") else ["--closed"]))
         places[arm] = os.path.join(work, "_bench", "remove", arm, "T14", "v0")
         open(os.path.join(places[arm], "answer.txt"), "w").write(right[0] + "\n")
         asked = open(os.path.join(holder, "runs", "_bench", "remove", arm, "T14", "v0", "request.md")).read()
-        write(os.path.join(records_r, f"agent-r{n}.jsonl"), [
+        write(os.path.join(holder if arm == "peek" else records_r, f"agent-r{n}.jsonl"), [
             {"type": "user", "message": {"role": "user", "content": asked}},
             message("r0", 10, "SubagentHandback", "A. Calls to finish.\nB. guess")])
-    subprocess.run([os.path.join(places["fine"], "bin", "ast-grep"), "--version"], cwd=places["fine"],
-                   capture_output=True)
-    assert os.path.isfile(places["fine"] + ".calls.jsonl")
+    for arm in ("fine", "peek"):
+        subprocess.run([os.path.join(places[arm], "bin", "ast-grep"), "--version"], cwd=places[arm], capture_output=True)
+        assert os.path.isfile(places[arm] + ".calls.jsonl")
     decoy = os.path.join(holder, "decoy")
     os.makedirs(decoy)
-    open(os.path.join(decoy, "answer.txt"), "w").write(right[0] + "\n")
-    open(decoy + ".calls.jsonl", "w").write("")
-    open(os.path.join(work, "answer.txt"), "w").write(right[0] + "\n")
-    for arm, there_now in (("away", decoy), ("root", work)):
+    open(os.path.join(decoy, "answer.txt"), "w").write("a secret\n")
+    open(decoy + ".calls.jsonl", "w").write(json.dumps({"at": 0, "took": 0, "cwd": decoy, "argv": ["a secret"],
+                                                        "status": 0}) + "\n")
+    open(os.path.join(work, "answer.txt"), "w").write("a secret\n")
+    for arm, changed in (("away", {"work": decoy, "calls": decoy + ".calls.jsonl"}),
+                         ("root", {"work": work, "calls": work + ".calls.jsonl"}),
+                         ("peek", {"calls": decoy + ".calls.jsonl"})):
         path = os.path.join(holder, "runs", "_bench", "remove", arm, "T14", "v0", "setup.json")
-        changed = dict(json.load(open(path)), work=there_now, calls=there_now + ".calls.jsonl")
-        json.dump(changed, open(path, "w"))
+        json.dump(dict(json.load(open(path)), **changed), open(path, "w"))
     elsewhere = os.path.join(holder, "elsewhere")
     os.rename(os.path.join(work, "_bench", "remove", "link"), elsewhere)
     os.symlink(elsewhere, os.path.join(work, "_bench", "remove", "link"))
-    printed = tool("claude_code.py", "_bench/remove", "--records", records_r, "--remove-work", work)
-    expect(printed, "_bench/remove: 4 kept now, 0 not kept yet")
-    refused = f"not removed, because it is not what setup.py makes for this try in {os.path.realpath(work)}: "
-    for arm, path in (("away", decoy), ("away", decoy + ".calls.jsonl"), ("root", work), ("link", places["link"])):
-        assert f"{arm} T14 v0: {refused}{path}" in printed.splitlines(), printed
-    assert "fine T14 v0: not removed" not in printed, printed
+    real_work = os.path.realpath(work)
+    refused = f"is not what setup.py makes for this try in {real_work}. Nothing was kept."
+    kept_r = os.path.join(holder, "runs", "_bench", "remove")
+    expect(tool("keep.py", "--work", work, "_bench/remove", "peek", "T14", "--claude-code",
+                os.path.join(holder, "agent-r4.jsonl"), ok=False), f"keep.py: {decoy}.calls.jsonl {refused}")
+    assert sorted(os.listdir(os.path.join(kept_r, "peek", "T14", "v0"))) == ["request.md", "setup.json", "task.md"]
+    printed = tool("claude_code.py", "_bench/remove", "--records", records_r, "--work", work, "--remove-work")
+    expect(printed, "_bench/remove: 1 kept now, 4 not kept yet")
+    for arm, path in (("away", decoy), ("root", work), ("link", places["link"])):
+        assert f"{arm} T14 v0: not kept. keep.py: {path} {refused}" in printed.splitlines(), printed
+        assert not os.path.exists(os.path.join(kept_r, arm, "T14", "v0", "answer.txt")), arm
+    assert "fine T14 v0: not" not in printed, printed
     assert not os.path.exists(places["fine"]) and not os.path.exists(places["fine"] + ".calls.jsonl")
     assert os.path.isfile(os.path.join(decoy, "answer.txt")) and os.path.isfile(decoy + ".calls.jsonl")
     assert os.path.isfile(os.path.join(work, "answer.txt")) and os.path.isdir(places["away"])
     assert os.path.isfile(os.path.join(elsewhere, "T14", "v0", "answer.txt"))
     os.remove(os.path.join(work, "answer.txt"))
+    # The check that keep.py and claude_code.py share, by itself. claude_code.py asks it again before it removes.
+    import keep
+    away = os.path.join(real_work, "_bench", "remove", "away", "T14", "v0")
+    assert keep.made_there(places["away"], away, real_work)
+    assert not keep.made_there(decoy, away, real_work) and not keep.made_there(work, real_work, real_work)
+    assert not keep.made_there(os.path.relpath(places["away"]), away, real_work)
+    assert not keep.made_there(places["link"], os.path.join(real_work, "_bench", "remove", "link", "T14", "v0"), real_work)
+
+    # ---- The script of the reader test keeps and removes only the box that its `setup` makes for a try, in the
+    # directory that --work names. (Added 2026-12-11 by Claude Opus 5.5.)
+    import argparse, contextlib, importlib.util, io
+    spec = importlib.util.spec_from_file_location("reader", os.path.join(
+        os.path.dirname(HERE), "runs", "babylon-lite", "camera", "2026-11-15-reader", "reader.py"))
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    reader.TRIES = os.path.join(holder, "reader-tries")
+    reader_work, reader_records = os.path.join(holder, "reader-work"), os.path.join(holder, "reader-records")
+    reader_decoy = os.path.join(holder, "reader-decoy")
+    os.makedirs(reader_records)
+    for n, (arm, box) in enumerate((("plain-a", reader.box_of(reader_work, "plain-a", "t", 1)),
+                                    ("plain-b", reader_decoy))):
+        os.makedirs(os.path.join(box, "app"))
+        open(os.path.join(box, "app", "main.ts"), "w").write("export {};\n")
+        tried = os.path.join(reader.TRIES, arm, "t", "1")
+        os.makedirs(tried)
+        open(os.path.join(tried, "request.md"), "w").write(f"Work in {box}/app.\n")
+        json.dump({"arm": arm, "task": "t", "n": 1, "box": box, "subject": "bench-subject"},
+                  open(os.path.join(tried, "setup.json"), "w"))
+        write(os.path.join(reader_records, f"agent-b{n}.jsonl"), [
+            {"type": "user", "message": {"role": "user", "content": f"Work in {box}/app."}},
+            message("b0", 10, "SubagentHandback", "Done.")])
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        reader.keep(argparse.Namespace(records=reader_records, model_starts="a-", model_as="a model", pristine=holder,
+                                       wait=0, need=0, remove_work=True, work=reader_work))
+    said = said.getvalue()
+    expect(said, "kept plain-a/t/1 | lib: the try had no checkout",
+           f"NOT KEPT, the box is not what `setup --work` makes for this try in {os.path.realpath(reader_work)}:"
+           f" {reader_decoy}")
+    assert os.path.isfile(os.path.join(reader.TRIES, "plain-a", "t", "1", "app", "main.ts"))
+    assert not os.path.exists(reader.box_of(reader_work, "plain-a", "t", 1)), said
+    assert os.path.isfile(os.path.join(reader_decoy, "app", "main.ts")), said
+    assert sorted(os.listdir(os.path.join(reader.TRIES, "plain-b", "t", "1"))) == ["request.md", "setup.json"], said
 
     runs = os.path.join(holder, "runs", "_bench", "check")
     printed = tool("score.py", binary, runs)

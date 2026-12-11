@@ -52,7 +52,8 @@ python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-12-01-example n
 Send `request.md` to a subject. When the subject has finished:
 
 ```sh
-python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
+python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl \
+    --work /a/work/directory
 python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 ```
 
@@ -64,6 +65,8 @@ python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 - the output tokens of each message it wrote
 
 `keep.py` keeps nothing unless the harness's record shows that the subject has finished, and that the request it received is `request.md`, word for word. `keep.py` also writes down each sign that the subject left its directory.
+
+`--work` takes the path of the work directory that was given to `setup.py`. `keep.py` reads the subject's files only from the path that `setup.py` gives the try inside that directory. The section "A whole run, in Claude Code" gives the check. *(Added 2026-12-11 by Claude Opus 5.5.)*
 
 `score.py` prints every answer and every line ast-grep said about it. The totals come last and cannot be printed alone. For a subject with the tool, `score.py` judges each call as it judges an answer. A call to `ast-grep outline` is judged by the top-level items it lists, since 2026-11-13.
 
@@ -105,7 +108,7 @@ Claude Code reads a new directory of definitions when a session starts. `bench-s
 ```sh
 python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/session/subagents \
     --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" \
-    --remove-work /a/work/directory
+    --work /a/work/directory --remove-work
 ```
 
 `claude_code.py` does the following:
@@ -117,11 +120,13 @@ python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/sess
 - It prints each sign that a subject left its directory.
 - It removes the directory of each subject it has kept.
 
-`--remove-work` takes the path of the work directory that was given to `setup.py`. Each `setup.json` is a file in this repository, and a commit may have changed it. So `claude_code.py` checks each path in a `setup.json` before it removes that path.
+`--work` takes the path of the work directory that was given to `setup.py`. `claude_code.py` passes it on to `keep.py`. Each `setup.json` is a file in this repository, and a commit may have changed it. So `keep.py` and `claude_code.py` check each path in a `setup.json` before they use it.
 
-`claude_code.py` removes the subject's directory only when its path in `setup.json` is exactly the path that `setup.py` gives the try inside the work directory. Before the comparison, `claude_code.py` follows any symbolic link in the path. The file that `calls` in `setup.json` names must be that path with `.calls.jsonl` added. When a path fails the check, `claude_code.py` does not remove it, and prints a line that names that path.
+The check passes only when `work` in `setup.json` is exactly the path that `setup.py` gives the try inside the work directory. Before the comparison, the check follows any symbolic link in the path. The file that `calls` in `setup.json` names must be that path with `.calls.jsonl` added.
 
-*(The two paragraphs before this note were added 2026-12-11 by Claude Opus 5.5.)*
+When a path fails the check, `keep.py` keeps nothing of the try, and prints a line that names that path. `claude_code.py` then removes nothing of that try.
+
+*(The three paragraphs before this note were added 2026-12-11 by Claude Opus 5.5.)*
 
 The harness runs 20 subagents at once. So a run starts in groups. Each group should hold every arm.
 

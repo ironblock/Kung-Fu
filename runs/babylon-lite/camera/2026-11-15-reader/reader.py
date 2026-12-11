@@ -5,7 +5,7 @@
     reader.py setup ARM TASK N --work W --pristine P --runner R
     reader.py waiting                                 the tries that are set up and not kept
     reader.py keep --records DIR --model-starts claude-haiku --model-as "a Haiku model" [--wait S] [--need N]
-                   --pristine P [--remove-work]
+                   --pristine P --work W [--remove-work]
     reader.py grade --pristine P --runner R [--again]
     reader.py check-tasks --pristine P --runner R     each task's reference answer passes and its plain answer fails
     reader.py tally
@@ -251,6 +251,13 @@ def keep(args):
     for request, path in sorted(found.items(), key=lambda kv: wanted[kv[0]]):
         kept = wanted[request]
         made = json.load(open(os.path.join(kept, "setup.json")))
+        # Changed 2026-12-11 by Claude Opus 5.5: this took the box from setup.json, read it, and with --remove-work
+        # removed it. A setup.json is kept in the repository, so it may have been changed. Now a try is kept, and
+        # its box read and removed, only when the box is the one that `setup` makes for it in the directory --work.
+        root = os.path.realpath(args.work)
+        if not bench_keep.made_there(made.get("box"), os.path.join(root, os.path.relpath(kept, TRIES)), root):
+            print(f"NOT KEPT, the box is not what `setup --work` makes for this try in {root}: {made.get('box')}")
+            continue
         box = made["box"]
         messages, report, models, first_in, sent, outside, subject, added = bench_keep.claude_code(path, box)
         outside = [s for s in outside if not stays(s, box)]
@@ -620,6 +627,7 @@ def main():
     one.add_argument("--model-as", required=True), one.add_argument("--pristine", required=True)
     one.add_argument("--wait", type=int, default=0), one.add_argument("--need", type=int, default=0)
     one.add_argument("--remove-work", action="store_true")
+    one.add_argument("--work", required=True)  # Changed 2026-12-11 by Claude Opus 5.5: the directory given to `setup --work`
     one.set_defaults(run=keep)
     one = sub.add_parser("grade")
     one.add_argument("--pristine", required=True), one.add_argument("--runner", required=True)
