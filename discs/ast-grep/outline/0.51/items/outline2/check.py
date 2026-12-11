@@ -8,7 +8,7 @@ other. Each row of `ley.toml` holds a command and how many items it shows on `de
 each command and compares the items that come back, each as `type:name`, with the list written here: so
 a row is checked for which items it shows, and not only for how many. `ley check` checks the counts by
 itself, with the program of the sister project. This also checks that `rows.txt`, the text a subject is
-given, is the ledger as `ley show` prints it, and that `facts.md` is no longer than 1,100 characters.
+given, is the glossary as `ley show` prints it, and that `facts.md` is no longer than 1,100 characters.
 
 The small file is in `demo`, and not in `src`, where every task has its code: a subject that runs a row as it
 stands gets no count of its own code to set against the row's.
@@ -25,7 +25,7 @@ STRUCTURE = ["function:tally", "function:tallyAll", "function:settle", "class:Bo
              'module:"./paint.js"', 'module:"./tint.js"']
 IMPORTS = ['module:"./tint.js"', 'module:"./paint.js"']
 
-# What each row's command lists, in the order of the ledger.
+# What each row's command lists, in the order of the glossary.
 SHOWN = [
     STRUCTURE,                                                   # every item but the imports, exported or not
     [],                                                          # a method is not an item
@@ -74,7 +74,7 @@ HEAD = ("# Facts about `ast-grep outline` 0.51.1, as rows\n\n"
 
 
 def as_shown(rows):
-    """The ledger as `ley show` prints its rows, name by name in the order the names first come."""
+    """The glossary as `ley show` prints its rows, name by name in the order the names first come."""
     names = []
     for row in rows:
         if row["name"] not in names:
@@ -94,7 +94,7 @@ def main():
         sys.exit("usage: check.py <ast-grep binary>")
     binary = os.path.abspath(sys.argv[1])
     rows = tomllib.load(open(os.path.join(HERE, "ley.toml"), "rb"))["row"]
-    assert len(rows) == len(SHOWN), f"{len(rows)} rows in the ledger, and {len(SHOWN)} lists here"
+    assert len(rows) == len(SHOWN), f"{len(rows)} rows in the glossary, and {len(SHOWN)} lists here"
     for n, (row, expected) in enumerate(zip(rows, SHOWN), 1):
         argv = shlex.split(row["run"])
         assert argv[:2] == ["ast-grep", "outline"], row["run"]
@@ -118,7 +118,7 @@ def main():
     rest = rest.replace("# Facts about `ast-grep outline` 0.51.1", "").replace("Each line was checked on `demo`, a directory that holds one small file and is not here.", "")
     assert not rest.strip(" \n12345."), f"facts.md says more than its sentences: {rest.strip()!r}"
     shown = open(os.path.join(HERE, "rows.txt"), encoding="utf-8").read()
-    assert shown == as_shown(rows), "rows.txt is not the ledger as `ley show` prints it. Make it again: check.py <binary> --write"
+    assert shown == as_shown(rows), "rows.txt is not the glossary as `ley show` prints it. Make it again: check.py <binary> --write"
     print(f"all {len(rows)} rows list what the guide says, and each of its {len(FACTS)} sentences stands on a row."
           f" facts.md is {len(guide)} characters, rows.txt {len(shown)}.")
 
