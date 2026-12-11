@@ -100,7 +100,7 @@ def guides(_):
         for arm, body in (("ledger", text), ("ledger-cut", "".join(kept))):
             os.makedirs(os.path.join(HERE, "guides", arm), exist_ok=True)
             path = os.path.join(HERE, "guides", arm, name + ".toml")
-            open(path, "w", encoding="utf-8").write(body)
+            bench_keep.write_file(path, body)  # Changed 2026-12-11 by Claude Opus 5.5: no link is written through
             rows = tomllib.load(open(path, "rb"))["row"]
             print(f"{arm:10s} {name}: {len(rows)} rows, {sum('is' in r for r in rows)} notes, "
                   f"{len(body.encode())} bytes" + (f", cut: {'; '.join(sorted(cut))}" if arm == "ledger-cut" else ""))
@@ -139,13 +139,14 @@ def setup(args):
     words = GUIDE.get(arm, "")
     text = form.replace("@GUIDE@", ("\n" + words + "\n") if words else "").replace("@ASK@", ask).replace("@BOX@", box)
     os.makedirs(kept)
-    open(os.path.join(kept, "request.md"), "w", encoding="utf-8").write(text)
+    # Changed 2026-12-11 by Claude Opus 5.5: here and below, no file of a try is written through a link.
+    bench_keep.write_file(os.path.join(kept, "request.md"), text)
     kind = "bench-subject-closed" if arm == "memory" else "bench-subject"
-    json.dump({"arm": arm, "task": task, "n": n, "box": box, "subject": kind,
-               "guide": os.path.relpath(guide, HERE) if guide else (DOC if arm == "doc" else None),
-               "guide sha": sha(guide) if guide else None, "ask sha": sha(task_file(task, "ask.md")),
-               "set up": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
-              open(os.path.join(kept, "setup.json"), "w"), indent=1)
+    bench_keep.write_file(os.path.join(kept, "setup.json"), json.dumps(
+        {"arm": arm, "task": task, "n": n, "box": box, "subject": kind,
+         "guide": os.path.relpath(guide, HERE) if guide else (DOC if arm == "doc" else None),
+         "guide sha": sha(guide) if guide else None, "ask sha": sha(task_file(task, "ask.md")),
+         "set up": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1))
     print(os.path.join(kept, "request.md"))
 
 
@@ -237,6 +238,13 @@ def stays(sign, box):
     return target == box or target.startswith(box + "/")
 
 
+def copy_file(source, target):
+    """shutil.copytree's copy, which writes no file through a link. (Added 2026-12-11 by Claude Opus 5.5.)"""
+    bench_keep.write_file(target, open(source, "rb").read())
+    shutil.copymode(source, target)
+    return target
+
+
 def keep(args):
     wanted = waiting(show=False)
     sys.path.insert(0, BENCH)
@@ -251,16 +259,27 @@ def keep(args):
     for request, path in sorted(found.items(), key=lambda kv: wanted[kv[0]]):
         kept = wanted[request]
         made = json.load(open(os.path.join(kept, "setup.json")))
-        # Changed 2026-12-11 by Claude Opus 5.5: this took the box from setup.json, read it, and with --remove-work
-        # removed it. A setup.json is kept in the repository, so it may have been changed. Now a try is kept, and
-        # its box read and removed, only when the box is the one that `setup` makes for it in the directory --work.
+        # Changed 2026-12-11 by Claude Opus 5.5: this took the box from setup.json, then read it and removed it.
+        # A setup.json is kept in the repository, so a commit may have changed it. Now the box is the path that
+        # `setup` makes for the try in the directory --work, with its links resolved. A try is kept only when
+        # setup.json names that box.
+        #
+        # Every file is read, copied and removed through that path. The words of the subject's calls are compared
+        # with `told`, the path that the subject was told. No file of the try is written through a link.
         root = os.path.realpath(args.work)
-        if not bench_keep.made_there(made.get("box"), os.path.join(root, os.path.relpath(kept, TRIES)), root):
-            print(f"NOT KEPT, the box is not what `setup --work` makes for this try in {root}: {made.get('box')}")
+        box, told = os.path.join(root, os.path.relpath(kept, TRIES)), made.get("box")
+        if not bench_keep.made_there(told, box, root):
+            print(f"NOT KEPT, the box is not what `setup --work` makes for this try in {root}: {told}")
             continue
-        box = made["box"]
-        messages, report, models, first_in, sent, outside, subject, added = bench_keep.claude_code(path, box)
-        outside = [s for s in outside if not stays(s, box)]
+        linked = bench_keep.no_link(kept, ("lib-changes.txt", "report.txt", "lines.json", "record.json", "app"), TRIES)
+        for top, dirs, files in os.walk(os.path.join(kept, "app")):
+            linked = linked or next((os.path.join(top, n) for n in dirs + files if os.path.islink(os.path.join(top, n))),
+                                    None)
+        if linked:
+            print(f"NOT KEPT, a link is on the way to this file of the try: {linked}")
+            continue
+        messages, report, models, first_in, sent, outside, subject, added = bench_keep.claude_code(path, told)
+        outside = [s for s in outside if not stays(s, told)]
         if (sent or "").strip() != request:
             print("NOT KEPT, the request differs:", kept)
             continue
@@ -272,22 +291,22 @@ def keep(args):
             continue
         app = os.path.join(box, "app")
         if os.path.isdir(app):
-            shutil.copytree(app, os.path.join(kept, "app"), symlinks=True,
+            shutil.copytree(app, os.path.join(kept, "app"), symlinks=True, copy_function=copy_file,
                             ignore=shutil.ignore_patterns("node_modules"), dirs_exist_ok=True)
         changes = "the try had no checkout\n"
         if os.path.isdir(os.path.join(box, "babylon-lite")):
             got = subprocess.run(["diff", "-rq", "-x", "node_modules", os.path.abspath(args.pristine),
                                   os.path.join(box, "babylon-lite")], capture_output=True, text=True)
             changes = got.stdout.replace(os.path.abspath(args.pristine), "PRISTINE").replace(box, "BOX") or "none\n"
-        open(os.path.join(kept, "lib-changes.txt"), "w").write(changes)
+        bench_keep.write_file(os.path.join(kept, "lib-changes.txt"), changes)
         beyond = sorted(os.path.relpath(p, box) for p in glob.glob(os.path.join(box, "*"))
                         if os.path.basename(p) not in ("app", "babylon-lite", "node_modules"))
-        open(os.path.join(kept, "report.txt"), "w", encoding="utf-8").write((report or "") + "\n")
+        bench_keep.write_file(os.path.join(kept, "report.txt"), (report or "") + "\n")
         calls = record_lines(path)
-        json.dump(calls, open(os.path.join(kept, "lines.json"), "w"), indent=0)
+        bench_keep.write_file(os.path.join(kept, "lines.json"), json.dumps(calls, indent=0))
         harness = sum(a["characters"] for a in added) * 2728 / 8401
         last = messages[-1] if messages else {"read": 0, "output_tokens": 0}
-        json.dump({
+        bench_keep.write_file(os.path.join(kept, "record.json"), json.dumps({
             "model": args.model_as, "subject": subject, "messages": len(messages),
             "output tokens": sum(m["output_tokens"] for m in messages),
             "read when it began": first_in,
@@ -301,7 +320,7 @@ def keep(args):
             "left beside app and the checkout": beyond,
             "each message": [{"read": m["read"], "output_tokens": m["output_tokens"], "tools": m["tools"]} for m in messages],
             "record": os.path.basename(path),
-        }, open(os.path.join(kept, "record.json"), "w"), indent=1)
+        }, indent=1))
         if args.remove_work:
             shutil.rmtree(box, ignore_errors=True)
         kept_now += 1
@@ -337,7 +356,7 @@ def grade_one(kept, args):
         except (OSError, ValueError) as err:
             each, said = {}, f"no answer that parses: {err}"
         result = {"passed": bool(each) and all(each.values()) and len(each) == len(want), "each": each, "answer": said}
-        open(os.path.join(kept, "grade.txt"), "w").write(f"answer: {said}\nexpected: {json.dumps(want)}\n")
+        bench_keep.write_file(os.path.join(kept, "grade.txt"), f"answer: {said}\nexpected: {json.dumps(want)}\n")
     else:
         with tempfile.TemporaryDirectory(prefix="grade-") as tmp:
             os.symlink(os.path.abspath(args.pristine), os.path.join(tmp, "babylon-lite"))
@@ -370,8 +389,8 @@ def grade_one(kept, args):
                 cases, whole = {}, ["the runner wrote no report"]
             result = {"passed": bool(cases) and all(v == "passed" for v in cases.values()) and not any(whole),
                       "each": cases, "could not load": [w[:600] for w in whole if w]}
-            open(os.path.join(kept, "grade.txt"), "w").write(text)
-    json.dump(result, open(os.path.join(kept, "grade.json"), "w"), indent=1)
+            bench_keep.write_file(os.path.join(kept, "grade.txt"), text)
+    bench_keep.write_file(os.path.join(kept, "grade.json"), json.dumps(result, indent=1))
     return result
 
 

@@ -299,22 +299,32 @@ def main():
 
     # ---- keep.py reads, and claude_code.py --remove-work removes, only what setup.py made for a try in the work
     # directory that --work names. A setup.json is kept in the repository, so the paths in it are checked first.
-    # Five tries: one as setup.py made it, one whose setup.json names a place outside the work directory, one
-    # whose setup.json names the work directory itself, one whose place is reached through a link, and one whose
-    # setup.json names a file of calls outside the work directory.
-    # (Added 2026-12-11 by Claude Opus 5.5. Changed that day, when keep.py began to check the paths too.)
+    # The tries are these:
+    # - fine: as setup.py made it.
+    # - away: its setup.json names a place outside the work directory.
+    # - root: its setup.json names the work directory itself.
+    # - link: its place is reached through a link.
+    # - peek: its setup.json names a file of calls outside the work directory.
+    # - variant: its setup.json names a folder outside as its variant.
+    # - lie: its setup.json says that the try is closed, and it is not.
+    # - set: its setup.json names a set that climbs out with `..`.
+    # - linked: a file in its folder under runs/ is a link to a file outside.
+    # Only keep.py is run on the last five.
+    # (Added 2026-12-11 by Claude Opus 5.5. Changed that day, when keep.py began to check more.)
     records_r = os.path.join(holder, "records-remove")
     os.makedirs(records_r)
     places = {}
-    for n, arm in enumerate(("fine", "away", "root", "link", "peek")):
-        tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if arm in ("fine", "peek") else ["--closed"]))
+    alone = ("peek", "variant", "lie", "set", "linked")
+    for n, arm in enumerate(("fine", "away", "root", "link") + alone):
+        is_open = arm in ("fine", "peek", "variant", "lie")
+        tool("setup.py", binary, work, "_bench/remove", arm, "T14", *([] if is_open else ["--closed"]))
         places[arm] = os.path.join(work, "_bench", "remove", arm, "T14", "v0")
         open(os.path.join(places[arm], "answer.txt"), "w").write(right[0] + "\n")
         asked = open(os.path.join(holder, "runs", "_bench", "remove", arm, "T14", "v0", "request.md")).read()
-        write(os.path.join(holder if arm == "peek" else records_r, f"agent-r{n}.jsonl"), [
+        write(os.path.join(holder if arm in alone else records_r, f"agent-r{n}.jsonl"), [
             {"type": "user", "message": {"role": "user", "content": asked}},
             message("r0", 10, "SubagentHandback", "A. Calls to finish.\nB. guess")])
-    for arm in ("fine", "peek"):
+    for arm in ("fine", "peek", "variant", "lie"):
         subprocess.run([os.path.join(places[arm], "bin", "ast-grep"), "--version"], cwd=places[arm], capture_output=True)
         assert os.path.isfile(places[arm] + ".calls.jsonl")
     decoy = os.path.join(holder, "decoy")
@@ -337,8 +347,38 @@ def main():
     expect(tool("keep.py", "--work", work, "_bench/remove", "peek", "T14", "--claude-code",
                 os.path.join(holder, "agent-r4.jsonl"), ok=False), f"keep.py: {decoy}.calls.jsonl {refused}")
     assert sorted(os.listdir(os.path.join(kept_r, "peek", "T14", "v0"))) == ["request.md", "setup.json", "task.md"]
+
+    def keep_alone(arm, ok=False, **changed):
+        """keep.py on one try of the run, after its setup.json is changed so."""
+        path = os.path.join(kept_r, arm, "T14", "v0", "setup.json")
+        json.dump(dict(json.load(open(path)), **changed), open(path, "w"))
+        return tool("keep.py", "--work", work, "_bench/remove", arm, "T14", "--claude-code",
+                    os.path.join(holder, f"agent-r{4 + alone.index(arm)}.jsonl"), ok=ok)
+    # The task and the variant come from the try's place, so the code is compared with the clean copy.
+    outside = os.path.join(holder, "outside")
+    os.makedirs(os.path.join(outside, "clean", "src"))
+    open(os.path.join(outside, "clean", "src", "secret.js"), "w").write("a secret\n")
+    keep_alone("variant", ok=True, variant=outside)
+    assert json.load(open(os.path.join(kept_r, "variant", "T14", "v0", "record.json")))["code_unchanged"] is True
+    # A try that was not closed is not kept as a closed one, with no calls and no comparison of its code.
+    expect(keep_alone("lie", closed=True), "`closed` is true and `calls` is")
+    expect(keep_alone("lie", calls=None), f"{os.path.join(real_work, '_bench', 'remove', 'lie', 'T14', 'v0', 'bin')}"
+                                          " is there. setup.py makes `bin` only for a try that is not closed.")
+    expect(keep_alone("set", set="../../.."), '"../../..", the set in setup.json, is not the name of a set.')
+    # keep.py writes no file through a link: not to a file outside, and not to make a file outside.
+    victim, made_outside = os.path.join(holder, "victim.txt"), os.path.join(holder, "made-by-keep.json")
+    open(victim, "w").write("precious\n")
+    linked = os.path.join(kept_r, "linked", "T14", "v0")
+    os.symlink(victim, os.path.join(linked, "answer.txt"))
+    os.symlink(made_outside, os.path.join(linked, "record.json"))
+    expect(keep_alone("linked"), f"keep.py: {linked}/answer.txt is a link, or is reached through one.")
+    os.remove(os.path.join(linked, "answer.txt"))
+    expect(keep_alone("linked"), f"keep.py: {linked}/record.json is a link, or is reached through one.")
+    assert open(victim).read() == "precious\n" and not os.path.lexists(made_outside)
+    for arm in ("lie", "set", "linked"):
+        assert not os.path.exists(os.path.join(kept_r, arm, "T14", "v0", "report.md")), arm
     printed = tool("claude_code.py", "_bench/remove", "--records", records_r, "--work", work, "--remove-work")
-    expect(printed, "_bench/remove: 1 kept now, 4 not kept yet")
+    expect(printed, "_bench/remove: 1 kept now, 7 not kept yet")
     for arm, path in (("away", decoy), ("root", work), ("link", places["link"])):
         assert f"{arm} T14 v0: not kept. keep.py: {path} {refused}" in printed.splitlines(), printed
         assert not os.path.exists(os.path.join(kept_r, arm, "T14", "v0", "answer.txt")), arm
@@ -367,8 +407,17 @@ def main():
     reader_work, reader_records = os.path.join(holder, "reader-work"), os.path.join(holder, "reader-records")
     reader_decoy = os.path.join(holder, "reader-decoy")
     os.makedirs(reader_records)
+    # The box of plain-c is named through a link. The link is pointed elsewhere after the check. The folder of
+    # plain-d holds a link to a file outside, where the script would write. (Added 2026-12-11 by Claude Opus 5.5.)
+    shared = os.path.join(holder, "shared-link")
+    os.symlink(reader_work, shared)
+    reader_victim = os.path.join(holder, "reader-victim")
+    os.makedirs(os.path.join(reader_victim, "plain-c", "t", "1", "app"))
+    open(os.path.join(reader_victim, "plain-c", "t", "1", "app", "precious.txt"), "w").write("precious\n")
     for n, (arm, box) in enumerate((("plain-a", reader.box_of(reader_work, "plain-a", "t", 1)),
-                                    ("plain-b", reader_decoy))):
+                                    ("plain-b", reader_decoy),
+                                    ("plain-c", os.path.join(shared, "plain-c", "t", "1")),
+                                    ("plain-d", reader.box_of(reader_work, "plain-d", "t", 1)))):
         os.makedirs(os.path.join(box, "app"))
         open(os.path.join(box, "app", "main.ts"), "w").write("export {};\n")
         tried = os.path.join(reader.TRIES, arm, "t", "1")
@@ -379,6 +428,17 @@ def main():
         write(os.path.join(reader_records, f"agent-b{n}.jsonl"), [
             {"type": "user", "message": {"role": "user", "content": f"Work in {box}/app."}},
             message("b0", 10, "SubagentHandback", "Done.")])
+    os.symlink(victim, os.path.join(reader.TRIES, "plain-d", "t", "1", "lib-changes.txt"))
+    looked = reader.bench_keep.claude_code
+
+    def look_and_move(*given):
+        """Reads the record as before. For plain-c, after the check, it first points the link elsewhere, as
+        another process could."""
+        if given[1].startswith(shared + os.sep) and os.path.realpath(shared) != os.path.realpath(reader_victim):
+            os.remove(shared)
+            os.symlink(reader_victim, shared)
+        return looked(*given)
+    reader.bench_keep.claude_code = look_and_move
     said = io.StringIO()
     with contextlib.redirect_stdout(said):
         reader.keep(argparse.Namespace(records=reader_records, model_starts="a-", model_as="a model", pristine=holder,
@@ -391,6 +451,15 @@ def main():
     assert not os.path.exists(reader.box_of(reader_work, "plain-a", "t", 1)), said
     assert os.path.isfile(os.path.join(reader_decoy, "app", "main.ts")), said
     assert sorted(os.listdir(os.path.join(reader.TRIES, "plain-b", "t", "1"))) == ["request.md", "setup.json"], said
+    reader.bench_keep.claude_code = looked
+    assert "kept plain-c/t/1" in said and os.path.realpath(shared) == os.path.realpath(reader_victim), said
+    assert os.path.isfile(os.path.join(reader.TRIES, "plain-c", "t", "1", "app", "main.ts")), said
+    assert not os.path.exists(os.path.join(reader.TRIES, "plain-c", "t", "1", "app", "precious.txt")), said
+    assert os.path.isfile(os.path.join(reader_victim, "plain-c", "t", "1", "app", "precious.txt")), said
+    assert not os.path.exists(reader.box_of(reader_work, "plain-c", "t", 1)), said
+    expect(said, "NOT KEPT, a link is on the way to this file of the try: "
+           + os.path.join(reader.TRIES, "plain-d", "t", "1", "lib-changes.txt"))
+    assert open(victim).read() == "precious\n" and os.path.isdir(reader.box_of(reader_work, "plain-d", "t", 1))
 
     runs = os.path.join(holder, "runs", "_bench", "check")
     printed = tool("score.py", binary, runs)

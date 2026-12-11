@@ -126,7 +126,13 @@ The check passes only when `work` in `setup.json` is exactly the path that `setu
 
 When a path fails the check, `keep.py` keeps nothing of the try, and prints a line that names that path. `claude_code.py` then removes nothing of that try.
 
-*(The three paragraphs before this note were added 2026-12-11 by Claude Opus 5.5.)*
+`keep.py` takes the task and the variant from the try's place under `../runs/`, not from `setup.json`. `keep.py` also keeps nothing in three more cases:
+
+- the set in `setup.json` is not the name of a set.
+- `closed` in `setup.json` does not agree with `calls`, or with the `bin` that `setup.py` makes only for a try that is not closed.
+- a file that `keep.py` would write in the try's folder is a link, or is reached through one.
+
+*(The four paragraphs and the list before this note were added 2026-12-11 by Claude Opus 5.5.)*
 
 The harness runs 20 subagents at once. So a run starts in groups. Each group should hold every arm.
 

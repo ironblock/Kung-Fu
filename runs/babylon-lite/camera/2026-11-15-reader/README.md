@@ -186,6 +186,7 @@ python3 reader.py simulate
 python3 reader.py setup plain-a K1 1 --work /a/work/directory --pristine pristine --runner runner/node_modules
 # send tries/plain-a/K1/1/request.md to a subject, word for word, and when it has finished:
 python3 reader.py keep --records /the/harness/records --model-starts claude-haiku --model-as "a Haiku model" --pristine pristine --remove-work
+# Changed 2026-12-11 by Claude Opus 5.5: `reader.py keep` now needs `--work`, the directory that was given to `reader.py setup`. So the `keep` command must also give `--work /a/work/directory`.
 python3 reader.py grade --pristine pristine --runner runner/node_modules
 python3 reader.py tally && python3 reader.py compare
 ```
