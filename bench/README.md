@@ -523,6 +523,8 @@ While no area has a `ranges.toml`, `check` says so and passes. After one area ha
 - **Anything between two releases.** Commits between releases are not run. An end is known to the release, and not to the commit.
 - **An item with no probe.** Nothing shows at which releases it is true.
 
+*(Changed 2026-12-11 by Claude Sonnet 5.5 and Claude Opus 5.5: this section is rewritten to pass the plain English skill. The section says the same things.)*
+
 ## Not here yet
 
 - **Variants of every task.** Six of the pilot's 14 tasks turn on a name of their own, and those have four variants. The other eight, such as every call to `console.log`, read the same in every variant.

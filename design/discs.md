@@ -22,9 +22,7 @@ An installed Kung Fu would hold `discs/` and the glossary, and leave out `runs/`
 
 ## The glossary
 
-A word has one meaning here. The glossary is `ley.toml` at the root, a file that Ley Lines reads. `ley show disc` prints what the word means and who said so, and a row with a command shows where the thing lives. The words in the table below are its first words.
-
-*(Changed 2026-12-11 by Claude Opus 5.5. This said: "The glossary is a Ley Lines ledger, `ley.toml` at the root: …". Ley Lines now calls such a file a glossary, so seven places below say "glossary" where they said "ledger".)*
+A word has one meaning here. The glossary is `ley.toml` at the root, a file that Ley Lines reads. `ley show disc` prints what the word means and who said so, and a row with a command shows where the thing lives. These are its first words. *(Changed 2026-12-11 by Claude Opus 5.5. This said: "The glossary is a Ley Lines ledger, `ley.toml` at the root: …". Ley Lines now calls such a file a glossary, so seven places below say "glossary" where they said "ledger".)*
 
 | Word | Meaning |
 | --- | --- |
