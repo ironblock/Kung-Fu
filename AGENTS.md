@@ -68,6 +68,21 @@ So do these steps in order. Write no reason for any number until the last step i
 - A public tool or project is fine. It is named, with its version. Its own words are quoted exactly. Its files are pointed at by repository and commit, and are not copied in.
 - Put your own name on what you write. Put another person's name on something only after they have told you they approve it.
 
+## Before you publish text
+
+Run each issue, and each page of docs, through the plain English skill before you publish it. The skill is [`writing-plain-english`](https://github.com/ironblock/skills/tree/main/skills/writing-plain-english), in the public repository `ironblock/skills`. Use the newest version on its `main`.
+
+- For new text: `python3 <skill>/check.py NEW.md`
+- For a rewrite of a page: `python3 <skill>/check.py OLD.md NEW.md`
+
+`<skill>` is the folder `skills/writing-plain-english` in a clone of `ironblock/skills`. To check an issue, save its text to a file first.
+
+Do what each "fix" line says, and read each "check" line. Then follow the rest of the skill's `SKILL.md`, because the check finds only some of what it asks. In a page that you change only in part, the lines that you write must pass. The findings in the rest of that page are not yours to fix in that change.
+
+The rule is for the front pages, as `design/relink.py` names them, and for the notes under `design/`. Any other note under `runs/` or `discs/`, such as a run's note or a set's README, passes the skill when it is first written. After that, the note is evidence, and keeps the words it was written in.
+
+A record, such as what a subject was given or wrote, does not go through the skill. A change to the words of a drill's ask would change the test.
+
 ## Before you commit
 
 The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names. `holds.py` refuses another. `setup.py` tells a subject the version of the binary it is handed, and notes on its standard error when that is not the one named.
