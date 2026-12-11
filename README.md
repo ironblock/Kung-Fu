@@ -1,6 +1,6 @@
 # Kung Fu
 
-Kung Fu measures how little a model has to be told to use something correctly: a tool, a library, or the file it is changing. It is also where Ley Lines' ledgers are tested.
+Kung Fu measures how little a model has to be told to use something correctly: a tool, a library, or the file it is changing. It is also where Ley Lines' glossaries are tested.
 
 A model meets tools and code it was never trained on, and some it was trained on badly. The usual answer is a long guide. Kung Fu looks for the short one: the few facts that close one model's gaps, each written so the reader can check it by running something.
 
@@ -141,7 +141,7 @@ Since 2026-12-01 the repository is laid out by what a model is handed, as [`desi
 - [`discs/`](discs) holds, for each target, what a model is handed about it and the drills that test that: [`discs/ast-grep`](discs/ast-grep) and [`discs/babylon-lite`](discs/babylon-lite).
 - [`runs/`](runs) holds every run, the evidence, in the same shape. [`runs/README.md`](runs/README.md) lists them all. The one pilot is [`runs/ast-grep/USE/2026-11-10-pilot`](runs/ast-grep/USE/2026-11-10-pilot): it asks a model to write `ast-grep` commands from a description, with no way to run them, and grades each command on what it matches.
 - [`bench/`](bench) is the instrument the pilot lacked: one subject gets one task, every call the subject makes to the tool is written down, and the output tokens it spends are counted before and after its first right call. The first study run with it is [`runs/ast-grep/USE/2026-11-11-first`](runs/ast-grep/USE/2026-11-11-first).
-- [`ley.toml`](ley.toml) is the glossary, a [Ley Lines](https://github.com/ironblock/Ley-Lines) ledger: `ley show disc` says what the word means, and who said so.
+- [`ley.toml`](ley.toml) is Kung Fu's glossary, which [Ley Lines](https://github.com/ironblock/Ley-Lines) reads: `ley show disc` says what the word means, and who said so.
 
 ## How a result will be judged
 
