@@ -275,7 +275,7 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
    Each launch and each relaunch is counted in `setup.json`, and so is a launch whose launcher was stopped. When the launcher is stopped, it stops the subjects it started. The raw stream of an earlier launch is kept beside the new one.
 4. `box.py grade RUN` runs each kept try's hidden check. In a question task a number in the answer must equal the expected number. The number may be written as a string.
 
-   Grading a try runs and reads what its committed files hold. So grade only the tries whose files you trust, as you trust code that you run. *(Added 2026-12-11 by Claude Opus 5.5.)*
+   Grading a try runs its committed code, and reads the files that its committed files name, which may lie outside the try. So grade only the tries whose files you trust, as you trust code that you run. *(Added 2026-12-11 by Claude Opus 5.5.)*
 5. `box.py tally RUN [--strict]` gives:
    - each arm's passes by task and in sum
    - the tries kept, not run and spoiled
