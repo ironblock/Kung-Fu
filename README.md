@@ -1,16 +1,18 @@
 # Kung Fu
 
-Kung Fu measures how little a model has to be told to use something correctly: a tool, a library, or the file it is changing. It is also where Ley Lines' glossaries are tested.
+Kung Fu measures how little a model has to be told to use something correctly: a tool, a library, or the file it is changing. Kung Fu is also where Ley Lines' glossaries are tested.
 
-A model meets tools and code it was never trained on, and some it was trained on badly. The usual answer is a long guide. Kung Fu looks for the short one: the few facts that close one model's gaps, each written so the reader can check it by running something.
+A model meets tools and code it was never trained on, and some it was trained on badly. The usual answer is a long guide. Kung Fu looks for the short one: the few facts that close one model's gaps. Each fact is written so that the reader can check it by running something.
 
-It is the sibling of [Ley Lines](https://github.com/ironblock/Ley-Lines), which keeps facts about one place: what things are there, and where.
+Kung Fu is the sibling of [Ley Lines](https://github.com/ironblock/Ley-Lines), which keeps facts about one place: what things are there, and where.
 
 *(Changed 2026-11-24 by Claude Opus 5.5, with the maintainer's approval: this began "Kung Fu asks how little a model has to be told before it uses a tool correctly", and said Kung Fu is about a tool. The work since 2026-11-14 is also about a library, and about a file a model is changing.)*
 
 ## Status
 
-**A finding, by the standard in [`AGENTS.md`](AGENTS.md), and claimed no wider than the runs in the table:** notes about a library's code raise a subject's pass rate on tasks with that library. Agents who had explored the code wrote the notes. Each subject was given the notes beside the library's bare declarations, and was set against a subject given the bare declarations alone.
+**A finding, by the standard in [`AGENTS.md`](AGENTS.md), and claimed no wider than the runs in the table:**
+
+Notes about a library's code raise a subject's pass rate on tasks with that library. Agents who had explored the code wrote the notes. Each subject was given the notes beside the library's bare declarations, and was set against a subject given the bare declarations alone.
 
 The bare declarations are the type declarations that the compiler makes for the `.ts` files directly in the directory under test. The makers' comments are taken out of these declarations. The compiler makes one file for each source file. These files are joined, each headed by a comment that names it.
 
@@ -102,7 +104,7 @@ Comparisons that set the notes against more than the bare declarations, or hande
 
 Notes handed in place of the bare declarations passed less than the same notes beside them. In `2026-11-15-camera-notes`, `mended-only` against `mended` gave −0.41 (−0.56 to −0.26). In `2026-11-15-scene`, `notes-only` against `notes` gave −0.28 (−0.44 to −0.13). By the run's own rule, fixed before it ran, the answer for each was "shown".
 
-The two runs had different tasks, so this result meets the standard in `AGENTS.md` for a finding as well. This second finding is claimed no wider than those two runs. It is claimed only for Babylon Lite 1.39.0, in `camera`, and in `mesh`, `light`, `shadow` and `scene`. It is claimed only for a Haiku model at effort `medium`, reading its files in a box.
+The two runs had different tasks, so this result meets the standard in `AGENTS.md` for a finding as well. This second finding is claimed no wider than those two runs. The second finding is claimed only for Babylon Lite 1.39.0, in `camera`, and in `mesh`, `light`, `shadow` and `scene`. The second finding is claimed only for a Haiku model at effort `medium`, reading its files in a box.
 
 This second finding is also claimed only for the `mended` notes of `2026-11-15-camera-notes`, and the notes of `2026-11-15-scene`. `2026-11-15-camera-notes` was graded by the loose checks, and only G2 and F2 were graded again for it. On G2 and F2, the mended checks take 3 passes from `mended` and 1 from `mended-only`. The G1 check of 2026-11-18 fails 1 more kept pass of `mended` in `2026-11-15-camera-notes`.
 
@@ -139,16 +141,22 @@ The same facts as rows, three times as long, were not shown to save tokens. Each
 Since 2026-12-01 the repository is laid out by what a model is handed, as [`design/discs.md`](design/discs.md) says:
 
 - [`discs/`](discs) holds, for each target, what a model is handed about it and the drills that test that: [`discs/ast-grep`](discs/ast-grep) and [`discs/babylon-lite`](discs/babylon-lite).
-- [`runs/`](runs) holds every run, the evidence, in the same shape. [`runs/README.md`](runs/README.md) lists them all. The one pilot is [`runs/ast-grep/USE/2026-11-10-pilot`](runs/ast-grep/USE/2026-11-10-pilot): it asks a model to write `ast-grep` commands from a description, with no way to run them, and grades each command on what it matches.
-- [`bench/`](bench) is the instrument the pilot lacked: one subject gets one task, every call the subject makes to the tool is written down, and the output tokens it spends are counted before and after its first right call. The first study run with it is [`runs/ast-grep/USE/2026-11-11-first`](runs/ast-grep/USE/2026-11-11-first).
+- [`runs/`](runs) holds every run, the evidence, in the same shape.
+  - [`runs/README.md`](runs/README.md) lists them all.
+  - The one pilot is [`runs/ast-grep/USE/2026-11-10-pilot`](runs/ast-grep/USE/2026-11-10-pilot). It asks a model to write `ast-grep` commands from a description, with no way to run them. And it grades each command on what it matches.
+- [`bench/`](bench) is the instrument the pilot lacked:
+  - One subject gets one task.
+  - Every call the subject makes to the tool is written down.
+  - The output tokens it spends are counted before and after its first right call.
+  - The first study run with it is [`runs/ast-grep/USE/2026-11-11-first`](runs/ast-grep/USE/2026-11-11-first).
 - [`ley.toml`](ley.toml) is Kung Fu's glossary, which [Ley Lines](https://github.com/ironblock/Ley-Lines) reads: `ley show disc` says what the word means, and who said so.
 
 ## How a result will be judged
 
-These are working rules. They are not settled. [`AGENTS.md`](AGENTS.md) holds the steps that carry them out.
+The rules in this section are working rules, and they are not settled. [`AGENTS.md`](AGENTS.md) holds the steps that carry them out.
 
 - **Reliability, not luck.** A model passes a task when every one of k tries passes. The tries run over generated variants of the task, not over one string repeated. The pass rate of a single try is reported beside it.
-- **The cost is what comes before the first correct answer.** That is the output the model spends, its reasoning included, and the tries that failed.
+- **The cost is what comes before the first correct answer.** The cost is the output the model spends, its reasoning included, and the tries that failed.
 - **An answer is judged by what it matches.** Never by how it is written.
 - **A guide is scored on tasks it was not written from.**
 - **The ceiling comes first, under each arm's own conditions.** Before any pass rate is read, a stronger model must pass every task as it is worded, with exactly what the arm's subject is given. A ceiling that saw more than the arm saw says nothing about that arm.

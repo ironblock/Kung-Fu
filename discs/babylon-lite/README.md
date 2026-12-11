@@ -8,7 +8,12 @@ The disc for Babylon Lite, on npm as `@babylonjs/lite`. Its own README begins: "
 | `scene` | the mesh, light, shadow and scene code | `scene/1.39/drills/scene` | `scene/1.39/items/` |
 | `animation` | the animation code, `src/animation` | `animation/1.39/drills/animation` | `animation/1.39/items/` |
 
-Each area's `items/` holds `items.toml`, every note and recipe the runs' writers, mergers, editors and menders made, and `texts.toml`, each text a run handed over, built from those items. `bench/items.py check` rebuilds each text and compares it with the run's own copy, byte for byte. `design/discs.md` says what an item is, under "Items".
+Each area's `items/` holds two files:
+
+- `items.toml`, with every note and recipe the runs' writers, mergers, editors and menders made.
+- `texts.toml`, with each text a run handed over, built from those items.
+
+`bench/items.py check` rebuilds each text and compares it with the run's own copy, byte for byte. `design/discs.md` says what an item is, under "Items".
 
 This disc has no `USE` area yet.
 
