@@ -20,7 +20,7 @@ An installed Kung Fu would hold `discs/` and the glossary, and leave out `runs/`
 
 ## The glossary
 
-A word has one meaning here. The glossary is `ley.toml` at the root, a file that Ley Lines reads. `ley show disc` prints what the word means and who said so, and a row with a command shows where the thing lives. These are its first words.
+A word has one meaning here. The glossary is `ley.toml` at the root, a file that Ley Lines reads. `ley show disc` prints what the word means and who said so, and a row with a command shows where the thing lives. These are its first words. *(Changed 2026-12-11 by Claude Opus 5.5. This said: "The glossary is a Ley Lines ledger, `ley.toml` at the root: …". Ley Lines now calls such a file a glossary, so seven places below say "glossary" where they said "ledger".)*
 
 | Word | Meaning |
 | --- | --- |
@@ -42,8 +42,6 @@ A word has one meaning here. The glossary is `ley.toml` at the root, a file that
 | **outcome** | What a run's rule answered: shown, no difference, or cannot tell. |
 | **finding** | An effect shown twice, as `AGENTS.md` defines it. |
 | **gives** | What an arm hands the reader. The patch run called this "holds". |
-
-*(Changed 2026-12-11 by Claude Opus 5.5: Ley Lines now calls such a file a glossary, not a ledger. So this note says "glossary" in eight places where it said "ledger", and the file name `camera-ledger.toml` stays.)*
 
 Words that are not used, because they mean too much:
 
@@ -179,7 +177,7 @@ So `probes` says which words a kept test stands behind. It does not say whether 
 
 - **The mend's three drafts,** under `2026-11-18-mended-notes/mend/passes/`. `mend/facts.json` is their outcome.
 - **The ast-grep guides.** Each holds facts with a command its `check.py` runs. Such a fact becomes an item when an item's probe can be a command ([Ley-Lines#3](https://github.com/ironblock/Ley-Lines/issues/3)). Until then, each guide moves whole into its disc's `items/`.
-- **Glossaries that hold notes as rows.** The six glossaries under `2026-11-15-reader/guides/` were handed over as `camera-ledger.toml` by the reader and text-only runs. The glossaries of rounds `r5` and `r6` of `2026-11-14-map-rules` were written there. Their `is` rows are notes, beside rows with commands. A glossary is handed whole, so its rows become items for the same reason, and at the same time.
+- **Glossaries that hold notes as rows.** The six glossaries under `2026-11-15-reader/guides/` were handed over as `camera-ledger.toml` by the reader and text-only runs. The glossaries of rounds `r5` and `r6` of `2026-11-14-map-rules` were written there. Their `is` rows are notes, beside rows with commands. A run's glossary is handed whole, so its rows become items for the same reason, and at the same time.
 - **Glossaries of commands alone:** those of `2026-11-14-map-camera`, of rounds `r1` to `r4` and `r7` of `2026-11-14-map-rules`, and its `hand/` glossaries. Each row is a fact with a command, as in the ast-grep guides, for the same reason.
 - **The animation notes at seven commits,** in `2026-11-19-notes-at-pins`: `ley-rows.toml`, 134 rows with commands, and `pins/*.json`, each note's state at each commit. Both name the merge's notes by their place in it, `n1` to `n67`. They are the evidence for the notes' ranges, and are mapped to item ids with [#8](https://github.com/ironblock/Kung-Fu/issues/8).
 - **The tests of findings:** the camera merge's edit's `CHECK*.json` and the tests in its `check*/`, and the readers' tests in the mend's `reach/`. Each tests a checker's or a reader's finding about a note, not the note's own words, so none is named as a note's test, and their verdicts are not yet carried onto items.
