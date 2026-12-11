@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Keep what one subject sent back, once it has finished.
 
-Usage: keep.py <run> <arm> <task> [--variant N] --claude-code TRANSCRIPT [--model-as WORDS]
+Usage: keep.py <run> <arm> <task> [--variant N] --claude-code TRANSCRIPT --work WORK
+               [--model-as WORDS]
 
 `setup.py` made the run ready and wrote `request.md`. After the subject has
 finished, this copies beside the request:
@@ -23,6 +24,24 @@ object on each line. Another harness needs a reader of its own.
 
 `--model-as` writes these words where the record names the model.
 
+`--work` takes the path of the work directory that was given to `setup.py`. Each
+`setup.json` is a file in this repository, and a commit may have changed it. So
+this program reads the subject's files only from the path that `setup.py` gives
+the try inside that work directory. (Added 2026-12-11 by Claude Opus 5.5.)
+
+This program follows any symbolic link before it compares the paths. When
+`setup.json` names another path for the subject's directory or its calls, this
+program keeps nothing, and names that path.
+
+This program takes the task and the variant from the try's place under `runs/`,
+not from `setup.json`. It also keeps nothing in three more cases:
+
+  the set in `setup.json` is not the name of a set
+  `closed` in `setup.json` does not agree with `calls`, or with the `bin` that
+    `setup.py` makes only for a try that is not closed
+  a file that this program would write in the try's folder is a link, or is
+    reached through one
+
 The subject was told to stay in its directory. Nothing holds it there: it works on
 a machine that also has the answers, the guides and the other subjects' work. So
 this reads every call the subject made to one of its tools, and writes down in
@@ -43,7 +62,7 @@ When `setup.py` named the kind of subject a try is for, a record of another kind
 is not kept: a study that says its subjects had a shell and their files alone
 must not hold a try by a subject that was handed more.
 """
-import argparse, datetime, filecmp, json, os, re, shutil, sys
+import argparse, datetime, filecmp, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -178,6 +197,34 @@ def claude_code(path, work=None):
     return messages, report, models, first_in, request, outside, subject, added
 
 
+def made_there(path, made, root):
+    """Whether `path`, with its links resolved, is `made`, a place strictly inside the directory `root`."""
+    if not isinstance(path, str) or not os.path.isabs(path) or os.path.normpath(made) != made:
+        return False
+    return made != root and os.path.commonpath([root, made]) == root and os.path.realpath(path) == made
+
+
+def no_link(folder, names, root):
+    """The first of `names` in `folder` that is a link, or `folder` itself when a link is on its way from `root`.
+    None when there is no link. (Added 2026-12-11 by Claude Opus 5.5.)"""
+    real_root = os.path.realpath(root)
+    if not made_there(os.path.abspath(folder), os.path.join(real_root, os.path.relpath(folder, root)), real_root):
+        return folder
+    return next((os.path.join(folder, name) for name in names if os.path.islink(os.path.join(folder, name))), None)
+
+
+def write_file(path, text):
+    """Write `text` to `path`, and never through a link: a link that is put there meanwhile is not followed.
+    (Added 2026-12-11 by Claude Opus 5.5.)"""
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    except OSError as err:
+        sys.exit(f"{os.path.basename(sys.argv[0])}: {path} was not written, so that no link is followed:"
+                 f" {err.strerror}")
+    with os.fdopen(fd, "wb") as f:
+        f.write(text.encode("utf-8") if isinstance(text, str) else text)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Keep what one subject sent back, once it has finished.")
     parser.add_argument("run")
@@ -187,6 +234,7 @@ def main():
     parser.add_argument("--claude-code", required=True, metavar="TRANSCRIPT",
                         help="the record Claude Code keeps of the subagent")
     parser.add_argument("--model-as", metavar="WORDS", help="write these words in place of the model's name")
+    parser.add_argument("--work", required=True, help="the work directory that was given to setup.py")
     args = parser.parse_args()
 
     kept = os.path.join(RUNS, args.run, args.arm, args.task, f"v{args.variant}")
@@ -196,6 +244,34 @@ def main():
         sys.exit(f"keep.py: {kept} has no setup.json. Run setup.py first.")
     if os.path.exists(os.path.join(kept, "record.json")):
         sys.exit(f"keep.py: {kept} is already kept. A try is kept once.")
+    # A setup.json is kept in this repository, so it may have been changed. Read only from what setup.py makes
+    # for this try in the work directory it was given. (Added 2026-12-11 by Claude Opus 5.5.)
+    root = os.path.realpath(args.work)
+    made = os.path.join(root, os.path.relpath(kept, RUNS))
+    calls_made = None if setup.get("closed") else made + ".calls.jsonl"
+    for path, must in ((setup.get("work"), made), (setup.get("calls"), calls_made)):
+        if must and not made_there(path, must, root):
+            sys.exit(f"keep.py: {path} is not what setup.py makes for this try in {root}. Nothing was kept.")
+    # The task and the variant are taken from the try's place, and the set must be a name. For a try that is not
+    # closed, setup.py makes `bin` and writes `calls`, and for a closed try it does neither. So `closed` must
+    # agree with both. A link in the try's folder under runs/ is not written through.
+    # (Added 2026-12-11 by Claude Opus 5.5.)
+    closed, set_name = setup.get("closed"), setup.get("set", "pilot")
+    if closed not in (True, False) or (setup.get("calls") is None) != closed:
+        sys.exit(f"keep.py: in setup.json, `closed` is {json.dumps(closed)} and `calls` is"
+                 f" {json.dumps(setup.get('calls'))}. setup.py writes `calls` only when `closed` is false."
+                 " Nothing was kept.")
+    if closed and os.path.lexists(os.path.join(made, "bin")):
+        sys.exit(f"keep.py: setup.json says the try is closed, and {os.path.join(made, 'bin')} is there."
+                 " setup.py makes `bin` only for a try that is not closed. Nothing was kept.")
+    if not closed and not os.path.isfile(os.path.join(made, "bin", "ast-grep")):
+        sys.exit(f"keep.py: setup.json says the try is not closed, and {os.path.join(made, 'bin', 'ast-grep')} is"
+                 " not there. setup.py makes it for every try that is not closed. Nothing was kept.")
+    if not isinstance(set_name, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", set_name):
+        sys.exit(f"keep.py: {json.dumps(set_name)}, the set in setup.json, is not the name of a set. Nothing was kept.")
+    linked = no_link(kept, ("answer.txt", "report.md", "record.json", "calls.jsonl"), RUNS)
+    if linked:
+        sys.exit(f"keep.py: {linked} is a link, or is reached through one. Nothing was kept.")
 
     messages, report, models, first_in, request, outside, subject, added = claude_code(args.claude_code, setup["work"])
     if report is None:
@@ -207,7 +283,7 @@ def main():
     if (request or "").strip() != on_file.strip():
         sys.exit("keep.py: the request in the record is not request.md. The subject was sent other words."
                  " Nothing was kept.")
-    answer = os.path.join(setup["work"], "answer.txt")
+    answer = os.path.join(made, "answer.txt")
     if not os.path.isfile(answer):
         sys.exit(f"keep.py: the subject finished and wrote no {answer}. Nothing was kept.")
 
@@ -223,27 +299,22 @@ def main():
     }
     if subject:
         record["subject"] = subject
-    if not setup["closed"]:
+    if not closed:
         # The subject was told to leave the code alone. Say so if it did not.
-        clean = os.path.join(sets.clean(setup.get("set", "pilot"), setup.get("variant", 0), setup["task"]), "src")
-        same = filecmp.dircmp(os.path.join(setup["work"], "src"), clean)
+        clean = os.path.join(sets.clean(set_name, args.variant, args.task), "src")
+        same = filecmp.dircmp(os.path.join(made, "src"), clean)
         record["code_unchanged"] = not (same.diff_files or same.left_only or same.right_only or same.funny_files)
         calls = []
-        if os.path.isfile(setup["calls"]):
-            for line in open(setup["calls"], encoding="utf-8"):
+        if os.path.isfile(calls_made):
+            for line in open(calls_made, encoding="utf-8"):
                 call = json.loads(line)
                 # Where the call ran, as seen from the subject's directory.
                 call["cwd"] = os.path.relpath(call["cwd"], setup["work"])
                 calls.append(call)
-        with open(os.path.join(kept, "calls.jsonl"), "w", encoding="utf-8") as f:
-            for call in calls:
-                f.write(json.dumps(call) + "\n")
-    shutil.copyfile(answer, os.path.join(kept, "answer.txt"))
-    with open(os.path.join(kept, "report.md"), "w", encoding="utf-8") as f:
-        f.write(report if report.endswith("\n") else report + "\n")
-    with open(os.path.join(kept, "record.json"), "w", encoding="utf-8") as f:
-        json.dump(record, f, indent=1)
-        f.write("\n")
+        write_file(os.path.join(kept, "calls.jsonl"), "".join(json.dumps(call) + "\n" for call in calls))
+    write_file(os.path.join(kept, "answer.txt"), open(answer, "rb").read())
+    write_file(os.path.join(kept, "report.md"), report if report.endswith("\n") else report + "\n")
+    write_file(os.path.join(kept, "record.json"), json.dumps(record, indent=1) + "\n")
     print(f"kept in {kept}")
     if outside:
         print(f"  {len(outside)} sign{'' if len(outside) == 1 else 's'} that the subject left its directory:"

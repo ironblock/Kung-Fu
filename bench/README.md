@@ -52,7 +52,8 @@ python3 setup.py /path/to/ast-grep /a/work/directory _bench/2026-12-01-example n
 Send `request.md` to a subject. When the subject has finished:
 
 ```sh
-python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl
+python3 keep.py _bench/2026-12-01-example none T08 --variant 1 --claude-code /path/to/the/subagent/record.jsonl \
+    --work /a/work/directory
 python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 ```
 
@@ -64,6 +65,8 @@ python3 score.py /path/to/ast-grep ../runs/_bench/2026-12-01-example
 - the output tokens of each message it wrote
 
 `keep.py` keeps nothing unless the harness's record shows that the subject has finished, and that the request it received is `request.md`, word for word. `keep.py` also writes down each sign that the subject left its directory.
+
+`--work` takes the path of the work directory that was given to `setup.py`. `keep.py` reads the subject's files only from the path that `setup.py` gives the try inside that directory. The section "A whole run, in Claude Code" gives the check. *(Added 2026-12-11 by Claude Opus 5.5.)*
 
 `score.py` prints every answer and every line ast-grep said about it. The totals come last and cannot be printed alone. For a subject with the tool, `score.py` judges each call as it judges an answer. A call to `ast-grep outline` is judged by the top-level items it lists, since 2026-11-13.
 
@@ -104,7 +107,8 @@ Claude Code reads a new directory of definitions when a session starts. `bench-s
 
 ```sh
 python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/session/subagents \
-    --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" --remove-work
+    --wait 540 --model-starts <the start of the model's id> --model-as "a Haiku model" \
+    --work /a/work/directory --remove-work
 ```
 
 `claude_code.py` does the following:
@@ -115,6 +119,20 @@ python3 claude_code.py ast-grep/USE/2026-11-11-first --records /path/to/the/sess
 - It keeps every finished try through `keep.py`.
 - It prints each sign that a subject left its directory.
 - It removes the directory of each subject it has kept.
+
+`--work` takes the path of the work directory that was given to `setup.py`. `claude_code.py` passes it on to `keep.py`. Each `setup.json` is a file in this repository, and a commit may have changed it. So `keep.py` and `claude_code.py` check each path in a `setup.json` before they use it.
+
+The check passes only when `work` in `setup.json` is exactly the path that `setup.py` gives the try inside the work directory. Before the comparison, the check follows any symbolic link in the path. The file that `calls` in `setup.json` names must be that path with `.calls.jsonl` added.
+
+When a path fails the check, `keep.py` keeps nothing of the try, and prints a line that names that path. `claude_code.py` then removes nothing of that try.
+
+`keep.py` takes the task and the variant from the try's place under `../runs/`, not from `setup.json`. `keep.py` also keeps nothing in three more cases:
+
+- the set in `setup.json` is not the name of a set.
+- `closed` in `setup.json` does not agree with `calls`, or with the `bin` that `setup.py` makes only for a try that is not closed.
+- a file that `keep.py` would write in the try's folder is a link, or is reached through one.
+
+*(The four paragraphs and the list before this note were added 2026-12-11 by Claude Opus 5.5.)*
 
 The harness runs 20 subagents at once. So a run starts in groups. Each group should hold every arm.
 
@@ -256,6 +274,8 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
 
    Each launch and each relaunch is counted in `setup.json`, and so is a launch whose launcher was stopped. When the launcher is stopped, it stops the subjects it started. The raw stream of an earlier launch is kept beside the new one.
 4. `box.py grade RUN` runs each kept try's hidden check. In a question task a number in the answer must equal the expected number. The number may be written as a string.
+
+   Grading a try runs its committed code, and reads the files that its committed files name, which may lie outside the try. So grade only the tries whose files you trust, as you trust code that you run. *(Added 2026-12-11 by Claude Opus 5.5.)*
 5. `box.py tally RUN [--strict]` gives:
    - each arm's passes by task and in sum
    - the tries kept, not run and spoiled
