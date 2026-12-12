@@ -1,18 +1,18 @@
-# Runs
+# Bouts
 
-Every run, as it was written down and done: its note, its config, its tries. A run is evidence. A run is never edited, except by a dated line.
+Every bout, as it was written down and done: its note, its config, its attempts. Each bout's records are under `runs/`. A bout is evidence. A bout is never edited, except by a dated line.
 
-A run sits under the disc and area its drills belong to: `runs/<target>/<area>/<run>`. A run that spans discs is under `_across/`, and a run that tests the instrument is under `_bench/`.
+A bout sits under the disc and area its katas belong to: `runs/<target>/<area>/<run>`. A bout that spans discs is under `_across/`, and a bout that tests the instrument is under `_bench/`.
 
-Each run's name begins with the day it was written down. The layout is in [`design/discs.md`](../design/discs.md). Every run moved here on 2026-12-01, by [`design/move.tsv`](../design/move.tsv).
+Each bout's name begins with the day it was written down. The layout is in [`design/discs.md`](../design/discs.md). Every bout moved here on 2026-12-01, by [`design/move.tsv`](../design/move.tsv).
 
-Each row gives the title of the run's own note. `2026-11-13-fourth-a-check` is not a run. It is an independent check of the fourth study's write-up, kept beside the run. The reason is that a run's directory holds its arms and nothing else.
+Each row gives the title of the bout's own note. `2026-11-13-fourth-a-check` is not a bout. It is an independent check of the fourth study's write-up, kept beside the bout. The reason is that a bout's directory holds its stances and nothing else.
 
-A disc's register, `discs/<target>/register.toml`, holds comparisons from its runs, each with the run's own words for what its rule answered. Its header says which comparisons it leaves out.
+A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its bouts, each with the bout's own words for what its rule answered. Its header says which comparisons it leaves out.
 
 ## ast-grep, the basics (`USE`)
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-10-pilot`](ast-grep/USE/2026-11-10-pilot) | Pilot: writing ast-grep queries |
 | [`2026-11-11-ceiling`](ast-grep/USE/2026-11-11-ceiling) | 2026-11-11-ceiling: can each task be done, one at a time, with the tool in hand? |
@@ -27,7 +27,7 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## ast-grep, `outline`
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-12-third-a`](ast-grep/outline/2026-11-12-third-a) | 2026-11-12-third-a: the third study, round one, the `outline` tasks |
 | [`2026-11-12-third-a-control`](ast-grep/outline/2026-11-12-third-a-control) | 2026-11-12-third-a-control: the third study, round one, the control tasks |
@@ -47,7 +47,7 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## Babylon Lite, the camera code
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-14-map-camera`](babylon-lite/camera/2026-11-14-map-camera) | 2026-11-14-map-camera: six sessions each write a ledger for one directory of a real library |
 | [`2026-11-14-map-rules`](babylon-lite/camera/2026-11-14-map-rules) | 2026-11-14-map-rules: rules for writing a ledger, tried in rounds |
@@ -65,7 +65,7 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## Babylon Lite, building a scene
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-15-scene`](babylon-lite/scene/2026-11-15-scene) | Scene building: bare signatures, the makers' comments, notes, or recipes |
 | [`2026-11-16-known-case`](babylon-lite/scene/2026-11-16-known-case) | The known case: do the tasks made from a model's record hold that model's failure? |
@@ -73,7 +73,7 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## Babylon Lite, the animation code
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-18-animation`](babylon-lite/animation/2026-11-18-animation) | Notes on tasks no writer of them saw: the animation code |
 | [`2026-11-18-animation-ceiling`](babylon-lite/animation/2026-11-18-animation-ceiling) | The ceiling for the animation tasks |
@@ -88,7 +88,7 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## Across discs (`_across`)
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-20-patch`](_across/2026-11-20-patch) | What a reader must hold of a file to patch it right |
 | [`2026-11-20-patch-ceiling`](_across/2026-11-20-patch-ceiling) | The ceiling for the patch run |
@@ -97,10 +97,12 @@ A disc's register, `discs/<target>/register.toml`, holds comparisons from its ru
 
 ## The instrument itself (`_bench`)
 
-| Run | Its note |
+| Bout | Its note |
 | --- | --- |
 | [`2026-11-11-check`](_bench/2026-11-11-check) | 2026-11-11-check: does the bench work with a real subject? |
 | [`2026-11-13-runner-check`](_bench/2026-11-13-runner-check) | 2026-11-13-runner-check: one try launched by hand from a second session |
 | [`2026-11-13-runner-check-b`](_bench/2026-11-13-runner-check-b) | 2026-11-13-runner-check-b: the runner's try again, with the project's instructions left out of a subject |
 | [`2026-11-13-workflow-inner`](_bench/2026-11-13-workflow-inner) | 2026-11-13-workflow-inner: one try launched by a workflow that a subagent starts |
 | [`2026-11-13-workflow-smoke`](_bench/2026-11-13-workflow-smoke) | 2026-11-13-workflow-smoke: five tries launched by a workflow, to see that the bench can keep them |
+
+*(Changed 2026-12-11 by Claude Sonnet 5.5 and Claude Opus 5.5. This page now says bout, stance, attempt, kata and scorebook where it said run, arm, try, drill and register. Code, paths, flags, links and quotations keep the old words.)*

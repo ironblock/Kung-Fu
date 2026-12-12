@@ -1,33 +1,33 @@
 #!/usr/bin/env python3
-"""Runs where the subject is sent one message and gives one reply: a small model behind an OpenAI-compatible
+"""Bouts where the student is sent one message and gives one reply: a small model behind an OpenAI-compatible
 chat endpoint, which may have no tool calls and a bounded context.
 
-    small.py launch RUN --base-url URL --model NAME [--api-key-env VAR] [--arm A ...] [--task T ...]
+    small.py launch RUN --base-url URL --model NAME [--api-key-env VAR] [--stance A ...] [--task T ...]
                         [--parallel 1] [--timeout 900] [--temperature T] [--max-tokens N]
                         [--context-limit TOKENS] [--extra JSON] [--again-cut-off] [--label WORDS]
                         [--system [TEXT]] [--raw DIR]
     small.py launch RUN --via-claude MODEL [the same options, less those of the endpoint]
-    small.py prompt RUN --arm A --task T --n N
+    small.py prompt RUN --stance A --task T --n N
     small.py selfcheck
 
-RUN is a run's directory that `box.py setup RUN` has set up. Its arms give "model": "small", so that
-`box.py launch` leaves them alone. Each try is kept in `RUN/tries/<arm>/<task>/<n>/`, in the layout box.py
-uses, so that `box.py grade`, `tally`, `compare` and `answers` work on the run as they are.
+RUN is a bout's directory that `box.py setup RUN` has set up. Its stances give "model": "small", so that
+`box.py launch` leaves them alone. Each attempt is kept in `RUN/tries/<arm>/<task>/<n>/`, in the layout box.py
+uses, so that `box.py grade`, `tally`, `compare` and `answers` work on the bout as they are.
 
-The message. One message per try, built like this:
+The message. One message per attempt, built like this:
 
-    the try's request.md, with its box path left as it is;
+    the attempt's request.md, with its box path left as it is;
     then a blank line and the line that stands over the files: "You cannot open files or run anything from
     where you are, so here is each of those files, whole:" (the runs up to 2026-11-17 had "Here are the files
     in the app that matter:"; --message-form 1 gives that line again, and record.json says which was sent);
-    then, for each file the arm puts in the box's app directory (the texts), and each file of the task's
+    then, for each file the stance puts in the box's app directory (the texts), and each file of the task's
     starting app that the task's ask names or that already exists at the path the ask names, a line
     "FILE: app/<path>" followed by the content in a fenced block;
     then: "Reply with every file you write or change, each as a line 'FILE: app/<path>' followed by its whole
     content in one fenced block. After the files, tell me in a sentence or two what you did, and say if there
     was anything you were not sure of."
 
-Nothing else is sent: no word about a test. The arm's files come first, in the order of their paths, then the
+Nothing else is sent: no word about a test. The stance's files come first, in the order of their paths, then the
 starting app's. A fence is three backticks, or one more than the longest run of backticks in the file. When
 there is no file at all, the heading line is left out too, so that it does not stand over nothing. There is
 no system message unless --system is given; --system alone sends the one line box.py uses, and --system TEXT
@@ -35,8 +35,8 @@ sends TEXT. Through --via-claude the local program always gets a system prompt (
 none it would use its own long one.
 
 The size of a message in tokens is an estimate: its bytes divided by 3.5. It is not the model's count.
---context-limit counts the message and the room for the reply together: a try fits when the message's estimate
-plus --max-tokens is at most the limit. So --context-limit without --max-tokens is refused. A try that does not
+--context-limit counts the message and the room for the reply together: an attempt fits when the message's estimate
+plus --max-tokens is at most the limit. So --context-limit without --max-tokens is refused. An attempt that does not
 fit is not sent. It is written down as "did not fit" in did-not-fit.json beside its setup.json, with both
 numbers, counted in the launch summary and shown by `box.py tally`. It is not kept, and a later launch with a
 larger limit sends it.
@@ -74,7 +74,7 @@ never closed. When one path has two blocks, the last one wins, and the path is l
 A FILE line may also sit in a fence of its own, with the file's block after that fence: the block after it is
 taken, and counted under "file lines in a fence of their own". Whether the fence before the FILE line opens one
 is read from the end of the last block taken, so the closing fence of an example in the prose opens nothing. Up to 2026-11-19 the reader took the closing fence of
-the FILE line's own fence as the file's opening one, so the file began with a fence. Two kept tries came out so,
+the FILE line's own fence as the file's opening one, so the file began with a fence. Two kept attempts came out so,
 both in 2026-11-17-effort-ladder: names-low/B6/2 and names-low/C5/3. `small.py selfcheck` reads made-up replies,
 this shape among them, and fails when one comes out otherwise.
 A reply with no file is a kept try with no files: it fails its check, and that is data, not an error. So is a
@@ -86,24 +86,24 @@ when it has none).
 A reply that ended with the finish reason "length" was cut off by its length limit. It is not an answer: not a
 failure of the text and not a pass. It is kept and marked "cut off by its length limit" in record.json.
 `box.py tally` and `compare` leave it out of the passes, as a spoiled try is left out, and tally counts it in
-its arm's line as "cut off N" and says so in its first line. `small.py launch RUN --again-cut-off` launches each
+its stance's line as "cut off N" and says so in its first line. `small.py launch RUN --again-cut-off` launches each
 cut-off try again, with whatever --max-tokens is given now. Each counts as a relaunch, and the earlier raw files
 are kept under a launch<N>- name, as for any relaunch; setup.json lists each time under "cut off, launched
-again". An arm with more tries cut off is not thereby better. Its count stands beside its passes.
+again". A stance with more attempts cut off is not thereby better. Its count stands beside its passes.
 
 What is kept, beside request.md (unchanged) and setup.json: sent.md (the whole message as sent), app/ (the
-files of the reply, written into the box's app and kept from it as box.py keeps a subject's files),
+files of the reply, written into the box's app and kept from it as box.py keeps a student's files),
 report.txt, steps.json (one step: the reply's whole text, its reasoning, and the files it carried), and
 record.json (the model in the words of --label, never an identifier; the endpoint's token counts where its
 "usage" gives them, else an estimate marked as one; seconds; what was sent to the sampler; whether the reply
 was cut off by its length limit; what was counted in the reply; "one shot": true; the context limit and the
 message's size). Every kept file passes box.py's privacy scan first. The raw request
-and response go to RAW/<run>/<arm>/<task>/<n>/ (the "raw" path of bench/box.local.json), outside the
-repository; the API key is never written. A try whose request fails, times out, or comes back with no choice
+and response go to RAW/<run>/<stance>/<task>/<n>/ (the "raw" path of bench/box.local.json), outside the
+repository; the API key is never written. An attempt whose request fails, times out, or comes back with no choice
 is not kept. It is written down in setup.json under "did not run", and the same command launches it again,
 counted as a relaunch. Nothing is retried on its own.
 
-Edits (added 2026-11-20). When the run's run.json gives "reply": "edits", the message ends by asking for the
+Edits (added 2026-11-20). When the bout's run.json gives "reply": "edits", the message ends by asking for the
 change as edits against the file as it is, and the reply's edits are applied to the box's app before it is kept.
 An edit is a line `EDIT: app/<path>` and then, between a line `<<<<<<< SEARCH` and a line `=======`, the text to
 find, and from there to a line `>>>>>>> REPLACE` the text to put in its place. The text to find must be in the
@@ -113,7 +113,7 @@ whole file may still be given by a FILE line; it is written first, and then the 
 record.json holds what the reply held ("edits", "a whole file", "edits and a whole file" or "nothing"), what came
 of each edit, and "the patch applies": the reply held an edit or a file and no edit was refused. For a refused
 edit it also says how often its text is found when spaces at the ends of lines and blank lines are not counted;
-that is for reading, and changes no file. An arm's "holds" (box.py's docstring) puts the task's holds/<name>.md
+that is for reading, and changes no file. A stance's "holds" (box.py's docstring) puts the task's holds/<name>.md
 into the message in place of the task's files, with no line over it: the text carries its own.
 
 --via-claude MODEL sends the same message through the local `claude` program, with no tools, in an empty
@@ -126,7 +126,7 @@ temporary directory:
 
 The program takes `--tools ""` as "no tools" (its help: 'Use "" to disable all tools'). The message is one
 argument, so it must be under 128 KiB, the system's limit for one argument. This is for setting the one-shot
-form beside the box form on one machine, not for a run on the small model.
+form beside the box form on one machine, not for a bout on the small model.
 """
 import argparse
 import concurrent.futures
@@ -200,7 +200,7 @@ def named_in(ask, rel):
 
 
 def files_for(run, made):
-    """[(path in app, content)]: the arm's texts as handed over at setup, then the starting app's named files."""
+    """[(path in app, content)]: the stance's texts as handed over at setup, then the starting app's named files."""
     out, handed = [], set()
     for was in sorted(made["files"], key=lambda w: w["in app as"]):
         source = run.text_path(was["text"])
@@ -793,7 +793,7 @@ def launch_one(run, args, kept):
 
 
 def patch_of(run, made, reply, app, written):
-    """For a run whose reply is edits: read the reply's edits, apply them under `app`, and give what goes into
+    """For a bout whose reply is edits: read the reply's edits, apply them under `app`, and give what goes into
     record.json. "the patch applies" is true when the reply holds an edit or a whole file and no edit was refused.
     "report" is the text after the last edit when that comes after the last file, else None."""
     text, _ = split_reasoning((reply or "").replace("\r\n", "\n"))
@@ -1045,7 +1045,7 @@ def main():
     one.add_argument("run")
     one.add_argument("--base-url"), one.add_argument("--model"), one.add_argument("--api-key-env")
     one.add_argument("--via-claude", metavar="MODEL")
-    one.add_argument("--arm", action="append"), one.add_argument("--task", action="append")
+    one.add_argument("--stance", "--arm", dest="arm", action="append"), one.add_argument("--task", action="append")
     one.add_argument("--parallel", type=int, default=1, help="set it to the server's slots (default 1)")
     one.add_argument("--timeout", type=int, default=900)
     one.add_argument("--temperature", type=float), one.add_argument("--max-tokens", type=int)
@@ -1061,7 +1061,7 @@ def main():
     one.add_argument("--raw")
     one.set_defaults(go=launch)
     one = sub.add_parser("prompt")
-    one.add_argument("run"), one.add_argument("--arm", required=True), one.add_argument("--task", required=True)
+    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", required=True), one.add_argument("--task", required=True)
     one.add_argument("--n", type=int, required=True)
     one.add_argument("--message-form", type=int, choices=sorted(LEADS), default=MESSAGE_FORM)
     one.set_defaults(go=prompt)

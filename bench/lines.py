@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Keep what a subject did, step by step, from the harness's own record of it.
+"""Keep what a student did, step by step, from the harness's own record of it.
 
 Usage: lines.py <run directory> --records DIR
 
-`record.json` holds, for each message of a subject, the tokens and the names of the tools it used. It
+`record.json` holds, for each message of a student, the tokens and the names of the tools it used. It
 does not hold the commands. The harness's own records do, and they are not kept for long. This writes
 `lines.json` beside each kept `record.json`:
 
-  steps      one for each message of the subject: the calls it made (the tool, and the command or the
+  steps      one for each message of the student: the calls it made (the tool, and the command or the
              path), how many characters came back for each, and how many blocks of reasoning it held and
              how many characters of them the record shows
-  harness    what the harness itself put before the subject after it began: each piece, by its kind,
+  harness    what the harness itself put before the student after it began: each piece, by its kind,
              with the number of the message it came after and its length in characters
-  effort     the effort the harness ran the subject at, where the record says
+  effort     the effort the harness ran the student at, where the record says
 
 What came back is counted and not kept: it is the task's code, the tool's help and the like. A record is
-a subject's when its first message is the try's `request.md`, word for word, and its messages wrote what
+a student's when its first message is the attempt's `request.md`, word for word, and its messages wrote what
 `record.json` says they wrote: a request may have been sent more than once.
 """
 import argparse, glob, json, os, sys
@@ -99,7 +99,7 @@ def main():
             json.dump(same[0], f, indent=1)
             f.write("\n")
         done += 1
-    print(f"{os.path.basename(os.path.normpath(args.run))}: lines kept for {done} of {len(wanted)} kept tries")
+    print(f"{os.path.basename(os.path.normpath(args.run))}: lines kept for {done} of {len(wanted)} kept attempts")
     if done < len(wanted):
         sys.exit(1)
 

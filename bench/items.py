@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""Items: one note each, and the texts rendered from lists of notes, rebuilt from them.
+"""Techniques: one note each, and the texts rendered from lists of notes, rebuilt from them.
 
     items.py convert [--out DIR] [--keep DIR]   make items.toml and texts.toml for each area
     items.py check [DIR]                        make them again and compare; rebuild every text and
                                                 compare it with each file that holds it
-    items.py text AREA NAME [DIR]               print one text, built from its items
+    items.py text AREA NAME [DIR]               print one text, built from its techniques
 
 DIR is where the areas are, `discs/babylon-lite` by default: `<area>/1.39/items/items.toml` and
 `texts.toml`. The format, and why, is in `design/discs.md` under "Items".
 
-An item is one note, or one recipe, as a writer, merger, editor or mender left it. Two lists that
-hold the same words hold the same item: a merge that took a writer's note word for word adds a
-record of that pass to the item, and makes no new one. A note that was rewritten is a new item, which
-names the one it `mends`. A text is a title and a list of item ids, in order; `bench/notes.py`
-renders it, as it rendered every text a run handed over.
+A technique is one note, or one recipe, as a writer, merger, editor or mender left it. Two lists that
+hold the same words hold the same technique: a merge that took a writer's note word for word adds a
+record of that pass to the technique, and makes no new one. A note that was rewritten is a new technique, which
+names the one it `mends`. A text is a title and a list of technique ids, in order; `bench/notes.py`
+renders it, as it rendered every text a bout handed over.
 
 `convert` reads the lists under `runs/` that SOURCES names, with the checkers' `CHECK.json` beside
-the writers' lists and the tests in their `probes/`, and the items already in `--keep`. It keeps the id each
-item in `--keep` already has, and stops rather than lose one. It stops, too, at the first thing it takes
+the writers' lists and the tests in their `probes/`, and the techniques already in `--keep`. It keeps the id each
+technique in `--keep` already has, and stops rather than lose one. It stops, too, at the first thing it takes
 for granted that is not so: that a mended list holds its writer's notes in order, with only the marked
 ones new; that each of the mend's tickets has its test; that each checker's verdicts judge each note of
 its writer once; that a merge's `kind` follows from its sources. It writes nothing unless what it made
 passes `check`.
 
-`check` makes the items again, keeping their ids, and compares them with DIR byte for byte. Then it
+`check` makes the techniques again, keeping their ids, and compares them with DIR byte for byte. Then it
 builds each text and compares it with each file that holds it, and with the size and SHA-256 sum each
-run's `run.json` gives. It exits with 1 when anything differs.
+bout's `run.json` gives. It exits with 1 when anything differs.
 
 Added 2026-12-01 by Claude Opus 5.5, for issue #5.
 """
@@ -116,7 +116,7 @@ MERGED = ("by", "run", "on", "from", "votes")
 
 
 def words(record):
-    """What makes two records the same item: the words a reader is handed."""
+    """What makes two records the same technique: the words a reader is handed."""
     if "goal" in record:
         return ("recipe", record["goal"], record["steps"], tuple(record.get("without", [])))
     return ("note", record["text"])
@@ -138,7 +138,7 @@ class Area:
         self.counts = {}         # a merge's file -> where its notes' words came from
 
     def new_id(self, proposed, item):
-        """The id an item already has, or a new one that no item has had."""
+        """The id a technique already has, or a new one that no technique has had."""
         if words(item) in self.kept:
             return self.kept[words(item)]
         taken = set(self.by_id) | set(self.kept.values())
@@ -375,7 +375,7 @@ def toml_value(value):
 
 
 def toml_tables(name, tables, keys, head, nested=None):
-    """Each table as `[[name]]`, its keys in the order given. A nested list of tables, as an item's
+    """Each table as `[[name]]`, its keys in the order given. A nested list of tables, as a technique's
     `merged`, comes after the keys, each as `[[name.key]]`."""
     out = [head]
     for table in tables:
@@ -425,7 +425,7 @@ def build(items, text):
 
 
 def convert_all(keep):
-    """{area: (area, texts, items.toml's text, texts.toml's text)}, keeping the ids the items in `keep` have."""
+    """{area: (area, texts, items.toml's text, texts.toml's text)}, keeping the ids the techniques in `keep` have."""
     made = {}
     for name in SOURCES:
         area, texts = convert_area(name, kept_ids(keep, name))
@@ -527,7 +527,7 @@ def check(directory, quiet=False):
 
 
 def run_dirs():
-    """Every run: `runs/<target>/<area>/<run>`, and `runs/_across/<run>` and `runs/_bench/<run>`."""
+    """Every bout: `runs/<target>/<area>/<run>`, and `runs/_across/<run>` and `runs/_bench/<run>`."""
     import glob
     found = glob.glob(os.path.join(ROOT, RUNS, "[!_]*", "*", "*")) + glob.glob(os.path.join(ROOT, RUNS, "_*", "*"))
     return sorted(d for d in found if os.path.isdir(d))
@@ -538,7 +538,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("convert")
     one.add_argument("--out", default=DISC)
-    one.add_argument("--keep", default=DISC, help="keep the ids of the items here (default: the discs)")
+    one.add_argument("--keep", default=DISC, help="keep the ids of the techniques here (default: the discs)")
     two = sub.add_parser("check")
     two.add_argument("dir", nargs="?", default=DISC)
     three = sub.add_parser("text")

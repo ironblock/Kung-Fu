@@ -1,7 +1,7 @@
 """Variants of a set of tasks: the same tasks, with other names in them.
 
-A subject passes a task when every one of its tries passes, and the tries are not
-one string repeated. So each try gets a variant: the code, the wording of the task
+A student passes a task when every one of its attempts passes, and the attempts are not
+one string repeated. So each attempt gets a variant: the code, the wording of the task
 and the reference answer, with the names a task turns on replaced by others.
 Variant 0 is the set as it stands.
 

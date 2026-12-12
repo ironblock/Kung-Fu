@@ -3,45 +3,45 @@
 
 Usage: score.py <ast-grep binary> <run directory> [--strict]
 
-For each try at each task of each arm this prints, in order:
+For each attempt at each task of each stance this prints, in order:
 
   the verdict on the answer, the answer itself, and every line ast-grep said about it
-  the calls the subject made to ast-grep: how many were refused, how many ran and
+  the calls the student made to ast-grep: how many were refused, how many ran and
     matched something else, how many were right, and which was the first right one
-  the output tokens the subject spent, and how many came before its first right call
-  how many tokens the subject had read and written: when it began, at its first right
+  the output tokens the student spent, and how many came before its first right call
+  how many tokens the student had read and written: when it began, at its first right
     call, and at its end. This is what its context held, and what a guide or a help costs to read
-  what the subject took the task to be, and how sure it said it was
+  what the student took the task to be, and how sure it said it was
   for an answer that did not pass: whose failure it is, from `whose.txt`
 
-The totals come last and cannot be printed alone. An arm passes a task when every
-try at it passed. The share of single tries that passed is printed beside that.
+The totals come last and cannot be printed alone. A stance passes a task when every
+attempt at it passed. The share of single attempts that passed is printed beside that.
 
-With `--guide LEDGER` it also counts, for a subject with the tool, the calls that ask what a command of
-that ledger asks, but for the path and the view. A subject given the guide may be checking a row. A
-subject given nothing meets such a command by chance, and its count says how often.
+With `--guide LEDGER` it also counts, for a student with the tool, the calls that ask what a command of
+that ledger asks, but for the path and the view. A student given the guide may be checking a row. A
+student given nothing meets such a command by chance, and its count says how often.
 
 A failure is sorted by a person who has read the request, the answer and the calls.
 They write one line in `whose.txt` beside the answer. It starts with `the subject's`,
 `the test's` or `not known`, and then says why. With `--strict`, a failure that
 nobody has sorted makes this exit with 1.
 
-Only a call that searched the task's code is counted as a try at it. Two kinds of
+Only a call that searched the task's code is counted as an attempt at it. Two kinds of
 call searched something else, and are counted apart, whatever came of them: a call
 with `--stdin`, which searches code that was piped in, and a call that names a file
-or directory other than `src`, which the subject made for itself.
+or directory other than `src`, which the student made for itself.
 
-A try at the task's code was refused when ast-grep itself ended it with an error,
-as the subject made it: that status is written down with the call. A call that ran
+An attempt at the task's code was refused when ast-grep itself ended it with an error,
+as the student made it: that status is written down with the call. A call that ran
 is run again on the code of its variant, as `build.py` built it, to see what it
 matched.
 
-When a try was kept, `keep.py` wrote down every place outside the subject's
-directory that the subject named in a call to one of its tools. They are printed
-here, for a reader to judge: the subject was told to stay in its directory.
+When an attempt was kept, `keep.py` wrote down every place outside the student's
+directory that the student named in a call to one of its tools. They are printed
+here, for a reader to judge: the student was told to stay in its directory.
 
-A harness may hand a subject more tools than a shell and its files. The name of
-each such tool that a subject called is printed too. What it was called with is
+A harness may hand a student more tools than a shell and its files. The name of
+each such tool that a student called is printed too. What it was called with is
 not kept: that is read in the harness's own record.
 """
 import collections, json, os, re, sys
@@ -128,8 +128,8 @@ def of_guide(path):
 def searched(args, below, work):
     """Where a call searched, from its words: (True if only the task's code, the words to run it again with).
 
-    `below` is where the call ran, under the subject's directory. `work` is that directory
-    as the subject knew it: a call may name it in full. With no place named, ast-grep
+    `below` is where the call ran, under the student's directory. `work` is that directory
+    as the student knew it: a call may name it in full. With no place named, ast-grep
     searches where it runs.
     """
     again, places, value = [], [], False
@@ -180,7 +180,7 @@ def call_kind(binary, call, expected, clean, work):
 
 
 def report_of(path):
-    """(what the subject took the task to be, how sure it said it was) from its report."""
+    """(what the student took the task to be, how sure it said it was) from its report."""
     text = open(path, encoding="utf-8", errors="replace").read()
     took = re.search(r"^A\.\s*(.+?)(?=^B\.|\Z)", text, re.M | re.S)
     sure = re.search(r"^B\.\s*\W*(sure|unsure|guess)\b", text, re.M | re.I)
@@ -188,7 +188,7 @@ def report_of(path):
 
 
 def tries(top):
-    """Every try under a run directory, as (arm, task, variant, directory), in order."""
+    """Every attempt under a run directory, as (stance, task, variant, directory), in order."""
     for arm in sorted(os.listdir(top)):
         if not os.path.isdir(os.path.join(top, arm)):
             continue
@@ -206,7 +206,7 @@ PER_CHARACTER = 2728 / 8401
 
 
 def read(binary, kept):
-    """Everything `score.py` says of one kept try, as a dict. None for a try that is not kept yet."""
+    """Everything `score.py` says of one kept attempt, as a dict. None for an attempt that is not kept yet."""
     if not os.path.isfile(os.path.join(kept, "record.json")):
         return None
     setup = json.load(open(os.path.join(kept, "setup.json")))
@@ -244,7 +244,7 @@ def read(binary, kept):
             added = None
 
     def of_harness(index):
-        """The harness's own text in front of the subject when it wrote message `index`, in tokens."""
+        """The harness's own text in front of the student when it wrote message `index`, in tokens."""
         if added is None or not reads:
             return None
         return round(sum(piece["characters"] for piece in added if piece["after message"] <= index) * PER_CHARACTER)
@@ -332,7 +332,7 @@ def main():
                 total["calls to the first right one"] += first
                 total["found a right call"] += 1
             if record.get("code_unchanged") is False:
-                print("    The subject changed the code under src.")
+                print("    The student changed the code under src.")
         subject = record.get("subject") or {}
         if subject.get("tools") is not None:
             more = [name for name in subject["tools"] if name not in OWN_TOOLS]
@@ -347,11 +347,11 @@ def main():
             print("    places outside its directory: not looked for when this try was kept")
         elif record["outside"]:
             total["named a place outside"] += 1
-            print("    outside its directory, the subject named: "
+            print("    outside its directory, the student named: "
                   + "; ".join(f"{o['place']} ({o['tool']})" for o in record["outside"]))
         print(spent)
         if one["held at end"] is None:
-            print("    what the subject had read: not kept for this try")
+            print("    what the student had read: not kept for this attempt")
         else:
             held = f"    read and written, in tokens: {one['began']:,} when the subject began"
             if one["held at first"] is not None:
@@ -363,10 +363,10 @@ def main():
             if one["added at end"] is None:
                 total["added not known"] += 1
                 if not one["closed"]:
-                    print("    what the harness handed the subject after it began: not kept for this try")
+                    print("    what the harness handed the student after it began: not kept for this attempt")
             elif one["added at end"]:
                 print(f"    of what it read, about {one['added at end']:,} tokens are the harness's own text,"
-                      " handed over after the subject began.")
+                      " handed over after the student began.")
                 total["added to the end"] += one["added at end"]
                 total["added to the first right call"] += one["added at first"] or 0
         print(f"    the subject took the task to be: {one['took'] or '(it did not say)'}")

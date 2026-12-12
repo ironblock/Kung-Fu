@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Keep every finished try of one run, when the subjects were subagents of Claude Code.
+"""Keep every finished attempt of one bout, when the students were subagents of Claude Code.
 
 Usage: claude_code.py <run> --records DIR --work WORK [--wait SECONDS] [--need N]
                       [--model-starts PREFIX] [--model-as WORDS] [--remove-work]
 
-`keep.py` keeps one try from one record. A run has many tries, and Claude Code
-names a subagent's record by an id that says nothing of the try. This finds each
-try's record by what the subject was sent: the record whose first message is the
-try's `request.md`, word for word. When a request was sent twice, the latest
+`keep.py` keeps one attempt from one record. A bout has many attempts, and Claude Code
+names a subagent's record by an id that says nothing of the attempt. This finds each
+attempt's record by what the student was sent: the record whose first message is the
+attempt's `request.md`, word for word. When a request was sent twice, the latest
 record is taken.
 
 `--records` is the directory where Claude Code keeps the records of a session's
@@ -15,14 +15,14 @@ subagents: `agent-<id>.jsonl`, with `agent-<id>.meta.json` beside each.
 
 In order, this:
 
-  waits, with `--wait`, until `--need` more subjects have finished, or all of them
+  waits, with `--wait`, until `--need` more students have finished, or all of them
   reads which model each finished record names. With `--model-starts`, a record
     that names another model stops everything, and nothing is kept
-  keeps each finished try through `keep.py`, which holds the rules for keeping
-  prints each sign that a subject left its directory, and each subject that
+  keeps each finished attempt through `keep.py`, which holds the rules for keeping
+  prints each sign that a student left its directory, and each student that
     changed the code
-  removes, with `--remove-work`, the directory of each subject it has just kept:
-    it holds an answer to a task that later subjects get
+  removes, with `--remove-work`, the directory of each student it has just kept:
+    it holds an answer to a task that later students get
 
 `--work` takes WORK, the path of the work directory that was given to
 `setup.py`. Each `setup.json` is a file in this repository, and a commit may
@@ -30,12 +30,12 @@ have changed it. So `keep.py` and this program check each path in a `setup.json`
 before they use it. (Added 2026-12-11 by Claude Opus 5.5.)
 
 The check passes only when `work` in `setup.json` is exactly the path that
-`setup.py` gives the try inside WORK. Before the comparison, the check follows
+`setup.py` gives the attempt inside WORK. Before the comparison, the check follows
 any symbolic link in the path. The file that `calls` in `setup.json` names must
 be that path with `.calls.jsonl` added.
 
-When a path fails the check, `keep.py` keeps nothing of the try, and prints a
-line that names that path. This program then removes nothing of that try.
+When a path fails the check, `keep.py` keeps nothing of the attempt, and prints a
+line that names that path. This program then removes nothing of that attempt.
 
 `--model-as` is passed on to `keep.py`: these words are written where a record
 names the model. Check the names with `--model-starts` before you hide them.
@@ -52,7 +52,7 @@ _seen = {}
 
 
 def look(path):
-    """(the first thing the subject was sent, whether it has finished, the models the record names)."""
+    """(the first thing the student was sent, whether it has finished, the models the record names)."""
     size = os.path.getsize(path)
     if _seen.get(path, (None,))[0] == size:
         return _seen[path][1]
@@ -81,7 +81,7 @@ def look(path):
 
 
 def waiting(run):
-    """The tries of a run that are set up and not kept: request -> the try's directory in this repository."""
+    """The attempts of a bout that are set up and not kept: request -> the attempt's directory in this repository."""
     out = {}
     for setup in sorted(glob.glob(os.path.join(RUNS, run, "*", "*", "v*", "setup.json"))):
         kept = os.path.dirname(setup)
@@ -101,21 +101,21 @@ def finished(records, wanted):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Keep every finished try of one run of Claude Code subagents.")
+    parser = argparse.ArgumentParser(description="Keep every finished attempt of one bout of Claude Code subagents.")
     parser.add_argument("run")
     parser.add_argument("--records", required=True, help="where Claude Code keeps the subagents' records")
-    parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="wait this long for subjects to finish")
+    parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="wait this long for students to finish")
     parser.add_argument("--need", type=int, metavar="N", help="with --wait: stop waiting once N have finished")
     parser.add_argument("--model-starts", metavar="PREFIX", help="every finished record must name a model that starts so")
     parser.add_argument("--model-as", metavar="WORDS", help="write these words in place of the model's name")
     parser.add_argument("--work", required=True, help="the work directory that was given to setup.py")
-    parser.add_argument("--remove-work", action="store_true", help="remove the directory of each subject just kept")
+    parser.add_argument("--remove-work", action="store_true", help="remove the directory of each student just kept")
     args = parser.parse_args()
 
     root = os.path.realpath(args.work)
     wanted = waiting(args.run)
     if not wanted and not glob.glob(os.path.join(RUNS, args.run, "*", "*", "v*", "setup.json")):
-        sys.exit(f"claude_code.py: the run `{args.run}` has no try set up")
+        sys.exit(f"claude_code.py: the bout `{args.run}` has no attempt set up")
     started = time.time()
     while True:
         found = finished(args.records, wanted)
@@ -130,7 +130,7 @@ def main():
         other = [wanted[request] for request, path in found.items()
                  if not look(path)[2] or any(not m.startswith(args.model_starts) for m in look(path)[2])]
         if other:
-            sys.exit("claude_code.py: these tries were not run by a model that starts with"
+            sys.exit("claude_code.py: these attempts were not run by a model that starts with"
                      f" `{args.model_starts}`. Nothing was kept.\n  " + "\n  ".join(other))
 
     kept = 0

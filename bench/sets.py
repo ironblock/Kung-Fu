@@ -2,18 +2,18 @@
 
 A set is a directory with `tasks.md`, the marked code under `marked/src`,
 `reference/answers.txt`, and `set.json`. The pilot is the set named `pilot`, kept in
-its run, `runs/ast-grep/USE/2026-11-10-pilot`. Any other set is a drill set of a
+its bout, `runs/ast-grep/USE/2026-11-10-pilot`. Any other set is a kata set of a
 disc, `discs/<target>/<area>/<version>/drills/<name>`, or a fixture of the bench,
 `bench/fixtures/<name>`. (Changed 2026-12-01, by the move to discs: sets were under
 `bench/sets/`.)
 
 `set.json` holds four things, and may hold two more:
 
-  code       one sentence for the subject: what is under `src`, and which files count
+  code       one sentence for the student: what is under `src`, and which files count
   names      the names that change from variant to variant (see variants.py)
   wrappers   for a task where a wrapping node is as good an answer as the node
              itself, the rule that finds the wrapper
-  groups     the tasks that are added up together when arms are compared, each
+  groups     the tasks that are added up together when stances are compared, each
              group under a name (see compare.py). A set may name none.
   form       the line of `task.md` that says what form an answer takes. Without
              it, the line is the one for `ast-grep run` and `ast-grep scan`
@@ -39,7 +39,7 @@ GRADED = ("It is graded on what it matches. It must match every piece of code th
 
 
 def where(name):
-    """The directory of a set: the pilot, a disc's drill set, or a fixture of the bench."""
+    """The directory of a set: the pilot, a disc's kata set, or a fixture of the bench."""
     if name == "pilot":
         return PILOT
     found = glob.glob(os.path.join(ROOT, "discs", "*", "*", "*", "drills", name)) + \

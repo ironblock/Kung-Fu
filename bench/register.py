@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each disc's register: comparisons from its runs, each with the run's own words for what its rule answered. And its check.
+"""Each disc's scorebook: comparisons from its bouts, each with the bout's own words for what its rule answered. And its referee.
 
     register.py check [FILE ...] [--target NAME]
     register.py check --front FILE
@@ -8,32 +8,32 @@
 With no file, it checks `discs/<target>/register.toml` for every disc, and that every disc with runs has
 one. Files named on the line, such as drafts, need `--target` to say which disc they are for.
 
-A register is a list of `[[comparison]]` tables. Each is one comparison a run made: one model, in one
+A scorebook is a list of `[[comparison]]` tables. Each is one comparison a bout made: one model, in one
 setting, given something, against something else, on one area of the target at one version, and what
-the run's own rule answered. Its keys:
+the bout's own rule answered. Its keys:
 
-  area, version   where its drills are: `discs/<target>/<area>/<version>` must be there
-  model           the subject, as the run's note names it
+  area, version   where its katas are: `discs/<target>/<area>/<version>` must be there
+  model           the student, as the bout's note names it
   setting         how it was asked: the harness, the form of the message, the effort
-  gives           what the arm compared gives its subject, in words
-  texts           (where the arm gave a text built from items) the text's `<area>/<name>` in texts.toml
+  gives           what the stance compared gives its student, in words
+  texts           (where the stance gave a text built from techniques) the text's `<area>/<name>` in texts.toml
   against         what it was compared with, in words
-  arms            the two arms as the run names them: the one that gives, then the one it is set against
+  arms            the two stances as the bout names them: the one that gives, then the one it is set against
   measure         what the rule compared: "pass rate", or what was spent
-  outcome         what the run's own rule answered: "shown", "no difference" or "cannot tell"
-  way             when shown: "for" if the difference favours what the arm gives, "against" if not. Also on
+  outcome         what the bout's own rule answered: "shown", "no difference" or "cannot tell"
+  way             when shown: "for" if the difference favours what the stance gives, "against" if not. Also on
                   "no difference" when the rule's own answer names a direction smaller than the size that
                   matters, as "the first spends more, by less than half"
-  says            the run's own words for that answer, quoted exactly from its note
-  runs            the runs, by name, under `runs/<target>/<area>/`: the run that asked the rule, and any
-                  run that holds one of the arms, when the two arms were sent in two runs
+  says            the bout's own words for that answer, quoted exactly from its note
+  runs            the bouts, by name, under `runs/<target>/<area>/`: the bout that asked the rule, and any
+                  bout that holds one of the stances, when the two stances were sent in two bouts
 
 The check stops at nothing and reports everything:
-  - the register holds `[[comparison]]` tables and nothing else, and no comparison twice;
+  - the scorebook holds `[[comparison]]` tables and nothing else, and no comparison twice;
   - each key is there and of its kind, and none is unknown; the area, version and runs are single words;
-  - the area and version are there; each run is there, and each arm is in one of them: under the run's
-    `tries/`, or a directory of the run that holds tasks;
-  - the quote is at least 20 characters, and in the note of one of the runs (`README.md` or `STUDY.md`),
+  - the area and version are there; each bout is there, and each stance is in one of them: under the bout's
+    `tries/`, or a directory of the bout that holds tasks;
+  - the quote is at least 20 characters, and in the note of one of the bouts (`README.md` or `STUDY.md`),
     with runs of spaces counted as one;
   - each text is of the comparison's area, and in its texts.toml.
 With no file named it also checks the front page, `README.md`, where its Status names the runs behind a
@@ -265,7 +265,7 @@ SHORTEST = 20     # a quote shorter than this could be found in nearly any note
 
 
 def is_arm(run_dir, arm):
-    """An arm of a box run is under its `tries/`; an arm of an earlier run is a directory that holds tasks."""
+    """A stance of a box bout is under its `tries/`; a stance of an earlier bout is a directory that holds tasks."""
     if os.path.isdir(os.path.join(run_dir, "tries", arm)):
         return True
     there = os.path.join(run_dir, arm)
@@ -731,7 +731,7 @@ def unread_forms(entry):
 
 
 def beside(entry):
-    """An arm given notes or other texts built from items beside the bare declarations, compared by pass rate."""
+    """A stance given notes or other texts built from techniques beside the bare declarations, compared by pass rate."""
     gives, texts, measure = entry.get("gives"), entry.get("texts"), entry.get("measure")
     return (isinstance(texts, list) and bool(texts) and isinstance(gives, str) and isinstance(measure, str)
             and bool(GIVES_BESIDE.fullmatch(gives)) and measure.startswith("pass rate"))

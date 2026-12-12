@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""Say what a subject started from, out of the harness's own record of it.
+"""Say what a student started from, out of the harness's own record of it.
 
 Usage: start.py <kept try directory> --records DIR [--show]
 
-Two subjects can be sent the same request and still not start in the same place: the harness hands each
-one instructions, tools and notes of its own before the subject writes a word. This prints, for one kept
-try, what the harness's record shows of that, as JSON:
+Two students can be sent the same request and still not start in the same place: the harness hands each
+one instructions, tools and notes of its own before the student writes a word. This prints, for one kept
+attempt, what the harness's record shows of that, as JSON:
 
-  kind, launched, depth     the kind of subject, and how the harness says it was started
+  kind, launched, depth     the kind of student, and how the harness says it was started
   effort                    the effort the harness ran it at, where the record says
   tools                     the tools it was handed, where the harness kept a list
   instructions              the pieces of the instructions it was given before any turn: for each, its
                             length in characters and a mark of its text
-  before its first message  each turn and each note the harness put before the subject's first message,
+  before its first message  each turn and each note the harness put before the student's first message,
                             in order: what it is, its length, and a mark of its text
-  first request, in tokens  what the subject had read when it wrote its first message
+  first request, in tokens  what the student had read when it wrote its first message
   after its first message   the notes the harness added later, the same way
 
 A mark is the first 16 characters of the SHA-256 of the text, with three things put out of it first, since
-they differ between two sessions that are otherwise alike: the subject's own directory, any id of the
+they differ between two sessions that are otherwise alike: the student's own directory, any id of the
 shape 8-4-4-4-12, and any name of a session. Two pieces with one mark hold the same text but for those.
 The same three are put out of the names of connected services, which in some sessions are ids.
 
 With --show the texts themselves follow, after a line of dashes, with the same three things put out.
 They name the model and are not for keeping: read them, and do not put them in the repository.
 
-A record is this try's when its first turn is the try's `request.md`, word for word, and its messages
+A record is this attempt's when its first turn is the attempt's `request.md`, word for word, and its messages
 wrote what `record.json` says they wrote.
 """
 import argparse, glob, hashlib, json, os, re, sys
@@ -111,7 +111,7 @@ def main():
                        "after its first message": [n for n in after if n["what"] != "total_tokens_reminder"]},
                       texts))
     if len(found) != 1:
-        sys.exit(f"start.py: {len(found)} records are this try's, and one was wanted")
+        sys.exit(f"start.py: {len(found)} records are this attempt's, and one was wanted")
     facts, texts = found[0]
     print(json.dumps(facts, indent=1, ensure_ascii=False))
     if args.show:
