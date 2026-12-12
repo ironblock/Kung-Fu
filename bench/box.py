@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One run tool for runs where a subject is given a text in a box: a headless `claude -p` subject that
+"""One tool for bouts where a student is given a text in a box: a headless `claude -p` student that
 can read and write files and do nothing else.
 
     box.py declarations --pristine P --out DIR [--no-comments] [--dirs D ...] [--name NAME] [--public]
@@ -38,18 +38,18 @@ gives each declaration whole. Each file of the result must parse with no syntax 
 Without --public the text is byte for byte as before (2026-11-19).
 
 `setup` refuses to hand a declarations text that offers a value src/index.ts does not export, unless run.json
-names exactly those values under the text's "not exported", with a "counted" sentence that the run's README.md or
+names exactly those values under the text's "not exported", with a "counted" sentence that the bout's README.md or
 STUDY.md holds. A file offers a value by each function, class, enum or namespace it marks `export`, by each name of
 its `export const|let|var` statements, and by each name in its `export { ... }` lists that is not marked `type`,
 under the name after `as`. A declarations text is one handed under a name ending .d.ts, or whose `path` or `file`
-ends .d.ts, or whose `made` begins `box.py declarations`. `setup` checks only the texts that the tries it is about
-to set up are handed. It reads src/index.ts in the pristine, and it records what it found in each of those tries'
+ends .d.ts, or whose `made` begins `box.py declarations`. `setup` checks only the texts that the attempts it is about
+to set up are handed. It reads src/index.ts in the pristine, and it records what it found in each of those attempts'
 setup.json, under "exports checked": counts and sha256 sums, not the names. `check-setups` needs no library. Each
-try set up from EXPORTS_CHECKED_FROM on must hold that record for each declarations text it was handed, and
+attempt set up from EXPORTS_CHECKED_FROM on must hold that record for each declarations text it was handed, and
 run.json's "not exported" names must give the sha256. `selfcheck` tries both on made-up texts and packages.
 (Added 2026-12-07 by Claude Opus 5.5.)
 
-RUN is a run's directory. It holds `run.json`, the request form and its own texts. Each try is kept in
+RUN is a bout's directory. It holds `run.json`, the request form and its own texts. Each attempt is kept in
 `RUN/tries/<arm>/<task>/<n>/`. The machine's paths come from options or from `bench/box.local.json`,
 which git ignores: {"pristine": P, "runner": R, "boxes": "/home/dev", "raw": "/home/raw", "texts": T}.
 
@@ -82,21 +82,21 @@ The guide paragraph replaces @GUIDE@. An empty one takes @GUIDE@ out with the bl
 
 Two things were added on 2026-11-20 for tasks that change a file that is there already (runs/_across/2026-11-20-patch/set).
 A task may hold `start.txt`: it names a file, from the set's root, and each box of that task starts with that
-file at the path `file.txt` names. An arm may give "holds": "<name>". bench/small.py then puts the text of the
+file at the path `file.txt` names. A stance may give "holds": "<name>". bench/small.py then puts the text of the
 task's `holds/<name>.md` in its message in place of the task's files, and `setup` writes that text's sha256 into
-setup.json. `bench/holds.py` makes those texts. A run may give "reply": "edits": small.py then asks for the
-change as edits and applies them; its docstring says how. An arm may give "tasks": a list of the run's tasks;
-`setup` then makes that arm's tries for those tasks only, and `tally` shows a dash for the others.
-An arm whose "model" is "small" needs no "effort": bench/small.py sends it one message and takes one reply,
-and `launch` here leaves it alone. A try small.py did not send because it was over a context limit holds
-did-not-fit.json, and `tally` counts it. `tally` also counts an arm's kept tries that small.py marked as cut off
-by their length limit, and those whose output tokens are an estimate, when there are any. A try cut off is not
+setup.json. `bench/holds.py` makes those texts. A bout may give "reply": "edits": small.py then asks for the
+change as edits and applies them; its docstring says how. A stance may give "tasks": a list of the bout's tasks;
+`setup` then makes that stance's attempts for those tasks only, and `tally` shows a dash for the others.
+A stance whose "model" is "small" needs no "effort": bench/small.py sends it one message and takes one reply,
+and `launch` here leaves it alone. An attempt small.py did not send because it was over a context limit holds
+did-not-fit.json, and `tally` counts it. `tally` also counts a stance's kept attempts that small.py marked as cut off
+by their length limit, and those whose output tokens are an estimate, when there are any. An attempt cut off is not
 an answer. `tally` leaves it out of its table of passes and says how many it left out; `compare` counts it as a
-failure of its task. Its tokens and cost still count in its arm's line. An arm with more tries cut off is not thereby
-better: its count stands beside its passes, and `small.py launch --again-cut-off` sends those tries again.
-A try cut off is a failure of its own kind: its whose.txt begins "too long:". `tally` lists it with the failures,
-and `tally --strict` stops if a try cut off is sorted any other way, or a try not cut off is sorted "too long".
-bench/README.md, under "Runs with headless subjects", says how a run goes and what each kept file is.
+failure of its task. Its tokens and cost still count in its stance's line. A stance with more attempts cut off is not thereby
+better: its count stands beside its passes, and `small.py launch --again-cut-off` sends those attempts again.
+An attempt cut off is a failure of its own kind: its whose.txt begins "too long:". `tally` lists it with the failures,
+and `tally --strict` stops if an attempt cut off is sorted any other way, or an attempt not cut off is sorted "too long".
+bench/README.md, under "Bouts with headless students (`box.py`)", says how a bout goes and what each kept file is.
 """
 import argparse
 import concurrent.futures
@@ -217,7 +217,7 @@ class Run:
 
     def text_path(self, name):
         """Where a text is. A `path` that does not start at the root is taken from the directory that
-        box.local.json names as "texts", so that a run's config holds no machine's own path."""
+        box.local.json names as "texts", so that a bout's config holds no machine's own path."""
         text = self.texts[name]
         if "path" not in text:
             return os.path.join(self.dir, text["file"])
@@ -230,7 +230,7 @@ class Run:
         return os.path.join(os.path.abspath(texts), text["path"])
 
     def files_of(self, arm, n):
-        """file name in `app` -> text name, for try n of the arm."""
+        """file name in `app` -> text name, for attempt n of the stance."""
         out = {}
         for where, which in (self.arms[arm].get("files") or {}).items():
             out[where] = which[(n - 1) % len(which)] if isinstance(which, list) else which
@@ -260,7 +260,7 @@ def answer_file(set_dir, task):
 
 
 def check_texts(run):
-    """Every text in run.json, and every text an arm names, is there and has its sha256 and size.
+    """Every text in run.json, and every text a stance names, is there and has its sha256 and size.
     Returns the faults."""
     bad = []
     used = {t for arm in run.arms for n in range(1, int(run.arms[arm].get("tries", 1)) + 1)
@@ -555,7 +555,7 @@ def is_declarations(texts, where, name):
 
 
 def declarations_handed(run, tries):
-    """The declarations texts that the tries, each (arm, task, n), are handed."""
+    """The declarations texts that the attempts, each (stance, task, n), are handed."""
     return sorted({name for arm, _, n in tries for where, name in run.files_of(arm, n).items()
                    if is_declarations(run.texts, where, name)})
 
@@ -571,8 +571,8 @@ def flat(text):
 def check_exports(run, pristine, texts):
     """The setup gate. Each declarations text in `texts` must offer, as values, only names that the package's
     src/index.ts in the pristine exports. Or run.json must name the others exactly, under the text's "not
-    exported", with a "counted" sentence that the run's README.md or STUDY.md holds. Returns (faults, found):
-    found[text] is what setup writes, under "exports checked", into the setup.json of each try handed it."""
+    exported", with a "counted" sentence that the bout's README.md or STUDY.md holds. Returns (faults, found):
+    found[text] is what setup writes, under "exports checked", into the setup.json of each attempt handed it."""
     if not texts:
         return [], {}
     index = os.path.join(pristine or "", "packages", "babylon-lite", "src", "index.ts")
@@ -604,17 +604,17 @@ def check_exports(run, pristine, texts):
             got = "" if said is None else \
                 f" run.json names {len(named) if isinstance(named, list) else 'no list'}, not exactly these."
             faults.append(f"{name}: offers {len(missing)} of its {len(offered)} values that the package's "
-                          f"src/index.ts does not export. A subject that imports one fails at that call.{got} Hand "
+                          f"src/index.ts does not export. A student that imports one fails at that call.{got} Hand "
                           f"a text cut by `box.py declarations --public`. Or name exactly these in run.json, in the "
-                          f"text's \"not exported\": {{\"names\": [...], \"counted\": \"how a try that calls one is "
-                          f"counted\"}}, with the same sentence in the run's README.md or STUDY.md. The names: "
+                          f"text's \"not exported\": {{\"names\": [...], \"counted\": \"how an attempt that calls one is "
+                          f"counted\"}}, with the same sentence in the bout's README.md or STUDY.md. The names: "
                           f"{json.dumps(missing)}")
             continue
         counted = flat(str(said.get("counted") or "")).strip()
         if notes is None:
             notes = [flat(text_of(p)) for p in (os.path.join(run.dir, n) for n in NOTES) if os.path.isfile(p)]
         if len(counted) < SHORTEST or not any(counted in note for note in notes):
-            faults.append(f"{name}: \"counted\" must be a sentence of {SHORTEST} characters or more that the run's "
+            faults.append(f"{name}: \"counted\" must be a sentence of {SHORTEST} characters or more that the bout's "
                           f"README.md or STUDY.md holds, and it is "
                           + ("missing" if not counted else "too short" if len(counted) < SHORTEST else "in neither"))
     return faults, found
@@ -1013,8 +1013,8 @@ def request_of(run, arm, task, box):
 
 
 def holds_of(run, arm, task):
-    """What an arm with "holds" puts in front of its reader in place of the task's file: the text of the task's
-    holds/<name>.md, with its sha256 and size. None for an arm with no "holds". Added 2026-11-20."""
+    """What a stance with "holds" puts in front of its reader in place of the task's file: the text of the task's
+    holds/<name>.md, with its sha256 and size. None for a stance with no "holds". Added 2026-11-20."""
     name = run.arms[arm].get("holds")
     if not name:
         return None
@@ -1086,8 +1086,8 @@ def setup(args):
 
 
 def ready_tries(run, pending, boxes, checked, ready, noted, made):
-    """Make the box, the request and setup.json of each pending try, and check them, writing nothing in the
-    repository. Each box goes into `made` before it is made, and each ready try into `ready`."""
+    """Make the box, the request and setup.json of each pending attempt, and check them, writing nothing in the
+    repository. Each box goes into `made` before it is made, and each ready attempt into `ready`."""
 
     for arm, task, n in pending:
         cfg = run.arms[arm]
@@ -1111,7 +1111,7 @@ def ready_tries(run, pending, boxes, checked, ready, noted, made):
             sys.exit(f"box.py: the request for {arm}/{task}/{n} would name {named}. Nothing written. Stopped.")
         for word in sorted(set(hits) - set(named) - noted):
             noted.add(word)
-            print(f"note: the request holds the word {word!r}, which is also an arm's name")
+            print(f"note: the request holds the word {word!r}, which is also a stance's name")
         one_shot = cfg["model"] == ONE_SHOT
         setup_json = {"arm": arm, "task": task, "n": n, "box": box, "model": cfg["model"],
                       "effort": cfg.get("effort") if one_shot else cfg["effort"], "files": handed,
@@ -1231,7 +1231,7 @@ def where_it_points(box, value):
 
 
 def read_stream(path, box):
-    """(steps, record, the result event) from a subject's raw stream.
+    """(steps, record, the result event) from a student's raw stream.
 
     One message of the model can come as several events, with tool results between them. Each run of events
     with no result between them is one step, in the order of the stream; the steps of one message share its
@@ -1373,7 +1373,7 @@ def keep_try(run, kept, steps, record, report):
 
 
 def not_run(kept, reason):
-    """A try that did not run: write the reason down. Its box is made again when it is launched again."""
+    """An attempt that did not run: write the reason down. Its box is made again when it is launched again."""
     made = json_of(os.path.join(kept, "setup.json"))
     made["did not run"].append({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reason": reason})
     write_json(os.path.join(kept, "setup.json"), made)
@@ -1393,7 +1393,7 @@ def stop_all(signum, _frame):
     with PRINT:
         for process in list(RUNNING):
             process.kill()
-    raise SystemExit(f"box.py: stopped by signal {signum}; the subjects it had started were stopped too")
+    raise SystemExit(f"box.py: stopped by signal {signum}; the students it had started were stopped too")
 
 
 def launch_one(run, args, kept):
@@ -1489,7 +1489,7 @@ def launch(args):
 
 
 def fake(args):
-    """Play the subject by hand: copy the task's reference or plain answer into the box, then keep it."""
+    """Play the student by hand: copy the task's reference or plain answer into the box, then keep it."""
     run = Run(args.run)
     played = 0
     for kept in run.all_tries():
@@ -1501,7 +1501,7 @@ def fake(args):
             if not args.over:
                 continue
             if not record.get("played by hand"):
-                sys.exit(f"box.py: {kept} holds a subject's try; fake never writes over one")
+                sys.exit(f"box.py: {kept} holds a student's attempt; fake never writes over one")
         task, box = made["task"], made["box"]
         try:
             make_box(run, made["arm"], task, made["n"], box, made["files"])
@@ -1538,8 +1538,8 @@ def fake(args):
 
 
 def forget(args):
-    """Remove the kept results of some tries, keep their request and setup, and make their boxes again.
-    setup.json lists each time; the next launch of the try counts as a relaunch."""
+    """Remove the kept results of some attempts, keep their request and setup, and make their boxes again.
+    setup.json lists each time; the next launch of the attempt counts as a relaunch."""
     run = Run(args.run)
     gone = 0
     for kept in run.all_tries():
@@ -1581,7 +1581,7 @@ def turned_round(want):
 
 
 def same(got, want):
-    """reader.py's rule, and a rule for numbers that was fixed on 2026-11-15, before any try with a number in
+    """reader.py's rule, and a rule for numbers that was fixed on 2026-11-15, before any attempt with a number in
     its answer: a number is right when it is within 0.015 of the expected one, or within one part in a
     thousand of it, whichever is wider. The asks say "to two decimals". A number is also taken when it is
     written as a string ("4000" for 4000). An answer of the wrong kind is wrong, and never stops the grader."""
@@ -1728,8 +1728,8 @@ def check_tasks(args):
     """Grade each task's reference answer, which must pass, and its plain answer, which must fail.
 
     A code task may also hold hollow answers, `hollow.ts` or `hollow-<name>.ts`: answers that do not do on the
-    real library what the ask asks, in a way a check might miss. Each must fail, at an assertion. Added
-    2026-11-18, after discs/babylon-lite/camera/1.39/drills/camera/audit found that every camera code task's check passed one."""
+    real library what the ask asks, in a way a referee might miss. Each must fail, at an assertion. Added
+    2026-11-18, after discs/babylon-lite/camera/1.39/drills/camera/audit found that every camera code task's referee passed one."""
     set_dir = os.path.abspath(args.set)
     pristine, modules = option(args, "pristine"), runner_modules(args)
     bad = 0
@@ -1772,10 +1772,10 @@ def check_tasks(args):
 # ------------------------------------------------------------------------------------------------- tally
 
 def kept_tries(run, with_spoiled=False, cut=None):
-    """(arm -> task -> [try], spoiled, played by hand) for every kept and graded try.
+    """(stance -> task -> [attempt], spoiled, played by hand) for every kept and graded attempt.
 
-    A try that small.py marked as cut off by its length limit is not an answer, and it is left out always,
-    even with with_spoiled. When `cut` is a list, each such try is added to it, with its arm and task."""
+    An attempt that small.py marked as cut off by its length limit is not an answer, and it is left out always,
+    even with with_spoiled. When `cut` is a list, each such attempt is added to it, with its stance and task."""
     got, spoiled, by_hand = {}, [], []
     listed = set(run.tasks())
     for path in sorted(glob.glob(os.path.join(run.tries, "*", "*", "*", "grade.json"))):
@@ -1874,7 +1874,7 @@ def tally(args):
             hands.setdefault((arm, how), [0, 0])[passed] += 1
         print("played by hand, never counted: " + "; ".join(
             f"{a} with the {h} answer {v[1]} of {sum(v)} passed" for (a, h), v in sorted(hands.items())))
-    print(f"failures, sorted by whose.txt; a try cut off is among them, sorted \"{TOO_LONG}\"")
+    print(f"failures, sorted by whose.txt; an attempt cut off is among them, sorted \"{TOO_LONG}\"")
     unsorted, wrong = 0, []
     for arm in arms + sorted({t["arm"] for t in cut} - set(arms)):
         sorts = {}
@@ -1893,7 +1893,7 @@ def tally(args):
     if args.strict and unsorted:
         sys.exit("a failure is not sorted")
     if args.strict and wrong:
-        sys.exit(f"a try cut off must be sorted {TOO_LONG!r}, and only such a try may be; {len(wrong)} tries break this")
+        sys.exit(f"an attempt cut off must be sorted {TOO_LONG!r}, and only such an attempt may be; {len(wrong)} attempts break this")
 
 
 # ----------------------------------------------------------------------------------------------- compare
@@ -1929,11 +1929,11 @@ def compare(args):
               f"more {up}, less {down}: {answer}")
 
     if run.cfg.get("twice"):
-        print("One arm twice. If the rule tells the two rounds apart, nothing it says below counts.")
+        print("One stance twice. If the rule tells the two rounds apart, nothing it says below counts.")
         x, y = run.cfg["twice"]
         if x in got and y in got:
             one(x, y)
-    print("\nPassing: the mean over tasks of (share of tries passed by the first) less (by the second).")
+    print("\nPassing: the mean over tasks of (share of attempts passed by the first) less (by the second).")
     for x, y in run.cfg.get("pairs", []):
         if x in got and y in got:
             one(x, y)
@@ -1942,7 +1942,7 @@ def compare(args):
 
 
 def simulate(args):
-    """Ask the rule for its answer on made-up subjects whose pass rates are chosen."""
+    """Ask the rule for its answer on made-up students whose pass rates are chosen."""
     run = Run(args.run)
     global DRAWS
     DRAWS = 1000
@@ -1996,10 +1996,10 @@ def answers(args):
 # Added 2026-12-07 by Claude Opus 5.5.
 
 def setup_faults(root, start=EXPORTS_CHECKED_FROM):
-    """(faults, held), with no library and no text. Each try under root's runs/ that was set up at or after
+    """(faults, held), with no library and no text. Each attempt under root's runs/ that was set up at or after
     `start`, and handed a declarations text, must hold "exports checked" for that text in its setup.json. And
     the run.json's "not exported" names for it must give the "names sha256" that setup found. A run.json with no
-    "arms" mapping is no box run, and is passed over. `held` counts the hand-outs held so."""
+    "arms" mapping is no box bout, and is passed over. `held` counts the hand-outs held so."""
     faults, held = [], 0
     for config in sorted(glob.glob(os.path.join(root, "runs", "**", "run.json"), recursive=True)):
         try:
@@ -2433,16 +2433,16 @@ def main():
     one.add_argument("run")
     one.set_defaults(go=setup)
     one = machine(sub.add_parser("launch"), "raw")
-    one.add_argument("run"), one.add_argument("--arm", action="append"), one.add_argument("--task", action="append")
+    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", action="append"), one.add_argument("--task", action="append")
     one.add_argument("--parallel", type=int, default=8), one.add_argument("--timeout", type=int, default=900)
     one.set_defaults(go=launch)
     one = sub.add_parser("fake")
-    one.add_argument("run"), one.add_argument("--arm", required=True)
+    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True)
     one.add_argument("--with", dest="with_", required=True, choices=["reference", "plain"])
-    one.add_argument("--over", action="store_true", help="play again tries that were played by hand before")
+    one.add_argument("--over", action="store_true", help="play again attempts that were played by hand before")
     one.set_defaults(go=fake)
     one = sub.add_parser("forget")
-    one.add_argument("run"), one.add_argument("--arm", required=True), one.add_argument("--task", action="append")
+    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True), one.add_argument("--task", action="append")
     one.add_argument("--n", type=int, action="append")
     one.set_defaults(go=forget)
     one = machine(sub.add_parser("grade"), "pristine", "runner")
@@ -2459,7 +2459,7 @@ def main():
     one.add_argument("run")
     one.set_defaults(go=simulate)
     one = sub.add_parser("answers")
-    one.add_argument("run"), one.add_argument("--task", required=True), one.add_argument("--arm", action="append")
+    one.add_argument("run"), one.add_argument("--task", required=True), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", action="append")
     one.set_defaults(go=answers)
     one = machine(sub.add_parser("check-tasks"), "pristine", "runner")
     one.add_argument("set"), one.add_argument("--window", choices=["stub", "none"], default="stub")

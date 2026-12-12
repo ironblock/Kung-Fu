@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Keep what one subject sent back, once it has finished.
+"""Keep what one student sent back, once it has finished.
 
 Usage: keep.py <run> <arm> <task> [--variant N] --claude-code TRANSCRIPT --work WORK
                [--model-as WORDS]
 
-`setup.py` made the run ready and wrote `request.md`. After the subject has
+`setup.py` made the bout ready and wrote `request.md`. After the student has
 finished, this copies beside the request:
 
-  answer.txt    the file the subject wrote, as it stood when the subject finished
-  report.md     what the subject reported back, word for word
-  calls.jsonl   every call the subject made to ast-grep, in order
-  record.json   what the harness's record says the subject spent: the output
+  answer.txt    the file the student wrote, as it stood when the student finished
+  report.md     what the student reported back, word for word
+  calls.jsonl   every call the student made to ast-grep, in order
+  record.json   what the harness's record says the student spent: the output
                 tokens of each message it wrote, and when it wrote each one
 
-It keeps nothing unless the record shows that the subject has finished. A copy
-made while a subject is still working is a copy of something else.
+It keeps nothing unless the record shows that the student has finished. A copy
+made while a student is still working is a copy of something else.
 
 It also keeps nothing unless the request in the record is `request.md`, word for
-word. What is kept as the request is then what the subject received.
+word. What is kept as the request is then what the student received.
 
 `--claude-code` reads the record that Claude Code keeps of a subagent: one JSON
 object on each line. Another harness needs a reader of its own.
@@ -26,30 +26,30 @@ object on each line. Another harness needs a reader of its own.
 
 `--work` takes the path of the work directory that was given to `setup.py`. Each
 `setup.json` is a file in this repository, and a commit may have changed it. So
-this program reads the subject's files only from the path that `setup.py` gives
-the try inside that work directory. (Added 2026-12-11 by Claude Opus 5.5.)
+this program reads the student's files only from the path that `setup.py` gives
+the attempt inside that work directory. (Added 2026-12-11 by Claude Opus 5.5.)
 
 This program follows any symbolic link before it compares the paths. When
-`setup.json` names another path for the subject's directory or its calls, this
+`setup.json` names another path for the student's directory or its calls, this
 program keeps nothing, and names that path.
 
-This program takes the task and the variant from the try's place under `runs/`,
+This program takes the task and the variant from the attempt's place under `runs/`,
 not from `setup.json`. It also keeps nothing in three more cases:
 
   the set in `setup.json` is not the name of a set
   `closed` in `setup.json` does not agree with `calls`, or with the `bin` that
-    `setup.py` makes only for a try that is not closed
-  a file that this program would write in the try's folder is a link, or is
+    `setup.py` makes only for an attempt that is not closed
+  a file that this program would write in the attempt's folder is a link, or is
     reached through one
 
-The subject was told to stay in its directory. Nothing holds it there: it works on
-a machine that also has the answers, the guides and the other subjects' work. So
-this reads every call the subject made to one of its tools, and writes down in
+The student was told to stay in its directory. Nothing holds it there: it works on
+a machine that also has the answers, the guides and the other students' work. So
+this reads every call the student made to one of its tools, and writes down in
 `record.json`, under `outside`, each sign that it left:
 
-  a full path that exists on this machine and is not in the subject's directory
+  a full path that exists on this machine and is not in the student's directory
   a word that climbs with `..`, or starts from the home directory
-  a shell command that does not start with `cd` to the subject's directory
+  a shell command that does not start with `cd` to the student's directory
   a search for files or in files with no place named
 
 `score.py` prints them. A sign is not a breach: a reader judges each one. And a
@@ -58,9 +58,9 @@ shell command can go where its words do not say, so no sign is not proof.
 Claude Code writes two small files beside a subagent's record: one says what
 kind of subagent it was and whether it has finished, the other names every tool
 it was handed. Where they are there, both go into `record.json` under `subject`.
-When `setup.py` named the kind of subject a try is for, a record of another kind
-is not kept: a study that says its subjects had a shell and their files alone
-must not hold a try by a subject that was handed more.
+When `setup.py` named the kind of student an attempt is for, a record of another kind
+is not kept: a study that says its students had a shell and their files alone
+must not hold an attempt by a student that was handed more.
 """
 import argparse, datetime, filecmp, json, os, re, sys
 
@@ -93,7 +93,7 @@ def strings(value):
 
 
 def signs(tool, given, work):
-    """The signs, in one call to a tool, that the subject left its directory `work`."""
+    """The signs, in one call to a tool, that the student left its directory `work`."""
     for text in strings(given):
         for path in FULL_PATH.findall(text):
             path = os.path.normpath(path)
@@ -125,7 +125,7 @@ def claude_code(path, work=None):
     """Read a subagent's record.
 
     Return (messages, report, models, size of the first request, the request, signs that it left `work`,
-    what kind of subject it was and the tools it was handed, what the harness added after it began).
+    what kind of student it was and the tools it was handed, what the harness added after it began).
     """
     order, by_id, report, first_in, request, outside, last_words = [], {}, None, None, None, [], None
     added = []
@@ -226,7 +226,7 @@ def write_file(path, text):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Keep what one subject sent back, once it has finished.")
+    parser = argparse.ArgumentParser(description="Keep what one student sent back, once it has finished.")
     parser.add_argument("run")
     parser.add_argument("arm")
     parser.add_argument("task")
@@ -243,7 +243,7 @@ def main():
     except OSError:
         sys.exit(f"keep.py: {kept} has no setup.json. Run setup.py first.")
     if os.path.exists(os.path.join(kept, "record.json")):
-        sys.exit(f"keep.py: {kept} is already kept. A try is kept once.")
+        sys.exit(f"keep.py: {kept} is already kept. An attempt is kept once.")
     # A setup.json is kept in this repository, so it may have been changed. Read only from what setup.py makes
     # for this try in the work directory it was given. (Added 2026-12-11 by Claude Opus 5.5.)
     root = os.path.realpath(args.work)
@@ -262,11 +262,11 @@ def main():
                  f" {json.dumps(setup.get('calls'))}. setup.py writes `calls` only when `closed` is false."
                  " Nothing was kept.")
     if closed and os.path.lexists(os.path.join(made, "bin")):
-        sys.exit(f"keep.py: setup.json says the try is closed, and {os.path.join(made, 'bin')} is there."
-                 " setup.py makes `bin` only for a try that is not closed. Nothing was kept.")
+        sys.exit(f"keep.py: setup.json says the attempt is closed, and {os.path.join(made, 'bin')} is there."
+                 " setup.py makes `bin` only for an attempt that is not closed. Nothing was kept.")
     if not closed and not os.path.isfile(os.path.join(made, "bin", "ast-grep")):
-        sys.exit(f"keep.py: setup.json says the try is not closed, and {os.path.join(made, 'bin', 'ast-grep')} is"
-                 " not there. setup.py makes it for every try that is not closed. Nothing was kept.")
+        sys.exit(f"keep.py: setup.json says the attempt is not closed, and {os.path.join(made, 'bin', 'ast-grep')} is"
+                 " not there. setup.py makes it for every attempt that is not closed. Nothing was kept.")
     if not isinstance(set_name, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", set_name):
         sys.exit(f"keep.py: {json.dumps(set_name)}, the set in setup.json, is not the name of a set. Nothing was kept.")
     linked = no_link(kept, ("answer.txt", "report.md", "record.json", "calls.jsonl"), RUNS)
@@ -275,13 +275,13 @@ def main():
 
     messages, report, models, first_in, request, outside, subject, added = claude_code(args.claude_code, setup["work"])
     if report is None:
-        sys.exit("keep.py: the record shows no report from the subject, so it has not finished. Nothing was kept.")
+        sys.exit("keep.py: the record shows no report from the student, so it has not finished. Nothing was kept.")
     if setup.get("subject") and (subject or {}).get("type") != setup["subject"]:
-        sys.exit(f"keep.py: this try is for a subject of the kind `{setup['subject']}`, and the record is of"
+        sys.exit(f"keep.py: this attempt is for a student of the kind `{setup['subject']}`, and the record is of"
                  f" `{(subject or {}).get('type')}`. Nothing was kept.")
     on_file = open(os.path.join(kept, "request.md"), encoding="utf-8").read()
     if (request or "").strip() != on_file.strip():
-        sys.exit("keep.py: the request in the record is not request.md. The subject was sent other words."
+        sys.exit("keep.py: the request in the record is not request.md. The student was sent other words."
                  " Nothing was kept.")
     answer = os.path.join(made, "answer.txt")
     if not os.path.isfile(answer):

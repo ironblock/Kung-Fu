@@ -5,7 +5,7 @@ Usage: build.py <ast-grep binary> [--set NAME] [variant ...]
 
 For each variant this writes, under `built/<set>/<variant>/`:
 
-  clean/src     the code a subject sees
+  clean/src     the code a student sees
   oracle.json   the expected matches of each task
   tasks.json    the wording of each task
   answers.txt   the reference answers
@@ -22,7 +22,7 @@ under `built/<set>/<variant>/bodies/<body>/`, and `oracle.json` holds every task
 Such a set is also checked, and the build stops when a check fails:
 
   the copy check   in a body with two tasks, the reference answer of each, handed
-                   in for the other, must not pass. Else a subject that was given
+                   in for the other, must not pass. Else a student that was given
                    one answer could pass the other task by copying it
   the plain check  no plain command may pass a task. A plain command is
                    `ast-grep outline src` with at most one `--type` that names one

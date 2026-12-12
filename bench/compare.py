@@ -1,67 +1,67 @@
 #!/usr/bin/env python3
-"""Set the arms of a run side by side.
+"""Set the stances of a bout side by side.
 
 Usage: compare.py <ast-grep binary> <run directory> [<run directory> ...] [--each-task] [--without TASK/vN ...]
 
-`score.py` prints every try, and that is read first. This prints only sums, and
+`score.py` prints every attempt, and that is read first. This prints only sums, and
 nothing here says why a number is what it is.
 
-For each group of tasks that the set names in its `set.json`, the arms are
-compared in one of two ways. Which one depends on what the subjects had.
+For each group of tasks that the set names in its `set.json`, the stances are
+compared in one of two ways. Which one depends on what the students had.
 
-**Subjects with the tool.** What a subject spent before it was first right is
+**Students with the tool.** What a student spent before it was first right is
 the output tokens of every message it wrote before its first right call to
-ast-grep. A try that never made a right call spent everything it wrote and was
-never right: all its output tokens are counted, and the number of such tries is
-printed beside the sum. Each pair of arms is compared by the sum and by the
-median. The size that matters is a half: one arm spends half of what the other
+ast-grep. An attempt that never made a right call spent everything it wrote and was
+never right: all its output tokens are counted, and the number of such attempts is
+printed beside the sum. Each pair of stances is compared by the sum and by the
+median. The size that matters is a half: one stance spends half of what the other
 spends, or less. It is "shown" when the sum and the median both say so, "not
 shown" when neither does, and "cannot tell" when they disagree.
 
-Since 2026-11-13 the same two arms are also compared by what each subject had read and written before
-its first right call: what its context had to hold, and not only what it wrote. Two arms are set try
-against try, and the size that matters is a third. `spent_less` has the five answers it can give.
+Since 2026-11-13 the same two stances are also compared by what each student had read and written before
+its first right call: what its context had to hold, and not only what it wrote. Two stances are set attempt
+against attempt, and the size that matters is a third. `spent_less` has the five answers it can give.
 
-**Subjects with no tool.** There is no call, so there is nothing to count before
-one. An answer is right as it was first written, or it is not. Two arms are
-compared try by try: the same task in the same variant, once in each arm. The
+**Students with no tool.** There is no call, so there is nothing to count before
+one. An answer is right as it was first written, or it is not. Two stances are
+compared attempt by attempt: the same task in the same variant, once in each stance. The
 size that matters is a quarter of those pairs. Three answers are possible.
 
-  shown           one arm passed more tries, by a quarter of the pairs or more,
+  shown           one stance passed more attempts, by a quarter of the pairs or more,
                   and an exact sign test on the pairs that differ gives 0.05 or less
   no difference   the difference, with 95 of 100 resamplings of the pairs, lies
   that large      within a quarter of the pairs either way
   cannot tell     anything else
 
-Beside each arm with no tool, two things are printed. One is what became of the
+Beside each stance with no tool, two things are printed. One is what became of the
 answers that did not pass: ast-grep refused the command, or it ran and matched
-other code, or it was not a command of the form asked for. A subject with the
+other code, or it was not a command of the form asked for. A student with the
 tool would see the first at once, and nothing would tell it of the second. The
-other is the word each subject gave for how sure it was, and how many answers
+other is the word each student gave for how sure it was, and how many answers
 under each word passed.
 
 The resampling draws the pairs again 20,000 times with a fixed seed, so the same
 records give the same answer.
 
-A try is not the unit that a study learns about: a task is. Tries at one task
-rise and fall together, and a round adds tries and no task. So beside each such
+An attempt is not the unit that a study learns about: a task is. Attempts at one task
+rise and fall together, and a round adds attempts and no task. So beside each such
 comparison the difference is given task by task, and the tasks are drawn again in
 place of the pairs. That second interval says how far the sum could move with
 other tasks of the same kind. It decides nothing: the rule stays as it was
 written. With `--each-task`, each task is also compared by itself, by the same
 rule on its own pairs.
 
-A set that names no groups is one group. A try that is not kept yet is counted
-as missing, and a comparison of two arms that do not hold the same tries is
+A set that names no groups is one group. An attempt that is not kept yet is counted
+as missing, and a comparison of two stances that do not hold the same attempts is
 "cannot tell".
 
 Several run directories are read as one: a study may fix beforehand that it runs
-in rounds, each a run of its own. An arm is then the tries under that arm's name
+in rounds, each a bout of its own. A stance is then the attempts under that stance's name
 in every round, and a pair is the same task in the same variant of the same round.
 
-`--without T02/v1` leaves variant 1 of T02 out of every arm, and says so first.
-It is for a try that a reader has found spoiled: its subject read an answer, say.
-The same try is left out of each arm, so that the arms still hold the same tries.
+`--without T02/v1` leaves variant 1 of T02 out of every stance, and says so first.
+It is for an attempt that a reader has found spoiled: its student read an answer, say.
+The same attempt is left out of each stance, so that the stances still hold the same attempts.
 """
 import collections, math, os, random, re, statistics, sys
 
@@ -76,12 +76,12 @@ SEED, TIMES = 20261112, 20000
 
 
 def spent(one):
-    """What one try spent before it was first right. All of it, if it never was."""
+    """What one attempt spent before it was first right. All of it, if it never was."""
     return one["before"] if one["first"] else one["output tokens"]
 
 
 def verdict(ratio_of_sums, ratio_of_medians):
-    """Does the first arm spend half of the second, or less? Or the second half of the first?"""
+    """Does the first stance spend half of the second, or less? Or the second half of the first?"""
     for low, name in ((True, "the first spends half or less"), (False, "the second spends half or less")):
         by_sum = ratio_of_sums <= MATTERS if low else ratio_of_sums >= 1 / MATTERS
         by_median = ratio_of_medians <= MATTERS if low else ratio_of_medians >= 1 / MATTERS
@@ -106,10 +106,10 @@ def interval(diffs):
 
 
 def read_and_written(one):
-    """How much what a subject had read and written grew before its first right call.
+    """How much what a student had read and written grew before its first right call.
 
-    A try that made no right call counts for all it read and wrote. None when it was not kept. The harness's
-    own text, handed to the subject after it began, is left out where the record says how much it was.
+    An attempt that made no right call counts for all it read and wrote. None when it was not kept. The harness's
+    own text, handed to the student after it began, is left out where the record says how much it was.
     """
     if one["began"] is None:
         return None
@@ -122,16 +122,16 @@ def read_and_written(one):
 
 
 def spent_less(first, second):
-    """Compare two arms try by try, by what each subject had read and written before its first right call.
+    """Compare two stances attempt by attempt, by what each student had read and written before its first right call.
 
-    R is what the first arm spent, summed over the pairs, as a share of what the second spent. Five answers:
+    R is what the first stance spent, summed over the pairs, as a share of what the second spent. Five answers:
 
-      shown             one arm spends a third less than the other, or less still, and it spends
+      shown             one stance spends a third less than the other, or less still, and it spends
                         less in 95 of 100 resamplings of the pairs
-      a saving,         one arm spends less in 95 of 100 resamplings, and in 95 of 100 the saving
+      a saving,         one stance spends less in 95 of 100 resamplings, and in 95 of 100 the saving
       smaller than      is under a third
       a third
-      no saving as      in 95 of 100 resamplings neither arm spends a third less than the other
+      no saving as      in 95 of 100 resamplings neither stance spends a third less than the other
       large as a third
       cannot tell       anything else
     """
@@ -185,7 +185,7 @@ def spent_less(first, second):
 
 
 def passes(first, second):
-    """Compare two arms try by try, by whether each answer passed. Return the line that says it."""
+    """Compare two stances attempt by attempt, by whether each answer passed. Return the line that says it."""
     diffs = [int(first[key]) - int(second[key]) for key in sorted(first)]
     n, total = len(diffs), sum(diffs)
     matters = math.ceil(QUARTER * n)
@@ -243,11 +243,11 @@ def main():
             if closed.setdefault(arm, one["closed"]) != one["closed"]:
                 sys.exit(f"compare.py: the arm `{arm}` holds tries with the tool and tries without it")
             if set_name not in (None, one["setup"].get("set", "pilot")):
-                sys.exit("compare.py: the tries are not all on one set of tasks")
+                sys.exit("compare.py: the attempts are not all on one set of tasks")
             set_name = one["setup"].get("set", "pilot")
             by_arm[arm][(task, variant, round_)] = one
     if set_name is None:
-        sys.exit("compare.py: no try of this run is kept yet")
+        sys.exit("compare.py: no attempt of this bout is kept yet")
     tasks = sorted({key[0] for tries in by_arm.values() for key in tries})
     groups = sets.about(set_name).get("groups") or {"all the tasks": tasks}
 
@@ -293,7 +293,7 @@ def main():
                 if closed[first] != closed[second]:
                     continue
                 if set(passed[first]) != set(passed[second]) or missing[first] or missing[second]:
-                    said = "cannot tell: the two arms do not have the same tries kept"
+                    said = "cannot tell: the two stances do not have the same attempts kept"
                 elif closed[first]:
                     said = passes(passed[first], passed[second])
                 else:

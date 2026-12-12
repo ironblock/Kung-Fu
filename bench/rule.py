@@ -1,53 +1,55 @@
 #!/usr/bin/env python3
-"""The rule that compares two arms by how often each passed, with the task as the unit.
+"""The rule that compares two stances by how often each passed, with the task as the unit.
 
 This file stands alone. It reads one JSON file, and it needs nothing else of the bench, and nothing
-but Python 3. `box.py compare` and the runs' own scripts ask the same function, `passes_rule`.
+but Python 3. `box.py compare` and the bouts' own scripts ask the same function, `passes_rule`.
 
     python3 rule.py compare FILE [--first ARM --second ARM] [--matters 0.25] [--seed N] [--draws N]
-    python3 rule.py simulate --tasks N --tries N [--matters 0.25] [--runs 400] [--draws 1000]
+    python3 rule.py simulate --tasks N --attempts N [--matters 0.25] [--bouts 400] [--draws 1000]
     python3 rule.py selfcheck
 
-FILE holds each arm's tries, task by task. A try is `true` if it passed, and `false` if it did not:
+`--attempts` and `--bouts` were `--tries` and `--runs`, which still work.
+
+FILE holds each stance's attempts, task by task. An attempt is `true` if it passed, and `false` if it did not:
 
     {"with-note": {"T1": [true, true, false], "T2": [true, true, true]},
      "plain":     {"T1": [false, false, false], "T2": [true, false, true]}}
 
-With two arms in the file, `compare` sets the first against the second. With more, name the two.
-`compare` refuses a file where the two arms share one task only: one task drawn again is the same
+With two stances in the file, `compare` sets the first against the second. With more, name the two.
+`compare` refuses a file where the two stances share one task only: one task drawn again is the same
 task, so the interval would have no width, and the rule could never answer "cannot tell".
 
-**The rule.** For each task that both arms hold, take the share of tries the first arm passed, less the
+**The rule.** For each task that both stances hold, take the share of attempts the first stance passed, less the
 share the second passed. The answer is the mean of those differences over the tasks. For its interval,
 the tasks are drawn again, with replacement, `--draws` times, and the middle 95% of the means is kept.
-`--matters` is the size of difference that would matter: fix it before the run. Then:
+`--matters` is the size of difference that would matter: fix it before the bout. Then:
 
 - "shown": the mean is as large as the size that matters, and the interval does not hold 0.
 - "no difference as large as" that size: the whole interval lies between minus that size and that size.
 - "cannot tell": anything else.
 
-**The task is the unit, and a try is not.** Tries at one task rise and fall together, so a test that
-counts each try as a unit says more than the tries can carry. The rule sees a task's tries only as a
-share: the same shares from ten times the tries give the same answer, and `selfcheck` holds it to that.
-More tries do make each task's share steadier, and so the interval narrower, but only down to how much
+**The task is the unit, and an attempt is not.** Attempts at one task rise and fall together, so a test that
+counts each attempt as a unit says more than the attempts can carry. The rule sees a task's attempts only as a
+share: the same shares from ten times the attempts give the same answer, and `selfcheck` holds it to that.
+More attempts do make each task's share steadier, and so the interval narrower, but only down to how much
 the true difference changes from task to task. Past that, only more tasks help.
 *(Mended 2026-12-06 by Claude Fable 5.2, after a review: this said more tries do not make the interval narrower. They do.
 With 15 tasks and both arms at one half, `simulate` says "cannot tell" 54 times in 100 at 3 tries, and
 never at 30.)*
 
-**Try the rule before the run.** `simulate` asks it about made-up subjects at your number of tasks and
-tries, and prints how often each answer comes. Their pass rates are six pairs fixed in this file: two
-where the arms are the same, and four where they differ. (Under six tasks the last two are one pair.) If two arms with the same rates are often told
-apart, or two arms far apart are often not, the run is too small for the rule. Run one arm twice as
+**Try the rule before the bout.** `simulate` asks it about made-up students at your number of tasks and
+attempts, and prints how often each answer comes. Their pass rates are six pairs fixed in this file: two
+where the stances are the same, and four where they differ. (Under six tasks the last two are one pair.) If two stances with the same rates are often told
+apart, or two stances far apart are often not, the bout is too small for the rule. Run one stance twice as
 well, with nothing changed, and give both rounds to `compare`.
 
 `compare` starts its draws from the seed `box.py compare` starts from. For the first pair that
-`box.py compare` asks about in a run (the arm run twice, where the run has one) it gives the same
-interval. `box.py compare` draws a run's later pairs from the same stream, so for those an end of the
+`box.py compare` asks about in a bout (the stance run twice, where the bout has one) it gives the same
+interval. `box.py compare` draws a bout's later pairs from the same stream, so for those an end of the
 interval can differ: by 0.02 in runs of 23 tasks, as the camera regrade's `allpairs.py` says, and by
 more with fewer tasks.
 
-A try that was cut off, or lost, is not left out by this file: decide before the run whether it is a
+An attempt that was cut off, or lost, is not left out by this file: decide before the bout whether it is a
 failure, and write it as one.
 """
 import argparse
@@ -89,7 +91,7 @@ def passes_rule(first, second, rng, matters=0.25, draws=None):
 
 
 def made_up(count_tasks, tries, matters, rng, draws=1000, times=400):
-    """Print how often each answer comes for made-up subjects whose pass rates are chosen."""
+    """Print how often each answer comes for made-up students whose pass rates are chosen."""
     names = [f"T{i}" for i in range(1, count_tasks + 1)]
 
     def run_pass(a, b):
@@ -158,11 +160,11 @@ def compare(args):
     elif args.first in whole and args.second in whole and args.first != args.second:
         first_name, second_name = args.first, args.second
     else:
-        sys.exit(f"name two of the file's arms with --first and --second: {', '.join(whole)}")
+        sys.exit(f"name two of the file's stances with --first and --second: {', '.join(whole)}")
     first, second = whole[first_name], whole[second_name]
     both = sorted(set(first) & set(second))
     if not both:
-        sys.exit("the two arms share no task")
+        sys.exit("the two stances share no task")
     if len(both) == 1:
         sys.exit(f"the two arms share one task only, {both[0]}: the rule draws tasks, and one task gives no interval")
     alone = sorted(set(first) ^ set(second))
@@ -176,15 +178,15 @@ def compare(args):
     print(f"\n{first_name} against {second_name}, {len(both)} tasks: {mean:+.2f} ({low:+.2f} to {high:+.2f}); "
           f"tasks where the first passed more {up}, less {down}: {answer}")
     counts = sorted({len(arm[t]) for arm in (first, second) for t in both})
-    uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} tries; this takes the fewest)"
+    uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} attempts; this takes the fewest)"
     print(f"\nThe task is the unit: {len(both)} tasks. To see what the rule can tell at this size{uneven}:"
-          f"\n  python3 rule.py simulate --tasks {len(both)} --tries {counts[0]} --matters {args.matters!r}")
+          f"\n  python3 rule.py simulate --tasks {len(both)} --attempts {counts[0]} --matters {args.matters!r}")
 
 
 def simulate(args):
     sizes(args)
     if args.tasks < 1 or args.tries < 1 or args.runs < 1:
-        sys.exit("--tasks, --tries and --runs must each be 1 or more")
+        sys.exit("--tasks, --attempts and --bouts must each be 1 or more")
     made_up(args.tasks, args.tries, args.matters, random.Random(1), args.draws, args.runs)
 
 
@@ -212,7 +214,7 @@ def selfcheck(args):
         return tuple(round(v, 4) if isinstance(v, float) else v for v in result)
 
     def arm(passes, tries):
-        """A task for each count of passes, each with that many tries."""
+        """A task for each count of passes, each with that many attempts."""
         return {f"T{i}": [True] * p + [False] * (tries - p) for i, p in enumerate(passes, 1)}
 
     tasks = [f"T{i}" for i in range(1, 7)]
@@ -333,9 +335,9 @@ def main():
     one.add_argument("--draws", type=int, default=DRAWS)
     one.set_defaults(go=compare)
     one = sub.add_parser("simulate")
-    one.add_argument("--tasks", type=int, required=True), one.add_argument("--tries", type=int, required=True)
+    one.add_argument("--tasks", type=int, required=True), one.add_argument("--attempts", "--tries", dest="tries", metavar="ATTEMPTS", type=int, required=True)
     one.add_argument("--matters", type=float, default=0.25)
-    one.add_argument("--runs", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
+    one.add_argument("--bouts", "--runs", dest="runs", metavar="BOUTS", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
     one.set_defaults(go=simulate)
     one = sub.add_parser("selfcheck")
     one.set_defaults(go=selfcheck)

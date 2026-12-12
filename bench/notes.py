@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a writer's list of notes or recipes into the text a subject is handed, or check that the notes hold.
+"""Turn a writer's list of notes or recipes into the text a student is handed, or check that the notes hold.
 
     notes.py render FACTS.json --title "..." [--top N] [--out FILE]
     notes.py check FACTS.json --probes DIR --library LIB --runner RUNNER [--helpers FILE] [--json OUT]
@@ -9,7 +9,7 @@ code) and `without` (a list of sentences). `--top N` keeps the first N of the li
 shorter text is cut by this command and has no author of its own.
 
 The text holds only what a reader is meant to see: no ids, no file names of the library, no word about
-who wrote a note or whether a test was run on it. Every arm that gets such a text gets it in this one form.
+who wrote a note or whether a test was run on it. Every stance that gets such a text gets it in this one form.
 
 `check` runs each note's probe against a copy of the library and says which notes still hold. A note
 names its probe in `probe`, a file in DIR. LIB is the directory that holds `packages/babylon-lite`; the

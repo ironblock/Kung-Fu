@@ -3,49 +3,49 @@
 
 Usage: selfcheck.py <ast-grep binary> [--show]
 
-This plays a subject by hand. On one variant of a task it makes three calls
+This plays a student by hand. On one variant of a task it makes three calls
 through the `ast-grep` that writes calls down: one the tool refuses, one that runs
 and is not right, one that is right. It writes a record of four messages around
-those calls, as a harness would. Then it keeps the try and scores it, and compares
+those calls, as a harness would. Then it keeps the attempt and scores it, and compares
 what `score.py` prints with what must be so: 3 calls, the third right, 700 of 750
 output tokens before it.
 
-Beside those three it makes seven calls that are no try at the task's code: two for
+Beside those three it makes seven calls that are no attempt at the task's code: two for
 help, three on files of its own, and two on code it pipes in. They must be counted
 apart, and the code that was piped in must be kept with its call. The right call
 names the code by its full path, and must still be seen as right.
 
-The record also holds four signs that the subject left its directory. Each must
+The record also holds four signs that the student left its directory. Each must
 be kept and printed, and a command that stayed in the directory must not be.
 
 On a second variant it hands in the answer that was right on the first. That
-answer names things the second variant does not have, so the try fails, and the
-task is not passed on every try. This is what variants are for.
+answer names things the second variant does not have, so the attempt fails, and the
+task is not passed on every attempt. This is what variants are for.
 
-It runs `compare.py` on the two tries with the tool: a try that never was right
-counts for all it wrote. A third arm holds a try with no tool, by a subject that
+It runs `compare.py` on the two attempts with the tool: an attempt that never was right
+counts for all it wrote. A third stance holds an attempt with no tool, by a student that
 has only its files and reports with its last words. It is kept through
-`claude_code.py`, which keeps nothing until the harness says the subject has
-finished, nothing from a subject of another kind than the try is for, and nothing
-run by another model than the one asked for. The two arms with no tool are then
+`claude_code.py`, which keeps nothing until the harness says the student has
+finished, nothing from a student of another kind than the attempt is for, and nothing
+run by another model than the one asked for. The two stances with no tool are then
 compared try against try, and the rule for that comparison is tried on pairs made
-up here. It also checks five refusals: a subject that has not finished is not kept, a
-subject that was sent other words than the request on file is not kept, a try is
+up here. It also checks five refusals: a student that has not finished is not kept, a
+student that was sent other words than the request on file is not kept, an attempt is
 not set up twice or kept twice, and with `--strict` a failure that nobody has
 sorted fails.
 
 `keep.py` must read, and `claude_code.py --remove-work` must remove, only what
-`setup.py` made for a try. One try is as `setup.py` made it. That try is kept,
+`setup.py` made for an attempt. One attempt is as `setup.py` made it. That attempt is kept,
 and its directory and file of calls are removed.
 
-For four other tries, nothing may be read or removed. Three of them have a
+For four other attempts, nothing may be read or removed. Three of them have a
 `setup.json` that names another place. The three places are a directory outside
 the work directory, the work directory itself, and a file of calls outside the
 work directory. The directory of the fourth try is reached through a link.
 
 The script of the reader test,
 `runs/babylon-lite/camera/2026-11-15-reader/reader.py`, is held to the same rule
-for the directory of each try. (Added 2026-12-11 by Claude Opus 5.5.)
+for the directory of each attempt. (Added 2026-12-11 by Claude Opus 5.5.)
 
 It builds the variants first. Everything else it writes goes to a temporary
 directory, which it removes at the end. `--show` also prints what `score.py` printed.
@@ -60,7 +60,7 @@ def stamp(at):
 
 
 def message(name, tokens, tool, said=None, given=None):
-    """One message of a subject, as Claude Code records it."""
+    """One message of a student, as Claude Code records it."""
     block = {"type": "tool_use", "name": tool, "input": given or ({"message": said} if said else {})}
     return {"type": "assistant", "timestamp": stamp(time.time()),
             "message": {"id": name, "model": "a-model", "content": [block],
@@ -92,7 +92,7 @@ def main():
                 f.write(json.dumps(line) + "\n")
 
     def sent(arm, leaf, words=None):
-        """The line of a record that holds what the subject was sent: the request on file, or other words."""
+        """The line of a record that holds what the student was sent: the request on file, or other words."""
         on_file = open(os.path.join(holder, "runs", "_bench", "check", arm, "T14", leaf, "request.md")).read()
         return {"type": "user", "message": {"role": "user", "content": words or on_file}}
 
@@ -230,7 +230,7 @@ def main():
     write(transcript, [message("m3", 50, "Grep", given={"pattern": "finish"}),
                        message("m3", 50, "SubagentHandback", "A. Calls to finish whose last argument is done.\nB. sure")])
     tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, "--model-as", "a model")
-    expect(tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "A try is kept once")
+    expect(tool("keep.py", "--work", work, "_bench/check", "open", "T14", "--claude-code", transcript, ok=False), "An attempt is kept once")
     expect(tool("setup.py", binary, work, "_bench/check", "open", "T14", "--again", ok=False), "A kept try is not made anew")
 
     # ---- variant 1, with the tool: the answer that was right on variant 0
@@ -284,7 +284,7 @@ def main():
     expect(tool(*batch), "0 of 1 tries that are not kept have a subject that has finished", "0 kept now, 1 not kept yet")
     # Finished, and of another kind than the try is for: not kept.
     json.dump({"agentType": "general-purpose", "finished": True}, open(os.path.join(records, "agent-a1.meta.json"), "w"))
-    expect(tool(*batch), "is for a subject of the kind `bench-subject-closed`, and the record is of `general-purpose`",
+    expect(tool(*batch), "is for a student of the kind `bench-subject-closed`, and the record is of `general-purpose`",
            "0 kept now, 1 not kept yet")
     json.dump({"agentType": "bench-subject-closed", "finished": True},
               open(os.path.join(records, "agent-a1.meta.json"), "w"))
@@ -350,7 +350,7 @@ def main():
     assert sorted(os.listdir(os.path.join(kept_r, "peek", "T14", "v0"))) == ["request.md", "setup.json", "task.md"]
 
     def keep_alone(arm, ok=False, **changed):
-        """keep.py on one try of the run, after its setup.json is changed so."""
+        """keep.py on one attempt of the bout, after its setup.json is changed so."""
         path = os.path.join(kept_r, arm, "T14", "v0", "setup.json")
         json.dump(dict(json.load(open(path)), **changed), open(path, "w"))
         return tool("keep.py", "--work", work, "_bench/remove", arm, "T14", "--claude-code",
@@ -364,7 +364,7 @@ def main():
     # A try that was not closed is not kept as a closed one, with no calls and no comparison of its code.
     expect(keep_alone("lie", closed=True), "`closed` is true and `calls` is")
     expect(keep_alone("lie", calls=None), f"{os.path.join(real_work, '_bench', 'remove', 'lie', 'T14', 'v0', 'bin')}"
-                                          " is there. setup.py makes `bin` only for a try that is not closed.")
+                                          " is there. setup.py makes `bin` only for an attempt that is not closed.")
     expect(keep_alone("set", set="../../.."), '"../../..", the set in setup.json, is not the name of a set.')
     os.makedirs(os.path.join(places["posed"], "src"))
     expect(keep_alone("posed", closed=False, calls=places["posed"] + ".calls.jsonl"),
@@ -512,11 +512,11 @@ def main():
            "open T14 v0: pass",
            "calls to ast-grep on the task's code: 3. 1 refused. 1 not right. 1 right. The first right one was call 3."
            " Besides: 2 for help or the like, 3 on files of its own (1 refused), 2 on code it piped in (1 refused).",
-           f"outside its directory, the subject named: {stray} (Bash); ../../notes.txt (Bash);"
+           f"outside its directory, the student named: {stray} (Bash); ../../notes.txt (Bash);"
            " a command that starts elsewhere: ls -la (Bash); a search with no place named: finish (Grep)",
            "output tokens: 750, in 4 messages. Before the first right call: 700.",
            "read and written, in tokens: 1,002 when the subject began, 1,402 when it made its first right call, 1,052 at its end.",
-           "of what it read, about 10 tokens are the harness's own text, handed over after the subject began.",
+           "of what it read, about 10 tokens are the harness's own text, handed over after the student began.",
            "the subject took the task to be: Calls to finish whose last argument is done.",
            "the subject called its answer: sure",
            "open T14 v1: wrong",

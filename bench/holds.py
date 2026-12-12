@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a reader holds of a file it is asked to change: the texts for the arms of a patch run.
+"""What a reader holds of a file it is asked to change: the texts for the stances of a patch bout.
 
     holds.py make SET     write tasks/<task>/holds/{name,outline,region,whole}.md for every task of the set
     holds.py check SET    say whether those texts, and the rest of what a patch task needs, are as they must be
@@ -12,10 +12,10 @@ beside what every code task holds:
     start.txt            the file as it starts, from the set's root, such as files/moorings.ts
     plain.ts             the file unchanged: the same bytes as the starting file. Its check must fail it.
     reference.ts         the file as a right change leaves it
-    reference.edits.md   the same change as edits, in the form small.py asks a subject for
+    reference.edits.md   the same change as edits, in the form small.py asks a student for
     kind.txt             one word: beside, inside or leans (the run's note says what each is)
 
-The four texts. Each is what one arm's reader is given of the file, and each begins with the line that says so.
+The four texts. Each is what one stance's reader is given of the file, and each begins with the line that says so.
 
     name      the file's path
     outline   the path, and what `ast-grep outline --view expanded --items all` prints for the file
@@ -32,7 +32,7 @@ touch or overlap are joined. When the ask names nothing the file declares, the r
 
 `check` says, for each task: whether the kept texts are what `make` would write now; whether plain.ts is the
 starting file; whether the reference edits apply to the starting file, every one, and leave reference.ts byte for
-byte; and whether the arm that is meant to be able to make the change can quote what the reference edits quote.
+byte; and whether the stance that is meant to be able to make the change can quote what the reference edits quote.
 That last means: for a `beside` task, each text the reference edits look for is in the outline's lines (or is
 empty, which adds at the end of the file); for an `inside` or a `leans` task, each is inside the region's lines.
 It also says how many first lines the outline shows cut, that is, with a bracket left open, and it fails a

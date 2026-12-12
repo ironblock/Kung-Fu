@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Write down what each subject of a kept run had read, for tries that were kept before the bench kept it.
+"""Write down what each student of a kept bout had read, for attempts that were kept before the bench kept it.
 
 Usage: read_tokens.py <run> --records DIR
 
-Since 2026-11-13 `keep.py` writes, for each message a subject wrote, how many tokens the subject had in
-front of it when it wrote that message: `read`, in `record.json`. A try kept before that has no such
-number, and a try is kept once. This finds the harness's record of each such try, by the request the
-subject was sent, and writes the numbers beside the kept record, in `read.json`. It writes nothing unless
+Since 2026-11-13 `keep.py` writes, for each message a student wrote, how many tokens the student had in
+front of it when it wrote that message: `read`, in `record.json`. An attempt kept before that has no such
+number, and an attempt is kept once. This finds the harness's record of each such attempt, by the request the
+student was sent, and writes the numbers beside the kept record, in `read.json`. It writes nothing unless
 the harness's record agrees with the kept one in every message: when it was written, how many tokens it
 is, and which tools it called.
 
-The harness's records do not last. A run whose records are gone keeps what it has.
+The harness's records do not last. A bout whose records are gone keeps what it has.
 """
 import argparse, glob, json, os, sys
 
@@ -22,7 +22,7 @@ import claude_code  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Write down what each subject of a kept run had read.")
+    parser = argparse.ArgumentParser(description="Write down what each student of a kept bout had read.")
     parser.add_argument("run")
     parser.add_argument("--records", required=True, metavar="DIR")
     args = parser.parse_args()
@@ -57,7 +57,7 @@ def main():
             json.dump({"read": [m["read"] for m in messages]}, f)
             f.write("\n")
         wrote += 1
-    print(f"{args.run}: written for {wrote} tries. {had} had it already, {gone} have no record left,"
+    print(f"{args.run}: written for {wrote} attempts. {had} had it already, {gone} have no record left,"
           f" {differ} do not agree.")
 
 

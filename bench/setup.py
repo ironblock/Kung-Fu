@@ -1,42 +1,42 @@
 #!/usr/bin/env python3
-"""Make ready one run of one subject on one task.
+"""Make ready one attempt of one student on one task.
 
-Usage: setup.py <ast-grep binary> <work directory> <run> <arm> <task> [--set NAME]
-                [--variant N] [--closed] [--material FILE ...] [--subject KIND] [--again]
+Usage: setup.py <ast-grep binary> <work directory> <run> <stance> <task> [--set NAME]
+                [--variant N] [--closed] [--material FILE ...] [--student KIND] [--again]
 
-One subject gets one task. So each task has a cost of its own. One try at a task
+One student gets one task. So each task has a cost of its own. One attempt at a task
 uses one variant of it: `build.py` makes the variants.
 
 This writes two things.
 
 In the work directory, which is outside this repository, a directory for the
-subject: `task.md`, and unless `--closed` is given, the code under `src` and
-`bin/ast-grep`. That `ast-grep` writes down every call the subject makes, and then
-runs the real program. Code that the subject pipes in for `--stdin` is written
+student: `task.md`, and unless `--closed` is given, the code under `src` and
+`bin/ast-grep`. That `ast-grep` writes down every call the student makes, and then
+runs the real program. Code that the student pipes in for `--stdin` is written
 down with the call. Any `--material` file is copied in beside `task.md`.
 
 In this repository, under `runs/<run>/<arm>/<task>/v<N>/`: `request.md`, the words
-to send to the subject, made before any subject sees them, and `task.md`, the task
-as the subject will read it. `setup.json` says where the subject's directory is and
+to send to the student, made before any student sees them, and `task.md`, the task
+as the student will read it. `setup.json` says where the student's directory is and
 what was put in it, with the SHA-256 sum of each `--material` file.
 
-`--subject` names the kind of subject the try is for, as the harness names it:
+`--student` (once `--subject`, which still works) names the kind of student the attempt is for, as the harness names it:
 `bench-subject` has a shell and its files, `bench-subject-closed` can read and
 write files and no more. Both are defined in `.claude/agents` of this repository.
-`keep.py` then keeps the try only from a subject of that kind.
+`keep.py` then keeps the attempt only from a student of that kind.
 
-The binary is asked its version, and the subject is told that version, in the
+The binary is asked its version, and the student is told that version, in the
 task and in the request; `setup.json` keeps it too. When it is not the version
 `versions.py` names, the one the bench is checked with, this says so and goes on.
 A binary that cannot be run, or that does not answer as ast-grep does, stops this
 before anything is made. (Added 2026-12-01.)
 
-`--again` is for a try whose subject stopped before it finished, as when a harness
-runs out of usage. It empties the subject's directory and makes it anew. It does
-this only for a try that has not been kept, and only when the request and the task
+`--again` is for an attempt whose student stopped before it finished, as when a harness
+runs out of usage. It empties the student's directory and makes it anew. It does
+this only for an attempt that has not been kept, and only when the request and the task
 come out the same, word for word, as the ones on file; otherwise it changes nothing.
 
-Run `build.py` first: the code a subject sees is `built/<set>/<N>/clean`. With no
+Run `build.py` first: the code a student sees is `built/<set>/<N>/clean`. With no
 set named, the task is one of the pilot's.
 """
 import argparse, hashlib, json, os, re, shutil, stat, sys
@@ -116,20 +116,20 @@ B. One word for how sure you are of your answer: sure, unsure, or guess.
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Make ready one run of one subject on one task.")
+    parser = argparse.ArgumentParser(description="Make ready one attempt of one student on one task.")
     parser.add_argument("binary", help="the real ast-grep program")
-    parser.add_argument("work", help="a directory outside this repository, for the subject's files")
-    parser.add_argument("run", help="the run's place under runs/, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
-    parser.add_argument("arm", help="a name for what the subject is given, such as none")
+    parser.add_argument("work", help="a directory outside this repository, for the student's files")
+    parser.add_argument("run", help="the bout's place under `runs/`, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
+    parser.add_argument("arm", help="a name for what the student is given, such as none")
     parser.add_argument("task", help="a task of the set, such as T08")
     parser.add_argument("--set", default="pilot", help="which set of tasks: the pilot's, with none named")
     parser.add_argument("--variant", type=int, default=0, help="which variant of the task: 0 is the pilot's own")
-    parser.add_argument("--closed", action="store_true", help="no code and no tool: the subject only writes")
+    parser.add_argument("--closed", action="store_true", help="no code and no tool: the student only writes")
     parser.add_argument("--material", nargs="*", default=[], help="files to put beside task.md")
     parser.add_argument("--again", action="store_true",
-                        help="make the subject's directory anew, for a try that was set up and never kept")
-    parser.add_argument("--subject", metavar="KIND",
-                        help="the kind of subject this try is for, as the harness names it: keep.py keeps no other")
+                        help="make the student's directory anew, for an attempt that was set up and never kept")
+    parser.add_argument("--student", "--subject", dest="subject", metavar="KIND",
+                        help="the kind of student this attempt is for, as the harness names it: keep.py keeps no other")
     args = parser.parse_args()
 
     # A run is named by where it sits under runs/, its target and area and its own name, as

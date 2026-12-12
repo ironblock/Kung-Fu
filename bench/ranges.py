@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each item's range: the releases of Babylon Lite at which its probe holds.
+"""Each technique's range: the releases of Babylon Lite at which its probe holds.
 
     ranges.py export --clone DIR --out LIB [--release V ...]
     ranges.py run AREA --lib LIB --runner RUNNER --out FILE [--release V ...] [--no-shim] [--again]
@@ -7,8 +7,8 @@
     ranges.py check
     ranges.py selfcheck
 
-An item is one note about the library, in `discs/babylon-lite/<area>/1.39/items/items.toml`. Some items
-name probes: vitest files, kept under `runs/`, that run the library and assert what the item says. A
+A technique is one note about the library, in `discs/babylon-lite/<area>/1.39/items/items.toml`. Some techniques
+name probes: vitest files, kept under `runs/`, that run the library and assert what the technique says. A
 release is one `[[release]]` of `discs/babylon-lite/versions.toml`. That file gives the order of the
 releases, and this tool takes the order from it and from nowhere else. A release with `left_out` is not
 in the order, and is never run. `bench/README.md` says how to run the whole thing from nothing.
@@ -21,12 +21,12 @@ clone for 1.39.0, and reported that git fetched 4,342 files, 125 MB; the three p
 8 MB. `export` lists the files of the three paths, fetches in one batch those the clone does not hold,
 and writes each. A commit already in LIB is left as it is.
 
-`run` runs the probes of one area's items at each release, or at each release named, in the order of
+`run` runs the probes of one area's techniques at each release, or at each release named, in the order of
 versions.toml. It needs node on PATH. A commit is run once: releases that share a commit get the same
 outcome, and naming one of them runs and records them all. For each directory of probes it makes a
 layout in a temporary directory outside the repository, as the probes' writers had it:
 
-    app/checks/         the probes the items name, and beside them the directory's other .ts files,
+    app/checks/         the probes the techniques name, and beside them the directory's other .ts files,
                         `scene-helpers.ts` from one level above where it is there, and `helpers.ts`
                         from the area's drills where the directory has none
     babylon-lite        a link to LIB/<commit>, for probes that reach the library by a relative path
@@ -35,7 +35,7 @@ layout in a temporary directory outside the repository, as the probes' writers h
 It runs vitest once in each layout, with the config `bench/notes.py check` writes: `@babylonjs/lite` is
 `src/index.ts`, and nothing is built. Each probe file then has one of three outcomes: `holds`, `differs`
 or `could not run`. The rule is that of `bench/notes.py`, which calls an outcome a state:
-`ranges.py run --help` gives it, and this tool asks that function. An item with several probe files
+`ranges.py run --help` gives it, and this tool asks that function. A technique with several probe files
 holds when every one holds; else it differs when any differs; else it could not run.
 
 A probe file is run once where two paths hold the same bytes, and every helper file that either names
@@ -53,10 +53,10 @@ with the same command: a release already in FILE is not run again, unless `--aga
                for this machine's paths, and FILE for a results file outside the repository
     runner     the version of node, and of each package the area's `runner-package.json` names, as
                installed in RUNNER. A run does not go on with another runner
-    probes     how many probe files the items name, and how many were run, each once
+    probes     how many probe files the techniques name, and how many were run, each once
     releases   each release that was run with its commit, in the order of versions.toml
-    items      one line for each item with a probe: its stretches. A stretch is [first, last, outcome]:
-               the item had that outcome at every release of `releases` from first to last. Where the
+    items      one line for each technique with a probe: its stretches. A stretch is [first, last, outcome]:
+               the technique had that outcome at every release of `releases` from first to last. Where the
                outcome is not "holds", three more follow: the probe file, the name of the first
                failing test, and the first line of the failure, as `notes.py` chooses them. The
                stretch ends where any of the three changes. A line longer than 300 characters is cut
@@ -66,45 +66,45 @@ last part, and the tool stops rather than write `/tmp/` or `/home/`.
 
 `table` makes each area's `discs/babylon-lite/<area>/1.39/items/ranges.toml` from a results file in
 the repository. The file names its results file in `results` and its day in `made`, and has one
-`[[range]]` for each item with a probe:
+`[[range]]` for each technique with a probe:
 
-    id         the item
-    earliest, latest   the first and last release, in the order, at which the item holds
+    id         the technique
+    earliest, latest   the first and last release, in the order, at which the technique holds
     before     the outcome at the release just before `earliest`: "differs", "could not run", "not run",
                or "nothing earlier" when `earliest` is the first release of the order
     after      the same for the release just after `latest`, or "nothing later"
-    checked    how many releases the item was run at
-    holes      each stretch between `earliest` and `latest` where the item does not hold, as
+    checked    how many releases the technique was run at
+    holes      each stretch between `earliest` and `latest` where the technique does not hold, as
                [first, last, outcome]. A stretch that was not run is listed, as "not run". The key is
                left out when there is none
     holds      "nowhere", in place of `earliest`, `latest`, `before` and `after`, when it holds at no release
-    unsteady   the releases at which a second sweep gave the item another outcome than the first. The key
+    unsteady   the releases at which a second sweep gave the technique another outcome than the first. The key
                is left out when there is none, and when there was no second sweep
 
 `table --again` takes the results file of a second sweep of an area: the same probes at the same releases,
 run again. The table then names it in `again`. Every key above is still made from the first results file
 alone. The second is there to mark what did not come out the same twice, and is not there to choose the
 better of two outcomes. Two sweeps that agree do not show that an outcome is steady.
-`table` and `check` refuse a second sweep that is not of the same releases, items and probes, with the
+`table` and `check` refuse a second sweep that is not of the same releases, techniques and probes, with the
 same runner and shim, or that is the first file itself. An end whose release is in `unsteady` is not seen.
 
 An end of a range is seen only where `before` or `after` is "differs". With any other word it is as far
 as anyone has looked. `design/discs.md`, under "Ranges", says what a range is.
 
 `check` needs no library and no runner. It reads versions.toml. Then, for each area: ranges.toml is,
-byte for byte, what `table` makes from the results file it names, and from the second it names in `again`; every item that names a probe has a
+byte for byte, what `table` makes from the results file it names, and from the second it names in `again`; every technique that names a probe has a
 range and no other id has one; every release a range names is in the order; the results file's releases
 are in the order of versions.toml with the commits it gives, and releases of one commit have one
 outcome. While no area has a ranges.toml it says so and passes. Once one area has one, every area with
 probes must. It exits with 1 when anything is wrong, and names each thing.
 
 `selfcheck` tries the rules on made-up outcomes, with no library: how a range follows from outcomes,
-how an item's outcome follows from its probes', which copies of a probe are run once, how the results
+how a technique's outcome follows from its probes', which copies of a probe are run once, how the results
 file is written and read, and whether `check` catches a fault of each kind in a made-up tree.
 
 `table` and `check` take `--root DIR`, a tree to use in place of the repository, for a trial.
 
-What a range does not say: a probe can test more than its item, or less, so a range is the range of the
+What a range does not say: a probe can test more than its technique, or less, so a range is the range of the
 probe. "could not run" often means the library changed, as when a name is not yet exported. "differs"
 can mean the probe could not run: `expect(() => f()).not.toThrow()` fails on an assertion when `f` is
 missing. Commits between two releases are not run.
@@ -203,7 +203,7 @@ def areas(root):
 
 
 def probed(root, area):
-    """Each item of the area that names a probe, in the file's order: {id: its probes' paths}."""
+    """Each technique of the area that names a probe, in the file's order: {id: its probes' paths}."""
     with open(os.path.join(root, items_path(area)), "rb") as handle:
         return {item["id"]: list(item["probes"]) for item in tomllib.load(handle)["item"] if item.get("probes")}
 
@@ -432,14 +432,14 @@ def run_layout(root, layout, library, runner, node, shim, timeout, work, keep):
 # ---- an item's outcome, and its range
 
 def combine(states):
-    """An item's outcome from its probe files': holds when every one holds; else differs when any differs."""
+    """A technique's outcome from its probe files': holds when every one holds; else differs when any differs."""
     if all(state == HOLDS for state in states):
         return HOLDS
     return DIFFERS if DIFFERS in states else NOT_RUN_ABLE
 
 
 def item_outcome(paths, files):
-    """[state] when the item holds; else [state, probe, test, line] of its first probe that has the item's state."""
+    """[state] when the technique holds; else [state, probe, test, line] of its first probe that has the technique's state."""
     state = combine([files[path][0] for path in paths])
     if state == HOLDS:
         return [HOLDS]
@@ -460,7 +460,7 @@ def stretches(order, value):
 
 
 def derive(order, states):
-    """An item's range. `order` is the releases' versions, in the order; `states` is {version: outcome} where it was run."""
+    """A technique's range. `order` is the releases' versions, in the order; `states` is {version: outcome} where it was run."""
     held = [n for n, version in enumerate(order) if states.get(version) == HOLDS]
     checked = sum(1 for version in order if version in states)
     if not held:
@@ -481,7 +481,7 @@ def derive(order, states):
 # ---- the results file
 
 def results_text(data):
-    """The results file's text: one line for each command, each release and each item."""
+    """The results file's text: one line for each command, each release and each technique."""
     order = [version for version, _ in data["releases"]]
     out = ["{", f' "what": {as_json(WHAT)},', f' "area": {as_json(data["area"])},', ' "commands": [']
     out.append(",\n".join("  " + as_json(command) for command in data["commands"]))
@@ -502,7 +502,7 @@ def results_text(data):
 
 
 def read_results(text):
-    """(data, what is wrong with it). Each item's stretches are opened out: {item: {version: [state, ...]}}."""
+    """(data, what is wrong with it). Each technique's stretches are opened out: {item: {version: [state, ...]}}."""
     try:
         data = json.loads(text)
     except ValueError as err:
@@ -549,7 +549,7 @@ def read_results(text):
 
 
 def against(data, order, probes_of):
-    """What is wrong with opened results, held to versions.toml's order and to the items that name probes."""
+    """What is wrong with opened results, held to versions.toml's order and to the techniques that name probes."""
     wrong, commit_of = [], {r["version"]: r["commit"] for r in order}
     place = {r["version"]: n for n, r in enumerate(order)}
     ran = [version for version, _ in data["releases"]]
@@ -1108,7 +1108,7 @@ def selfcheck(args):
     must("a long line is cut", len(cut(strip, "x" * 1000)), LONGEST + 2)
     for line in wrong:
         print(f"WRONG {line}")
-    print("a range from made-up outcomes, an item's outcome from its probes', the copies run once, the results file written and "
+    print("a range from made-up outcomes, a technique's outcome from its probes', the copies run once, the results file written and "
           "read, and what `check` catches in a made-up tree: each as it must be" if not wrong else f"{len(wrong)} WRONG")
     sys.exit(1 if wrong else 0)
 
@@ -1136,7 +1136,7 @@ def main():
     three.add_argument("--again", nargs="+", action="extend", metavar="RUNFILE",
                        help="the results file of a second sweep of an area: marks the releases where its outcome is another")
     three.add_argument("--root", default=ROOT, help="a tree to use in place of the repository, for a trial")
-    four = sub.add_parser("check", help="hold each ranges.toml to its results file, the items and versions.toml")
+    four = sub.add_parser("check", help="hold each ranges.toml to its results file, the techniques and versions.toml")
     four.add_argument("--root", default=ROOT, help="a tree to use in place of the repository, for a trial")
     sub.add_parser("selfcheck", help="try the rules on made-up outcomes")
     args = parser.parse_args()
