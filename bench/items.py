@@ -7,7 +7,7 @@
     items.py text AREA NAME [DIR]               print one text, built from its techniques
 
 DIR is where the areas are, `discs/babylon-lite` by default: `<area>/1.39/items/items.toml` and
-`texts.toml`. The format, and why, is in `design/discs.md` under "Items".
+`texts.toml`. The format, and why, is in `design/discs.md` under "Techniques".
 
 A technique is one note, or one recipe, as a writer, merger, editor or mender left it. Two lists that
 hold the same words hold the same technique: a merge that took a writer's note word for word adds a

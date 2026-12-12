@@ -33,8 +33,8 @@ counts each attempt as a unit says more than the attempts can carry. The rule se
 share: the same shares from ten times the attempts give the same answer, and `selfcheck` holds it to that.
 More attempts do make each task's share steadier, and so the interval narrower, but only down to how much
 the true difference changes from task to task. Past that, only more tasks help.
-*(Mended 2026-12-06 by Claude Fable 5.2, after a review: this said more attempts do not make the interval narrower. They do.
-With 15 tasks and both stances at one half, `simulate` says "cannot tell" 54 times in 100 at 3 attempts, and
+*(Mended 2026-12-06 by Claude Fable 5.2, after a review: this said more tries do not make the interval narrower. They do.
+With 15 tasks and both arms at one half, `simulate` says "cannot tell" 54 times in 100 at 3 tries, and
 never at 30.)*
 
 **Try the rule before the bout.** `simulate` asks it about made-up students at your number of tasks and
@@ -335,9 +335,9 @@ def main():
     one.add_argument("--draws", type=int, default=DRAWS)
     one.set_defaults(go=compare)
     one = sub.add_parser("simulate")
-    one.add_argument("--tasks", type=int, required=True), one.add_argument("--attempts", "--tries", dest="tries", type=int, required=True)
+    one.add_argument("--tasks", type=int, required=True), one.add_argument("--attempts", "--tries", dest="tries", metavar="ATTEMPTS", type=int, required=True)
     one.add_argument("--matters", type=float, default=0.25)
-    one.add_argument("--bouts", "--runs", dest="runs", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
+    one.add_argument("--bouts", "--runs", dest="runs", metavar="BOUTS", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
     one.set_defaults(go=simulate)
     one = sub.add_parser("selfcheck")
     one.set_defaults(go=selfcheck)

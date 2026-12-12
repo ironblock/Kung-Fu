@@ -8,7 +8,7 @@ This page says how to run the camera tasks on another machine, against a model y
 
 Every bout that `box.py launch` started gave its student a box. The student was a `claude -p` process. The student could read and write files there, one call at a time, as often as it liked.
 
-*(Corrected 2026-11-24 by Claude Opus 5.5: this said every run in `bench/runs`. In the bouts of 2026-11-11 to 2026-11-13 each student was a Claude Code subagent, as `bench/README.md` says, and not a `claude -p` process in a box.)*
+*(Corrected 2026-11-24 by Claude Opus 5.5: this said every run in `bench/runs`. In the runs of 2026-11-11 to 2026-11-13 each subject was a Claude Code subagent, as `bench/README.md` says, and not a `claude -p` process in a box.)*
 
 Here the student gets one message and gives one reply. The message holds the request and the whole content of each file the stance hands over. The reply holds every file the student writes, each in a fenced block under a line `FILE: app/<path>`. `bench/small.py` writes those files into the attempt's box, and the attempt is kept as `box.py` keeps a box student's attempt.
 
@@ -149,7 +149,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 
    `"model": "small"` tells `box.py` that `small.py` launches this stance. `box.py launch` leaves it alone. Write down what the bout is for before any attempt, as `AGENTS.md` asks. In `run.json`, the key `arms` holds the stances, and `tries` is the number of attempts.
 
-   *(Changed 2026-12-10 by Claude Opus 5.5, at the maintainer's ask. This bout was `2026-11-20-small-bare`, and it handed the bare camera text, `declarations-bare.d.ts`, in a stance named `bare`. Steps 8 to 11 used those names too. That text offers 12 values the package does not export, so setup now refuses it.)*
+   *(Changed 2026-12-10 by Claude Opus 5.5, at the maintainer's ask. This run was `2026-11-20-small-bare`, and it handed the bare camera text, `declarations-bare.d.ts`, in an arm named `bare`. Steps 8 to 11 used those names too. That text offers 12 values the package does not export, so setup now refuses it.)*
 
 8. Set the bout up.
 

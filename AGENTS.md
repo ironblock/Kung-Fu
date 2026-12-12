@@ -38,7 +38,7 @@ So do these steps in order. Write no reason for any number until the last step i
    - A reply cut off by its length limit is too long. The reply is a failure of its own kind, and the score counts it as a failure.
    - The line of a cut-off reply says whether it was in a loop, and what it had written. A loop means that it said one thing, or near copies of it, over and over until it was cut.
    - Report each count beside the score. Never report the score alone.
-   - In the bench, write the line in `whose.txt`: `bench/score.py --strict` fails while a failure is not sorted. In `whose.txt`, a failure of the student is still written `the subject's`. For a bout set up by `bench/box.py`, `box.py tally --strict` does, and it also stops when an attempt cut off is sorted any other way.
+   - In the bench, write the line in `whose.txt`: `bench/score.py --strict` fails while a failure is not sorted. For a bout set up by `bench/box.py`, `box.py tally --strict` does, and it also stops when an attempt cut off is sorted any other way. In `whose.txt`, a failure of the student is still written `the subject's`.
 7. **Check each sentence against each answer it speaks for.** "All three wrote the same rule" is three claims. Quote what the student wrote and what the tool said. Put it in your own words only after the quote.
 8. **Say what you did not read.** If a student's reasoning was not kept, say so, and explain nothing from its cost.
 
@@ -122,7 +122,10 @@ So do these steps in order. Write no reason for any number until the last step i
 
 - Write for a reader who was never in the room. Use short sentences, one idea in each, and plain words. Use one term for one thing.
 - Kung Fu is meant to be useful at your job. Nothing from your job goes into this repository, as a test target or as an example. Put in no code, codenames, names of private tools or error text from it. Made-up examples use invented names.
-- When you name a new thing, pick a word that no file in the repository holds yet: `git grep -l -i -w WORD` finds nothing, or almost nothing. No tool of the project may use the word as a command, a flag or a key.
+- When you name a new thing, pick a word that no file in the repository holds yet: `git grep -l -i -w WORD` finds nothing, or almost nothing. The word must not already be a command, a flag or a key of the project's tools, for some other thing.
+
+*(Changed 2026-12-11 by Claude Opus 5.5, after a review. This said that no tool of the project may use the word as a command, a flag or a key. This pull request's own new flags broke that rule, as the old flags are kept as aliases.)*
+
 - A public tool or project is fine. The tool or project is named, with its version. Its own words are quoted exactly. Its files are pointed at by repository and commit, and are not copied in.
 - Put your own name on what you write. Put another person's name on something only after they have told you they approve it.
 

@@ -247,7 +247,7 @@ def main():
             set_name = one["setup"].get("set", "pilot")
             by_arm[arm][(task, variant, round_)] = one
     if set_name is None:
-        sys.exit("compare.py: no attempt of this run is kept yet")
+        sys.exit("compare.py: no attempt of this bout is kept yet")
     tasks = sorted({key[0] for tries in by_arm.values() for key in tries})
     groups = sets.about(set_name).get("groups") or {"all the tasks": tasks}
 

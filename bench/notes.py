@@ -9,7 +9,7 @@ code) and `without` (a list of sentences). `--top N` keeps the first N of the li
 shorter text is cut by this command and has no author of its own.
 
 The text holds only what a reader is meant to see: no ids, no file names of the library, no word about
-who wrote a note or whether a test was run on it. Every stance that gives such a text gets it in this one form.
+who wrote a note or whether a test was run on it. Every stance that gets such a text gets it in this one form.
 
 `check` runs each note's probe against a copy of the library and says which notes still hold. A note
 names its probe in `probe`, a file in DIR. LIB is the directory that holds `packages/babylon-lite`; the
@@ -258,7 +258,7 @@ def main():
     two = sub.add_parser("check", help="run each note's probe against a copy of the library",
                          description="Run each note's probe against a copy of the library, and say which notes hold.",
                          epilog=CHECK_HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
-    two.add_argument("facts", help="the notes: a JSON list whose notes name their probe file in `probe`")
+    two.add_argument("facts", help="the notes: a JSON list whose items name their probe file in `probe`")
     two.add_argument("--probes", required=True, help="the directory that holds the probe files")
     two.add_argument("--library", required=True, help="the directory that holds packages/babylon-lite (its src and shaders)")
     two.add_argument("--runner", required=True, help="a directory that holds node_modules with vitest")

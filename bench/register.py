@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each disc's scorebook: comparisons from its bouts, each with the bout's own words for what its rule answered. And its referee.
+"""Each disc's scorebook: comparisons from its bouts, each with the bout's own words for what its rule answered. And its check.
 
     register.py check [FILE ...] [--target NAME]
     register.py check --front FILE

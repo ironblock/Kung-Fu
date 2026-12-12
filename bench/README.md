@@ -433,9 +433,9 @@ python3 ranges.py check
 
   A commit that is already there is left as it is. `--release` names the releases to write.
 - **The runner** is a directory with vitest and the library's own dependencies. The three areas' `runner-package.json` files are the same file. That file gives ranges of versions, so two installs can differ. `run` writes the installed versions into the results file.
-- **`run`** runs every probe of one area at every release, in the order of `versions.toml`. `--release` names the releases to run. `run` writes the results file again after each commit. So a bout that was stopped goes on with the same command: a release already in the file is not run again, unless `--again`.
+- **`run`** runs every probe of one area at every release, in the order of `versions.toml`. `--release` names the releases to run. `run` writes the results file again after each commit. So a run that was stopped goes on with the same command: a release already in the file is not run again, unless `--again`.
 
-  A stopped bout does not go on with another runner.
+  A stopped run does not go on with another runner.
 - **`table`** makes `../discs/babylon-lite/<area>/1.39/items/ranges.toml` from each results file. The table names its results file in its key `results`, by its path from the repository's root. So a results file must be in the repository before `table` reads it. With `--again` it also takes each area's second sweep: the same `run` command once more, with another `--out`, as `results-again.json`.
 - **`check`** holds each `ranges.toml` to its results file. `check` needs no library and no runner.
 

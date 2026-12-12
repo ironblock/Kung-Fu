@@ -263,7 +263,7 @@ def main():
                  " Nothing was kept.")
     if closed and os.path.lexists(os.path.join(made, "bin")):
         sys.exit(f"keep.py: setup.json says the attempt is closed, and {os.path.join(made, 'bin')} is there."
-                 " setup.py makes `bin` only for a try that is not closed. Nothing was kept.")
+                 " setup.py makes `bin` only for an attempt that is not closed. Nothing was kept.")
     if not closed and not os.path.isfile(os.path.join(made, "bin", "ast-grep")):
         sys.exit(f"keep.py: setup.json says the attempt is not closed, and {os.path.join(made, 'bin', 'ast-grep')} is"
                  " not there. setup.py makes it for every attempt that is not closed. Nothing was kept.")

@@ -7,7 +7,7 @@ The disc for [ast-grep](https://github.com/ast-grep/ast-grep), the tool for sear
 | `USE` | the basics: `run` and `scan` with a pattern or a rule | `USE/0.51/drills/first` | `USE/0.51/items/facts` |
 | `outline` | `ast-grep outline`, which lists the symbols in files | `outline/0.51/drills/outline`, `…/pairs` | `outline/0.51/items/outline`, `…/outline2` |
 
-The bouts that used them are under `runs/ast-grep/`, listed in [`runs/README.md`](../../runs/README.md). The techniques here are still guides, each with a `check.py`. The guides become items in the form of `design/discs.md` when a technique's probe can be a command.
+The bouts that used them are under `runs/ast-grep/`, listed in [`runs/README.md`](../../runs/README.md). The techniques here are still guides, each with a `check.py`. The guides become techniques in the form of `design/discs.md` when a technique's probe can be a command.
 
 [`register.toml`](register.toml) is the disc's scorebook: comparisons from its bouts, each with the bout's own words for what its rule answered. Its header says what it leaves out, and why.
 

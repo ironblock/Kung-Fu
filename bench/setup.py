@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make ready one bout of one student on one task.
+"""Make ready one attempt of one student on one task.
 
 Usage: setup.py <ast-grep binary> <work directory> <run> <stance> <task> [--set NAME]
                 [--variant N] [--closed] [--material FILE ...] [--student KIND] [--again]
@@ -116,20 +116,20 @@ B. One word for how sure you are of your answer: sure, unsure, or guess.
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Make ready one run of one subject on one task.")
+    parser = argparse.ArgumentParser(description="Make ready one attempt of one student on one task.")
     parser.add_argument("binary", help="the real ast-grep program")
-    parser.add_argument("work", help="a directory outside this repository, for the subject's files")
-    parser.add_argument("run", help="the run's place under runs/, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
-    parser.add_argument("arm", help="a name for what the subject is given, such as none")
+    parser.add_argument("work", help="a directory outside this repository, for the student's files")
+    parser.add_argument("run", help="the bout's place under `runs/`, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
+    parser.add_argument("arm", help="a name for what the student is given, such as none")
     parser.add_argument("task", help="a task of the set, such as T08")
     parser.add_argument("--set", default="pilot", help="which set of tasks: the pilot's, with none named")
     parser.add_argument("--variant", type=int, default=0, help="which variant of the task: 0 is the pilot's own")
-    parser.add_argument("--closed", action="store_true", help="no code and no tool: the subject only writes")
+    parser.add_argument("--closed", action="store_true", help="no code and no tool: the student only writes")
     parser.add_argument("--material", nargs="*", default=[], help="files to put beside task.md")
     parser.add_argument("--again", action="store_true",
-                        help="make the subject's directory anew, for a try that was set up and never kept")
+                        help="make the student's directory anew, for an attempt that was set up and never kept")
     parser.add_argument("--student", "--subject", dest="subject", metavar="KIND",
-                        help="the kind of subject this try is for, as the harness names it: keep.py keeps no other")
+                        help="the kind of student this attempt is for, as the harness names it: keep.py keeps no other")
     args = parser.parse_args()
 
     # A run is named by where it sits under runs/, its target and area and its own name, as

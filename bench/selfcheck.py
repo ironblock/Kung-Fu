@@ -364,7 +364,7 @@ def main():
     # A try that was not closed is not kept as a closed one, with no calls and no comparison of its code.
     expect(keep_alone("lie", closed=True), "`closed` is true and `calls` is")
     expect(keep_alone("lie", calls=None), f"{os.path.join(real_work, '_bench', 'remove', 'lie', 'T14', 'v0', 'bin')}"
-                                          " is there. setup.py makes `bin` only for a try that is not closed.")
+                                          " is there. setup.py makes `bin` only for an attempt that is not closed.")
     expect(keep_alone("set", set="../../.."), '"../../..", the set in setup.json, is not the name of a set.')
     os.makedirs(os.path.join(places["posed"], "src"))
     expect(keep_alone("posed", closed=False, calls=places["posed"] + ".calls.jsonl"),
