@@ -178,7 +178,7 @@ def compare(args):
     print(f"\n{first_name} against {second_name}, {len(both)} tasks: {mean:+.2f} ({low:+.2f} to {high:+.2f}); "
           f"tasks where the first passed more {up}, less {down}: {answer}")
     counts = sorted({len(arm[t]) for arm in (first, second) for t in both})
-    uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} tries; this takes the fewest)"
+    uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} attempts; this takes the fewest)"
     print(f"\nThe task is the unit: {len(both)} tasks. To see what the rule can tell at this size{uneven}:"
           f"\n  python3 rule.py simulate --tasks {len(both)} --attempts {counts[0]} --matters {args.matters!r}")
 

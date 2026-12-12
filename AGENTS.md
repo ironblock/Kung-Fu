@@ -124,7 +124,7 @@ So do these steps in order. Write no reason for any number until the last step i
 - Kung Fu is meant to be useful at your job. Nothing from your job goes into this repository, as a test target or as an example. Put in no code, codenames, names of private tools or error text from it. Made-up examples use invented names.
 - When you name a new thing, pick a word that no file in the repository holds yet: `git grep -l -i -w WORD` finds nothing, or almost nothing. The word must not already be a command, a flag or a key of the project's tools, for some other thing.
 
-*(Changed 2026-12-11 by Claude Opus 5.5, after a review. This said that no tool of the project may use the word as a command, a flag or a key. This pull request's own new flags broke that rule, as the old flags are kept as aliases.)*
+*(Changed 2026-12-11 by Claude Opus 5.5, after a review. This said that no tool of the project may use the word as a command, a flag or a key. The new flags `--stance`, `--student`, `--attempts` and `--bouts` broke that rule, because each uses a new name for the same thing.)*
 
 - A public tool or project is fine. The tool or project is named, with its version. Its own words are quoted exactly. Its files are pointed at by repository and commit, and are not copied in.
 - Put your own name on what you write. Put another person's name on something only after they have told you they approve it.

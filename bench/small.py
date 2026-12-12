@@ -1052,10 +1052,10 @@ def main():
     one.add_argument("--context-limit", type=int, help="needs --max-tokens: the message and the reply must fit")
     one.add_argument("--extra", metavar="JSON", help="a JSON object merged into the request body")
     one.add_argument("--again-cut-off", action="store_true",
-                     help="launch again every kept try that was cut off by its length limit")
+                     help="launch again every kept attempt that was cut off by its length limit")
     one.add_argument("--label", help='the model in words, kept in record.json (default "a small model")')
     one.add_argument("--message-form", type=int, choices=sorted(LEADS), default=MESSAGE_FORM,
-                     help="which line stands over the files; 1 is the line of the runs up to 2026-11-17")
+                     help="which line stands over the files; 1 is the line of the bouts up to 2026-11-17")
     one.add_argument("--system", nargs="?", const=box.SYSTEM, default=None,
                      help="send a system message: the one line box.py uses, or TEXT")
     one.add_argument("--raw")

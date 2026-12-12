@@ -2439,7 +2439,7 @@ def main():
     one = sub.add_parser("fake")
     one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True)
     one.add_argument("--with", dest="with_", required=True, choices=["reference", "plain"])
-    one.add_argument("--over", action="store_true", help="play again tries that were played by hand before")
+    one.add_argument("--over", action="store_true", help="play again attempts that were played by hand before")
     one.set_defaults(go=fake)
     one = sub.add_parser("forget")
     one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True), one.add_argument("--task", action="append")
