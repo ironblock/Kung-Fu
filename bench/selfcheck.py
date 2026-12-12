@@ -568,6 +568,11 @@ def main():
     ], vars)
     assert not faults, faults
     assert tool("compare.py", binary, runs, "--each-task") == tool("compare.py", binary, runs, "--each-kata")
+    # Run as the notes run them: each fails when its script leaves out the call of `rename`.
+    absent = os.path.join(holder, "no-such-bout")
+    faults = oldflags.same_run(os.path.join(HERE, "compare.py"), [([binary, absent, "--each-task"], [binary, absent, "--each-kata"])])
+    faults += oldflags.same_run(os.path.join(HERE, "setup.py"), [(["B", "W", "bout", "stance", "T14", "--subject"], ["B", "W", "bout", "stance", "T14", "--student"])])
+    assert not faults, faults
     for script in ("setup.py", "keep.py", "claude_code.py", "lines.py", "read_tokens.py", "start.py"):
         helped = tool(script, "--help")
         assert not oldflags.OLD.search(helped), f"{script} --help shows an old name:\n{helped}"

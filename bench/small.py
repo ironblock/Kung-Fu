@@ -1025,12 +1025,16 @@ def selfcheck(_args=None):
         else:
             print(f"ok     {name}")
     print(f"{len(EDIT_CASES) - wrong} of {len(EDIT_CASES)} made-up replies with edits applied as they must be")
-    # The old names of the flags still land where the new ones do, and `--help` shows none of them.
+    # The old names of the flags still land where the new ones do, and `--help` shows none of them. The last case
+    # runs the script as the notes do, so it fails when `main` leaves out its call of `rename`.
+    missing = os.path.join(tempfile.gettempdir(), "no-such-bout")
     faults = box.oldflags.prove(make_parser, [
         (["launch", "B", "--arm", "a", "--task", "k"], ["launch", "B", "--stance", "a", "--kata", "k"]),
         (["launch", "B", "--arm=a", "--task=k"], ["launch", "B", "--stance=a", "--kata=k"]),
         (["prompt", "B", "--arm", "a", "--task", "k", "--n", "1"], ["prompt", "B", "--stance", "a", "--kata", "k", "--n", "1"]),
     ], lambda got: {key: value for key, value in vars(got).items() if key != "go"})
+    faults += box.oldflags.same_run(os.path.abspath(__file__), [
+        (["prompt", missing, "--arm", "a", "--task", "k", "--n", "1"], ["prompt", missing, "--stance", "a", "--kata", "k", "--n", "1"])])
     for fault in faults:
         wrong += 1
         print(f"FAILED the old flags: {fault}")

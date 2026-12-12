@@ -364,7 +364,7 @@ The patch bout is parked, and no attempt of it is sent.
 - **The glossary** is [`ley.toml`](../ley.toml), and `ley check --strict` holds it.
 - **The front pages:** the README, `bench/README.md`, `runs/README.md`, a README for each disc, and `FINDINGS.md`, which holds no finding yet.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
-- **`box.py check-katas`** on the camera, scene and animation kata sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
+- **`box.py check-tasks`** on the camera, scene and animation kata sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
 **Left, and done 2026-12-03:** each disc's scorebook. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 72. Four agents read the bouts' notes: one to each of ast-grep's two areas, one to the camera, and one to the scene and the animation.
 

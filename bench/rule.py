@@ -56,6 +56,7 @@ import io
 import json
 import os
 import random
+import subprocess
 import sys
 
 DRAWS = 10000
@@ -328,6 +329,13 @@ def selfcheck(args):
         same(({k: v for k, v in got.items() if k != "go"}, got["tasks"], got["tries"], got["runs"]),
              ({k: v for k, v in want.items() if k != "go"}, 5, 3, 9), f"{' '.join(old_argv)} is {' '.join(new_argv)}")
     same(rename(["simulate", "--katas", "--", "--tasks"]), ["simulate", "--katas", "--", "--tasks"], "nothing after -- is mapped")
+    # Run as the notes run it: this fails when `main` leaves out its call of `rename`.
+    ran = [subprocess.run([sys.executable, os.path.abspath(__file__)] + argv, capture_output=True, text=True)
+           for argv in (["simulate", "--tasks", "0", "--tries", "3", "--runs", "5"],
+                        ["simulate", "--katas", "0", "--attempts", "3", "--bouts", "5"])]
+    same([(one.returncode, one.stdout + one.stderr) for one in ran[:1]], [(one.returncode, one.stdout + one.stderr) for one in ran[1:]],
+         "rule.py, run with the old flags, does what it does with the new")
+    same("must each be 1 or more" in ran[0].stderr, True, "rule.py, run with the old flags, reaches its own check")
     for name, one in [("", make_parser())] + list(make_parser()._subparsers._group_actions[0].choices.items()):
         shown = [word for word in ("--tasks", "--tries", "--runs") if word in one.format_help()]
         same(shown, [], f"`rule.py {name} --help` shows no old name")

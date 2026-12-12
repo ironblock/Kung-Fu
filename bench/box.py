@@ -2408,19 +2408,28 @@ def selfcheck(_args=None):
         must("check-setups: a file handed whose text is named by a list: a fault, and no error",
              len(got[0]) == 1 and "cannot be read" in got[0][0], got)
     # The old names of the flags still land where the new ones do, and `--help` shows none of them.
-    faults = oldflags.prove(make_parser, [
+    faults = oldflags.prove(make_parser, subcommands=True, pairs=[
         (["launch", "B", "--arm", "a", "--task", "k"], ["launch", "B", "--stance", "a", "--kata", "k"]),
         (["launch", "B", "--arm=a", "--task=k"], ["launch", "B", "--stance=a", "--kata=k"]),
         (["fake", "B", "--arm", "a", "--with", "plain"], ["fake", "B", "--stance", "a", "--with", "plain"]),
         (["forget", "B", "--arm", "a", "--task", "k"], ["forget", "B", "--stance", "a", "--kata", "k"]),
         (["answers", "B", "--task", "k", "--arm", "a"], ["answers", "B", "--kata", "k", "--stance", "a"]),
         (["check-tasks", "S"], ["check-katas", "S"]),
-    ], lambda got: {key: value for key, value in vars(got).items() if key != "go"})
+    ], state=lambda got: {key: value for key, value in vars(got).items() if key != "go"})
     must("the old flags and `check-tasks` give the same values as the new, and `--help` shows no old name",
          not faults, faults)
-    must("an old name is mapped only as a whole flag, and never as a value",
-         oldflags.rename(["launch", "B", "--label", "--tasks-of-a", "--stance", "check-tasks", "--", "--arm"])
-         == ["launch", "B", "--label", "--tasks-of-a", "--stance", "check-tasks", "--", "--arm"], "")
+    must("an old name is mapped only as a whole flag, never after `--`, and `check-tasks` only first, and only in box.py",
+         oldflags.rename(["launch", "B", "--task-force", "--stance", "check-tasks", "--", "--arm"])
+         == ["launch", "B", "--task-force", "--stance", "check-tasks", "--", "--arm"]
+         and oldflags.rename(["check-tasks", "S"]) == ["check-tasks", "S"]
+         and oldflags.rename(["check-tasks", "S"], subcommands=True) == ["check-katas", "S"], "")
+    # Run as the notes run it: an old flag must reach the same place as the new one. Without the call of
+    # `oldflags.rename` in `main`, each of these is refused by the parser.
+    missing = os.path.join(tempfile.gettempdir(), "no-such-bout")
+    faults = oldflags.same_run(os.path.join(BENCH, "box.py"), [
+        (["answers", missing, "--task", "k", "--arm", "a"], ["answers", missing, "--kata", "k", "--stance", "a"]),
+        (["check-tasks", "--help"], ["check-katas", "--help"])])
+    must("box.py, run with the old flags, does what it does with the new", not faults, faults)
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 
@@ -2488,7 +2497,7 @@ def make_parser():
 
 
 def main():
-    args = make_parser().parse_args(oldflags.rename(sys.argv[1:]))
+    args = make_parser().parse_args(oldflags.rename(sys.argv[1:], subcommands=True))
     args.go(args)
 
 

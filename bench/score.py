@@ -17,8 +17,8 @@ For each attempt at each task of each stance this prints, in order:
 The totals come last and cannot be printed alone. A stance passes a task when every
 attempt at it passed. The share of single attempts that passed is printed beside that.
 
-With `--guide LEDGER` it also counts, for a student with the tool, the calls that ask what a command of
-that ledger asks, but for the path and the view. A student given the guide may be checking a row. A
+With `--guide GLOSSARY` it also counts, for a student with the tool, the calls that ask what a command of
+that glossary asks, but for the path and the view. A student given the guide may be checking a row. A
 student given nothing meets such a command by chance, and its count says how often.
 
 A failure is sorted by a person who has read the request, the answer and the calls.
@@ -276,7 +276,7 @@ def main():
         at = args.index("--guide")
         guide, args = of_guide(args[at + 1]), args[:at] + args[at + 2:]
     if len(args) != 2:
-        sys.exit("usage: score.py <ast-grep binary> <bout directory> [--strict] [--guide LEDGER]")
+        sys.exit("usage: score.py <ast-grep binary> <bout directory> [--strict] [--guide GLOSSARY]")
     binary, top = os.path.abspath(args[0]), args[1]
     totals = collections.OrderedDict()
     passed_by_task = collections.defaultdict(lambda: collections.defaultdict(list))
