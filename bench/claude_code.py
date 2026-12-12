@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep every finished attempt of one bout, when the students were subagents of Claude Code.
 
-Usage: claude_code.py <run> --records DIR --work WORK [--wait SECONDS] [--need N]
+Usage: claude_code.py <bout> --records DIR --work WORK [--wait SECONDS] [--need N]
                       [--model-starts PREFIX] [--model-as WORDS] [--remove-work]
 
 `keep.py` keeps one attempt from one record. A bout has many attempts, and Claude Code
@@ -102,7 +102,7 @@ def finished(records, wanted):
 
 def main():
     parser = argparse.ArgumentParser(description="Keep every finished attempt of one bout of Claude Code subagents.")
-    parser.add_argument("run")
+    parser.add_argument("run", metavar="BOUT")
     parser.add_argument("--records", required=True, help="where Claude Code keeps the subagents' records")
     parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="wait this long for students to finish")
     parser.add_argument("--need", type=int, metavar="N", help="with --wait: stop waiting once N have finished")

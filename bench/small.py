@@ -2,16 +2,16 @@
 """Bouts where the student is sent one message and gives one reply: a small model behind an OpenAI-compatible
 chat endpoint, which may have no tool calls and a bounded context.
 
-    small.py launch RUN --base-url URL --model NAME [--api-key-env VAR] [--stance A ...] [--task T ...]
+    small.py launch BOUT --base-url URL --model NAME [--api-key-env VAR] [--stance S ...] [--kata K ...]
                         [--parallel 1] [--timeout 900] [--temperature T] [--max-tokens N]
                         [--context-limit TOKENS] [--extra JSON] [--again-cut-off] [--label WORDS]
                         [--system [TEXT]] [--raw DIR]
-    small.py launch RUN --via-claude MODEL [the same options, less those of the endpoint]
-    small.py prompt RUN --stance A --task T --n N
+    small.py launch BOUT --via-claude MODEL [the same options, less those of the endpoint]
+    small.py prompt BOUT --stance S --kata K --n N
     small.py selfcheck
 
-RUN is a bout's directory that `box.py setup RUN` has set up. Its stances give "model": "small", so that
-`box.py launch` leaves them alone. Each attempt is kept in `RUN/tries/<arm>/<task>/<n>/`, in the layout box.py
+BOUT is a bout's directory that `box.py setup BOUT` has set up. Its stances give "model": "small", so that
+`box.py launch` leaves them alone. Each attempt is kept in `BOUT/tries/<arm>/<task>/<n>/`, in the layout box.py
 uses, so that `box.py grade`, `tally`, `compare` and `answers` work on the bout as they are.
 
 The message. One message per attempt, built like this:
@@ -86,7 +86,7 @@ when it has none).
 A reply that ended with the finish reason "length" was cut off by its length limit. It is not an answer: not a
 failure of the text and not a pass. It is kept and marked "cut off by its length limit" in record.json.
 `box.py tally` and `compare` leave it out of the passes, as a spoiled try is left out, and tally counts it in
-its stance's line as "cut off N" and says so in its first line. `small.py launch RUN --again-cut-off` launches each
+its stance's line as "cut off N" and says so in its first line. `small.py launch BOUT --again-cut-off` launches each
 cut-off try again, with whatever --max-tokens is given now. Each counts as a relaunch, and the earlier raw files
 are kept under a launch<N>- name, as for any relaunch; setup.json lists each time under "cut off, launched
 again". A stance with more attempts cut off is not thereby better. Its count stands beside its passes.
@@ -1025,6 +1025,21 @@ def selfcheck(_args=None):
         else:
             print(f"ok     {name}")
     print(f"{len(EDIT_CASES) - wrong} of {len(EDIT_CASES)} made-up replies with edits applied as they must be")
+    # The old names of the flags still land where the new ones do, and `--help` shows none of them. The last case
+    # runs the script as the notes do, so it fails when `main` leaves out its call of `rename`.
+    missing = os.path.join(tempfile.gettempdir(), "no-such-bout")
+    faults = box.oldflags.prove(make_parser, [
+        (["launch", "B", "--arm", "a", "--task", "k"], ["launch", "B", "--stance", "a", "--kata", "k"]),
+        (["launch", "B", "--arm=a", "--task=k"], ["launch", "B", "--stance=a", "--kata=k"]),
+        (["prompt", "B", "--arm", "a", "--task", "k", "--n", "1"], ["prompt", "B", "--stance", "a", "--kata", "k", "--n", "1"]),
+    ], lambda got: {key: value for key, value in vars(got).items() if key != "go"})
+    faults += box.oldflags.same_run(os.path.abspath(__file__), [
+        (["prompt", missing, "--arm", "a", "--task", "k", "--n", "1"], ["prompt", missing, "--stance", "a", "--kata", "k", "--n", "1"])])
+    for fault in faults:
+        wrong += 1
+        print(f"FAILED the old flags: {fault}")
+    if not faults:
+        print("ok     the old flags give the same values as the new, and `--help` shows no old name")
     # The privacy check lets through only addresses at names kept for examples (added 2026-11-22).
     at = "@"  # split, so that this file holds no address the check would stop on
     privacy = [("p.okafor@mail.okafor.example", []), ("a@b.test", []), ("x@sub.example.org", []),
@@ -1038,14 +1053,14 @@ def selfcheck(_args=None):
     sys.exit(1 if bad or wrong or leaks else 0)
 
 
-def main():
+def make_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("launch")
-    one.add_argument("run")
+    one.add_argument("run", metavar="BOUT")
     one.add_argument("--base-url"), one.add_argument("--model"), one.add_argument("--api-key-env")
     one.add_argument("--via-claude", metavar="MODEL")
-    one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", action="append"), one.add_argument("--task", action="append")
+    one.add_argument("--stance", dest="arm", metavar="STANCE", action="append"), one.add_argument("--kata", dest="task", metavar="KATA", action="append")
     one.add_argument("--parallel", type=int, default=1, help="set it to the server's slots (default 1)")
     one.add_argument("--timeout", type=int, default=900)
     one.add_argument("--temperature", type=float), one.add_argument("--max-tokens", type=int)
@@ -1061,13 +1076,17 @@ def main():
     one.add_argument("--raw")
     one.set_defaults(go=launch)
     one = sub.add_parser("prompt")
-    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True), one.add_argument("--task", required=True)
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--stance", dest="arm", metavar="STANCE", required=True), one.add_argument("--kata", dest="task", metavar="KATA", required=True)
     one.add_argument("--n", type=int, required=True)
     one.add_argument("--message-form", type=int, choices=sorted(LEADS), default=MESSAGE_FORM)
     one.set_defaults(go=prompt)
     one = sub.add_parser("selfcheck", help="read made-up replies, each with the files it must give")
     one.set_defaults(go=selfcheck)
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = make_parser().parse_args(box.oldflags.rename(sys.argv[1:]))
     args.go(args)
 
 

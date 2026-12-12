@@ -88,7 +88,7 @@ Students with no tool make no call, so their stances are compared by whether eac
 
 Its own first lines say how each is reached. Beside each such comparison it gives the difference task by task. It draws the tasks again in place of the pairs: a task is the unit a study learns about. Attempts at one task move together.
 
-With `--each-task` it also compares each task by itself.
+With `--each-kata` it also compares each task by itself.
 
 ## The student, and what it is handed
 
@@ -99,7 +99,7 @@ Two kinds of student are defined in `.claude/agents` of this repository:
 - `bench-subject` has a shell and its files: `Bash`, `Read`, `Write`, `Edit`, `Glob`, `Grep`.
 - `bench-subject-closed` can read and write files: `Read`, `Write`. `bench-subject-closed` can run nothing.
 
-`setup.py --subject KIND` (the flag `--student` means the same) writes down which kind an attempt is for, and `keep.py` then keeps the attempt only from a student of that kind. Claude Code writes beside each record what kind of subagent it was and every tool it was handed. `keep.py` puts both in `record.json`, and `score.py` prints them.
+`setup.py --student KIND` writes down which kind an attempt is for, and `keep.py` then keeps the attempt only from a student of that kind. Claude Code writes beside each record what kind of subagent it was and every tool it was handed. `keep.py` puts both in `record.json`, and `score.py` prints them.
 
 Claude Code reads a new directory of definitions when a session starts. `bench-subject-closed` ran in the second and third studies. `bench-subject` first ran on 2026-11-13, in `../runs/ast-grep/outline/2026-11-13-third-shell-ceiling` and `../runs/ast-grep/outline/2026-11-13-third-shell`.
 
@@ -259,7 +259,7 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
    - The default is `--dirs camera`, which gives the camera text as before.
    - With more than one directory, each file is headed by its directory and its name.
    - `--name scene` names the file `scene.d.ts`, or `scene-bare.d.ts` with `--no-comments`.
-2. `box.py setup RUN` checks the sha256 of every text in `run.json`. Every text must give one. `box.py setup` stops if one is missing or does not match.
+2. `box.py setup BOUT` checks the sha256 of every text in `run.json`. Every text must give one. `box.py setup` stops if one is missing or does not match.
 
    For each attempt it makes a box, `/home/dev/<6 hex digits>`, with the set's starting app and the stance's files in `app`. It writes `request.md` and `setup.json`.
 
@@ -268,28 +268,34 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
    The check reads TypeScript as people and tools write it, and it stops on what it cannot read. It is no TypeScript parser, and a text made to mislead it can still get past it.
 
    An attempt already set up is not checked again, so a finished bout is not refused. When setup stops, it writes no attempt. *(These three paragraphs were added 2026-12-07 and 2026-12-10 by Claude Opus 5.5.)*
-3. `box.py launch RUN [--parallel 8] [--timeout 900]` starts a student for each attempt that has no kept result. When a student ends, the attempt is kept. An attempt whose process failed, timed out, or ended without a result of subtype `success` is not kept.
+3. `box.py launch BOUT [--parallel 8] [--timeout 900]` starts a student for each attempt that has no kept result. When a student ends, the attempt is kept. An attempt whose process failed, timed out, or ended without a result of subtype `success` is not kept.
 
    The attempt is listed as "did not run", with the reason. The same command launches that attempt again, in a box made again. Before the box is made again, the sha256 of each text is checked against the one in `setup.json`. A text that changed stops that attempt.
 
    Each launch and each relaunch is counted in `setup.json`, and so is a launch whose launcher was stopped. When the launcher is stopped, it stops the students it started. The raw stream of an earlier launch is kept beside the new one.
-4. `box.py grade RUN` runs each kept attempt's hidden referee. In a question task a number in the answer must equal the expected number. The number may be written as a string.
+4. `box.py grade BOUT` runs each kept attempt's hidden referee. In a question task a number in the answer must equal the expected number. The number may be written as a string.
 
    Grading an attempt runs its committed code, and reads the files that its committed files name, which may lie outside the attempt. So grade only the attempts whose files you trust, as you trust code that you run. *(Added 2026-12-11 by Claude Opus 5.5.)*
-5. `box.py tally RUN [--strict]` gives:
+5. `box.py tally BOUT [--strict]` gives:
    - each stance's passes by task and in sum
    - the attempts kept, not run and spoiled
    - the output tokens and the cost
    - the failures by sort
 
    `--strict` fails while a failure has no `whose.txt`.
-6. `box.py compare RUN` asks the reader test's rule about the pairs in `run.json`. `box.py compare` leaves spoiled attempts out, as `tally` does. `--with-spoiled` counts them.
+6. `box.py compare BOUT` asks the reader test's rule about the pairs in `run.json`. `box.py compare` leaves spoiled attempts out, as `tally` does. `--with-spoiled` counts them.
 
-   `../runs/babylon-lite/camera/2026-11-15-text-only/text.py compare` counted spoiled attempts unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate RUN` asks the same rule about made-up students of the bout's size.
+   `../runs/babylon-lite/camera/2026-11-15-text-only/text.py compare` counted spoiled attempts unless told not to. *(Mended 2026-11-24 by Claude Opus 5.5: this named `text.py` with no path, and there is no `bench/text.py`.)* `box.py simulate BOUT` asks the same rule about made-up students of the bout's size.
 
 A stance whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its attempts one message and takes one reply, from a model behind an OpenAI-compatible endpoint. And `small.py launch` keeps the attempt in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
-`box.py answers RUN --task T` shows each attempt's answer for a reader. `box.py check-tasks SET` checks that each reference answer passes and each plain answer fails. `box.py fake RUN --arm A --with reference` (`--stance` means the same as `--arm`) plays the student by hand, with no model, so the whole path can be tried. An attempt played by hand is marked in `record.json`, and `tally` and `compare` never count it.
+`box.py answers BOUT --kata K` shows each attempt's answer for a reader. `box.py check-katas SET` checks that each reference answer passes and each plain answer fails. `box.py fake BOUT --stance S --with reference` plays the student by hand, with no model, so the whole path can be tried. An attempt played by hand is marked in `record.json`, and `tally` and `compare` never count it.
+
+The flags follow the glossary's words. The notes in the root's runs folder use the old names. Those still work, and `--help` does not show them.
+
+`--arm` is now `--stance`, `--task` is `--kata`, `--tasks` is `--katas`, `--subject` is `--student`, `--tries` is `--attempts`, `--runs` is `--bouts`, and `--each-task` is `--each-kata`. The subcommand `check-tasks` is now `check-katas`.
+
+`bench/oldflags.py` maps each old name to its new one before a script reads its flags. `rule.py` holds its own copy of that, because it stands alone.
 
 ### The launch command
 
@@ -366,7 +372,7 @@ Read one kept request and one raw stream before a bout, to see all of it.
 
 ```sh
 python3 rule.py compare tries.json
-python3 rule.py simulate --tasks 15 --tries 3
+python3 rule.py simulate --katas 15 --attempts 3
 python3 rule.py selfcheck
 ```
 

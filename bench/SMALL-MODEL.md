@@ -85,7 +85,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
 5. Check the tasks. Each reference answer must pass, and each plain answer must fail.
 
    ```sh
-   python3 bench/box.py check-tasks discs/babylon-lite/camera/1.39/drills/camera
+   python3 bench/box.py check-katas discs/babylon-lite/camera/1.39/drills/camera
    ```
 
    The last line must say `all as they must be`.
@@ -168,7 +168,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
    It reads made-up replies, each with the files it must give, and its first count must say `9 of 9 made-up replies read as they must be`. Two counts follow, of replies with edits and of addresses. On 2026-11-24 its last line was `7 of 7 made-up addresses judged as they must be`. It exits 0 only when every count is whole. *(Mended 2026-11-24 by Claude Opus 5.5: this called the first count the last line.)* Of the nine, one puts its `FILE:` line in a fence of its own, with the file's block after it. Two others put an example block in the prose just before a `FILE:` line: its closing fence opens nothing, so that file is read as usual. Up to 2026-11-19 `small.py` took such a file with the opening fence as its first line. Two kept attempts came out so: `names-low/B6/2` and `names-low/C5/3` in `runs/babylon-lite/camera/2026-11-17-effort-ladder`. They are kept and graded as they were.
 
    ```sh
-   python3 bench/small.py prompt runs/babylon-lite/camera/2026-12-10-small-public --arm public --task K1 --n 1
+   python3 bench/small.py prompt runs/babylon-lite/camera/2026-12-10-small-public --stance public --kata K1 --n 1
    ```
 
    It prints the message exactly as it would be sent, and then its size in bytes and in tokens. The tokens are an estimate: the bytes divided by 3.5.
@@ -225,7 +225,7 @@ All paths below are examples. Keep the library, the runner, the boxes and the ra
     python3 bench/box.py grade runs/babylon-lite/camera/2026-12-10-small-public
     python3 bench/box.py tally runs/babylon-lite/camera/2026-12-10-small-public
     python3 bench/box.py compare runs/babylon-lite/camera/2026-12-10-small-public
-    python3 bench/box.py answers runs/babylon-lite/camera/2026-12-10-small-public --task K1
+    python3 bench/box.py answers runs/babylon-lite/camera/2026-12-10-small-public --kata K1
     ```
 
     Then read every answer and sort each failure, as `AGENTS.md` says, before you explain any number.

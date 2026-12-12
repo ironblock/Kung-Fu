@@ -319,7 +319,7 @@ All in one pull request, in this order. Each step is checked before the next.
 4. **The links in the notes,** rewritten from the same map. Each note that changes gets one dated line saying so. A link check then proves that nothing points nowhere. Old commits keep their old paths, so every receipt still holds at its own commit.
 5. **Every check there is:**
    - each tool's self-check.
-   - `check-tasks` on each kata set.
+   - `check-katas` on each kata set.
    - `holds.py check` on the patch set.
    - `items.py check`.
    - the pilot's build and grade in its new place.

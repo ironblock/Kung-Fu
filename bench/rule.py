@@ -4,11 +4,9 @@
 This file stands alone. It reads one JSON file, and it needs nothing else of the bench, and nothing
 but Python 3. `box.py compare` and the bouts' own scripts ask the same function, `passes_rule`.
 
-    python3 rule.py compare FILE [--first ARM --second ARM] [--matters 0.25] [--seed N] [--draws N]
-    python3 rule.py simulate --tasks N --attempts N [--matters 0.25] [--bouts 400] [--draws 1000]
+    python3 rule.py compare FILE [--first STANCE --second STANCE] [--matters 0.25] [--seed N] [--draws N]
+    python3 rule.py simulate --katas N --attempts N [--matters 0.25] [--bouts 400] [--draws 1000]
     python3 rule.py selfcheck
-
-`--attempts` and `--bouts` were `--tries` and `--runs`, which still work.
 
 FILE holds each stance's attempts, task by task. An attempt is `true` if it passed, and `false` if it did not:
 
@@ -58,6 +56,7 @@ import io
 import json
 import os
 import random
+import subprocess
 import sys
 
 DRAWS = 10000
@@ -180,13 +179,13 @@ def compare(args):
     counts = sorted({len(arm[t]) for arm in (first, second) for t in both})
     uneven = "" if len(counts) == 1 else f" (the tasks have from {counts[0]} to {counts[-1]} attempts; this takes the fewest)"
     print(f"\nThe task is the unit: {len(both)} tasks. To see what the rule can tell at this size{uneven}:"
-          f"\n  python3 rule.py simulate --tasks {len(both)} --attempts {counts[0]} --matters {args.matters!r}")
+          f"\n  python3 rule.py simulate --katas {len(both)} --attempts {counts[0]} --matters {args.matters!r}")
 
 
 def simulate(args):
     sizes(args)
     if args.tasks < 1 or args.tries < 1 or args.runs < 1:
-        sys.exit("--tasks, --attempts and --bouts must each be 1 or more")
+        sys.exit("--katas, --attempts and --bouts must each be 1 or more")
     made_up(args.tasks, args.tries, args.matters, random.Random(1), args.draws, args.runs)
 
 
@@ -321,27 +320,66 @@ def selfcheck(args):
         same(stream.asked, 70 * len(first), "box.py hands its own DRAWS on")
         same(through, passes_rule(first, second, random.Random(SEED), 0.1, 70), "box.py hands the arms and the size on")
         same((box.interval(list(range(1000))), box.DRAWS), ((25, 974), DRAWS), "box.py's interval and DRAWS are this file's")
+    # The old names of the flags land in the same place as the new, and `--help` shows none of them.
+    for old_argv, new_argv in [(["simulate", "--tasks", "5", "--tries", "3", "--runs", "9"],
+                                ["simulate", "--katas", "5", "--attempts", "3", "--bouts", "9"]),
+                               (["simulate", "--tasks=5", "--tries=3", "--runs=9"],
+                                ["simulate", "--katas=5", "--attempts=3", "--bouts=9"])]:
+        got, want = (vars(make_parser().parse_args(rename(argv))) for argv in (old_argv, new_argv))
+        same(({k: v for k, v in got.items() if k != "go"}, got["tasks"], got["tries"], got["runs"]),
+             ({k: v for k, v in want.items() if k != "go"}, 5, 3, 9), f"{' '.join(old_argv)} is {' '.join(new_argv)}")
+    same(rename(["simulate", "--katas", "--", "--tasks"]), ["simulate", "--katas", "--", "--tasks"], "nothing after -- is mapped")
+    # Run as the notes run it: this fails when `main` leaves out its call of `rename`.
+    ran = [subprocess.run([sys.executable, os.path.abspath(__file__)] + argv, capture_output=True, text=True)
+           for argv in (["simulate", "--tasks", "0", "--tries", "3", "--runs", "5"],
+                        ["simulate", "--katas", "0", "--attempts", "3", "--bouts", "5"])]
+    same([(one.returncode, one.stdout + one.stderr) for one in ran[:1]], [(one.returncode, one.stdout + one.stderr) for one in ran[1:]],
+         "rule.py, run with the old flags, does what it does with the new")
+    same("must each be 1 or more" in ran[0].stderr, True, "rule.py, run with the old flags, reaches its own check")
+    for name, one in [("", make_parser())] + list(make_parser()._subparsers._group_actions[0].choices.items()):
+        shown = [word for word in ("--tasks", "--tries", "--runs") if word in one.format_help()]
+        same(shown, [], f"`rule.py {name} --help` shows no old name")
     print(f"the rule does what it must in {len(checked)} checks on made-up arms")
 
 
-def main():
+def make_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("compare")
     one.add_argument("file")
-    one.add_argument("--first"), one.add_argument("--second")
+    one.add_argument("--first", metavar="STANCE"), one.add_argument("--second", metavar="STANCE")
     one.add_argument("--matters", type=float, default=0.25)
     one.add_argument("--seed", type=int, default=SEED)
     one.add_argument("--draws", type=int, default=DRAWS)
     one.set_defaults(go=compare)
     one = sub.add_parser("simulate")
-    one.add_argument("--tasks", type=int, required=True), one.add_argument("--attempts", "--tries", dest="tries", metavar="ATTEMPTS", type=int, required=True)
+    one.add_argument("--katas", dest="tasks", metavar="KATAS", type=int, required=True), one.add_argument("--attempts", dest="tries", metavar="ATTEMPTS", type=int, required=True)
     one.add_argument("--matters", type=float, default=0.25)
-    one.add_argument("--bouts", "--runs", dest="runs", metavar="BOUTS", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
+    one.add_argument("--bouts", dest="runs", metavar="BOUTS", type=int, default=400), one.add_argument("--draws", type=int, default=FEWEST_DRAWS)
     one.set_defaults(go=simulate)
     one = sub.add_parser("selfcheck")
     one.set_defaults(go=selfcheck)
-    args = parser.parse_args()
+    return parser
+
+
+# The old names of some flags still work, and `--help` does not show them. This file stands alone, so it holds its
+# own copy of what bench/oldflags.py does: a whole argument that is an old flag, or starts with `OLD=`, is mapped,
+# and nothing after a bare `--`.
+OLD_FLAGS = {"--tasks": "--katas", "--tries": "--attempts", "--runs": "--bouts"}
+
+
+def rename(argv):
+    out = []
+    for i, arg in enumerate(argv):
+        if arg == "--":
+            return out + list(argv[i:])
+        flag, equals, value = arg.partition("=")
+        out.append(OLD_FLAGS[flag] + equals + value if flag in OLD_FLAGS else arg)
+    return out
+
+
+def main():
+    args = make_parser().parse_args(rename(sys.argv[1:]))
     args.go(args)
 
 

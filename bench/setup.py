@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make ready one attempt of one student on one task.
 
-Usage: setup.py <ast-grep binary> <work directory> <run> <stance> <task> [--set NAME]
+Usage: setup.py <ast-grep binary> <work directory> <bout> <stance> <kata> [--set NAME]
                 [--variant N] [--closed] [--material FILE ...] [--student KIND] [--again]
 
 One student gets one task. So each task has a cost of its own. One attempt at a task
@@ -20,7 +20,7 @@ to send to the student, made before any student sees them, and `task.md`, the ta
 as the student will read it. `setup.json` says where the student's directory is and
 what was put in it, with the SHA-256 sum of each `--material` file.
 
-`--student` (once `--subject`, which still works) names the kind of student the attempt is for, as the harness names it:
+`--student` names the kind of student the attempt is for, as the harness names it:
 `bench-subject` has a shell and its files, `bench-subject-closed` can read and
 write files and no more. Both are defined in `.claude/agents` of this repository.
 `keep.py` then keeps the attempt only from a student of that kind.
@@ -43,6 +43,7 @@ import argparse, hashlib, json, os, re, shutil, stat, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oldflags  # noqa: E402
 import sets  # noqa: E402
 import versions  # noqa: E402  the ast-grep version, in one place (added 2026-12-01)
 # Where runs are kept. The self-check keeps its own somewhere else.
@@ -115,22 +116,26 @@ B. One word for how sure you are of your answer: sure, unsure, or guess.
 '''
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Make ready one attempt of one student on one task.")
+def make_parser():
+    parser = argparse.ArgumentParser(description="Make ready one attempt of one student on one kata.")
     parser.add_argument("binary", help="the real ast-grep program")
     parser.add_argument("work", help="a directory outside this repository, for the student's files")
-    parser.add_argument("run", help="the bout's place under `runs/`, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
-    parser.add_argument("arm", help="a name for what the student is given, such as none")
-    parser.add_argument("task", help="a task of the set, such as T08")
-    parser.add_argument("--set", default="pilot", help="which set of tasks: the pilot's, with none named")
-    parser.add_argument("--variant", type=int, default=0, help="which variant of the task: 0 is the pilot's own")
+    parser.add_argument("run", metavar="BOUT", help="the bout's place under `runs/`, such as ast-grep/USE/2026-11-11-first or _bench/2026-11-11-check")
+    parser.add_argument("arm", metavar="STANCE", help="a name for what the student is given, such as none")
+    parser.add_argument("task", metavar="KATA", help="a kata of the set, such as T08")
+    parser.add_argument("--set", default="pilot", help="which set of katas: the pilot's, with none named")
+    parser.add_argument("--variant", type=int, default=0, help="which variant of the kata: 0 is the pilot's own")
     parser.add_argument("--closed", action="store_true", help="no code and no tool: the student only writes")
     parser.add_argument("--material", nargs="*", default=[], help="files to put beside task.md")
     parser.add_argument("--again", action="store_true",
                         help="make the student's directory anew, for an attempt that was set up and never kept")
-    parser.add_argument("--student", "--subject", dest="subject", metavar="KIND",
+    parser.add_argument("--student", dest="subject", metavar="KIND",
                         help="the kind of student this attempt is for, as the harness names it: keep.py keeps no other")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = make_parser().parse_args(oldflags.rename(sys.argv[1:]))
 
     # A run is named by where it sits under runs/, its target and area and its own name, as
     # `ast-grep/USE/2026-11-11-first`, or `_bench/2026-11-11-check`. (Changed 2026-12-01, by the move to

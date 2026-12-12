@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Say what a student started from, out of the harness's own record of it.
 
-Usage: start.py <kept try directory> --records DIR [--show]
+Usage: start.py <kept attempt directory> --records DIR [--show]
 
 Two students can be sent the same request and still not start in the same place: the harness hands each
 one instructions, tools and notes of its own before the student writes a word. This prints, for one kept
@@ -35,8 +35,8 @@ SESSION = re.compile(r"session_[0-9A-Za-z]+")
 
 
 def main():
-    parser = argparse.ArgumentParser(usage="start.py <kept try directory> --records DIR [--show]")
-    parser.add_argument("kept")
+    parser = argparse.ArgumentParser(usage="start.py <kept attempt directory> --records DIR [--show]")
+    parser.add_argument("kept", metavar="ATTEMPT")
     parser.add_argument("--records", required=True)
     parser.add_argument("--show", action="store_true")
     args = parser.parse_args()
