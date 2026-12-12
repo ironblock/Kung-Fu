@@ -559,6 +559,18 @@ def main():
            "left out of every arm: T14/v1",
            "open: 1 of 1 tasks passed on every try, 1 of 1 single tries passed."
            " Spent before the first right call: 700 in all, median 700. 0 of 1 tries made no right call.")
+    # The old names of flags still work, and `--help` shows none of them. setup.py has run above with `--subject`;
+    # here it is parsed with each name, and compare.py is run with the old and the new `--each-` flag.
+    import oldflags, setup as setup_py
+    faults = oldflags.prove(setup_py.make_parser, [
+        (["B", "W", "bout", "stance", "T14", "--subject", "bench-subject"], ["B", "W", "bout", "stance", "T14", "--student", "bench-subject"]),
+        (["B", "W", "bout", "stance", "T14", "--subject=bench-subject"], ["B", "W", "bout", "stance", "T14", "--student=bench-subject"]),
+    ], vars)
+    assert not faults, faults
+    assert tool("compare.py", binary, runs, "--each-task") == tool("compare.py", binary, runs, "--each-kata")
+    for script in ("setup.py", "keep.py", "claude_code.py", "lines.py", "read_tokens.py", "start.py"):
+        helped = tool(script, "--help")
+        assert not oldflags.OLD.search(helped), f"{script} --help shows an old name:\n{helped}"
     # The rule for tries with no tool, on pairs made up here: 24 pairs, and a quarter of them is 6.
     import compare
     # What two arms had read and written before the first right call, set try against try.

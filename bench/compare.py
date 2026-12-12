@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Set the stances of a bout side by side.
 
-Usage: compare.py <ast-grep binary> <run directory> [<run directory> ...] [--each-task] [--without TASK/vN ...]
+Usage: compare.py <ast-grep binary> <bout directory> [<bout directory> ...] [--each-kata] [--without KATA/vN ...]
 
 `score.py` prints every attempt, and that is read first. This prints only sums, and
 nothing here says why a number is what it is.
@@ -48,7 +48,7 @@ rise and fall together, and a round adds attempts and no task. So beside each su
 comparison the difference is given task by task, and the tasks are drawn again in
 place of the pairs. That second interval says how far the sum could move with
 other tasks of the same kind. It decides nothing: the rule stays as it was
-written. With `--each-task`, each task is also compared by itself, by the same
+written. With `--each-kata`, each task is also compared by itself, by the same
 rule on its own pairs.
 
 A set that names no groups is one group. An attempt that is not kept yet is counted
@@ -67,7 +67,7 @@ import collections, math, os, random, re, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import score, sets  # noqa: E402
+import oldflags, score, sets  # noqa: E402
 
 MATTERS = 0.5       # with the tool: one arm spends this share of the other, or less
 QUARTER = 0.25      # with no tool: one arm passes this share of the pairs more
@@ -213,15 +213,15 @@ def passes(first, second):
 
 
 def main():
-    args, without = sys.argv[1:], []
-    each_task = "--each-task" in args
-    args = [arg for arg in args if arg != "--each-task"]
+    args, without = oldflags.rename(sys.argv[1:]), []
+    each_task = "--each-kata" in args
+    args = [arg for arg in args if arg != "--each-kata"]
     if "--without" in args:
         at = args.index("--without")
         args, without = args[:at], args[at + 1:]
     if len(args) < 2 or any(not re.fullmatch(r"T\d\d/v\d+", name) for name in without):
-        sys.exit("usage: compare.py <ast-grep binary> <run directory> [<run directory> ...] [--each-task]"
-                 " [--without TASK/vN ...]")
+        sys.exit("usage: compare.py <ast-grep binary> <bout directory> [<bout directory> ...] [--each-kata]"
+                 " [--without KATA/vN ...]")
     binary, tops = os.path.abspath(args[0]), args[1:]
     by_arm = collections.OrderedDict()
     closed = {}

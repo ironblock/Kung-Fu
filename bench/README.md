@@ -99,7 +99,7 @@ Two kinds of student are defined in `.claude/agents` of this repository:
 - `bench-subject` has a shell and its files: `Bash`, `Read`, `Write`, `Edit`, `Glob`, `Grep`.
 - `bench-subject-closed` can read and write files: `Read`, `Write`. `bench-subject-closed` can run nothing.
 
-`setup.py --subject KIND` (the flag `--student` means the same) writes down which kind an attempt is for, and `keep.py` then keeps the attempt only from a student of that kind. Claude Code writes beside each record what kind of subagent it was and every tool it was handed. `keep.py` puts both in `record.json`, and `score.py` prints them.
+`setup.py --student KIND` writes down which kind an attempt is for, and `keep.py` then keeps the attempt only from a student of that kind. Claude Code writes beside each record what kind of subagent it was and every tool it was handed. `keep.py` puts both in `record.json`, and `score.py` prints them.
 
 Claude Code reads a new directory of definitions when a session starts. `bench-subject-closed` ran in the second and third studies. `bench-subject` first ran on 2026-11-13, in `../runs/ast-grep/outline/2026-11-13-third-shell-ceiling` and `../runs/ast-grep/outline/2026-11-13-third-shell`.
 
@@ -289,7 +289,13 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
 
 A stance whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its attempts one message and takes one reply, from a model behind an OpenAI-compatible endpoint. And `small.py launch` keeps the attempt in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
-`box.py answers RUN --task T` shows each attempt's answer for a reader. `box.py check-tasks SET` checks that each reference answer passes and each plain answer fails. `box.py fake RUN --arm A --with reference` (`--stance` means the same as `--arm`) plays the student by hand, with no model, so the whole path can be tried. An attempt played by hand is marked in `record.json`, and `tally` and `compare` never count it.
+`box.py answers BOUT --kata K` shows each attempt's answer for a reader. `box.py check-katas SET` checks that each reference answer passes and each plain answer fails. `box.py fake BOUT --stance S --with reference` plays the student by hand, with no model, so the whole path can be tried. An attempt played by hand is marked in `record.json`, and `tally` and `compare` never count it.
+
+The flags follow the glossary's words. The notes in the root's runs folder use the old names. Those still work, and `--help` does not show them.
+
+`--arm` is now `--stance`, `--task` is `--kata`, `--tasks` is `--katas`, `--subject` is `--student`, `--tries` is `--attempts`, `--runs` is `--bouts`, and `--each-task` is `--each-kata`. The subcommand `check-tasks` is now `check-katas`.
+
+`bench/oldflags.py` maps each old name to its new one before a script reads its flags. `rule.py` holds its own copy of that, because it stands alone.
 
 ### The launch command
 
@@ -366,7 +372,7 @@ Read one kept request and one raw stream before a bout, to see all of it.
 
 ```sh
 python3 rule.py compare tries.json
-python3 rule.py simulate --tasks 15 --tries 3
+python3 rule.py simulate --katas 15 --attempts 3
 python3 rule.py selfcheck
 ```
 

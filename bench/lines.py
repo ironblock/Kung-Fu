@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep what a student did, step by step, from the harness's own record of it.
 
-Usage: lines.py <run directory> --records DIR
+Usage: lines.py <bout directory> --records DIR
 
 `record.json` holds, for each message of a student, the tokens and the names of the tools it used. It
 does not hold the commands. The harness's own records do, and they are not kept for long. This writes
@@ -22,8 +22,8 @@ import argparse, glob, json, os, sys
 
 
 def main():
-    parser = argparse.ArgumentParser(usage="lines.py <run directory> --records DIR")
-    parser.add_argument("run")
+    parser = argparse.ArgumentParser(usage="lines.py <bout directory> --records DIR")
+    parser.add_argument("run", metavar="BOUT")
     parser.add_argument("--records", required=True)
     args = parser.parse_args()
     wanted = {}

@@ -50,6 +50,6 @@ The grader copies every file in `checks/` whose name holds `helpers` and ends in
 
 The layout is the camera set's. See `sets/camera/README.md`.
 
-The proofs of the two questions, `S7/proof.test.ts` and `L4/proof.test.ts`, read the expected answer from the path their writers used. Neither path is in this layout. `box.py check-tasks` does not run a proof.
+The proofs of the two questions, `S7/proof.test.ts` and `L4/proof.test.ts`, read the expected answer from the path their writers used. Neither path is in this layout. `box.py check-katas` does not run a proof.
 
-`python3 bench/box.py check-tasks bench/sets/scene` grades each reference answer, which must pass, and each plain answer, which must fail.
+`python3 bench/box.py check-katas bench/sets/scene` grades each reference answer, which must pass, and each plain answer, which must fail.

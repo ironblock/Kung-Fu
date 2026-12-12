@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write down what each student of a kept bout had read, for attempts that were kept before the bench kept it.
 
-Usage: read_tokens.py <run> --records DIR
+Usage: read_tokens.py <bout> --records DIR
 
 Since 2026-11-13 `keep.py` writes, for each message a student wrote, how many tokens the student had in
 front of it when it wrote that message: `read`, in `record.json`. An attempt kept before that has no such
@@ -23,7 +23,7 @@ import claude_code  # noqa: E402
 
 def main():
     parser = argparse.ArgumentParser(description="Write down what each student of a kept bout had read.")
-    parser.add_argument("run")
+    parser.add_argument("run", metavar="BOUT")
     parser.add_argument("--records", required=True, metavar="DIR")
     args = parser.parse_args()
     by_request = {}

@@ -20,7 +20,7 @@ A task that asks for code has `ask.md`, `check.test.ts`, `reference.ts`, `plain.
 
 A task that asks a question has `ask.md`, `proof.test.ts`, `expected.json`, `answer-file.txt` and `where.md`. The answer is the JSON file `answer-file.txt` names. It passes when each key has the value `expected.json` gives.
 
-`python3 bench/box.py check-tasks bench/sets/camera` grades each reference answer, which must pass, and each plain answer, which must fail.
+`python3 bench/box.py check-katas bench/sets/camera` grades each reference answer, which must pass, and each plain answer, which must fail.
 
 ## Changes after a run
 

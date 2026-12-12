@@ -1618,7 +1618,7 @@ def selfcheck():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("selfcheck", help="try the checks on made-up registers and front pages")
+    sub.add_parser("selfcheck", help="try the checks on made-up scorebooks and front pages")
     one = sub.add_parser("check")
     one.add_argument("files", nargs="*")
     one.add_argument("--target")

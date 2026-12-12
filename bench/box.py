@@ -3,16 +3,16 @@
 can read and write files and do nothing else.
 
     box.py declarations --pristine P --out DIR [--no-comments] [--dirs D ...] [--name NAME] [--public]
-    box.py setup RUN
-    box.py launch RUN [--arm A ...] [--task T ...] [--parallel 8] [--timeout 900]
-    box.py fake RUN --arm A --with reference|plain [--over]
-    box.py forget RUN --arm A [--task T ...] [--n N ...]
-    box.py grade RUN [--again] [--parallel 4]
-    box.py tally RUN [--strict]
-    box.py compare RUN [--with-spoiled]
-    box.py simulate RUN
-    box.py answers RUN --task T [--arm A]
-    box.py check-tasks SET [--window stub|none]
+    box.py setup BOUT
+    box.py launch BOUT [--stance S ...] [--kata K ...] [--parallel 8] [--timeout 900]
+    box.py fake BOUT --stance S --with reference|plain [--over]
+    box.py forget BOUT --stance S [--kata K ...] [--n N ...]
+    box.py grade BOUT [--again] [--parallel 4]
+    box.py tally BOUT [--strict]
+    box.py compare BOUT [--with-spoiled]
+    box.py simulate BOUT
+    box.py answers BOUT --kata K [--stance S]
+    box.py check-katas SET [--window stub|none]
     box.py scan FILE ...
     box.py check-setups
     box.py selfcheck
@@ -49,22 +49,22 @@ attempt set up from EXPORTS_CHECKED_FROM on must hold that record for each decla
 run.json's "not exported" names must give the sha256. `selfcheck` tries both on made-up texts and packages.
 (Added 2026-12-07 by Claude Opus 5.5.)
 
-RUN is a bout's directory. It holds `run.json`, the request form and its own texts. Each attempt is kept in
-`RUN/tries/<arm>/<task>/<n>/`. The machine's paths come from options or from `bench/box.local.json`,
+BOUT is a bout's directory. It holds `run.json`, the request form and its own texts. Each attempt is kept in
+`BOUT/tries/<arm>/<task>/<n>/`. The machine's paths come from options or from `bench/box.local.json`,
 which git ignores: {"pristine": P, "runner": R, "boxes": "/home/dev", "raw": "/home/raw", "texts": T}.
 
 run.json:
 
     {
-      "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",   the task set: a directory, from RUN or absolute
+      "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",   the task set: a directory, from BOUT or absolute
       "tasks": ["K1", "P1"],                 optional; all of the set's tasks when left out
-      "request": "request.md",               the request form in RUN, with @BOX@, @GUIDE@ and @ASK@
+      "request": "request.md",               the request form in BOUT, with @BOX@, @GUIDE@ and @ASK@
       "window": "stub",                      "stub" or "none": a stand-in `window` in the grader
       "texts": {
         "bare": {"path": "/abs/outside/bare.d.ts", "sha256": "...", "bytes": 14002,
                  "made": "box.py declarations --no-comments, tsc 6.0.3",
                  "not exported": {"names": [...], "counted": "..."}},   optional; see `setup` above
-        "note": {"file": "note.md", "sha256": "..."}   a file in RUN; every text needs its sha256
+        "note": {"file": "note.md", "sha256": "..."}   a file in BOUT; every text needs its sha256
       },                                     a `path` not from the root is taken from box.local.json's "texts"
       "arms": {
         "none": {"model": "haiku", "effort": "medium", "files": {}, "guide": "", "tries": 3},
@@ -118,6 +118,7 @@ import tempfile
 import threading
 import time
 
+import oldflags
 import rule
 
 BENCH = os.path.dirname(os.path.abspath(__file__))
@@ -2406,13 +2407,27 @@ def selfcheck(_args=None):
         got = setup_faults(tmp, start)
         must("check-setups: a file handed whose text is named by a list: a fault, and no error",
              len(got[0]) == 1 and "cannot be read" in got[0][0], got)
+    # The old names of the flags still land where the new ones do, and `--help` shows none of them.
+    faults = oldflags.prove(make_parser, [
+        (["launch", "B", "--arm", "a", "--task", "k"], ["launch", "B", "--stance", "a", "--kata", "k"]),
+        (["launch", "B", "--arm=a", "--task=k"], ["launch", "B", "--stance=a", "--kata=k"]),
+        (["fake", "B", "--arm", "a", "--with", "plain"], ["fake", "B", "--stance", "a", "--with", "plain"]),
+        (["forget", "B", "--arm", "a", "--task", "k"], ["forget", "B", "--stance", "a", "--kata", "k"]),
+        (["answers", "B", "--task", "k", "--arm", "a"], ["answers", "B", "--kata", "k", "--stance", "a"]),
+        (["check-tasks", "S"], ["check-katas", "S"]),
+    ], lambda got: {key: value for key, value in vars(got).items() if key != "go"})
+    must("the old flags and `check-tasks` give the same values as the new, and `--help` shows no old name",
+         not faults, faults)
+    must("an old name is mapped only as a whole flag, and never as a value",
+         oldflags.rename(["launch", "B", "--label", "--tasks-of-a", "--stance", "check-tasks", "--", "--arm"])
+         == ["launch", "B", "--label", "--tasks-of-a", "--stance", "check-tasks", "--", "--arm"], "")
     print(f"{len(done) - len(wrong)} of {len(done)} made-up cases as they must be")
     sys.exit(1 if wrong else 0)
 
 
 # -------------------------------------------------------------------------------------------------- main
 
-def main():
+def make_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="what", required=True)
 
@@ -2430,38 +2445,38 @@ def main():
                      "the file is NAME-public.d.ts, or NAME-public-bare.d.ts")
     one.set_defaults(go=declarations)
     one = machine(sub.add_parser("setup"), "boxes", "pristine")
-    one.add_argument("run")
+    one.add_argument("run", metavar="BOUT")
     one.set_defaults(go=setup)
     one = machine(sub.add_parser("launch"), "raw")
-    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", action="append"), one.add_argument("--task", action="append")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--stance", dest="arm", metavar="STANCE", action="append"), one.add_argument("--kata", dest="task", metavar="KATA", action="append")
     one.add_argument("--parallel", type=int, default=8), one.add_argument("--timeout", type=int, default=900)
     one.set_defaults(go=launch)
     one = sub.add_parser("fake")
-    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True)
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--stance", dest="arm", metavar="STANCE", required=True)
     one.add_argument("--with", dest="with_", required=True, choices=["reference", "plain"])
     one.add_argument("--over", action="store_true", help="play again attempts that were played by hand before")
     one.set_defaults(go=fake)
     one = sub.add_parser("forget")
-    one.add_argument("run"), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", required=True), one.add_argument("--task", action="append")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--stance", dest="arm", metavar="STANCE", required=True), one.add_argument("--kata", dest="task", metavar="KATA", action="append")
     one.add_argument("--n", type=int, action="append")
     one.set_defaults(go=forget)
     one = machine(sub.add_parser("grade"), "pristine", "runner")
-    one.add_argument("run"), one.add_argument("--again", action="store_true")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--again", action="store_true")
     one.add_argument("--parallel", type=int, default=1)
     one.set_defaults(go=grade)
     one = sub.add_parser("tally")
-    one.add_argument("run"), one.add_argument("--strict", action="store_true")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--strict", action="store_true")
     one.set_defaults(go=tally)
     one = sub.add_parser("compare")
-    one.add_argument("run"), one.add_argument("--with-spoiled", action="store_true")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--with-spoiled", action="store_true")
     one.set_defaults(go=compare)
     one = sub.add_parser("simulate")
-    one.add_argument("run")
+    one.add_argument("run", metavar="BOUT")
     one.set_defaults(go=simulate)
     one = sub.add_parser("answers")
-    one.add_argument("run"), one.add_argument("--task", required=True), one.add_argument("--stance", "--arm", dest="arm", metavar="STANCE", action="append")
+    one.add_argument("run", metavar="BOUT"), one.add_argument("--kata", dest="task", metavar="KATA", required=True), one.add_argument("--stance", dest="arm", metavar="STANCE", action="append")
     one.set_defaults(go=answers)
-    one = machine(sub.add_parser("check-tasks"), "pristine", "runner")
+    one = machine(sub.add_parser("check-katas"), "pristine", "runner")
     one.add_argument("set"), one.add_argument("--window", choices=["stub", "none"], default="stub")
     one.set_defaults(go=check_tasks)
     one = sub.add_parser("scan")
@@ -2469,7 +2484,11 @@ def main():
     one.set_defaults(go=scan)
     sub.add_parser("check-setups").set_defaults(go=check_setups)
     sub.add_parser("selfcheck").set_defaults(go=selfcheck)
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = make_parser().parse_args(oldflags.rename(sys.argv[1:]))
     args.go(args)
 
 

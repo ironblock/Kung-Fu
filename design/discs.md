@@ -319,7 +319,7 @@ All in one pull request, in this order. Each step is checked before the next.
 4. **The links in the notes,** rewritten from the same map. Each note that changes gets one dated line saying so. A link check then proves that nothing points nowhere. Old commits keep their old paths, so every receipt still holds at its own commit.
 5. **Every check there is:**
    - each tool's self-check.
-   - `check-tasks` on each kata set.
+   - `check-katas` on each kata set.
    - `holds.py check` on the patch set.
    - `items.py check`.
    - the pilot's build and grade in its new place.
@@ -364,7 +364,7 @@ The patch bout is parked, and no attempt of it is sent.
 - **The glossary** is [`ley.toml`](../ley.toml), and `ley check --strict` holds it.
 - **The front pages:** the README, `bench/README.md`, `runs/README.md`, a README for each disc, and `FINDINGS.md`, which holds no finding yet.
 - **Every check** in `AGENTS.md` passes, and CI runs them, the glossary's `ley check` among them.
-- **`box.py check-tasks`** on the camera, scene and animation kata sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
+- **`box.py check-katas`** on the camera, scene and animation kata sets, run here with the library's source and a runner, ended `window: stub; all as they must be` for each.
 
 **Left, and done 2026-12-03:** each disc's scorebook. [`discs/ast-grep/register.toml`](../discs/ast-grep/register.toml) holds 26 entries and [`discs/babylon-lite/register.toml`](../discs/babylon-lite/register.toml) 72. Four agents read the bouts' notes: one to each of ast-grep's two areas, one to the camera, and one to the scene and the animation.
 

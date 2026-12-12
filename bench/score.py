@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score the runs that have been kept.
 
-Usage: score.py <ast-grep binary> <run directory> [--strict]
+Usage: score.py <ast-grep binary> <bout directory> [--strict]
 
 For each attempt at each task of each stance this prints, in order:
 
@@ -276,7 +276,7 @@ def main():
         at = args.index("--guide")
         guide, args = of_guide(args[at + 1]), args[:at] + args[at + 2:]
     if len(args) != 2:
-        sys.exit("usage: score.py <ast-grep binary> <run directory> [--strict] [--guide LEDGER]")
+        sys.exit("usage: score.py <ast-grep binary> <bout directory> [--strict] [--guide LEDGER]")
     binary, top = os.path.abspath(args[0]), args[1]
     totals = collections.OrderedDict()
     passed_by_task = collections.defaultdict(lambda: collections.defaultdict(list))

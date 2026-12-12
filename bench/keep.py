@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep what one student sent back, once it has finished.
 
-Usage: keep.py <run> <arm> <task> [--variant N] --claude-code TRANSCRIPT --work WORK
+Usage: keep.py <bout> <stance> <kata> [--variant N] --claude-code TRANSCRIPT --work WORK
                [--model-as WORDS]
 
 `setup.py` made the bout ready and wrote `request.md`. After the student has
@@ -227,9 +227,9 @@ def write_file(path, text):
 
 def main():
     parser = argparse.ArgumentParser(description="Keep what one student sent back, once it has finished.")
-    parser.add_argument("run")
-    parser.add_argument("arm")
-    parser.add_argument("task")
+    parser.add_argument("run", metavar="BOUT")
+    parser.add_argument("arm", metavar="STANCE")
+    parser.add_argument("task", metavar="KATA")
     parser.add_argument("--variant", type=int, default=0)
     parser.add_argument("--claude-code", required=True, metavar="TRANSCRIPT",
                         help="the record Claude Code keeps of the subagent")
