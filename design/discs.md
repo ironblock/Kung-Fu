@@ -296,13 +296,13 @@ The area's glossary is not the glossary of words at the root. The area's glossar
 
 The program is not a technique, because every kata asks for an ast-grep command. Each subcommand is a technique, in the smallest form that runs.
 
-With ast-grep 0.51.2, `run` stops with an error unless it gets a pattern, a kind or a selector. `scan` stops unless it finds a project, or gets `--inline-rules`. So the subcommand techniques are these:
+With ast-grep 0.51.2, `run` stops with an error unless it gets a pattern or a kind. `scan` stops unless it finds a project, or gets a rule with `--inline-rules` or `--rule`. So the subcommand techniques are these:
 
 - `ast-grep run --pattern P PATH`, also written `ast-grep -p P PATH`. `run --kind K PATH` is a technique of its own, after it.
-- `ast-grep scan --inline-rules '…' PATH`, with a rule that has a `language` and a `pattern`. The flag `--inline-rules` and the keys `language` and `pattern` are part of this technique, not techniques of their own.
+- `ast-grep scan --inline-rules '…' PATH`, with a rule that has a `language`, and a `rule` that holds a `pattern`. The flag `--inline-rules`, the keys `id`, `language` and `rule`, and the key `pattern` are part of this technique, not techniques of their own. `id` names the rule, and any name will do.
 - `ast-grep outline PATH`.
 
-An argument whose kind changes what a subcommand does is an action of its own. Given a directory, `ast-grep outline` lists only the exported items. Given one file, it lists every item. So `outline` on one file is a technique of its own, after `outline`.
+An argument whose kind changes what a subcommand does is an action of its own. Given a directory, `ast-grep outline` lists only the exported items. Given files by their paths, it lists every item. So `outline` on files is a technique of its own, after `outline`.
 
 Each flag or rule key is a technique of its own. A flag or key covers all its values. A key inside another key, such as `position` inside `nthChild`, is a technique of its own.
 
@@ -315,10 +315,10 @@ The outline katas name `ast-grep outline` in their asks, so they do not test whe
 | Field | What it holds |
 | --- | --- |
 | `id` | A short readable name, given once and never given again, such as `rule-kind`. |
-| `about` | The action. For a subcommand, the command alone, such as `ast-grep outline`. For a flag or rule key, the command, a comma, and the flag or key, such as `ast-grep scan, rule key kind`. For a kind of argument, the command, a comma, and the kind, such as `ast-grep outline, one file`. For a key inside a key, the two keys joined by a dot, such as `ast-grep scan, rule key nthChild.position`. For a combining technique, its actions, joined by "and". |
+| `about` | The action. For a subcommand, the command alone, such as `ast-grep outline`. For a flag or rule key, the command, a comma, and the flag or key, such as `ast-grep scan, rule key kind`. For a kind of argument, the command, a comma, and the kind, such as `ast-grep outline, files`. For a key inside a key, the two keys joined by a dot, such as `ast-grep scan, rule key nthChild.position`. For a combining technique, its actions, joined by "and". |
 | `text` | The technique, in sentences. Each sentence says only what one of the technique's rows shows. |
 | `probe_rows` | The name of the technique's rows in the area's glossary. "What a probe names", below, says why. |
-| `no_row` | For a technique with no row: why no fast command that only reads can show it. A technique has `probe_rows` or `no_row`, never both. |
+| `no_row` | For a technique with no row: why no fast command that only reads can show it, or which Ley Lines issue asks for a shape that `ley` would run it in. A technique has `probe_rows` or `no_row`, never both. |
 | `read` | Who compared each sentence of `text` with the technique's rows, and judged each row's command by the three tests of idea 4, and the day: `{ by = "…", on = … }`. A technique with `no_row` has no `read`. |
 | `builds_on` | For a combining technique, the ids of the techniques that it is built on. An id from another area of the disc is written `<area>/<id>`. A foundational technique has no `builds_on`. |
 | `by` | Who wrote the words: a model, as `Claude Opus 5.5`, or `maintainer`. The glossary's `said` names its sources in the same way. |
@@ -343,7 +343,7 @@ written = "by hand"
 [[item]]
 id = "rule-kind"
 about = "ast-grep scan, rule key kind"
-text = "A rule must name a kind of node. A position, a regex or `pattern: $X` is not a kind."
+text = "A rule made only of a position, a regex or `pattern: $X` is refused, because it names no kind of node. Adding `kind` makes it run."
 probe_rows = "a rule needs a kind"
 read = { by = "Claude Sonnet 5.5", on = 2026-12-15 }
 by = "Claude Opus 5.5"
@@ -365,15 +365,17 @@ The id, the words, the reader and the name of the rows show the format only. #49
 - `read` is dated on or after the technique's `on`, and on or after the day of the last commit that changed one of its rows. A change to a row needs a new `read`, except on a retired technique.
 - No row of the area's glossary has `since` or `sha`. The technique's range in `ranges.toml` says when it held. So `ley show` prints only what each row says. To use `ley since`, run it on a copy of the glossary.
 - No text that a bout handed after a technique was retired holds that technique. The day a technique was retired is the `on` of the technique that mends it.
-- Each text of sentences in `texts.toml` builds from its techniques. The built text matches each file that holds it, and the size and SHA-256 sum in its bout's `run.json`. The check does the same for each text of a rebuilt area. A text of rows is held only to its files and to the size and sum in its `run.json`: "How a text renders" says why.
+- Each text of sentences in `texts.toml` builds from its techniques. The built text matches each file that holds it, and the SHA-256 sum that its bout recorded. A bout records the sum in `run.json`, or in each attempt's `setup.json` when `bench/setup.py` made the bout, and a size where it records one.
+- The check does the same for each text of a rebuilt area.
+- A text of rows is held only to its files and to the sum that its bout recorded: "How a text renders" says why.
 
 The check cannot build the techniques again, because no bout's list holds them. So a change to a technique's words shows in git. The change also shows when a text that a bout handed over stops matching.
 
 So a technique whose words must change after a bout used it gets a new id, and its `mends` names the old one.
 
-CI runs `ley check` on each area's glossary, with the ast-grep version that `bench/versions.py` names, now 0.51.2. So each row's command must still show what the row says.
+CI runs `ley check --strict` on each area's glossary, with the ast-grep version that `bench/versions.py` names, now 0.51.2. So each row's command must still show what the row says.
 
-`ley check` compares counts only. An area can also keep a `check.py`, as `outline/0.51/items/outline2` does, that checks which items each row's command lists. Where an area has one, CI runs it too.
+`ley check` compares counts, and checks that a `rejects` row is refused. An area can also keep a `check.py`, as `outline/0.51/items/outline2` does, that checks which items each row's command lists. Where an area has one, CI runs it too.
 
 **What a probe names.** A `ley` row has no id, only a `name`, and several rows can share one name. So the rows of one technique share a name that no other technique's rows use, and `probe_rows` holds that name.
 
@@ -396,7 +398,7 @@ A text of `whole` or `matched` can also have `lead`: sentences under the title, 
 
 A text of rows uses the words of `ley`, and the rows of the glossary as they were that day. Either can change later, so a text of rows is kept as it was handed.
 
-The key `ley` of a text of rows records the version of `ley` that made it. The check holds the text to its size and SHA-256 sum, as for a text that a bout made itself. The check does not build it again.
+The key `ley` of a text of rows records the version of `ley` that made it. The check holds the text to the sum that its bout recorded, as for a text that a bout made itself. The check does not build it again.
 
 Today `items.py` gives that leave only under `runs/_across` and `runs/_bench`, and only to a text with `made` that no technique builds. #49 extends it to a text with `form = "rows"` in a hand-written area, wherever its bout is.
 
@@ -433,10 +435,11 @@ The set's README shows the same list. [#50](https://github.com/ironblock/Kung-Fu
 
 The file's header records the setting:
 
-- `model`: the model, and its exact copy. For a model that its maker serves, this is the API's model id. For a model on another server, it is the weights, the quantization and the server program, each with its version.
+- `model`: the model, in words, as the scorebook names it. For a model on another server, the words also give the weights and the quantization. The model's identifier is kept outside the repository, with the bout's raw records, as `bench/README.md` asks of every kept file.
+- `server`: for a model on another server, the server program and its version.
 - `effort`: the effort that was sent, or `none sent`, with what the server then uses.
 - `context`: the context length.
-- `tools`: the tools the student had. In the first bouts, the student has no tools, as `bench-subject-closed` has none.
+- `tools`: the tools the student had. `bench-subject-closed` has Read and Write, and nothing that runs. A model behind an endpoint, sent one message, has none.
 - `rule`: the day of the rule that made the file.
 - `disc_at`: the commit of the disc that the file was made with. Its techniques, their order and the `needs` files all change what counts, so `bench/lessons.py check` reads them at that commit.
 
@@ -453,10 +456,10 @@ Then a `[[technique]]` block gives each technique of the disc that was not retir
 For example:
 
 ```toml
-model = "Claude Haiku 5.5, API model id claude-haiku-5-5"
+model = "a Haiku 5.5 model, served by its maker"
 effort = "none sent"
 context = 200000
-tools = "none"
+tools = "Read and Write"
 rule = 2026-12-20
 disc_at = "0123abc"
 
