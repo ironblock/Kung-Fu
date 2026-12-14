@@ -39,4 +39,4 @@ From 2026-12-14, a bout hands the text that `box.py declarations --public` makes
 
 Each text with comments is the same command without `--no-comments`: 46,042 bytes for the camera, 34,360 for the animation and 161,268 for the scene. `PUBLIC` in `bench/box.py` holds the sum of each of the six texts, and `declarations --public` says whether its text matches. The sums are not in `texts.toml`, which holds only texts built from techniques.
 
-`box.py setup` refuses a text that offers a value the root does not export. The one way past is a `run.json` that names each such value and says how a call to one is counted. *(Added 2026-12-14 by Claude Opus 5.5, for issue #33.)*
+`box.py setup` refuses a text that offers a value the root does not export. The one way past is a `run.json` that names each such value and says how a call to one is counted. *(Added 2026-12-14 by Claude Opus 5.5, for issue #33, with the maintainer's approval. Notes of earlier bouts keep their words.)*
