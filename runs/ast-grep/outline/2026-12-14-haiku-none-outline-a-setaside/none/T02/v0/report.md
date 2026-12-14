@@ -1,0 +1,3 @@
+A. The task asks for one `ast-grep outline` command that lists only top-level exported function declarations named exactly `seal` (with or without `async`, `export` or `export default`), excluding parameters, constants, re-exports, non-exported functions, and class methods.
+
+B. guess

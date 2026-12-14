@@ -48,6 +48,13 @@ The `first` and `outline` sets have 4 variants of each kata. The `pairs` set has
 
 The 5 attempts at a `pairs` kata are 5 attempts at one request. `bench/compare.py` reads several rounds as one bout.
 
+*(Added 2026-12-14 by Claude Opus 5.5, after the sifu: the katas set aside.)* With no guide the sifu failed 19 of the 25 katas. Each of the 19 was read. In none of them is the fault in the wording or in the reference answer, so none is mended, and all 19 are set aside:
+
+- **`first` T01, T02, T04 and T05.** The wording says what counts, and the reference answer is written from it. Each answer was wrong on a fact of the tool: a `field` put inside `inside`, a rule with no kind of node, how `$$$` matches before a name that comes twice, and how a pattern matches a statement that declares two variables.
+- **`outline` T01 to T04 and T06, and `pairs` T01 to T10.** With no guide the sifu did not know `outline`. Each of its 15 answers named flags that `outline` 0.51.2 does not have, and ast-grep refused each one. With the whole guide the sifu passed 14 of these 15.
+
+So the bout is the 6 katas that are left, `first` T03 and T06 to T10, in rounds `a` to `e`: 30 attempts, not 125. The recall probe still asks whether Haiku 5.5 knows of `outline`.
+
 ## Where it is kept
 
 - `runs/ast-grep/USE/2026-12-14-haiku-none`: this note.
@@ -133,6 +140,8 @@ The sifu of the second study wrote between 8,521 and 59,262 output tokens for on
 
 For Haiku 5.5 there is no guess yet. The bout sends 5 attempts first, round `a` of the `first` set on T01 to T05, and counts their tokens. The guess for the whole bout is written here before the rest is sent.
 
+*(Added 2026-12-14 by Claude Opus 5.5, after the first 5 attempts and before the rest were sent: the guess of the cost.)* `first` T01, T02, T04 and T05 were set aside, so the first group was round `a` on T03, T06, T07, T08 and T09. The 5 attempts wrote 10,650 output tokens in all: 914, 1,783, 1,886, 2,921 and 3,146. That is 2,130 for each attempt. The bout is 30 attempts, so the guess for the whole bout is about 64,000 output tokens, and between 27,000 and 95,000 if every attempt wrote as little or as much as the least and the most of these 5.
+
 ## What it cannot show
 
 - What Haiku 5.5 does with a shell and ast-grep to run. In this bout, the student writes one command and never runs it.
@@ -142,4 +151,39 @@ For Haiku 5.5 there is no guess yet. The bout sends 5 attempts first, round `a` 
 
 ## The go
 
-Not given yet.
+The maintainer gave the go on 2026-12-14. Written down by Claude Opus 5.5 on 2026-12-14.
+
+## Made-up failures, sorted before the bout
+
+Written by Claude Opus 5.5 on 2026-12-14, after the go and before any attempt of Haiku 5.5. Each case is made up. Each is sorted by the words under "How failures are sorted".
+
+- **A made-up failure of the student.** On a kata of the `first` set, in variant 2, the student writes `ast-grep run -p 'console.log($A)' src`. The kata asks for every such call, with any number of arguments. ast-grep runs it, and it misses the calls with two arguments. The sifu passed the same kata in variant 1 with no guide. Variant 2 differs from variant 1 only in its names, and the request holds the same words. Sorted: **the student's.**
+- **A made-up failure of the test.** On a kata of the `outline` set, the answer lists exactly the items that the wording describes. The referee refuses it, because the reference also marks one item that the wording leaves out. Sorted: **the test's.**
+- **A made-up failure that is not known.** The sifu passed a kata with no guide in variant 1. In variant 3 the renamed function shares its name with a method of a built-in object. The student's answer leaves out one expected match in that file. A reader cannot show that the request held all it needed, nor that the request or the referee made the failure. Sorted: **not known.**
+- **A made-up reply that was cut off.** The record shows that the reply stopped at its length limit and wrote no `answer.txt`. Its text gives one draft of a rule over and over. Sorted: **cut off, in a loop.** The score counts it as a failure.
+
+Each case got one sort, and the first case shows that the words can say "the student's".
+
+## A bout of the set-aside katas, asked for after the go
+
+*(Added 2026-12-14 by Claude Opus 5.5.)* After the bout, the maintainer asked for one more bout: Haiku 5.5 with no guide on the 19 katas set aside above. It is set up as the bout is, with the same rounds, variants and kind of student: 95 attempts. Its bouts end in `-setaside`.
+
+Its results are data only. Under the rule above, a kata enters the bout only when the sifu passes it with no guide, and these 19 did not. So they are reported apart, and they do not count.
+
+A failure here cannot be sorted as the student's because the sifu passed, since the sifu did not pass. Each is sorted by what its answer and the tool's output show, and the reason is written in its `whose.txt`. Where they do not settle it, the failure is not known.
+
+## Notes after a review
+
+*(Each note below was added 2026-12-14 by Claude Opus 5.5, after an adversarial review of the pull request. Nothing above "The go" was changed for them.)*
+
+- **How the students were launched departs from the plan's tools.** The plan says each student is a `bench-subject-closed` student. The session that ran the study could not launch one, because it had not started in this repository. So each group of students was launched by a headless Claude Code process, on the same machine.
+  - The launcher ran in the students' work directory outside the repository, with a byte-for-byte copy of the agent's definition. It could write only under that directory.
+  - `bench/README.md` describes a runner that starts at the repository's root, on a machine of its own, and this was not that. `README.md` beside this note gives the command, which students shared a launcher, and what each student was told that the sifu was not.
+- **The rule that sorted the set-aside bout was not tried on made-up failures first.** The note above that sets up that bout says a failure is sorted by what its answer and the tool's output show. But `first` T01 and T04 were sorted the student's from something else: Haiku 5.5 passed them in other attempts of the same bout. That reason was chosen after the answers were read.
+- **Failures were sorted again after the review.** 90 failures on `outline` and `pairs` had been sorted the test's: the sifu's 15 with no guide, and 75 of the set-aside bout. The section "How failures are sorted" gives the test's only to an answer that does what the wording asks, and none of these does. So all 90 are not known now.
+  - The sifu's failures at `first` T02 and T05 with no guide are not known now too, because no student with no guide has passed them. Each `whose.txt` says so, with the date.
+- **The set-aside bout had no guess of its cost, and no first group.** All 95 attempts were sent at once, in five launchers. The maintainer was told about 200,000 output tokens before it ran, and it wrote 177,193.
+- **Two parts of this plan are out of date, and are left as they were.** "Where it is kept" names rounds of the `outline` and `pairs` sets with no ending. No such rounds exist: the set-aside rounds end in `-setaside`, and the fresh reader is in `runs/ast-grep/USE/2026-12-14-haiku-none-fresh`.
+  - "What each outcome changes" says Haiku 5.5 runs no attempt at a kata that is set aside. It did, as data only, when the maintainer asked after the bout.
+- **The made-up failures were committed with the sifu's sorts.** They are in the same commit as the sifu's `whose.txt` files. That commit came before any attempt of Haiku 5.5, and after every attempt of the sifu.
+- **2026-12-14, after a second review:** the note above says the launcher ran in the students' work directory. That holds for every launcher but the first. The load check's launcher ran at the root of the repository's worktree, as `README.md` beside this note says.
