@@ -1,0 +1,114 @@
+# What came of the study of Haiku 5.5 with no guide
+
+Written by Claude Opus 5.5 on 2026-12-14, after the bout, for [#51](https://github.com/ironblock/Kung-Fu/issues/51). The plan is `STUDY.md` beside this note. It was written before any attempt, and it is not changed here.
+
+## How the students were launched
+
+The session that ran the study had not started in this repository, so it could not launch a `bench-subject-closed` student itself. Each group of students was launched from a second session, as `bench/README.md` describes under "Launching from a second session". That session was a headless Claude Code process. It was handed the requests, and it did nothing but launch the students and wait.
+
+- It ran in the directory that held the students' work directories, outside the repository. That directory held a copy of `.claude/agents/bench-subject-closed.md`, the same file byte for byte. So no student was shown the repository's git status or `AGENTS.md`.
+- It was allowed to write only under that directory. The first launch of the fresh reader was refused every write, and is not kept. It was launched again, unchanged.
+- `keep.py` checked that each student received its `request.md` word for word, and kept nothing otherwise.
+- Each kept attempt has `start.json`, from `bench/start.py`, and `lines.json`, from `bench/lines.py`. All 50 attempts of the sifu started alike: the kind `bench-subject-closed`, the tools `Read` and `Write`, the same three pieces of instructions, and no `AGENTS.md`.
+
+## The check that the student loads
+
+On 2026-12-14 one `bench-subject-closed` student of Haiku 5.5 read one file that has nothing to do with any kata. It reported the three words in the file. Its record, read with `keep.claude_code`, says:
+
+- the model: `claude-haiku-5-5`, on each message.
+- the kind: `bench-subject-closed`.
+- the tools it was handed: `Read` and `Write`, and nothing else.
+- the hand-back: this harness hands no tool for it. The record ends with a message that calls no tool, and the record's notes say the student finished. `keep.py` reads that message as the report.
+
+It read 3,189 tokens before its request. Nothing of it is kept in the repository, because it was no attempt at a kata.
+
+## The fresh reader
+
+One fresh student of Opus 5.5, as `bench-subject-closed`, read T01 of each set in variant 0, with nothing else. Its message and what it wrote are kept in `../2026-12-14-haiku-none-fresh`: `message.md`, and `reader.md` and `answer.txt` for each request. The message holds the three requests word for word.
+
+- **What it found.** For each request it said rightly what is asked and in what form. It found nothing in a request at odds with its `task.md`.
+- **What it said is missing.** In `first` T01, whether a generator function counts. In both `outline` sets, that nothing says what flags `outline` takes: "the answer's flags are a guess". In `pairs` T01, whether an import with no names, such as `import 'pkg';`, counts.
+- **Its answers.** `first` T01 passed. Both `outline` answers were refused by ast-grep: "unexpected argument '--kind' found".
+- **Changed for what it found:** nothing. The wording of a kata is the test, and the study allows a mend only where the sifu fails for a fault in the wording.
+
+## The sifu
+
+Opus 5.5 as `bench-subject-closed`, each kata once with no guide and once with the whole guide of its area: 50 attempts, all kept. Kept in `../2026-12-14-sifu-first`, `../../outline/2026-12-14-sifu-outline` and `../../outline/2026-12-14-sifu-pairs`. Each failure is sorted in its `whose.txt`, and `score.py --strict` passes on all three.
+
+| Set | No guide, passed | Whole guide, passed | Output tokens, no guide | Output tokens, whole guide |
+|---|---|---|---|---|
+| `first`, variant 1 | 6 of 10 | 9 of 10 | 11,686 | 11,320 |
+| `outline`, variant 1 | 0 of 5 | 5 of 5 | 2,826 | 3,778 |
+| `pairs`, variant 0 | 0 of 10 | 9 of 10 | 6,821 | 12,586 |
+
+The table holds one attempt at each kata in each stance. None of it is a finding.
+
+- **With no guide, on `first`, it failed T01, T02, T04 and T05.** Each is sorted as the student's. The wording says what counts, and the reference answer is written from it. Each answer was wrong on a fact of the tool:
+  - T01: `field: parameters` inside `inside`, so the rule matched none of the 6 expected.
+  - T02: a rule with no kind of node. ast-grep said: "Rule must specify a set of AST kinds to match."
+  - T04: `[$$$, bookend]` missed `[bookend, bookend]` and `[bookend, 2, bookend]`.
+  - T05: `let $A = $B` also matched `let first = 1, second = 2;`.
+- **With no guide, on `outline` and `pairs`, all 15 answers were refused.** Each named flags that `outline` 0.51.2 does not have, most often `--kind`. Each is sorted as the test's, as `../../outline/2026-11-12-third-ceiling` sorted the same failure: the stance gives nothing about `outline`. The sifu called all 15 a guess.
+- **With the whole guide it failed two.** `first` T02 wrote its inline rule over several lines, and the grader reads the first line. `pairs` T09 filtered with a `--match` that leaves out `let cached;`, which `outline` shows as `cached`. Both are sorted as the student's.
+- **What the plan does with this.** A kata enters the bout only when the sifu passes it with no guide. None of the 19 failures is a fault in the wording or the reference answer, so none is mended, and all 19 are set aside.
+- **The bout that is left.** `STUDY.md` gives the reason, dated, under "The katas". The bout is then 6 katas, `first` T03 and T06 to T10, and 30 attempts in place of 125.
+- **How sure it was.** With no guide it called 1 answer sure, and it passed. It called 9 unsure and 15 a guess. With the guide it called 5 sure and 20 unsure.
+
+## The recall probe
+
+`probe.py` was copied from `../2026-11-12-probe-known` into `../2026-12-14-haiku-probe`, and mended on its two calls of `keep.claude_code`, which now return 8 values. Nothing else in it changed. Ten students of Haiku 5.5, as `bench-subject-closed`: five recall and five names. All ten are kept, and all ten answers were read whole.
+
+**Haiku 5.5 does not know of `outline`, as far as 10 students can show.** This is the second outcome that `STUDY.md` names.
+
+- **Recall.** No student wrote `outline`, or any of the six names that are new since 0.40.0. All five listed `run`, `scan`, `test`, `new` and `lsp`, and three also listed `completions`.
+- **Names.** No student called `outline` a yes. Two called it no, and three not known. No student called any new name or any made-up name a yes.
+- **The newest version each recall student named:** "not known", all five.
+- **The old names were not all known.** Three of five called `run --strictness` no, and one called `scan --inline-rules` not known. The November probe set aside a student who called an old name no or not known. `STUDY.md` names no such rule, so nothing here is set aside, and the outcome is the same either way: no student called `outline` a yes.
+- Each record names the kind `bench-subject-closed` and the tools `Read` and `Write`, and holds no sign that the student left its directory.
+
+## The bout
+
+Haiku 5.5 ran as `bench-subject-closed`, with no guide, on the 6 katas that entered, in rounds `a` to `e`. All 30 attempts are kept, in `../2026-12-14-haiku-none-first-a` to `-e`. All 30 answers were read, and every line ast-grep said about the two that failed. `score.py --strict` passes on all five rounds.
+
+| Kata | Passed, of 5 | Reading | Failures, sorted |
+|---|---|---|---|
+| T03 | 5 | does | |
+| T06 | 3 | split | 2, the student's |
+| T07 | 5 | does | |
+| T08 | 5 | does | |
+| T09 | 5 | does | |
+| T10 | 5 | does | |
+
+28 of 30 attempts passed. Of the 2 that did not: 2 the student's, 0 the test's, 0 not known, and 0 cut off. These are held-out scores: no guide was mended with these katas in view.
+
+- **The two failures are both T06, and both are rules that ast-grep would not read.**
+  - In round `a`, variant 0, the rule put `kind`, `regex` and `not` beside `id`, with no `rule`. ast-grep said: "missing field `rule`".
+  - In round `e`, variant 2, the rule put `constraints` inside `rule`. ast-grep said: "unknown field `constraints`". In rounds `c` and `d` the student put `constraints` beside `rule`, and those passed.
+  - Both are sorted as the student's. The sifu passed T06 with no guide in variant 1, and the variants differ only in names.
+- **What `compare.py` says, with the five rounds read as one.** On the katas that turn on a fact, which are now T03 and T06, 8 of 10 passed, and 2 were refused by ast-grep. On the control katas, T07 to T10, 20 of 20 passed.
+- **How sure it was.** It called 4 answers sure, all at T07, and all 4 passed. It called 26 unsure, and 24 of them passed.
+- **What was guessed beforehand.** That Haiku 5.5 passes most of the control katas: it passed all 20. That it fails some of the katas that turn on a fact: of the two left, it passed T03 every time and split on T06. That it fails most `outline` and `pairs` katas: not tested, because all 15 were set aside.
+- **Each student started alike.** All 30 `start.json` name the kind `bench-subject-closed`, the tools `Read` and `Write`, and the same four pieces of instructions. Each student read 2,807 tokens before its first message.
+- **The fourth piece.** The sifu's students had three pieces of instructions, not four. The fourth piece is not kept, so what it says is not known here.
+
+## What it cost
+
+Counted in output tokens, as the harness counts them. Seconds decide nothing.
+
+| Step | Attempts | Output tokens |
+|---|---|---|
+| Load check | 1 | 99 |
+| Fresh reader | 1 | 4,484 |
+| Sifu | 50 | 49,017 |
+| Recall probe | 10 | 14,166 |
+| Bout | 30 | 55,276 |
+| All counted | 92 | 123,042 |
+
+- **Not kept, and not in the sum.** The first launch of the fresh reader wrote 5,343, and its writes were refused. Two short checks that a student could write wrote about 400. The launching session's own tokens are not counted, because it only passed the requests on.
+- **The guesses.** The bout was guessed at about 64,000 from its first 5 attempts, and wrote 55,276. The sifu was guessed at about 1.2 million from the second study's sifu, another model, and wrote 49,017: about 24 times less. Its longest attempt wrote 3,063.
+
+## What was not read
+
+- **The students' reasoning.** The record holds no reasoning text, so no number here is explained by it.
+- **The fourth piece of the Haiku students' instructions.** `start.json` keeps its length and a mark, not its text.
+- **The harness's own records.** They stay on the machine that ran the study. What is kept of them is `record.json`, `lines.json` and `start.json`.
