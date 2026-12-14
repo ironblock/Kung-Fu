@@ -154,6 +154,7 @@ python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
 for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
+python3 bench/endpoint.py selfcheck /path/to/ast-grep  # a closed attempt sent to a fake endpoint, and what is kept
 python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-up arms
 python3 bench/box.py selfcheck       # the export check of `box.py setup`, on made-up texts and packages
 python3 bench/box.py check-setups    # each declarations text a try was handed, against what setup found
