@@ -91,6 +91,43 @@ Haiku 5.5 ran as `bench-subject-closed`, with no guide, on the 6 katas that ente
 - **Each student started alike.** All 30 `start.json` name the kind `bench-subject-closed`, the tools `Read` and `Write`, and the same four pieces of instructions. Each student read 2,807 tokens before its first message.
 - **The fourth piece.** The sifu's students had three pieces of instructions, not four. The fourth piece is not kept, so what it says is not known here.
 
+## Data only: the bout of the set-aside katas
+
+Written by Claude Opus 5.5 on 2026-12-14. The maintainer asked for this bout after the go and after the bout above. `STUDY.md` says so, dated, below "The go".
+
+The sifu failed these 19 katas with no guide, so under the study's rule they do not enter the bout. These results are data only. They count toward nothing, and none of the tables above holds them.
+
+Haiku 5.5 ran as `bench-subject-closed`, with no guide, on the 19 set-aside katas. It had the same rounds and variants as the bout: 95 attempts, all kept.
+
+The attempts are in `../2026-12-14-haiku-none-first-a-setaside` to `-e-setaside`, and in `../../outline/2026-12-14-haiku-none-outline-a-setaside` and `-pairs-a-setaside`, to `-e-setaside`. Every answer was read, and every line ast-grep said about each failure. `score.py --strict` passes on all 15 rounds.
+
+| Kata | Passed, of 5 | Reading | Failures, sorted |
+|---|---|---|---|
+| `first` T01 | 3 | split | 2, the student's |
+| `first` T02 | 0 | does not | 5, not known |
+| `first` T04 | 2 | does not | 3, the student's |
+| `first` T05 | 0 | does not | 5, not known |
+| `outline` T01 to T04, T06 | 0 each | does not | 25, the test's |
+| `pairs` T01 to T10 | 0 each | does not | 50, the test's |
+
+5 of 95 attempts passed. Of the 90 that did not: 5 the student's, 75 the test's, 10 not known, and 0 cut off.
+
+**How each failure was sorted.** The study's words for "the student's" need the sifu to have passed, and here it did not. So each failure was sorted by what else shows whether a right answer can be written from the request alone:
+
+- **`first` T01 and T04: the student's.** Haiku 5.5 itself passed T01 in 3 attempts and T04 in 2, from requests that differ in names at most. The fresh reader, Opus 5.5 with no guide, also passed T01 in variant 0. So the request alone was enough, for this student.
+  - The two T01 failures wrote rules that ast-grep refused. The three T04 failures missed `[bookend, bookend]` and `[bookend, 2, bookend]`, or the same arrays in their variant's names, as the sifu did.
+- **`first` T02 and T05: not known.** No student with no guide passed them. The reference answer is written from the wording, but that does not show what a student with no guide can know.
+  - All 5 T02 answers were rules that ast-grep refused. Two had no kind of node, and 3 named a kind that ast-grep could not read, such as `"["`.
+  - Four T05 answers also matched the `let` that declares two variables, each with a value. One T05 rule was refused.
+- **All 75 on `outline` and `pairs`: the test's.** The stance gives nothing about `outline`, and the recall probe found that Haiku 5.5 does not know it. 72 answers named flags that `outline` 0.51.2 does not have, and ast-grep refused them.
+  - The flags were most often `--inline-rules` (38) and `--pattern` (23). The other 3 were not one line of the form asked for. This is the sort that `../../outline/2026-11-12-third-ceiling` and this study's sifu gave the same failure.
+
+**How sure it was.** It called 78 answers a guess and 17 unsure, and none sure. All 75 answers on `outline` and `pairs` were called a guess but one. Of the 5 that passed, it called 2 a guess and 3 unsure.
+
+**What it cost.** 177,193 output tokens: 75,844 on `first`, 34,979 on `outline` and 66,370 on `pairs`. The longest attempt, on `first`, wrote 6,316. The maintainer was told about 200,000 before it ran.
+
+**Each student started alike.** All 95 `start.json` name the tools `Read` and `Write` and four pieces of instructions, as in the bout.
+
 ## What it cost
 
 Counted in output tokens, as the harness counts them. Seconds decide nothing.
@@ -103,6 +140,8 @@ Counted in output tokens, as the harness counts them. Seconds decide nothing.
 | Recall probe | 10 | 14,166 |
 | Bout | 30 | 55,276 |
 | All counted | 92 | 123,042 |
+
+The bout of the set-aside katas, data only, is not in this table. It wrote 177,193 more, in 95 attempts.
 
 - **Not kept, and not in the sum.** The first launch of the fresh reader wrote 5,343, and its writes were refused. Two short checks that a student could write wrote about 400. The launching session's own tokens are not counted, because it only passed the requests on.
 - **The guesses.** The bout was guessed at about 64,000 from its first 5 attempts, and wrote 55,276. The sifu was guessed at about 1.2 million from the second study's sifu, another model, and wrote 49,017: about 24 times less. Its longest attempt wrote 3,063.
