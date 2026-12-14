@@ -140,6 +140,8 @@ The sifu of the second study wrote between 8,521 and 59,262 output tokens for on
 
 For Haiku 5.5 there is no guess yet. The bout sends 5 attempts first, round `a` of the `first` set on T01 to T05, and counts their tokens. The guess for the whole bout is written here before the rest is sent.
 
+*(Added 2026-12-14 by Claude Opus 5.5, after the first 5 attempts and before the rest were sent: the guess of the cost.)* `first` T01, T02, T04 and T05 were set aside, so the first group was round `a` on T03, T06, T07, T08 and T09. The 5 attempts wrote 10,650 output tokens in all: 914, 1,783, 1,886, 2,921 and 3,146. That is 2,130 for each attempt. The bout is 30 attempts, so the guess for the whole bout is about 64,000 output tokens, and between 27,000 and 95,000 if every attempt wrote as little or as much as the least and the most of these 5.
+
 ## What it cannot show
 
 - What Haiku 5.5 does with a shell and ast-grep to run. In this bout, the student writes one command and never runs it.
