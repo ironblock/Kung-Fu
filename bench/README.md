@@ -289,6 +289,10 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
 
 A stance whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its attempts one message and takes one reply, from a model behind an OpenAI-compatible endpoint. And `small.py launch` keeps the attempt in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
+`endpoint.py send` does the same for a closed attempt at an ast-grep kata, which `setup.py --closed` makes ready. The message holds the request and each file of the student's directory. The answer is the fenced block under a line `FILE: answer.txt`. The attempt is kept as `keep.py` keeps one, so `score.py` reads it.
+
+`endpoint.py selfcheck` sends one attempt to a fake server. *(Added 2026-12-14 by Claude Opus 5.5, for #53.)*
+
 `box.py answers BOUT --kata K` shows each attempt's answer for a reader. `box.py check-katas SET` checks that each reference answer passes and each plain answer fails. `box.py fake BOUT --stance S --with reference` plays the student by hand, with no model, so the whole path can be tried. An attempt played by hand is marked in `record.json`, and `tally` and `compare` never count it.
 
 The flags follow the glossary's words. The notes in the root's runs folder use the old names. Those still work, and `--help` does not show them.
