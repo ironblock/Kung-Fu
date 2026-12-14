@@ -153,7 +153,7 @@ def effort_of(extra, via_claude):
     """What record.json says of the effort. "not sent" only when nothing was merged into the body."""
     if via_claude:
         return "--effort medium, as the `claude` command of small.py sends it"
-    if not extra:
+    if not extra or not any(k in extra for k in ("chat_template_kwargs", "reasoning_effort", "reasoning")):
         return NOT_SENT
     kwargs = extra.get("chat_template_kwargs")
     if isinstance(kwargs, dict) and "reasoning_effort" in kwargs:
@@ -170,6 +170,8 @@ def send(args):
         sys.exit("endpoint.py: --base-url needs --model")
     if args.via_claude and not args.system:
         args.system = VIA_CLAUDE_SYSTEM
+    if args.api_key_env and not os.environ.get(args.api_key_env):
+        sys.exit(f"endpoint.py: --api-key-env names {args.api_key_env}, which is not set")
     if args.base_url and not args.model_as:
         sys.exit("endpoint.py: give --model-as, the words that name the model in the record. The id the endpoint"
                  " knows the model by is not written into the repository.")
@@ -202,8 +204,8 @@ def send(args):
     reasoning = "\n".join(r for r in (got.get("reasoning") or "", reasoning) if r)
     tokens = got["tokens"]
     record = {
-        "harness": f"claude -p, model {args.via_claude}, no tools" if args.via_claude else "endpoint, one message",
-        "model": args.model_as or args.via_claude,
+        "harness": "claude -p, no tools" if args.via_claude else "endpoint, one message",
+        "model": args.model_as or box.model_words(args.via_claude),
         "first_request_tokens": tokens.get("first request") or tokens.get("input"),
         "output_tokens": tokens.get("output") or 0,
         "tokens": tokens,
@@ -233,7 +235,8 @@ def send(args):
         record["usage, as the server gave it"] = usage
     if "files left in the empty directory" in got:
         record["files left in the empty directory"] = got["files left in the empty directory"]
-    found = sorted({kind for text in (message, answer or "", report or "", reasoning) for kind in box.private_in(text)})
+    found = sorted({kind for text in (message, answer or "", report or "", reasoning, json.dumps(record))
+                    for kind in box.private_in(text)})
     if found:
         sys.exit(f"endpoint.py: nothing was kept, because what would be kept holds " + ", ".join(found)
                  + f". The raw reply is in {raw}.")

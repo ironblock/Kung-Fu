@@ -1,6 +1,6 @@
 # What Haiku 5.5 knows of ast-grep, with no guide
 
-Written by Claude Opus 5.5 on 2026-12-14, before any attempt, and mended the same day after a review, for [#51](https://github.com/ironblock/Kung-Fu/issues/51). The maintainer's go is written at the end, with its date. Nothing above it changes after the go.
+Written by Claude Opus 5.5 on 2026-12-14, before any attempt, and mended the same day after a review, for [#51](https://github.com/ironblock/Kung-Fu/issues/51). The maintainer's go is written at the end, with its date. After the go, only three things are added above it, each with its date. They are the reason a kata is set aside, a mend of a kata, and the guess of the cost.
 
 ## The question
 
@@ -64,7 +64,7 @@ The sifu comes first.
 
 - **The sifu passes a kata with no guide.** The kata goes into the bout.
 - **The sifu fails a kata with no guide.** The kata is read first, because the bout's students get no guide.
-- **The fault is in the wording or the reference answer.** The kata is mended, and its sifu runs again.
+- **The fault is in the wording or the reference answer.** The kata is mended. Its sifu runs again in a bout of its own, named as the first with `-mended` at the end.
 - **The fault is elsewhere.** The kata is set aside, and the reason is written here. Haiku 5.5 runs no attempt at a kata that is set aside.
 
 The sifu's attempts with the whole guide are reported as data. They decide nothing in this bout. #52 uses them, because its stances hand a guide.
@@ -94,6 +94,7 @@ From the recall probe:
 
 - **Two or more recall subjects write `outline`, or two or more names subjects say yes to it and say rightly what it does.** Haiku 5.5 knows of `outline`.
 - **No recall subject writes it, and at most one names subject says yes and says rightly what it does.** Haiku 5.5 does not know of `outline`, as far as 10 subjects can show.
+- **Anything else, such as one recall subject who writes it.** The probe cannot tell, and says so.
 
 From the recall probe, the newest version of ast-grep that each recall subject names is reported, as the subject wrote it.
 

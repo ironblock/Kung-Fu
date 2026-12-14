@@ -289,7 +289,7 @@ The tasks come from a set, such as `../discs/babylon-lite/camera/1.39/drills/cam
 
 A stance whose model is `"small"` is not launched by `box.py`. `small.py launch` sends each of its attempts one message and takes one reply, from a model behind an OpenAI-compatible endpoint. And `small.py launch` keeps the attempt in the same layout. `SMALL-MODEL.md` says how to run it on another machine.
 
-`endpoint.py send` does the same for a closed attempt at an ast-grep kata, which `setup.py --closed` makes ready. The message holds the request and each file of the student's directory. The answer is the fenced block under a line `FILE: answer.txt`. The attempt is kept as `keep.py` keeps one, so `score.py` reads it.
+`endpoint.py send` does the same for a closed attempt at an ast-grep kata, which `setup.py --closed` makes ready. The message holds the request and each file of the student's directory. The answer is the fenced block for answer.txt, marked by a line `FILE: answer.txt` above it or inside it. The attempt is kept as `keep.py` keeps one, so `score.py` reads it.
 
 `endpoint.py selfcheck` sends one attempt to a fake server. *(Added 2026-12-14 by Claude Opus 5.5, for #53.)*
 
