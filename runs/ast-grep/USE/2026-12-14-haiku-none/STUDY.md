@@ -171,3 +171,18 @@ Each case got one sort, and the first case shows that the words can say "the stu
 Its results are data only. Under the rule above, a kata enters the bout only when the sifu passes it with no guide, and these 19 did not. So they are reported apart, and they do not count.
 
 A failure here cannot be sorted as the student's because the sifu passed, since the sifu did not pass. Each is sorted by what its answer and the tool's output show, and the reason is written in its `whose.txt`. Where they do not settle it, the failure is not known.
+
+## Notes after a review
+
+*(Each note below was added 2026-12-14 by Claude Opus 5.5, after an adversarial review of the pull request. Nothing above "The go" was changed for them.)*
+
+- **How the students were launched departs from the plan's tools.** The plan says each student is a `bench-subject-closed` student. The session that ran the study could not launch one, because it had not started in this repository. So each group of students was launched by a headless Claude Code process, on the same machine.
+  - The launcher ran in the students' work directory outside the repository, with a byte-for-byte copy of the agent's definition. It could write only under that directory.
+  - `bench/README.md` describes a runner that starts at the repository's root, on a machine of its own, and this was not that. `README.md` beside this note gives the command, which students shared a launcher, and what each student was told that the sifu was not.
+- **The rule that sorted the set-aside bout was not tried on made-up failures first.** The note above that sets up that bout says a failure is sorted by what its answer and the tool's output show. But `first` T01 and T04 were sorted the student's from something else: Haiku 5.5 passed them in other attempts of the same bout. That reason was chosen after the answers were read.
+- **Failures were sorted again after the review.** 90 failures on `outline` and `pairs` had been sorted the test's: the sifu's 15 with no guide, and 75 of the set-aside bout. The section "How failures are sorted" gives the test's only to an answer that does what the wording asks, and none of these does. So all 90 are not known now.
+  - The sifu's failures at `first` T02 and T05 with no guide are not known now too, because no student with no guide has passed them. Each `whose.txt` says so, with the date.
+- **The set-aside bout had no guess of its cost, and no first group.** All 95 attempts were sent at once, in five launchers. The maintainer was told about 200,000 output tokens before it ran, and it wrote 177,193.
+- **Two parts of this plan are out of date, and are left as they were.** "Where it is kept" names rounds of the `outline` and `pairs` sets with no ending. No such rounds exist: the set-aside rounds end in `-setaside`, and the fresh reader is in `runs/ast-grep/USE/2026-12-14-haiku-none-fresh`.
+  - "What each outcome changes" says Haiku 5.5 runs no attempt at a kata that is set aside. It did, as data only, when the maintainer asked after the bout.
+- **The made-up failures were committed with the sifu's sorts.** They are in the same commit as the sifu's `whose.txt` files. That commit came before any attempt of Haiku 5.5, and after every attempt of the sifu.

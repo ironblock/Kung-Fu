@@ -4,10 +4,25 @@ Written by Claude Opus 5.5 on 2026-12-14, after the bout, for [#51](https://gith
 
 ## How the students were launched
 
-The session that ran the study had not started in this repository, so it could not launch a `bench-subject-closed` student itself. Each group of students was launched from a second session, as `bench/README.md` describes under "Launching from a second session". That session was a headless Claude Code process. It was handed the requests, and it did nothing but launch the students and wait.
+*(Changed 2026-12-14 by Claude Opus 5.5, after a review. This said the students were launched "as `bench/README.md` describes". They were not: `bench/README.md` describes a runner that starts at the repository's root, on a machine of its own. `STUDY.md` now says so, dated, below "The go".)*
 
-- It ran in the directory that held the students' work directories, outside the repository. That directory held a copy of `.claude/agents/bench-subject-closed.md`, the same file byte for byte. So no student was shown the repository's git status or `AGENTS.md`.
-- It was allowed to write only under that directory. The first launch of the fresh reader was refused every write, and is not kept. It was launched again, unchanged.
+The session that ran the study had not started in this repository, so it could not launch a `bench-subject-closed` student itself. Each group of students was launched by a launcher: a headless Claude Code process of Sonnet 5.5, on the same machine.
+
+A launcher was handed one prompt that held the requests, each word for word between two marker lines. It launched one student for each request, all in one message, waited, and did nothing else. Its command was this, with `WORK` for the work directory outside the repository:
+
+```sh
+cd WORK && claude -p "$(cat LAUNCHER-PROMPT.txt)" --session-id NEW-ID --model sonnet \
+    --strict-mcp-config --allowedTools "Edit(//WORK/**)" --output-format json < /dev/null
+```
+
+- **Where it ran.** Every launcher but the first ran in `WORK`, outside the repository. `WORK` held a copy of `.claude/agents/bench-subject-closed.md`, the same file byte for byte. So none of those students was shown the repository's git status or `AGENTS.md`.
+  - The first launcher, of the load check, ran at the root of the repository's worktree.
+- **How writes were limited.** `--allowedTools "Edit(//WORK/**)"` allowed a write under `WORK` and nowhere else. With no such rule, every write was refused.
+  - The first launch of the fresh reader had only `--add-dir`, and was refused every write. That launch is not kept. It was launched again, unchanged but for the rule.
+- **Which students shared a launcher.** The load check had one, and the fresh reader one. The sifu had three: `first` (20 attempts), `outline` (10) and `pairs` (20). The recall probe had one (10).
+  - The bout had three. The first held round `a` on T03 and T06 to T09 (5). The second held round `a` on T10, with rounds `b` and `c` (13). The third held rounds `d` and `e` (12).
+  - The bout of the set-aside katas had one for each round, 19 attempts each.
+- **What ran at once.** The sifu's `first` and `outline` launchers ran together, and the recall probe beside them. The bout's last two launchers ran together. Of the set-aside bout, rounds `a` to `c` ran together, then `d` and `e`.
 - `keep.py` checked that each student received its `request.md` word for word, and kept nothing otherwise.
 - Each kept attempt has `start.json`, from `bench/start.py`, and `lines.json`, from `bench/lines.py`. All 50 attempts of the sifu started alike: the kind `bench-subject-closed`, the tools `Read` and `Write`, the same three pieces of instructions, and no `AGENTS.md`.
 
@@ -20,11 +35,15 @@ On 2026-12-14 one `bench-subject-closed` student of Haiku 5.5 read one file that
 - the tools it was handed: `Read` and `Write`, and nothing else.
 - the hand-back: this harness hands no tool for it. The record ends with a message that calls no tool, and the record's notes say the student finished. `keep.py` reads that message as the report.
 
-It read 3,189 tokens before its request. Nothing of it is kept in the repository, because it was no attempt at a kata.
+It read 3,189 tokens before its request. Its launcher ran at the root of the repository's worktree, so it was shown the worktree's git status.
+
+*(Changed 2026-12-14 by Claude Opus 5.5, after a review. This said nothing of the record is kept.)* What `keep.claude_code` reads from its record is kept in `load-check.record.json` beside this note. `keep.py` itself keeps only an attempt that `setup.py` made, and the load check was none.
 
 ## The fresh reader
 
 One fresh student of Opus 5.5, as `bench-subject-closed`, read T01 of each set in variant 0, with nothing else. Its message and what it wrote are kept in `../2026-12-14-haiku-none-fresh`: `message.md`, and `reader.md` and `answer.txt` for each request. The message holds the three requests word for word.
+
+*(Added 2026-12-14 by Claude Opus 5.5, after a review.)* What `keep.claude_code` reads from its record is kept in `fresh-reader.record.json` beside this note, for the same reason as the load check's.
 
 - **What it found.** For each request it said rightly what is asked and in what form. It found nothing in a request at odds with its `task.md`.
 - **What it said is missing.** In `first` T01, whether a generator function counts. In both `outline` sets, that nothing says what flags `outline` takes: "the answer's flags are a guess". In `pairs` T01, whether an import with no names, such as `import 'pkg';`, counts.
@@ -43,12 +62,17 @@ Opus 5.5 as `bench-subject-closed`, each kata once with no guide and once with t
 
 The table holds one attempt at each kata in each stance. None of it is a finding.
 
-- **With no guide, on `first`, it failed T01, T02, T04 and T05.** Each is sorted as the student's. The wording says what counts, and the reference answer is written from it. Each answer was wrong on a fact of the tool:
+- **With no guide, on `first`, it failed T01, T02, T04 and T05.** The wording says what counts, and the reference answer is written from it. Each answer was wrong on a fact of the tool:
   - T01: `field: parameters` inside `inside`, so the rule matched none of the 6 expected.
   - T02: a rule with no kind of node. ast-grep said: "Rule must specify a set of AST kinds to match."
   - T04: `[$$$, bookend]` missed `[bookend, bookend]` and `[bookend, 2, bookend]`.
   - T05: `let $A = $B` also matched `let first = 1, second = 2;`.
-- **With no guide, on `outline` and `pairs`, all 15 answers were refused.** Each named flags that `outline` 0.51.2 does not have, most often `--kind`. Each is sorted as the test's, as `../../outline/2026-11-12-third-ceiling` sorted the same failure: the stance gives nothing about `outline`. The sifu called all 15 a guess.
+  - *(Changed 2026-12-14 by Claude Opus 5.5, after a review. All four were sorted the student's.)* T01 and T04 are sorted the student's, and T02 and T05 not known.
+  - The sort of T01 and T04 rests on evidence that came later. In the bout of the set-aside katas, Haiku 5.5 passed T01 in 3 attempts and T04 in 2.
+  - No student with no guide has passed T02 or T05.
+- **With no guide, on `outline` and `pairs`, all 15 answers were refused.** Each named flags that `outline` 0.51.2 does not have, most often `--kind`. Each is sorted not known.
+  - The stance gives nothing about `outline`, but that is the student's knowledge, not a fault in the request, the code or the referee. The sifu called all 15 a guess.
+  - *(Changed 2026-12-14 by Claude Opus 5.5, after a review. These were sorted the test's, as `../../outline/2026-11-12-third-ceiling` sorted the same failure. `STUDY.md` gives the test's only to an answer that does what the wording asks.)*
 - **With the whole guide it failed two.** `first` T02 wrote its inline rule over several lines, and the grader reads the first line. `pairs` T09 filtered with a `--match` that leaves out `let cached;`, which `outline` shows as `cached`. Both are sorted as the student's.
 - **What the plan does with this.** A kata enters the bout only when the sifu passes it with no guide. None of the 19 failures is a fault in the wording or the reference answer, so none is mended, and all 19 are set aside.
 - **The bout that is left.** `STUDY.md` gives the reason, dated, under "The katas". The bout is then 6 katas, `first` T03 and T06 to T10, and 30 attempts in place of 125.
@@ -89,7 +113,11 @@ Haiku 5.5 ran as `bench-subject-closed`, with no guide, on the 6 katas that ente
 - **How sure it was.** It called 4 answers sure, all at T07, and all 4 passed. It called 26 unsure, and 24 of them passed.
 - **What was guessed beforehand.** That Haiku 5.5 passes most of the control katas: it passed all 20. That it fails some of the katas that turn on a fact: of the two left, it passed T03 every time and split on T06. That it fails most `outline` and `pairs` katas: not tested, because all 15 were set aside.
 - **Each student started alike.** All 30 `start.json` name the kind `bench-subject-closed`, the tools `Read` and `Write`, and the same four pieces of instructions. Each student read 2,807 tokens before its first message.
-- **The fourth piece.** The sifu's students had three pieces of instructions, not four. The fourth piece is not kept, so what it says is not known here.
+- **The fourth piece.** The sifu's students had three pieces of instructions, not four.
+  - *(Changed 2026-12-14 by Claude Opus 5.5, after a review. This said that what the piece says is not known.)*
+  - The harness's records still held it. It is 49 characters, the same in all 125 attempts of Haiku 5.5, and it holds nothing that names a person or a machine. It says: `<total_tokens>15000000 tokens left</total_tokens>`.
+  - The sifu's records hold no such line anywhere. So Haiku 5.5 was told a budget of tokens, and the sifu was not.
+  - The budget is far above what any attempt wrote, and the most was 6,316. Whether being told it changed what a student wrote is not known. It is a difference between the sifu and the student that the plan did not choose.
 
 ## Data only: the bout of the set-aside katas
 
@@ -107,10 +135,10 @@ The attempts are in `../2026-12-14-haiku-none-first-a-setaside` to `-e-setaside`
 | `first` T02 | 0 | does not | 5, not known |
 | `first` T04 | 2 | does not | 3, the student's |
 | `first` T05 | 0 | does not | 5, not known |
-| `outline` T01 to T04, T06 | 0 each | does not | 25, the test's |
-| `pairs` T01 to T10 | 0 each | does not | 50, the test's |
+| `outline` T01 to T04, T06 | 0 each | does not | 25, not known |
+| `pairs` T01 to T10 | 0 each | does not | 50, not known |
 
-5 of 95 attempts passed. Of the 90 that did not: 5 the student's, 75 the test's, 10 not known, and 0 cut off.
+5 of 95 attempts passed. Of the 90 that did not: 5 the student's, 0 the test's, 85 not known, and 0 cut off. *(Changed 2026-12-14 by Claude Opus 5.5, after a review. This said 75 the test's and 10 not known.)*
 
 **How each failure was sorted.** The study's words for "the student's" need the sifu to have passed, and here it did not. So each failure was sorted by what else shows whether a right answer can be written from the request alone:
 
@@ -119,8 +147,10 @@ The attempts are in `../2026-12-14-haiku-none-first-a-setaside` to `-e-setaside`
 - **`first` T02 and T05: not known.** No student with no guide passed them. The reference answer is written from the wording, but that does not show what a student with no guide can know.
   - All 5 T02 answers were rules that ast-grep refused. Two had no kind of node, and 3 named a kind that ast-grep could not read, such as `"["`.
   - Four T05 answers also matched the `let` that declares two variables, each with a value. One T05 rule was refused.
-- **All 75 on `outline` and `pairs`: the test's.** The stance gives nothing about `outline`, and the recall probe found that Haiku 5.5 does not know it. 72 answers named flags that `outline` 0.51.2 does not have, and ast-grep refused them.
-  - The flags were most often `--inline-rules` (38) and `--pattern` (23). The other 3 were not one line of the form asked for. This is the sort that `../../outline/2026-11-12-third-ceiling` and this study's sifu gave the same failure.
+- **All 75 on `outline` and `pairs`: not known.** The stance gives nothing about `outline`, and the recall probe found that Haiku 5.5 does not know it.
+  - That is the student's knowledge, not a fault in the request, the code or the referee. And no student with no guide passed these katas. 72 answers named flags that `outline` 0.51.2 does not have, and ast-grep refused them.
+  - The flags were most often `--inline-rules` (38) and `--pattern` (23). The other 3 were not one line of the form asked for.
+  - *(Changed 2026-12-14 by Claude Opus 5.5, after a review. These 75 were sorted the test's, as `../../outline/2026-11-12-third-ceiling` sorted the same failure. `STUDY.md` gives the test's only to an answer that does what the wording asks, and none of these does.)*
 
 **How sure it was.** It called 78 answers a guess and 17 unsure, and none sure. All 75 answers on `outline` and `pairs` were called a guess but one. Of the 5 that passed, it called 2 a guess and 3 unsure.
 
@@ -134,8 +164,8 @@ Counted in output tokens, as the harness counts them. Seconds decide nothing.
 
 | Step | Attempts | Output tokens |
 |---|---|---|
-| Load check | 1 | 99 |
-| Fresh reader | 1 | 4,484 |
+| Load check, in `load-check.record.json` | 1 | 99 |
+| Fresh reader, in `fresh-reader.record.json` | 1 | 4,484 |
 | Sifu | 50 | 49,017 |
 | Recall probe | 10 | 14,166 |
 | Bout | 30 | 55,276 |
@@ -149,5 +179,5 @@ The bout of the set-aside katas, data only, is not in this table. It wrote 177,1
 ## What was not read
 
 - **The students' reasoning.** The record holds no reasoning text, so no number here is explained by it.
-- **The fourth piece of the Haiku students' instructions.** `start.json` keeps its length and a mark, not its text.
+- *(Changed 2026-12-14 by Claude Opus 5.5, after a review.)* The fourth piece of the Haiku students' instructions is read now, and quoted under "The bout".
 - **The harness's own records.** They stay on the machine that ran the study. What is kept of them is `record.json`, `lines.json` and `start.json`.
