@@ -299,10 +299,10 @@ The program is not a technique, because every kata asks for an ast-grep command.
 With ast-grep 0.51.2, `run` stops with an error unless it gets a pattern or a kind. `scan` stops unless it finds a project, or gets a rule with `--inline-rules` or `--rule`. So the subcommand techniques are these:
 
 - `ast-grep run --pattern P PATH`, also written `ast-grep -p P PATH`. `run --kind K PATH` is a technique of its own, after it.
-- `ast-grep scan --inline-rules '…' PATH`, with a rule that has a `language`, and a `rule` that holds a `pattern`. The flag `--inline-rules`, the keys `id`, `language` and `rule`, and the key `pattern` are part of this technique, not techniques of their own. `id` names the rule, and any name will do.
+- `ast-grep scan --inline-rules '…' PATH`, with a rule that has a `language`, and a `rule` that holds a `pattern`. The flag `--inline-rules`, the keys `language`, `rule` and `pattern`, and the optional key `id` are part of this technique, not techniques of their own.
 - `ast-grep outline PATH`.
 
-An argument whose kind changes what a subcommand does is an action of its own. Given a directory, `ast-grep outline` lists only the exported items. Given files by their paths, it lists every item. So `outline` on files is a technique of its own, after `outline`.
+An argument whose kind changes what a subcommand does is an action of its own. Given a directory, `ast-grep outline` lists only the exported items. Given only files, by their paths, it lists every item. So `outline` on files is a technique of its own, after `outline`.
 
 Each flag or rule key is a technique of its own. A flag or key covers all its values. A key inside another key, such as `position` inside `nthChild`, is a technique of its own.
 
@@ -373,7 +373,7 @@ The check cannot build the techniques again, because no bout's list holds them. 
 
 So a technique whose words must change after a bout used it gets a new id, and its `mends` names the old one.
 
-CI runs `ley check --strict` on each area's glossary, with the ast-grep version that `bench/versions.py` names, now 0.51.2. So each row's command must still show what the row says.
+#49 adds a CI step that runs `ley check --strict` on each area's glossary, with the ast-grep version that `bench/versions.py` names, now 0.51.2. So each row's command must still show what the row says.
 
 `ley check` compares counts, and checks that a `rejects` row is refused. An area can also keep a `check.py`, as `outline/0.51/items/outline2` does, that checks which items each row's command lists. Where an area has one, CI runs it too.
 
@@ -435,7 +435,7 @@ The set's README shows the same list. [#50](https://github.com/ironblock/Kung-Fu
 
 The file's header records the setting:
 
-- `model`: the model, in words, as the scorebook names it. For a model on another server, the words also give the weights and the quantization. The model's identifier is kept outside the repository, with the bout's raw records, as `bench/README.md` asks of every kept file.
+- `model`: the model in words, with its version, such as `a Haiku 5.5 model`. For a model on another server, the words also give the weights and the quantization. The model's identifier is kept outside the repository, with the bout's raw records, as `bench/README.md` asks of every kept file.
 - `server`: for a model on another server, the server program and its version.
 - `effort`: the effort that was sent, or `none sent`, with what the server then uses.
 - `context`: the context length.
