@@ -32,7 +32,7 @@ if src/index.ts exports it, or if a declaration that stays refers to it, by its 
 package does not itself export are listed. If a kept declaration still refers to a type of the text that is gone,
 nothing is written. Everything else goes whole, with its
 overloads and comments, and so does a line `export { a } from "./b.js"`, which declares nothing, or
-`export { a };` where each name is imported from another file. Imports no kept
+`export { a };` where each name is imported by a relative path. Imports no kept
 declaration uses go too, and a file with nothing left is left out. The TypeScript compiler of the runner's
 node_modules does the reading, through node: its type checker gives what src/index.ts exports, and its parser
 gives each declaration whole. Each file of the result must parse with no syntax error, or nothing is written.
@@ -133,10 +133,10 @@ MODEL_WORDS = {"haiku": "a Haiku model", "sonnet": "a Sonnet model", "opus": "an
 # The sha256 of the two declaration texts as the text-only run's README records them.
 KNOWN = {False: "8187adf9d7f9ceaaea78a84ee9b03479f0e254649336fc3540104d29c647e784",
          True: "6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6"}
-# The texts for a stance without notes, from 2026-12-14 (issue #33): `declarations --public` at Babylon Lite 1.39.0,
-# tsc 6.0.3, for each area's directories, with comments (False) and without (True). Each declares only what the
-# package's root exports. discs/babylon-lite/README.md gives the commands. `declarations --public` says whether
-# what it made is the text named here.
+# The declarations texts a bout hands from 2026-12-14 (issue #33): `declarations --public` at Babylon Lite 1.39.0,
+# tsc 6.0.3, for each area's directories, with comments (False) and without (True). Each offers no value that the
+# package's root does not export. discs/babylon-lite/README.md gives the commands. `declarations --public` says
+# whether what it made is the text named here.
 PUBLIC = {
     ("camera",): {False: (46042, "c9e360f49ece3abd3c6c6a78e2d7fc567f764fb83e710549cf650b55d3ec56bf"),
                   True: (12445, "1e56dc50a677a69f4f48af7de8aa87419ba317940b199514490c5a7eb37f5d28")},
@@ -682,7 +682,7 @@ def declarations(args):
         say_public(cut)
         known = PUBLIC.get(tuple(dirs), {}).get(args.no_comments)
         if known and known == (len(body), got):
-            print("the same size and sha256 as the text for a stance without notes that box.py's PUBLIC names")
+            print("the same size and sha256 as the text that box.py's PUBLIC names")
         elif known:
             print(f"NOT the size and sha256 that box.py's PUBLIC names for these directories ({known[0]} bytes, "
                   f"sha256 {known[1]})")
@@ -779,16 +779,16 @@ for (const [name, dts] of input.files) {
             local.push(st);  // `export { a };`: sorted below, once every import of the file is known
         } else unknown.push(`${name}: a statement of kind ${ts.SyntaxKind[st.kind]}: ${st.getText(sf).slice(0, 120)}`);
     }
-    // `export { a };` where each name is imported from another file of the text is a re-export written in two
-    // lines, and declares nothing: it goes, and is listed, as `export { a } from "./b.js"` does. A list that
-    // names a declaration of its own file is not sorted. (Added 2026-12-14 by Claude Opus 5.5, for #33: the
+    // `export { a };` where each name is imported by a relative path is a re-export written in two lines, and
+    // declares nothing: it goes, and is listed, as `export { a } from "./b.js"` does. A list that names anything
+    // else, a declaration of its own file or a name imported from a package, is not sorted. (Added 2026-12-14 by Claude Opus 5.5, for #33: the
     // scene's light/area-light-emission-setup.ts holds `export { clearAreaLightEmission };`.)
     for (const st of local) {
         const own = st.exportClause.elements.filter(e => {
             const imp = imports.get((e.propertyName || e.name).text);
             return !(imp && imp[0]);
         });
-        if (own.length) unknown.push(`${name}: an export list that names a declaration of its own file: ${st.getText(sf).slice(0, 120)}`);
+        if (own.length) unknown.push(`${name}: an export list that names a name not imported by a relative path: ${st.getText(sf).slice(0, 120)}`);
         else { reexports.push({file: name, line: st.getText(sf)}); st._kf = {reexport: true}; }
     }
     files.set(name, {name, text, sf, decls, imports});
@@ -1765,7 +1765,10 @@ def check_tasks(args):
 
     A code task may also hold hollow answers, `hollow.ts` or `hollow-<name>.ts`: answers that do not do on the
     real library what the ask asks, in a way a referee might miss. Each must fail, at an assertion. Added
-    2026-11-18, after discs/babylon-lite/camera/1.39/drills/camera/audit found that every camera code task's referee passed one."""
+    2026-11-18, after discs/babylon-lite/camera/1.39/drills/camera/audit found that every camera code task's referee passed one.
+
+    A set whose checks/vitest.config.ts aliases @babylonjs/lite also grades one answer that imports a path under
+    the package, which must not load: see `sub_path_fails`. Added 2026-12-14, for issue #15."""
     set_dir = os.path.abspath(args.set)
     pristine, modules = option(args, "pristine"), runner_modules(args)
     bad = 0
@@ -1801,7 +1804,10 @@ def check_tasks(args):
                 print("ok   " if ok else "WRONG", task, label, "passed" if result["passed"] else "failed",
                       "" if result["passed"] else json.dumps(result["each"])[:140],
                       (result.get("could not load") or [""])[0][:120])
-    bad += not sub_path_fails(set_dir, pristine, modules, args.window)
+    if "@babylonjs" in text_of(os.path.join(set_dir, "checks", "vitest.config.ts")):
+        bad += not sub_path_fails(set_dir, pristine, modules, args.window)
+    else:
+        print("skip  sub-path: the set's checks/vitest.config.ts does not alias @babylonjs/lite")
     print(f"window: {args.window}; {'all as they must be' if not bad else str(bad) + ' WRONG'}")
     sys.exit(1 if bad else 0)
 
