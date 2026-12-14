@@ -15,7 +15,7 @@ The session that ran the study had not started in this repository, so it could n
 
 On 2026-12-14 one `bench-subject-closed` student of Haiku 5.5 read one file that has nothing to do with any kata. It reported the three words in the file. Its record, read with `keep.claude_code`, says:
 
-- the model: `claude-haiku-5-5`, on each message.
+- the model: Haiku 5.5, named by its id on each message.
 - the kind: `bench-subject-closed`.
 - the tools it was handed: `Read` and `Write`, and nothing else.
 - the hand-back: this harness hands no tool for it. The record ends with a message that calls no tool, and the record's notes say the student finished. `keep.py` reads that message as the report.
