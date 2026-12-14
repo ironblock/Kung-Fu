@@ -26,3 +26,8 @@ A task that asks a question has `ask.md`, `proof.test.ts`, `expected.json`, `ans
 
 - **2026-11-18, `tasks/G1/check.test.ts`: one test added.** The four tests there write `camera.radius` and `camera.yaw` and read them back. An answer that puts its own accessors on the camera, with its own storage, passed them while the camera itself never moved. The new test keeps the camera's own accessors from before the call and reads the real values through them. Six kept tries had passed this way, five in `bench/runs/2026-11-17-effort-ladder` and one in `bench/runs/2026-11-16-small-screen`. G1 was graded again in both runs on the same day, and those six now fail. No other grade changed. The reference answer and the second right answer still pass, and the plain answer still fails.
 - **2026-11-18, `audit/`: an audit of every check, findings only.** Every one of the 15 code tasks has a check that some wrong answer passes; the eight question tasks are sound. `audit/README.md` says what was found and what is to be done. No check was changed by it.
+- **2026-12-14, `checks/vitest.config.ts`: the alias takes the package's root alone.** Issue #15 has the details. *(Added by Claude Opus 5.5.)*
+  - The alias had a string key. So it also took a path under the package, such as `@babylonjs/lite/camera/arc-rotate.js`, to `src/index.ts/camera/arc-rotate.js`, and the load failed with `ENOTDIR`.
+  - Such an import now fails with "Cannot find package", which names the import. The package exports only `"."`, so the import fails as before, and no grade changes.
+  - `box.py check-tasks` now also grades one reference answer with its imports pointed at a path under the package. That answer must fail to load.
+  - `app/vitest.config.ts`, which each student is handed, is not changed.

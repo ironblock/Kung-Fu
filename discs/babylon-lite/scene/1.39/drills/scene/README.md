@@ -53,3 +53,11 @@ The layout is the camera set's. See `sets/camera/README.md`.
 The proofs of the two questions, `S7/proof.test.ts` and `L4/proof.test.ts`, read the expected answer from the path their writers used. Neither path is in this layout. `box.py check-tasks` does not run a proof.
 
 `python3 bench/box.py check-tasks bench/sets/scene` grades each reference answer, which must pass, and each plain answer, which must fail.
+
+## Changes after a run
+
+- **2026-12-14, `checks/vitest.config.ts`: the alias takes the package's root alone.** Issue #15 has the details. *(Added by Claude Opus 5.5.)*
+  - The alias had a string key. So it also took a path under the package, such as `@babylonjs/lite/camera/arc-rotate.js`, to `src/index.ts/camera/arc-rotate.js`, and the load failed with `ENOTDIR`.
+  - Such an import now fails with "Cannot find package", which names the import. The package exports only `"."`, so the import fails as before, and no grade changes.
+  - `box.py check-tasks` now also grades one reference answer with its imports pointed at a path under the package. That answer must fail to load.
+  - `app/vitest.config.ts`, which each student is handed, is not changed.

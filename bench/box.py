@@ -1766,8 +1766,41 @@ def check_tasks(args):
                 print("ok   " if ok else "WRONG", task, label, "passed" if result["passed"] else "failed",
                       "" if result["passed"] else json.dumps(result["each"])[:140],
                       (result.get("could not load") or [""])[0][:120])
+    bad += not sub_path_fails(set_dir, pristine, modules, args.window)
     print(f"window: {args.window}; {'all as they must be' if not bad else str(bad) + ' WRONG'}")
     sys.exit(1 if bad else 0)
+
+
+SUB_PATH = "@babylonjs/lite/index.js"
+
+
+def sub_path_fails(set_dir, pristine, modules, window):
+    """The package exports only its root, ".", so an app that installs it cannot import a path under it. The
+    grader must refuse such an import too, by name. This takes the first code kata whose reference answer imports a
+    value from "@babylonjs/lite", points each of those imports at SUB_PATH, and requires that the answer does not load
+    and that the error names SUB_PATH. Were the grader's alias to send a path under the package into the source,
+    the answer would load and pass. Added 2026-12-14 by Claude Opus 5.5, for issue #15."""
+    root = re.compile(r"""(from\s+)(["'])@babylonjs/lite\2""")
+    value = re.compile(r"""^import\s+(?!type\b)[^;]*?\bfrom\s+(["'])@babylonjs/lite\1""", re.M)
+    for task in set_tasks(set_dir):
+        reference = task_file(set_dir, task, "reference.ts")
+        # A value must be imported: `import type` is erased before the answer runs, and loads nothing.
+        if answer_file(set_dir, task) or not os.path.exists(reference) or not value.search(text_of(reference)):
+            continue
+        with tempfile.TemporaryDirectory(prefix="task-") as kept:
+            shutil.copytree(os.path.join(set_dir, "app"), os.path.join(kept, "app"))
+            target = os.path.join(kept, "app", text_of(task_file(set_dir, task, "file.txt")).strip())
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            write_text(target, root.sub(lambda m: f"{m.group(1)}{m.group(2)}{SUB_PATH}{m.group(2)}",
+                                        text_of(reference)))
+            result, _ = grade_one(set_dir, kept, task, pristine, modules, window, write=False)
+        said = " ".join(result.get("could not load") or [])
+        ok = not result["passed"] and SUB_PATH in said
+        print("ok   " if ok else "WRONG", task, "sub-path", "passed" if result["passed"] else "failed",
+              said[:160] if said else json.dumps(result["each"])[:140])
+        return ok
+    print("WRONG the set has no code kata whose reference answer imports a value from \"@babylonjs/lite\"")
+    return False
 
 
 # ------------------------------------------------------------------------------------------------- tally
