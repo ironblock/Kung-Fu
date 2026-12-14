@@ -65,6 +65,7 @@ discs/
   ast-grep/
     README.md
     register.toml
+    syllabi/         one syllabus for each model and setting
     USE/0.51/
       items/         the guides, each fact with a command; items.toml later
       drills/<set>/  each set: its drills and the app they run in
@@ -271,7 +272,9 @@ One kind of text is let off, from 2026-12-07. A bout of no one target may hand o
 
 `check` holds such a text to the size and sum that its `run.json` records, and to nothing else.
 
-A bout of a target has no such leave. CI runs it, and `convert` writes nothing that does not pass it. The attempts' `sent.md` files hold the texts as they were sent. `check` does not read them.
+A bout of a target has no such leave. CI runs it, and `convert` writes nothing that does not pass it.
+
+*(Added 2026-12-14 by Claude Opus 5.5: a text of rows for a hand-written area is the one exception. "Hand-written techniques" says why, and #49 changes `items.py` for it.)* The attempts' `sent.md` files hold the texts as they were sent. `check` does not read them.
 
 `check` keeps the ids it finds, so an id renamed by hand everywhere it appears passes it. Such a rename shows in git.
 
@@ -291,13 +294,19 @@ The area's glossary is not the glossary of words at the root. The area's glossar
 
 **What one technique covers.** A foundational technique covers one action. A combining technique covers how its actions are used together.
 
-The program is not a technique, because every kata asks for an ast-grep command. Each subcommand is a technique, for what it does with no flags:
+The program is not a technique, because every kata asks for an ast-grep command. Each subcommand is a technique, in the smallest form that runs. With ast-grep 0.51.2, `run` with no pattern and `scan` with no rules both stop with an error. So the subcommand techniques are these:
 
-- `ast-grep run`, which is also what `ast-grep` does with no subcommand.
-- `ast-grep scan`.
-- `ast-grep outline`. For example, given a directory, it lists only the exported items.
+- `ast-grep run --pattern P PATH`. `ast-grep -p P PATH` is the same command.
+- `ast-grep scan --inline-rules '…' PATH`, with a rule that has an `id`, a `language` and a `pattern`.
+- `ast-grep outline PATH`.
 
-Each flag or rule key of a subcommand is a technique of its own, and it comes after its subcommand in the file. The outline katas name `ast-grep outline` in their asks, so they do not test whether a model knows that `outline` exists. They do test what it does with no flags.
+An argument whose kind changes what a subcommand does is an action of its own. Given a directory, `ast-grep outline` lists only the exported items. Given one file, it lists every item. So `outline` on one file is a technique of its own, after `outline`.
+
+Each flag or rule key is a technique of its own. A flag or key covers all its values. A key inside another key, such as `position` inside `nthChild`, is a technique of its own.
+
+These cuts are a first choice. #49 may find an action that they fit badly, and says so where it does.
+
+The outline katas name `ast-grep outline` in their asks, so they do not test whether a model knows that `outline` exists. #50 writes, for each subcommand, at least one kata whose ask does not name it. A model that was trained before `outline` arrived, in 0.44, lacks exactly this knowledge.
 
 **The fields.**
 
@@ -320,7 +329,7 @@ A hand-written technique has none of the other fields of "Techniques rebuilt fro
 
 No program can tell whether a sentence says what a row shows. So a reader compares them, and `read` records it. A sentence that says more than its rows show is how facts 3 and 4 of the first outline guide went wrong.
 
-In the file, a technique comes after each technique that it builds on, and after its subcommand. So a text that is built in the file's order has the parts before the whole.
+In the file, a technique comes after each technique that it builds on, and after each technique that it cannot run without. For example, `has` comes after `kind`, because ast-grep refuses a rule made only of `has`. So a text that is built in the file's order has the parts before the whole.
 
 A technique that another technique `mends` is **retired**. It stays in the file, because bouts name it. It gets no lesson, and no new text holds it.
 
@@ -351,9 +360,9 @@ The id, the words, the reader and the name of the rows show the format only. #49
 - A technique whose `about` begins with a command and a comma comes after the technique whose `about` is that command alone.
 - Each technique id in `mends` is in the file. Each guide and fact in `cut_from` and `mends` is there.
 - Each `probe_rows` names at least one row of the area's glossary. Each row of that glossary has the name of some technique's `probe_rows`.
-- `read` is dated on or after the technique's `on`.
-- No row of the area's glossary has `since` or `sha`. The technique's range in `ranges.toml` says when it held. So `ley show` prints only what each row says.
-- No text that a bout handed after a technique was retired holds that technique.
+- `read` is dated on or after the technique's `on`, and on or after the last commit that changed one of its rows. A change to a row needs a new `read`.
+- No row of the area's glossary has `since` or `sha`. The technique's range in `ranges.toml` says when it held. So `ley show` prints only what each row says. To use `ley since`, run it on a copy of the glossary.
+- No text that a bout handed after a technique was retired holds that technique. The day a technique was retired is the `on` of the technique that mends it.
 - Each text of sentences in `texts.toml` builds from its techniques. The built text matches each file that holds it, and the size and SHA-256 sum in its bout's `run.json`. The check does the same for each text of a rebuilt area. A text of rows is held only to its files and to the size and sum in its `run.json`: "How a text renders" says why.
 
 The check cannot build the techniques again, because no bout's list holds them. So a change to a technique's words shows in git. The change also shows when a text that a bout handed over stops matching.
@@ -366,9 +375,11 @@ CI runs `ley check` on each area's glossary, with the ast-grep version that `ben
 
 **What a probe names.** A `ley` row has no id, only a `name`, and several rows can share one name. So the rows of one technique share a name that no other technique's rows use, and `probe_rows` holds that name.
 
-A technique can have more than one row. For example, `fixtures/rejection` in Ley Lines gives the rule that a kind is needed as two rows. One row's command is rejected by ast-grep, and the other is the nearest command that runs. A place among the rows is not used as a name, because the place changes when a row is added above it.
+A technique can have more than one row. For example, `fixtures/rejection` in Ley Lines gives the rule that a kind is needed as two rows. One row's command is rejected by ast-grep, and the other is the nearest command that runs.
 
-A technique's rows use only its own action, its subcommand, and the techniques that it builds on, as idea 4 above says. A program can check this from the flags in each row's `run`, and #49 adds that check.
+Those rows use `nthChild`, which comes after `kind` in the file. So #49 writes the rows of `rule-kind` with `pattern: $X` in place of `nthChild`. A place among the rows is not used as a name, because the place changes when a row is added above it.
+
+A technique's rows use only its own action and the techniques that come before it in the file. Idea 4 above asks that rows teach as little else as they can, and a technique's rows cannot avoid what its action cannot run without. A program can check this from the flags and keys in each row's `run`, and #49 adds that check.
 
 Some actions cannot be shown by a fast command that only reads, such as an action that writes files. Such a technique has `no_row` in place of `probe_rows`, and the check counts these techniques and prints how many there are.
 
@@ -384,6 +395,8 @@ A text of `whole` or `matched` can also have `lead`: sentences under the title, 
 A text of rows uses the words of `ley`, and the rows of the glossary as they were that day. Either can change later, so a text of rows is kept as it was handed.
 
 The key `ley` of a text of rows records the version of `ley` that made it. The check holds the text to its size and SHA-256 sum, as for a text that a bout made itself. The check does not build it again.
+
+Today `items.py` gives that leave only under `runs/_across` and `runs/_bench`, and only to a text with `made` that no technique builds. #49 extends it to a text with `form = "rows"` in a hand-written area, wherever its bout is.
 
 **The stances.** Each stance is a text that the student is handed beside the kata, as a bout made by `bench/setup.py --closed` hands a guide. The texts are built in the file's order, and no stance holds a retired technique.
 
@@ -404,9 +417,13 @@ A `mend` technique is handed until a technique that mends it is written. Then th
 
 **Which techniques a kata needs.** Each kata set lists them in `drills/<set>/needs.toml`: a `[[kata]]` block for each kata, with its `name`, and `needs`, a list of technique ids. A program reads this file to apply the rule in "The rule".
 
-`needs` lists every technique that the reference answer uses: its subcommand, each flag or rule key, and each combining technique with its parts. A kata counts for the last technique of its `needs` in the rule's order, so each kata is written for that technique.
+`needs` lists every technique that each passing answer uses: its subcommand, each flag or rule key, and each combining technique with its parts. The writer lists the passing answers they found. A technique that one passing answer goes without is not in `needs`. For example, outline T04 passes with `--match` in place of `--type`, so `--type` is not in its `needs`.
 
-When a kata needs two flags or keys and no technique builds on both, #49 writes a combining technique for them. Then the kata counts for the combining technique, and not for one of the flags.
+A kata counts for the last technique of its `needs` in the rule's order, so each kata is written for that technique. The other techniques it needs are handed as partners or are known.
+
+A combining technique is written only where two actions together do something that neither technique's text says. A kata that uses several flags needs no combining technique for that alone.
+
+When a technique is retired, `needs` names the technique that mends it in its place, with a dated note.
 
 The set's README shows the same list. [#50](https://github.com/ironblock/Kung-Fu/issues/50) writes these files for ast-grep.
 
@@ -421,8 +438,9 @@ The file's header records the setting:
 - `context`: the context length.
 - `tools`: the tools the student had. In the first bouts, the student has no tools, as `bench-subject-closed` has none.
 - `rule`: the day of the rule that made the file.
+- `needs_at`: the commit of the `needs.toml` files that the file was made with. `bench/lessons.py check` reads them at that commit.
 
-Then a `[[technique]]` block gives each technique of the disc that is not retired:
+Then a `[[technique]]` block gives each technique of the disc that was not retired when the file was made. A later syllabus does not rewrite this one.
 
 - `id`, `area` and `version`.
 - `lesson`: `teach`, `skip`, `mend` or `undecided`.
@@ -439,6 +457,7 @@ effort = "none sent"
 context = 200000
 tools = "none"
 rule = 2026-12-14
+needs_at = "0123abc"
 
 [[technique]]
 id = "rule-kind"
@@ -465,15 +484,21 @@ A bout runs in this order:
 
 1. Run `none` on every kata.
 2. Read lesson 1 for every technique. Lesson 1 gives each technique's partners on each kata that counts for it.
-3. For each technique that lesson 1 does not mark `skip`, run `parts`, `one` and `rows` on each kata that counts for it.
+3. For each technique that lesson 1 does not mark `skip`, run `parts`, `one` and `rows` on each kata that counts for it. A technique with `no_row` gets no `rows`, because its text would be the same as `one`.
 4. Read lessons 2 to 5 for each technique, in order.
 
 A technique with no kata that counts is `undecided`. For any other technique, the lesson is the first of these that holds:
 
 1. `skip`, when `none` passes 5 of 5 on each kata that counts.
-2. `skip`, when `parts` passes 5 of 5 on each kata that counts, and lesson 2 marks none of its partners there `skip`. Then `matched` hands its partners, and the model needs nothing more. For a combining technique, this is the case of a model that combines its parts with no extra lesson.
+2. `skip`, when `parts` passes 5 of 5 on each kata that counts, and lesson 2 marks none of its partners there `skip`. Then `matched` hands its partners, and the model needs nothing more.
+
+   For a combining technique, this is the case of a model that combines its parts with no extra lesson. A partner that lesson 2 marks `skip` is handed in `one` and `parts`, but not in `matched`. That is why this lesson asks that no partner be one.
 3. `teach`, when `parts` passes 2 or fewer on at least one kata that counts, and `one` passes 4 or more on each kata that counts.
-4. `mend`, when `one` passes 2 or fewer on a kata that counts, and each of its partners there is marked `teach`. Each other text handed there is known to work, so this text does not work, or it hurts. This finding means that the technique needs a new text, which `mends` it.
+4. `mend`, when `one` passes 2 or fewer on a kata that counts, and one of these holds on that kata:
+   - `parts` passes 4 or more there. The partners' texts work without this one, so this text hurts.
+   - The technique has no partners there, or each of its partners is marked `teach`. Each other text handed there has worked on its own katas, so this text most likely does not work.
+
+   This finding means that the technique needs a new text, which `mends` it. The new technique is `undecided` until a bout runs its stances.
 5. `undecided`, otherwise. `matched` hands an `undecided` technique. The mark stands for this syllabus. More attempts would need a new rule, with a day of its own.
 
 **Why `skip` asks for 5 of 5.** With 5 attempts, chance moves the passes a lot. Take a technique that the model gets right 6 times in 10. It passes 4 or more of 5 on one kata about 34% of the time, and 5 of 5 about 8% of the time.
@@ -484,7 +509,9 @@ A wrong `skip` leaves out a technique that the model needs, and `matched` never 
 
 **Why `mend` asks for 2 or fewer.** A text that works 8 times in 10 passes 2 or fewer of 5 about 6% of the time. A text that works 4 times in 10 does so about 68% of the time. At 3 or fewer, the first text would be marked `mend` about 26% of the time, and each `mend` means a new text.
 
-`mend` does not ask that `parts` fail. So a text that hurts is caught too: when `parts` passes 5 and `one` passes 2, the text is `mend`.
+These numbers are for one kata. `mend` needs only one kata, and `teach` needs every kata. Take 2 katas that count, and a text that works 8 times in 10. That text is marked `mend` about 11% of the time, and `teach` about 54% of the time.
+
+`mend` does not ask that `parts` fail. So a text that hurts is caught too: when `parts` passes 5 and `one` passes 2, the text is `mend`, whatever its partners' lessons are.
 
 Before the bout of #52, `bench/lessons.py` tries the rule on made-up students. `bench/lessons.py` does this in the way that `bench/rule.py simulate` tries the rule that compares two stances.
 
