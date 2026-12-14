@@ -6,7 +6,7 @@
                      [--extra JSON] [--temperature T] [--max-tokens N] [--timeout 900] [--system TEXT]
                      [--raw DIR] [--model-as WORDS]
     endpoint.py message BOUT STANCE KATA [--variant N] --work WORK
-    endpoint.py selfcheck
+    endpoint.py selfcheck [AST_GREP]
 
 Written 2026-12-14 by Claude Opus 5.5, for ironblock/Kung-Fu#53.
 
@@ -203,7 +203,7 @@ CASES = [
 ]
 
 
-def selfcheck(_args=None):
+def selfcheck(args=None):
     bad = 0
     for name, reply, answer, report in CASES:
         got, said, _ = read_reply(reply)
@@ -212,12 +212,12 @@ def selfcheck(_args=None):
             print(f"FAILED {name}: read {got!r} and {said!r}; wanted {answer!r} and {report!r}")
         else:
             print(f"ok     {name}")
-    bad += fake_server()
+    bad += fake_server(getattr(args, "binary", None))
     print("endpoint.py selfcheck: " + ("every case as it must be" if not bad else f"{bad} failed"))
     return 1 if bad else 0
 
 
-def fake_server():
+def fake_server(binary=None):
     """Set up a closed attempt in a made-up bout, send it to a fake server on this machine, and look at what is
     kept: the answer, the report, the reasoning, the tokens, and what the server was sent."""
     import http.server, threading, subprocess
@@ -247,7 +247,13 @@ def fake_server():
         guide = os.path.join(top, "guide.md")
         open(guide, "w").write("A made-up guide.\n")
         env = dict(os.environ, KUNG_FU_RUNS=runs)
-        binary = os.environ.get("AST_GREP") or "ast-grep"
+        import shutil
+        binary = binary or shutil.which("ast-grep")
+        if not binary:
+            print("FAILED the fake server: no ast-grep was given, and none is on PATH")
+            server.shutdown()
+            return 1
+        binary = os.path.abspath(binary)
         made = subprocess.run([sys.executable, os.path.join(HERE, "setup.py"), binary, work, "_bench/endpoint-check",
                                "guide", "T08", "--set", "first", "--variant", "1", "--closed", "--material", guide,
                                "--student", "endpoint"], env=env, capture_output=True, text=True)
@@ -318,6 +324,7 @@ def make_parser():
             one.add_argument("--raw", required=True, metavar="DIR", help="outside this repository")
             one.add_argument("--model-as", metavar="WORDS")
     check = sub.add_parser("selfcheck")
+    check.add_argument("binary", nargs="?", help="ast-grep, for setup.py; the one on PATH when none is given")
     check.set_defaults(func=selfcheck)
     return parser
 
