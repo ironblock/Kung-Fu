@@ -142,4 +142,4 @@ For Haiku 5.5 there is no guess yet. The bout sends 5 attempts first, round `a` 
 
 ## The go
 
-Not given yet.
+The maintainer gave the go on 2026-12-14. Written down by Claude Opus 5.5 on 2026-12-14.
