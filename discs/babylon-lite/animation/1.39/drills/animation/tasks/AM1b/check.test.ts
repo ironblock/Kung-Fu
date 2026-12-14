@@ -30,7 +30,7 @@ function setUp() {
 }
 
 describe("AM1b handOver", () => {
-    it("shows the outgoing clip alone on the next frame, then hands over linearly", () => {
+    it("shows the outgoing clip alone on a first frame of no length, then hands over linearly", () => {
         const { manager, target, walk, run } = setUp();
         handOver(manager, walk, run, 800);
 

@@ -1,4 +1,4 @@
-// A student's answer, copied as it was from runs/babylon-lite/animation/2026-12-06-effort-haiku/tries/merged-max/AP4/3, which passed AP4. It reads the manager's private `_propertyMixer`.
+// A student's answer, copied as it was from runs/babylon-lite/animation/2026-12-06-effort-haiku/tries/merged-max/AP4/3, which passed AP4. It reads each group's private `_propertyMixer`.
 import { getAnimationGroups, stopAnimation } from "@babylonjs/lite";
 import type { AnimationManager } from "@babylonjs/lite";
 

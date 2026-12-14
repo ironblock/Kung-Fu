@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {
     createAnimationManager,
@@ -189,15 +190,23 @@ describe("AP4b release a property", () => {
     });
 });
 
-// Added for AP4b, 2026-12-14: the ask says to use only the library's public API and to read no member whose
-// name starts with `_`. The answer's source, with its comments taken out, must name no such member: neither
-// `x._name` nor a string that starts with `_`, such as `x["_name"]`.
+// Added for AP4b, 2026-12-14: the ask says to use only the library's public API, and to write no name or string
+// that starts with `_`. The answer is parsed with TypeScript, so comments are not read. No identifier, string or
+// piece of a template in it may start with `_`: not `x._name`, `x["_name"]`, `const { _name } = x`, a field
+// `_name` of its own, or `key.startsWith("_")`.
 describe("AP4b uses only the public API", () => {
-    it("reads no member whose name starts with an underscore", () => {
-        const source = readFileSync(new URL("../src/release.ts", import.meta.url), "utf8")
-            .replace(/\/\*[\s\S]*?\*\//g, "")
-            .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
-        const found = source.match(/\.\s*_[A-Za-z$][\w$]*|(["'`])_[A-Za-z$][\w$]*/g) ?? [];
+    it("writes no name or string that starts with an underscore", () => {
+        const file = new URL("../src/release.ts", import.meta.url);
+        const source = ts.createSourceFile("release.ts", readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+        const found: string[] = [];
+        const visit = (node: ts.Node): void => {
+            if ((ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) && node.text.startsWith("_")) found.push(node.text);
+            else if (ts.isStringLiteralLike(node) && node.text.startsWith("_")) found.push(JSON.stringify(node.text));
+            else if ((ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) && node.text.startsWith("_"))
+                found.push("`" + node.text);
+            ts.forEachChild(node, visit);
+        };
+        visit(source);
         expect(found).toEqual([]);
     });
 });

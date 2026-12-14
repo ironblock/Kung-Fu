@@ -110,7 +110,8 @@ describe("AP3b hover strength", () => {
 });
 
 // Added for AP3b, 2026-12-14: the ask says the motion is played by the library's clips. So once every group on
-// the manager is paused, nothing moves. An answer that keeps its own clock in a task goes on writing.
+// the manager is paused, and no weight fade is running, nothing moves. An answer that keeps its own clock in a
+// task goes on writing, or plays a group again. The case watches for 1.2 s, more than one whole period.
 describe("AP3b plays its motion by the library's clips", () => {
     it("holds the height where it is once every group on the manager is paused, in the middle of a bob", () => {
         const manager = createAnimationManager();
@@ -123,7 +124,7 @@ describe("AP3b plays its motion by the library's clips", () => {
             pauseAnimation(group);
         }
         const held = node.position.y;
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 12; i++) {
             updateAnimationManager(manager, 100);
             expect(node.position.y).toBeCloseTo(held, 6);
         }

@@ -57,7 +57,8 @@ run.json:
 
     {
       "set": "../../../../discs/babylon-lite/camera/1.39/drills/camera",   the task set: a directory, from BOUT or absolute
-      "tasks": ["K1", "P1"],                 optional; all of the set's tasks when left out
+      "tasks": ["K1", "P1"],                 optional; all of the set's tasks when left out, but those with a
+                                             newer version (AM1 when the set has AM1b)
       "request": "request.md",               the request form in BOUT, with @BOX@, @GUIDE@ and @ASK@
       "window": "stub",                      "stub" or "none": a stand-in `window` in the grader
       "texts": {
@@ -211,7 +212,7 @@ class Run:
 
     def tasks(self):
         have = set_tasks(self.set)
-        wanted = self.cfg.get("tasks") or have
+        wanted = self.cfg.get("tasks") or [t for t in have if t not in superseded(have)]
         missing = [t for t in wanted if t not in have]
         assert not missing, f"the set has no task {missing}"
         return list(wanted)
@@ -249,6 +250,17 @@ class Run:
 
 def set_tasks(path):
     return sorted(os.path.basename(d) for d in glob.glob(os.path.join(path, "tasks", "*")) if os.path.isdir(d))
+
+
+def superseded(tasks):
+    """The katas that have a newer version in `tasks`: the same id with a later letter after it, such as AM1 when
+    AM1b is there, and AM1 and AM1b when AM1c is. A bout that names no katas does not take them; one that names a kata takes it. Added
+    2026-12-14 by Claude Opus 5.5, with the new animation katas of CHANGES-4.md."""
+    newest = {}
+    for t in set(tasks):
+        base = t[:-1] if t[-1] in "bcdefghijklmnopqrstuvwxyz" else t
+        newest[base] = max(newest.get(base, base), t, key=lambda v: (len(v), v))
+    return {t for t in set(tasks) if t != newest[t[:-1] if t[-1] in "bcdefghijklmnopqrstuvwxyz" else t]}
 
 
 def task_file(set_dir, task, name):
@@ -2256,6 +2268,9 @@ def selfcheck(_args=None):
         done.append(what)
         wrong.extend([] if ok else [what])
         print(("ok     " if ok else "FAILED ") + what + ("" if ok else f": {got}"))
+
+    got = sorted(superseded(["AM1", "AM1b", "AM1c", "AM10", "AP2", "AP2x1", "B"]))
+    must("a kata with a newer version is superseded, and AM10 or AP2x1 is no newer version", got == ["AM1", "AM1b"], got)
 
     one = [("bare", "K1", 1)]
     # `text_of` reads with universal newlines, so a lone CR never reaches the reader by a file. Another caller could
