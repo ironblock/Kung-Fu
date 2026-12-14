@@ -163,3 +163,11 @@ Written by Claude Opus 5.5 on 2026-12-14, after the go and before any attempt of
 - **A made-up reply that was cut off.** The record shows that the reply stopped at its length limit and wrote no `answer.txt`. Its text gives one draft of a rule over and over. Sorted: **cut off, in a loop.** The score counts it as a failure.
 
 Each case got one sort, and the first case shows that the words can say "the student's".
+
+## A bout of the set-aside katas, asked for after the go
+
+*(Added 2026-12-14 by Claude Opus 5.5.)* After the bout, the maintainer asked for one more bout: Haiku 5.5 with no guide on the 19 katas set aside above. It is set up as the bout is, with the same rounds, variants and kind of student: 95 attempts. Its bouts end in `-setaside`.
+
+Its results are data only. Under the rule above, a kata enters the bout only when the sifu passes it with no guide, and these 19 did not. So they are reported apart, and they do not count.
+
+A failure here cannot be sorted as the student's because the sifu passed, since the sifu did not pass. Each is sorted by what its answer and the tool's output show, and the reason is written in its `whose.txt`. Where they do not settle it, the failure is not known.
