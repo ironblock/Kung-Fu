@@ -48,6 +48,13 @@ The `first` and `outline` sets have 4 variants of each kata. The `pairs` set has
 
 The 5 attempts at a `pairs` kata are 5 attempts at one request. `bench/compare.py` reads several rounds as one bout.
 
+*(Added 2026-12-14 by Claude Opus 5.5, after the sifu: the katas set aside.)* With no guide the sifu failed 19 of the 25 katas. Each of the 19 was read. In none of them is the fault in the wording or in the reference answer, so none is mended, and all 19 are set aside:
+
+- **`first` T01, T02, T04 and T05.** The wording says what counts, and the reference answer is written from it. Each answer was wrong on a fact of the tool: a `field` put inside `inside`, a rule with no kind of node, how `$$$` matches before a name that comes twice, and how a pattern matches a statement that declares two variables.
+- **`outline` T01 to T04 and T06, and `pairs` T01 to T10.** With no guide the sifu did not know `outline`. Each of its 15 answers named flags that `outline` 0.51.2 does not have, and ast-grep refused each one. With the whole guide the sifu passed 14 of these 15.
+
+So the bout is the 6 katas that are left, `first` T03 and T06 to T10, in rounds `a` to `e`: 30 attempts, not 125. The recall probe still asks whether Haiku 5.5 knows of `outline`.
+
 ## Where it is kept
 
 - `runs/ast-grep/USE/2026-12-14-haiku-none`: this note.
@@ -143,3 +150,14 @@ For Haiku 5.5 there is no guess yet. The bout sends 5 attempts first, round `a` 
 ## The go
 
 The maintainer gave the go on 2026-12-14. Written down by Claude Opus 5.5 on 2026-12-14.
+
+## Made-up failures, sorted before the bout
+
+Written by Claude Opus 5.5 on 2026-12-14, after the go and before any attempt of Haiku 5.5. Each case is made up. Each is sorted by the words under "How failures are sorted".
+
+- **A made-up failure of the student.** On a kata of the `first` set, in variant 2, the student writes `ast-grep run -p 'console.log($A)' src`. The kata asks for every such call, with any number of arguments. ast-grep runs it, and it misses the calls with two arguments. The sifu passed the same kata in variant 1 with no guide. Variant 2 differs from variant 1 only in its names, and the request holds the same words. Sorted: **the student's.**
+- **A made-up failure of the test.** On a kata of the `outline` set, the answer lists exactly the items that the wording describes. The referee refuses it, because the reference also marks one item that the wording leaves out. Sorted: **the test's.**
+- **A made-up failure that is not known.** The sifu passed a kata with no guide in variant 1. In variant 3 the renamed function shares its name with a method of a built-in object. The student's answer leaves out one expected match in that file. A reader cannot show that the request held all it needed, nor that the request or the referee made the failure. Sorted: **not known.**
+- **A made-up reply that was cut off.** The record shows that the reply stopped at its length limit and wrote no `answer.txt`. Its text gives one draft of a rule over and over. Sorted: **cut off, in a loop.** The score counts it as a failure.
+
+Each case got one sort, and the first case shows that the words can say "the student's".
