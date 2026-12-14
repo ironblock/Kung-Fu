@@ -31,7 +31,8 @@ if src/index.ts exports it, or if a declaration that stays refers to it, by its 
 `import("./x.js").T` type as tsc writes for inferred types, followed until nothing changes; the kept types the
 package does not itself export are listed. If a kept declaration still refers to a type of the text that is gone,
 nothing is written. Everything else goes whole, with its
-overloads and comments, and so does a line `export { a } from "./b.js"`, which declares nothing. Imports no kept
+overloads and comments, and so does a line `export { a } from "./b.js"`, which declares nothing, or
+`export { a };` where each name is imported from another file. Imports no kept
 declaration uses go too, and a file with nothing left is left out. The TypeScript compiler of the runner's
 node_modules does the reading, through node: its type checker gives what src/index.ts exports, and its parser
 gives each declaration whole. Each file of the result must parse with no syntax error, or nothing is written.
@@ -132,6 +133,19 @@ MODEL_WORDS = {"haiku": "a Haiku model", "sonnet": "a Sonnet model", "opus": "an
 # The sha256 of the two declaration texts as the text-only run's README records them.
 KNOWN = {False: "8187adf9d7f9ceaaea78a84ee9b03479f0e254649336fc3540104d29c647e784",
          True: "6eb658f9f54043ed0726418845981ef05caa42032069734dc269584c84aa30a6"}
+# The texts for a stance without notes, from 2026-12-14 (issue #33): `declarations --public` at Babylon Lite 1.39.0,
+# tsc 6.0.3, for each area's directories, with comments (False) and without (True). Each declares only what the
+# package's root exports. discs/babylon-lite/README.md gives the commands. `declarations --public` says whether
+# what it made is the text named here.
+PUBLIC = {
+    ("camera",): {False: (46042, "c9e360f49ece3abd3c6c6a78e2d7fc567f764fb83e710549cf650b55d3ec56bf"),
+                  True: (12445, "1e56dc50a677a69f4f48af7de8aa87419ba317940b199514490c5a7eb37f5d28")},
+    ("animation",): {False: (34360, "c3d890c7a2f1549b0ccae01b857a634d3d2b186665299dbf2c588d6d4af124dd"),
+                     True: (15141, "ae5112806786add35f8eb3c856e5e5de0844115363054f0276185eec58c8d91c")},
+    ("mesh", "light", "shadow", "scene"): {
+        False: (161268, "286c491b3d299941fafca06592eeff793eebd20c5287cc10e6c5b4b32d1f928c"),
+        True: (52525, "e962055428363ea85a8ae228d32f0e6455c0b360236cfb2545283fe998996206")},
+}
 # An arm whose model is "small" is sent one message and gives one reply, by bench/small.py. box.py sets it up
 # and grades, tallies and compares it, but never launches it.
 ONE_SHOT = "small"
@@ -666,6 +680,12 @@ def declarations(args):
     print(f"{path}: {' '.join(dirs)}: {len(names)} files, {len(body)} bytes, sha256 {got}, {version}")
     if args.public:
         say_public(cut)
+        known = PUBLIC.get(tuple(dirs), {}).get(args.no_comments)
+        if known and known == (len(body), got):
+            print("the same size and sha256 as the text for a stance without notes that box.py's PUBLIC names")
+        elif known:
+            print(f"NOT the size and sha256 that box.py's PUBLIC names for these directories ({known[0]} bytes, "
+                  f"sha256 {known[1]})")
         return
     if dirs != ["camera"]:
         return
@@ -728,6 +748,7 @@ for (const [name, dts] of input.files) {
     const sf = ts.createSourceFile(name + ".d.ts", text, ts.ScriptTarget.ES2022, true);
     const decls = new Map();   // local name -> [statements]
     const imports = new Map(); // local name -> [file name in src or null, imported name]
+    const local = [];          // `export { a };` statements
     for (const st of sf.statements) {
         if (VALUE.has(st.kind) || TYPE.has(st.kind)) {
             let names;
@@ -754,7 +775,21 @@ for (const [name, dts] of input.files) {
             // read from src/index.ts, and what the line names is declared where it points.
             reexports.push({file: name, line: st.getText(sf)});
             st._kf = {reexport: true};
+        } else if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
+            local.push(st);  // `export { a };`: sorted below, once every import of the file is known
         } else unknown.push(`${name}: a statement of kind ${ts.SyntaxKind[st.kind]}: ${st.getText(sf).slice(0, 120)}`);
+    }
+    // `export { a };` where each name is imported from another file of the text is a re-export written in two
+    // lines, and declares nothing: it goes, and is listed, as `export { a } from "./b.js"` does. A list that
+    // names a declaration of its own file is not sorted. (Added 2026-12-14 by Claude Opus 5.5, for #33: the
+    // scene's light/area-light-emission-setup.ts holds `export { clearAreaLightEmission };`.)
+    for (const st of local) {
+        const own = st.exportClause.elements.filter(e => {
+            const imp = imports.get((e.propertyName || e.name).text);
+            return !(imp && imp[0]);
+        });
+        if (own.length) unknown.push(`${name}: an export list that names a declaration of its own file: ${st.getText(sf).slice(0, 120)}`);
+        else { reexports.push({file: name, line: st.getText(sf)}); st._kf = {reexport: true}; }
     }
     files.set(name, {name, text, sf, decls, imports});
 }
