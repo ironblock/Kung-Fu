@@ -39,7 +39,7 @@ A word has one meaning here. The glossary is `ley.toml` at the root, a file that
 | **student** | The model under test, in a bout. |
 | **stance** | One way of running katas, which differs from the others in what the student is given. |
 | **bout** | One experiment as it was written down and done: its note, its config, its attempts. |
-| **sifu** | The stronger model, used as the student in a bout that shows each kata can be done with what a stance gives, or for `none`, with the `whole` text. |
+| **sifu** | The stronger model, used as the student in a bout that shows each kata can be done with what a stance gives, or for `none`, with no text or with the `whole` text. |
 | **outcome** | What a bout's rule answered: shown, no difference, or cannot tell. |
 | **finding** | An effect shown twice, as `AGENTS.md` defines it. |
 | **gives** | What a stance hands the reader. The patch bout called this "holds". |
