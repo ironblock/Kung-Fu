@@ -1,0 +1,17 @@
+(1) I was asked for src/hover.ts exporting startHover(manager, node) returning a (strength) => void setter. It is a TypeScript module using @babylonjs/lite animation clips and groups, with no clock of my own, and it makes a looping 1 s bob of 0.5 above the starting height, scaled by strength.
+
+(2) Left out or guessed:
+- Whether the clip functions (createPropertyAnimationClip, createPropertyAnimationGroup, enablePropertyAnimationBlending, setAnimationWeight) are exported from "@babylonjs/lite". The .d.ts files are per-module and the notes only list what is not exported. I assumed they are.
+- How to scale the amplitude. The request says to use clips, and the notes give no offset or additive mode for property tracks. I chose a rest group and a bob group blended by weight.
+- What to do with out-of-range or NaN strength. I clamped to [0,1] and treated NaN as 0.
+- Whether calling enablePropertyAnimationBlending once per pickup is safe. I assumed it is idempotent.
+- Whether to keep the blending flag manager-wide. It is.
+- Nothing was run or type-checked.
+
+(3) Disagreements. None outright. There is one tension. The request says "at 0 the pickup sits still at rest", but note 40 says "written values are float32-rounded", so the rest height is written as its float32 value, not exactly the original double. Notes 11 and 12 also bear on the design. Note 11 says "A property group's weight has no effect unless enablePropertyAnimationBlending was called", and note 12 says the weighted result is "the sum of value x weight ... not divided by the total and with no original value". So a single weighted bob group could not give rest + s*0.5, and I used the two-group sum. Note 25 says the blending slot is shared, "the last call wins", so my call could switch off glTF blending on a shared manager.
+
+(4) Ambiguous phrases:
+- "Each second ... rises ... over half a second, comes back down over the next half". I took it as a 1 s loop that is linear up for 0.5 s and linear down for 0.5 s, not a bob followed by a pause.
+- "0.5 above rest" I took in node units (y), as an absolute height offset.
+- "starts at once" I took to mean the groups are playing when startHover returns, with the first write at the next update (notes 2 and 3).
+- "A new strength first shows at the next update" I took to mean a weight change, which is evaluated on the next update.
