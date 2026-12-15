@@ -43,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import notes  # noqa: E402
+import written as hand  # noqa: E402
 
 DISC = os.path.join(ROOT, "discs", "babylon-lite")
 VERSION = "1.39"
@@ -465,6 +466,14 @@ def check(directory, quiet=False):
                 if not os.path.isfile(os.path.join(ROOT, path)):
                     say(f"WRONG {area}/{item['id']}: its test {path} is not there")
                     wrong += 1
+    # The techniques that are written by hand, as ast-grep's, are checked by `written.py`. Its texts of sentences
+    # are built from their techniques, and its texts of rows are held as they were handed; both count as built here,
+    # so a bout of a hand-written area may keep them under texts/ and name them in its run.json, wherever it is.
+    # (Added 2026-12-15 by Claude Opus 5.5, for #49.)
+    hand_wrong, hand_built = hand.check(say=say)
+    wrong += hand_wrong
+    for path, made in hand_built.items():
+        built[path] = made
     # A run that is of no one target, under runs/_across or runs/_bench, may hand over a text that is not about
     # a disc's target, as a glossary of a made-up project. Its run.json then says what made it, in the text's
     # key "made". Such a text is built from no items. It is held to the size and sum its run.json records, and

@@ -14,6 +14,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The check of hand-written techniques reads, by `git blame`, the day each row of a glossary last
+          # changed. A shallow checkout gives every line the day of its one commit.
+          fetch-depth: 0
 
       # Python is pinned to its patch release. The actions and the runner image are not
       # pinned: their tags and images move.
@@ -75,6 +79,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 bench/items.py check
 
+      - name: The check of hand-written techniques, on made-up areas
+        if: ${{ !cancelled() }}
+        run: python3 bench/written.py selfcheck
+
       - name: Each register, against the runs it quotes, and the front page against both
         if: ${{ !cancelled() }}
         run: python3 bench/register.py check
@@ -112,6 +120,20 @@ jobs:
           sudo apt-get install --yes --quiet ripgrep
           cargo install --locked --git https://github.com/ironblock/Ley-Lines --rev 0655e72b9163cecc7e9c40e4e58c98ec454efb60 ley-lines
           ley check --strict
+
+      # Each area of hand-written techniques has a glossary of its own, whose rows run ast-grep. An area may also
+      # keep a check.py that checks which items each row lists. (Added 2026-12-15, for #49.)
+      - name: The rows of the hand-written techniques, held by ley
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          status=0
+          for items in discs/*/*/*/items/items.toml; do
+            dir=$(dirname "$items")
+            grep -q '^written = "by hand"' "$items" || continue
+            (cd "$dir" && ley check --strict) || status=1
+            if [ -f "$dir/check.py" ]; then python3 "$dir/check.py" "$(command -v ast-grep)" || status=1; fi
+          done
+          exit $status
 
       - name: The guides, against ast-grep
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
