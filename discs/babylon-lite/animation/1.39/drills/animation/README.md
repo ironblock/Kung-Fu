@@ -17,6 +17,8 @@ As in `bench/sets/camera`, and one thing more: each code task holds one or more 
 
 Later that day adversaries passed a wrong answer through each of the 15 code checks, and each check was mended so that it fails them. Their answers are kept as hollow answers, and `CHANGES-1.md` to `CHANGES-3.md` give every change to a check or an ask. `check-tasks` then graded 143 answers and ended with `window: stub; all as they must be`. Two question asks, AG6 and AG7, are 154 and 153 words by `wc -w`, a few over the writers' bound of 150; they are left as written.
 
+`CHANGES-4.md` gives five new katas, made on 2026-12-14: `AM1b`, `AP2b`, `AP3b`, `AP4b` and `AP5b`. Each is a new version of the kata of the same name without the `b`, which stays as it was. *(Added by Claude Opus 5.5.)*
+
 ## Changes after a bout
 
 - **2026-12-14, `checks/vitest.config.ts`: the alias takes the package's root alone.** Issue #15 has the details. *(Added by Claude Opus 5.5.)*
