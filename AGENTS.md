@@ -31,8 +31,10 @@ So do these steps in order. Write no reason for any number until the last step i
    - Can a right answer be written from the request alone?
    - Show it: write one, or run a stronger student with exactly what the stance's student was given.
    - A bout with a sifu that saw more than the stance saw does not answer this.
+   - For the `none` stance the question is a different one. Does the grader accept a right answer, and can the kata be done with the text? See "A stance with no text" under "Before a bout".
 6. **Sort each failure.**
    - A failure is the student's when the student had what it needed and got it wrong.
+     For the `none` stance, the student's has a narrower meaning. See "A stance with no text" under "Before a bout".
    - A failure is the test's when the request, the code or the grader made it.
    - A failure is not known when you cannot tell.
    - A reply cut off by its length limit is too long. The reply is a failure of its own kind, and the score counts it as a failure.
@@ -50,6 +52,25 @@ So do these steps in order. Write no reason for any number until the last step i
   - The maintainer says go.
   - After that, every change is written down with its date.
 - **The sifu comes first.** A sifu, the stronger student, passes every task as it is worded, with exactly what the stance's student will be given. Run it again when the tasks, the code or the request change. A sifu bout from an earlier version was not measured.
+  - For the `none` stance, which katas go in is decided by the next rule. The rest of this rule still holds.
+- **A stance with no text.** The `none` stance measures what a student already knows of the tool. A right answer may need facts that no request holds. So a sifu may pass with no text only because it already knows the tool, or fail because it does not.
+  - In the study of #51, the sifu did not know `ast-grep outline`. "The sifu comes first", applied to `none`, then set aside all 15 katas of that subcommand.
+  - **Which katas go in.** For `none`, the sifu runs each kata twice: with no text, and with the `whole` text. A kata goes into the bout when the sifu passes it either way.
+  - A pass with the `whole` text shows that the grader accepts a right answer, and that the kata can be done with the text. Such a pass does not show that the ask alone says what is wanted, or that the text alone is enough.
+  - Until a set has its `needs.toml` (#50), the guide of the kata's area stands in for the `whole` text. For `outline`, that guide is `discs/ast-grep/outline/0.51/items/outline2/facts.md`. A fact found only in another area's guide is sorted not known.
+  - **How a failure is sorted.** A reply cut off by its length limit is sorted as step 6 says. Any other failure is sorted in this order:
+    1. The test's, when the request, the code or the grader alone made the failure, as step 6 says. When the answer also has a fault of its own, the failure is not known.
+    2. The student's, when all three of these hold:
+       - The sifu passed the kata with the `whole` text.
+       - Every fault that made the answer fail is a fact that one sentence of the `whole` text states. Each fact is about the tool, not about what the ask means. `whose.txt` quotes that sentence word for word, beside the line of the answer that breaks it.
+       - This variant's request needs nothing that the variant of the sifu's pass with the `whole` text did not.
+    3. Not known, in every other case. That includes a fact that no one sentence of the text states, and a fact stated only in a text's `lead`.
+  - So in `none`, the student's means the student lacked a fact that the text states. For this stance only, that replaces step 6's "had what it needed". So the counts of `none` cannot be set beside the counts of other stances.
+  - Before the first bout under this rule, try it on one made-up failure of each sort.
+  - How a syllabus reads these sorts is settled in #62.
+  - **The study of #51** ran before this rule. Its sorts and its bout of set-aside katas stay as they are, as data.
+  - #52 runs `none` again on every kata that goes in under this rule, the 6 that #51 already ran included. #54 follows this rule from the start, with the sifu's two runs. Where the bodies of #52 and #54 say otherwise, this rule wins.
+  - *(Added 2026-12-15 by Claude Opus 5.5, at the maintainer's request, after the study of #51.)*
 - **Have a fresh reader read one request.**
   - Give it the request and nothing else.
   - It says what it is asked, in what form, and what is missing or does not agree. It also does the task once.

@@ -39,7 +39,7 @@ A word has one meaning here. The glossary is `ley.toml` at the root, a file that
 | **student** | The model under test, in a bout. |
 | **stance** | One way of running katas, which differs from the others in what the student is given. |
 | **bout** | One experiment as it was written down and done: its note, its config, its attempts. |
-| **sifu** | The stronger model, used as the student in a bout that shows each kata can be done with what a stance gives. |
+| **sifu** | The stronger model, used as the student in a bout that shows each kata can be done with what a stance gives, or for `none`, with no text or with the `whole` text. |
 | **outcome** | What a bout's rule answered: shown, no difference, or cannot tell. |
 | **finding** | An effect shown twice, as `AGENTS.md` defines it. |
 | **gives** | What a stance hands the reader. The patch bout called this "holds". |
@@ -404,7 +404,7 @@ Today `items.py` gives that leave only under `runs/_across` and `runs/_bench`, a
 
 **The stances.** Each stance is a text that the student is handed beside the kata, as a bout made by `bench/setup.py --closed` hands a guide. The texts are built in the file's order, and no stance holds a retired technique.
 
-- `none`: no text.
+- `none`: no text. Which katas go in, and how failures are sorted, is in "A stance with no text" in `AGENTS.md`.
 - `one`: one technique, as sentences.
 - `rows`: the same technique, as rows. A technique with `no_row` gets no `rows`, because its text would be the same as `one`.
 - `parts`: the techniques that a combining technique names in `builds_on`, as sentences, without the combining technique.
