@@ -661,11 +661,16 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 
 ## Decided, 2026-12-14
 
-1. **A bout hands the public declarations text.** The text is the one that `box.py declarations --public` makes, and it offers no value that the package's root does not export. *(Decided by the maintainer, for issue #33.)*
+Written 2026-12-15 by Claude Opus 5.5.
+
+1. **A Babylon Lite bout that hands a declarations text hands the public one.** The public text is the one that `box.py declarations --public` makes. It offers no value that the package's root does not export. *(Written by Claude Opus 5.5 for issue #33, with the maintainer's approval.)*
    - The disc's README gives the commands and their sums, under "The declarations text".
-   - Notes of earlier bouts keep their words.
-2. **A mended kata gets a new id.** The id is the old one with a letter after it, as `AM1b` and then `AM1c`. *(Decided by Claude Opus 5.5, after the maintainer chose new katas for issues #28 and #32.)*
-   - The rule holds when a kata's ask or check changes so that an answer's grade can change.
+   - `box.py setup` refuses any other text, unless `run.json` names each value that the root does not export.
+   - Notes of earlier bouts keep their words, and their gains are not stated again.
+2. **A mended kata gets a new id.** The id is the first id with the next letter: `AM1b`, then `AM1c`. *(Issues #28 and #32 asked for a new version. Claude Opus 5.5 chose the form of the id, and what a bout that names no katas takes, after the maintainer chose new katas.)*
+   - The rule holds when a kata's ask or its check changes. A score on the new words or the new check is not a score on the old.
    - The old kata stays as it was, so the answers of earlier bouts keep their grades.
    - A bout whose `run.json` names no katas leaves out each kata that has a newer version. `superseded` in `bench/box.py` finds them. A bout that names a kata takes it.
+   - On 2026-12-15 five earlier bouts named no katas. Their `run.json` files now name the katas they kept attempts at, so a new version leaves none of their attempts out. The five are `2026-11-15-camera-notes`, `2026-11-15-screen`, `2026-11-15-scene`, `2026-12-07-glossary` and `2026-12-07-glossary-ceiling`.
+   - `box.py check-setups` fails when a bout kept attempts at a kata that its `run.json` does not count.
    - `CHANGES-4.md` in the animation set lists the first such katas.
