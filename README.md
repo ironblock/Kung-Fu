@@ -160,6 +160,7 @@ The rules in this section are working rules, and they are not settled. [`AGENTS.
 - **An answer is judged by what it matches.** Never by how it is written.
 - **A guide is scored on tasks it was not written from.**
 - **The sifu comes first, under each stance's own conditions.** Before any pass rate is read, a stronger model must pass every task as it is worded, with exactly what the stance's student is given. A sifu that saw more than the stance saw says nothing about that stance.
+  - The stance with no text is the one exception. There the sifu also runs with the whole text, and `AGENTS.md` says why.
 - **The answers are read before a score is explained.** A score cannot tell a student that got it wrong from a student that was asked a question it could not answer. A cost cannot either: a student spends a lot on a hard question, and as much on a question that has no right answer. So each request and each answer is kept, and they are read first.
 - **A score is reported with the test's share.** Each failure is sorted: the student's, the test's, or not known. The camera bouts add the text's, and a reply cut off by its length limit is too long. The counts stand beside the score.
 
