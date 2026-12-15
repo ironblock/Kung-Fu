@@ -111,7 +111,10 @@ def about_actions(about):
 
 def row_actions(run):
     """The subcommand of a row's command, and the flags, rule keys and metavariables in it."""
-    argv = shlex.split(run)
+    argv = []
+    for word in shlex.split(run):
+        # `--inline-rules=RULE` is read as `--inline-rules RULE`.
+        argv += word.split("=", 1) if word.startswith("--") and "=" in word else [word]
     if len(argv) < 2 or argv[0] != "ast-grep":
         return None, set()
     command = "ast-grep " + argv[1]
@@ -121,8 +124,8 @@ def row_actions(run):
             actions.add(("flag", word.split("=")[0]))
     for n, word in enumerate(argv):
         if n > 0 and argv[n - 1] == "--inline-rules":
-            # A key follows "{" or ",", and a regular expression such as ^https?:// does not.
-            actions |= {("key", key) for key in re.findall(r"[{\[,]\s*([A-Za-z]+)\s*:", word)}
+            # A key follows "{", "[" or ",", with or without quotes, and a regular expression such as ^https?:// does not.
+            actions |= {("key", key) for key in re.findall(r"[{\[,]\s*[\"']?([A-Za-z]+)[\"']?\s*:", word)}
         if n > 0 and argv[n - 1] in ("--inline-rules", "--pattern", "-p"):
             if "$$$" in word:
                 actions.add(("meta", "$$$A"))

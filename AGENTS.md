@@ -58,6 +58,7 @@ So do these steps in order. Write no reason for any number until the last step i
   - **Which katas go in.** For `none`, the sifu runs each kata twice: with no text, and with the `whole` text. A kata goes into the bout when the sifu passes it either way.
   - A pass with the `whole` text shows that the grader accepts a right answer, and that the kata can be done with the text. Such a pass does not show that the ask alone says what is wanted, or that the text alone is enough.
   - Until a set has its `needs.toml` (#50), the guide of the kata's area stands in for the `whole` text. For `outline`, that guide is `discs/ast-grep/outline/0.51/items/outline2/facts.md`. A fact found only in another area's guide is sorted not known.
+    *(Added 2026-12-15 by Claude Opus 5.5, for #50: each ast-grep set has its `needs.toml` now. No program builds the `whole` text from it yet, so until one does, the guide still stands in.)*
   - **How a failure is sorted.** A reply cut off by its length limit is sorted as step 6 says. Any other failure is sorted in this order:
     1. The test's, when the request, the code or the grader alone made the failure, as step 6 says. When the answer also has a fault of its own, the failure is not known.
     2. The student's, when all three of these hold:
@@ -172,7 +173,7 @@ The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names
 ```sh
 python3 runs/ast-grep/USE/2026-11-10-pilot/build.py /path/to/ast-grep
 python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
-for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
+for set in first outline pairs kihon kihon-outline pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
 python3 bench/endpoint.py selfcheck /path/to/ast-grep  # a closed attempt sent to a fake endpoint, and what is kept
@@ -182,6 +183,8 @@ python3 bench/box.py check-setups    # each declarations text a try was handed, 
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check        # also the hand-written techniques, by bench/written.py
 python3 bench/written.py selfcheck  # the check of hand-written techniques, on made-up areas
+python3 bench/needs.py check        # each kata set's needs.toml, against its reference answers and README
+python3 bench/needs.py selfcheck    # the check of needs, on made-up sets
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
 python3 bench/register.py selfcheck  # the register and front-page checks, on made-up registers and front pages
 python3 bench/ranges.py selfcheck    # how an item's range follows from its probes' outcomes, on made-up outcomes

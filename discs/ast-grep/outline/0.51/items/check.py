@@ -6,7 +6,7 @@ Usage: check.py <ast-grep binary>
 `ley check` holds each row of `ley.toml` to its count. This runs each row's command with `--json=stream`
 and compares the items that come back, each as `type:name`, with the list written here. So a row that says
 "a method is not an item" is held to listing nothing, and a row that says "each `let`" to the right names.
-The lists were read from ast-grep 0.51.2 and checked by hand against `demo/facts.js` and `demo-ts/shapes.ts`.
+The lists were read from ast-grep 0.51.2 and checked by hand against `demo/facts.js`, `demo-ts/shapes.ts` and `demo-nested`.
 
 Written 2026-12-15 by Claude Opus 5.5, for ironblock/Kung-Fu#49, after `outline/0.51/items/outline2/check.py`.
 """
@@ -76,7 +76,21 @@ SHOWN = [
     ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-ts",
      ["constant:unit", "constant:hidden", "variable:shared", "constant:spare"]),
     ("outline of TypeScript", "ast-grep outline --items imports --type module demo-ts",
-     ["module:\"./hue.js\""])
+     ["module:\"./hue.js\""]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type interface demo-nested",
+     ["interface:Top", "interface:Part", "interface:Local", "interface:Seen"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type struct,enum demo-nested",
+     ["struct:Side", "enum:Mode"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class demo-nested",
+     ["class:Crate", "class:Helper", "class:Host"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type function demo-nested",
+     ["function:make", "function:part", "function:build", "function:tick"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-nested",
+     []),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class,function demo-nested",
+     ["class:Crate", "class:Host", "function:part", "function:build", "function:make"]),
+    ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
+     ["module:Kit", "class:Host", "interface:Top", "function:build", "function:make"]),
 ]
 
 
@@ -97,7 +111,8 @@ def main():
         ran = subprocess.run([binary, "outline", "--json=stream"] + argv[2:], cwd=HERE, capture_output=True, text=True)
         found = [f"{item['symbolType']}:{item['name']}" for line in ran.stdout.splitlines() if line.strip()
                  for item in json.loads(line)["items"]]
-        if ran.returncode != 0 or found != expected:
+        # The files of a folder come back in either order, so the lists are compared as sorted.
+        if ran.returncode != 0 or sorted(found) != sorted(expected):
             print(f"row {n} lists {found}, not {expected}: {run}\n{ran.stderr}")
             bad += 1
         elif row.get("count", 1) != len(expected):
