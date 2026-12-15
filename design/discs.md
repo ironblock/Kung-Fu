@@ -663,9 +663,9 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 
 Written 2026-12-15 by Claude Opus 5.5.
 
-1. **A Babylon Lite bout that hands a declarations text hands the public one.** The public text is the one that `box.py declarations --public` makes. It offers no value that the package's root does not export. *(Written by Claude Opus 5.5 for issue #33, with the maintainer's approval.)*
+1. **From 2026-12-14, a Babylon Lite bout that hands a declarations text hands the public one.** The public text is the one that `box.py declarations --public` makes. It offers no value that the package's root does not export. *(Written by Claude Opus 5.5 for issue #33, with the maintainer's approval.)*
    - The disc's README gives the commands and their sums, under "The declarations text".
-   - `box.py setup` refuses any other text, unless `run.json` names each value that the root does not export.
+   - `box.py setup` refuses a text that offers a value the root does not export. The one way past is a `run.json` that names each such value and says how a call to one is counted.
    - Notes of earlier bouts keep their words, and their gains are not stated again.
 2. **A mended kata gets a new id.** The id is the first id with the next letter: `AM1b`, then `AM1c`. *(Issues #28 and #32 asked for a new version. Claude Opus 5.5 chose the form of the id, and what a bout that names no katas takes, after the maintainer chose new katas.)*
    - The rule holds when a kata's ask or its check changes. A score on the new words or the new check is not a score on the old.

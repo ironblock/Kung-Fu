@@ -178,7 +178,7 @@ python3 bench/small.py selfcheck
 python3 bench/endpoint.py selfcheck /path/to/ast-grep  # a closed attempt sent to a fake endpoint, and what is kept
 python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-up arms
 python3 bench/box.py selfcheck       # the export check of `box.py setup`, on made-up texts and packages
-python3 bench/box.py check-setups    # each declarations text a try was handed, against what setup found
+python3 bench/box.py check-setups    # each declarations text a try was handed, against what setup found; each kept attempt counted by its run.json
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes

@@ -48,7 +48,8 @@ to set up are handed. It reads src/index.ts in the pristine, and it records what
 setup.json, under "exports checked": counts and sha256 sums, not the names. `check-setups` needs no library. Each
 attempt set up from EXPORTS_CHECKED_FROM on must hold that record for each declarations text it was handed, and
 run.json's "not exported" names must give the sha256. `selfcheck` tries both on made-up texts and packages.
-(Added 2026-12-07 by Claude Opus 5.5.)
+(Added 2026-12-07 by Claude Opus 5.5.) `check-setups` also fails when a bout kept attempts at a kata that its run.json does not
+count, as a bout that names no katas does not count a kata with a newer version. (Added 2026-12-15 by Claude Opus 5.5.)
 
 BOUT is a bout's directory. It holds `run.json`, the request form and its own texts. Each attempt is kept in
 `BOUT/tries/<arm>/<task>/<n>/`. The machine's paths come from options or from `bench/box.local.json`,
@@ -2158,18 +2159,27 @@ def uncounted_faults(root):
                        for p in glob.glob(os.path.join(bout, "tries", "*", "*", "*", "setup.json"))})
         if not kept:
             continue
-        if isinstance(cfg.get("tasks"), list):
-            counted = set(cfg["tasks"])
+        named = cfg.get("tasks")
+        at = os.path.relpath(bout, root)
+        if named:  # as Run.tasks(): an empty list names no katas
+            if not isinstance(named, list) or not all(isinstance(t, str) for t in named):
+                faults.append(f"{at}: cannot be read: its \"tasks\" is not a list of strings")
+                continue
+            counted, why = set(named), "its run.json names its katas and leaves them out"
         elif isinstance(cfg.get("set"), str):
-            have = set_tasks(os.path.normpath(os.path.join(bout, cfg["set"])))
+            set_dir = os.path.normpath(os.path.join(bout, cfg["set"]))
+            if not os.path.isdir(os.path.join(set_dir, "tasks")):
+                faults.append(f"{at}: its set {cfg['set']} has no tasks directory")
+                continue
+            have = set_tasks(set_dir)
             counted = set(have) - superseded(have)
+            why = ("its run.json names no katas, so it leaves out each kata with a newer version, or one the set "
+                   "no longer has: name the bout's katas under \"tasks\" in its run.json")
         else:
             continue
         left = [t for t in kept if t not in counted]
         if left:
-            faults.append(f"{os.path.relpath(bout, root)}: it kept attempts at {left}, and its run.json does not "
-                          f"count them. A bout that names no katas leaves out each kata with a newer version: name "
-                          f"the bout's katas under \"tasks\" in its run.json.")
+            faults.append(f"{at}: it kept attempts at {left}, and {why}.")
     return faults
 
 
@@ -2545,6 +2555,13 @@ def selfcheck(_args=None):
         after = uncounted_faults(tmp)
         write_json(os.path.join(run_dir, "run.json"), {"set": "../../../set", "tasks": ["K1", "K2"], "arms": {"bare": {}}})
         named = uncounted_faults(tmp)
+        write_json(os.path.join(run_dir, "run.json"), {"set": "../../../set", "tasks": [], "arms": {"bare": {}}})
+        empty = uncounted_faults(tmp)
+        write_json(os.path.join(run_dir, "run.json"), {"set": "../../../set", "tasks": [{"x": 1}], "arms": {"bare": {}}})
+        odd = uncounted_faults(tmp)
+        must("check-setups: an empty \"tasks\" counts as naming none, and a list that is not of strings is a fault",
+             len(empty) == 1 and "names no katas" in empty[0] and len(odd) == 1 and "cannot be read" in odd[0],
+             (empty, odd))
         must("check-setups: a bout that names no katas, once a kept kata has a newer version, is a fault; "
              "one that names its katas is not", not before and len(after) == 1 and "K1" in after[0] and not named,
              (before, after, named))
