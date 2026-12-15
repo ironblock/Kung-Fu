@@ -41,6 +41,7 @@ function announce(job) {
   emit("ready", "done"); // @T03
   emit("done" + "!"); // @T03
   emit('done'); // @T03 @T04
+  emit('done', job.name, job.pages, job.copies); // @T03 @T04
   emit("batch", // @T03
     emit("done", "inner")); // @T03 @T04
   bus.emit("done", job.name);

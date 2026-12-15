@@ -39,8 +39,8 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
-| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 40 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 31 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
+| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 42 | `USE/0.51/items/code` |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 34 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
 
@@ -85,7 +85,7 @@ These were seen on `outline/0.51/items/demo-ts/shapes.ts`, and on one file of ei
 The writer of the kihon sets found two facts that no technique said. Each now has rows.
 
 - `run-strictness` is a new technique of `USE`. Kata T04 of `USE/0.51/drills/kihon` asks for each call of `emit` whose first argument is the string `done`, with more arguments or none. With the default strictness, no single pattern finds them all. With `--strictness ast`, the pattern's comma and quotes are not compared, and one pattern does.
-- `outline-typescript` now also says this: in TypeScript, `--type` lists a declaration inside a function or a namespace. The list without `--type` leaves such a declaration out, and in JavaScript `--type` does too. So katas T02 and T03 of `outline/0.51/drills/kihon-outline` use `--match` and not `--type`. `ast-grep outline --help` says that `--type` keeps only top-level items, and that is so in JavaScript.
+- `outline-typescript` now also says this: in TypeScript, `--type` lists some declarations that are not at the top level, such as an interface inside a function or a namespace. The list without `--type` leaves them out, and in JavaScript `--type` does too. The rows on `outline/0.51/items/demo-nested` show which declarations it lists and which it does not. So katas T02 and T03 of `outline/0.51/drills/kihon-outline` use `--match` and not `--type`. `ast-grep outline --help` says that `--type` keeps only top-level items, and that is so in JavaScript.
 
 No bout had handed either technique, so `outline-typescript` was changed in place, and is not mended by a new technique.
 

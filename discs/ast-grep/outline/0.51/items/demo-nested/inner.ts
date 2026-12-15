@@ -6,6 +6,9 @@ namespace Kit {
   export interface Part {
     size: number;
   }
+  export function part(): void {}
+  class Crate {}
+  const spare = 1;
 }
 
 function build(): void {
@@ -13,4 +16,19 @@ function build(): void {
     size: number;
   }
   class Helper {}
+  type Side = number;
+  enum Mode {
+    Plain,
+  }
+  function step(): void {}
+  const local = 1;
+}
+
+class Host {
+  method(): void {
+    interface Seen {
+      size: number;
+    }
+    class Unseen {}
+  }
 }

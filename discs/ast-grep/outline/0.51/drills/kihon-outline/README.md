@@ -205,3 +205,13 @@ Three needs are by judgement. Each answer runs on TypeScript files, and `outline
 No kata of this set needs `outline-files`, and none can today. The grader runs an answer only when it searches `src`, and `outline-files` is about a command given one file.
 
 **Other passing answers.** The section of each kata above lists the ones that the writer found.
+
+## Changed after the review
+
+*(Added 2026-12-15 by Claude Opus 5.5, after the review on [PR 68](https://github.com/ironblock/Kung-Fu/pull/68). The writer did not make this change, and no bout had run this set.)*
+
+The `form` line named `ast-grep outline ... src`, and so told the student that `outline` exists. The `form` and `graded` lines in `set.json` now name no subcommand. The student must know `outline`, or find another way.
+
+Each kata can also be passed with `run` or `scan`, as the section of each kata above says. So a pass does not show that the student knows `outline`.
+
+The sentence of `outline-typescript` about `--type` was written with T02 and T03 in view. So a score of that text on those katas is not held out. See "Held out, and not" in the README of `kihon`.

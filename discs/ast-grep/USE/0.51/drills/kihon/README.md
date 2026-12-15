@@ -356,28 +356,45 @@ To try a command against a kata, I used the functions `run` and `judge` of `grad
 
 ## Which techniques each kata needs
 
-*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50).)*
+*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50). Changed the same day after the review on [PR 68](https://github.com/ironblock/Kung-Fu/pull/68): `pattern-tree` was listed for T05 and T06 only.)*
 
 `needs.toml` in this folder holds the same list. `bench/needs.py check` holds both to the reference answers. A technique whose action shows in the answer, such as a flag or a rule key, must be listed. Which katas count for a technique is settled in [#62](https://github.com/ironblock/Kung-Fu/issues/62), not here.
 
 | Kata | Needs |
 | --- | --- |
-| T01 | `run-pattern`, `pattern-metavariable` |
-| T02 | `run-pattern`, `pattern-metavariable` |
-| T03 | `run-pattern`, `pattern-multiple` |
-| T04 | `run-pattern`, `pattern-multiple`, `run-strictness` |
+| T01 | `run-pattern`, `pattern-metavariable`, `pattern-tree` |
+| T02 | `run-pattern`, `pattern-metavariable`, `pattern-tree` |
+| T03 | `run-pattern`, `pattern-multiple`, `pattern-tree` |
+| T04 | `run-pattern`, `pattern-multiple`, `pattern-tree`, `run-strictness` |
 | T05 | `run-pattern`, `pattern-tree` |
 | T06 | `run-pattern`, `pattern-metavariable`, `pattern-tree` |
 | T07 | `run-pattern`, `run-kind` |
-| T08 | `pattern-multiple`, `scan-rule`, `rule-has`, `rule-field`, `rule-nthchild`, `nthchild-position`, `nthchild-reverse`, `last-argument` |
+| T08 | `pattern-multiple`, `pattern-tree`, `scan-rule`, `rule-has`, `rule-field`, `rule-nthchild`, `nthchild-position`, `nthchild-reverse`, `last-argument` |
 | T09 | `scan-rule`, `rule-kind`, `rule-has`, `rule-not`, `rule-nthchild`, `one-declarator` |
 
-Four needs are by judgement:
+Nine needs are by judgement:
 
-- T05 and T06 need `pattern-tree`. T05's pattern matches calls written with other spaces, lines and comments. T06's pattern ends with a semicolon, and so finds only a statement with one variable.
+- T01 to T06 and T08 need `pattern-tree`. Each answer holds a pattern, and the code of each holds a match written over more lines than the pattern. T05 turns on it most: its matches differ from the pattern in spaces, lines and comments. T06's pattern ends with a semicolon, and so finds only a statement with one variable.
 - T08 needs `last-argument`. Its rule is that technique's recipe, with a pattern in place of `kind`.
 - T09 needs `one-declarator`. Its rule is that technique's recipe.
 
+T07 needs `run-pattern`, though its answer has no pattern. `run-pattern` is the technique of the subcommand `run`, and `run-kind` builds on it.
+
 T04 needs `run-strictness`, and a program reads that one. The technique was written for this kata, after the writer found that no single pattern passes it with the default strictness. See "Added for the katas of #50" in the disc's README.
 
-**Other passing answers.** The section of each kata above lists the ones that the writer found.
+**Other passing answers.** The section of each kata above lists the ones that the writer found. The review on PR 68 found a rule of T09 that tests the text of the statement with `regex`. Before the change below, the review also found a rule of T04 that is `any` of three patterns.
+
+## Changed after the review
+
+*(Added 2026-12-15 by Claude Opus 5.5, after the review on [PR 68](https://github.com/ironblock/Kung-Fu/pull/68). The writer did not make these changes, and no bout had run this set.)*
+
+- T04: the code now holds `emit('done', job.name, job.pages, job.copies)`. Before, a rule that is `any` of `emit("done")`, `emit("done", $$$)` and `emit('done')` passed, and it misses such a call.
+- T08: the code now holds a call of `wrap` with six arguments, the last of them `last`. Before, a rule that is `any` of four patterns, one for each number of arguments up to four, passed.
+- The counts in the sections above are from before this change. T04 now expects 7 calls, and T08 expects 7.
+- `set.json` now has its own `form` and `graded` lines, which name no subcommand. The bench's own `form` line names `run` and `scan`, and so tells the student which subcommands to use.
+
+## Held out, and not
+
+The techniques of the disc were written before this set, by the writer of `WRITER.md`. Two parts were written after it, with its katas in view: the technique `run-strictness` (for T04), and one sentence of `outline-typescript` (for T02 and T03 of `kihon-outline`). So a score of those texts on those katas is not held out, as "Keep the held-out scores before the first mend" in `AGENTS.md` says.
+
+Some technique texts also hold an answer almost whole. The text of `one-declarator` is T09's rule, the text of `last-argument` passes T08, and the text of `pattern-tree` gives T06's pattern. A stance that hands those texts tests whether the student can use what it was handed, and not whether it knew it.

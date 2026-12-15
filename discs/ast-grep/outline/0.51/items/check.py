@@ -78,11 +78,17 @@ SHOWN = [
     ("outline of TypeScript", "ast-grep outline --items imports --type module demo-ts",
      ["module:\"./hue.js\""]),
     ("outline of TypeScript", "ast-grep outline --items structure --type interface demo-nested",
-     ["interface:Top", "interface:Part", "interface:Local"]),
-    ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
-     ["interface:Top", "module:Kit", "function:build", "function:make"]),
+     ["interface:Top", "interface:Part", "interface:Local", "interface:Seen"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type struct,enum demo-nested",
+     ["struct:Side", "enum:Mode"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type class demo-nested",
-     ["class:Helper"]),
+     ["class:Crate", "class:Helper", "class:Host"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type function demo-nested",
+     ["function:make", "function:part", "function:build"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-nested",
+     []),
+    ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
+     ["module:Kit", "class:Host", "interface:Top", "function:build", "function:make"]),
 ]
 
 
@@ -103,7 +109,8 @@ def main():
         ran = subprocess.run([binary, "outline", "--json=stream"] + argv[2:], cwd=HERE, capture_output=True, text=True)
         found = [f"{item['symbolType']}:{item['name']}" for line in ran.stdout.splitlines() if line.strip()
                  for item in json.loads(line)["items"]]
-        if ran.returncode != 0 or found != expected:
+        # The files of a folder come back in either order, so the lists are compared as sorted.
+        if ran.returncode != 0 or sorted(found) != sorted(expected):
             print(f"row {n} lists {found}, not {expected}: {run}\n{ran.stderr}")
             bad += 1
         elif row.get("count", 1) != len(expected):

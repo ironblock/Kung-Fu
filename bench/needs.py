@@ -9,10 +9,11 @@ A kata set of a hand-written area is a folder `drills/<set>` beside the area's `
 `[[kata]]` block for each kata of `tasks.md`, with `name`, such as `T01`, and `needs`, a list of technique ids.
 `needs` lists every technique that the kata's reference answer uses. For each set this checks:
 
-- each kata of `tasks.md` has one block, and each block names a kata of `tasks.md`.
+- each kata of `tasks.md` has one block and one reference answer, and each block names a kata of `tasks.md`.
+- no block names a technique twice.
 - each id is a technique of a hand-written area of the same disc, and no technique mends it.
 - the actions that a program can read. The flags, the rule keys and the metavariables of each reference answer
-  are read from it, as `bench/written.py` reads them from a row. A technique whose `about` names only those
+  are read from it, as `bench/written.py` reads them from a row, with `--flag=value` read as `--flag value`. A technique whose `about` names only those
   actions is used when the answer has all of them, under the subcommand that its `about` names. A metavariable
   is used under any subcommand. A technique whose `about` names only its subcommand is used when the answer
   runs that subcommand. `needs` must list each such technique that is used, and none that is not.
@@ -85,8 +86,11 @@ def check_set(disc, set_dir, techniques, mended, say):
         fault("has no needs.toml")
         return wrong, {}, 0
     tasks = re.findall(r"^(T\d\d)\. ", open(os.path.join(set_dir, "tasks.md"), encoding="utf-8").read(), re.M)
-    answers = dict(line.split(": ", 1) for line in open(os.path.join(set_dir, "reference", "answers.txt"),
-                                                         encoding="utf-8").read().splitlines() if line.strip())
+    answers = {}
+    for line in open(os.path.join(set_dir, "reference", "answers.txt"), encoding="utf-8").read().splitlines():
+        kata, colon, command = line.partition(":")
+        if colon:
+            answers[kata.strip()] = command.strip()
     blocks = tomllib.load(open(path, "rb")).get("kata", [])
     needs = {}
     for block in blocks:
@@ -104,12 +108,16 @@ def check_set(disc, set_dir, techniques, mended, say):
     readme = open(os.path.join(set_dir, "README.md"), encoding="utf-8").read() \
         if os.path.isfile(os.path.join(set_dir, "README.md")) else ""
     for kata, ids in needs.items():
+        if len(set(ids)) != len(ids):
+            fault(f"{kata} names a technique twice")
         for tid in ids:
             if tid not in techniques:
                 fault(f"{kata} needs {tid}, which is no technique of the disc")
             elif tid in mended:
                 fault(f"{kata} needs {tid}, which another technique mends: name that one")
         if kata not in answers:
+            if kata in tasks:
+                fault(f"{kata} has no reference answer")
             continue
         hits, unnamed = used(techniques, answers[kata])
         for tid in sorted(hits - set(ids)):
@@ -236,6 +244,14 @@ FAULTS = [
     ("a technique that is mended", "items", (None, MEND), "which another technique mends"),
     ("the README shows another list", "readme", ("| T02 | `scan`, `kind` |", "| T02 | `scan` |"), "no table line `| T02 |`"),
     ("a set with no needs.toml", "no needs", None, "has no needs.toml"),
+    ("an id given twice", "needs", ('needs = ["scan", "kind"]', 'needs = ["scan", "kind", "kind"]'), "names a technique twice"),
+    ("a kata with no reference answer", "answers", ("T02: ", "T09: "), "T02 has no reference answer"),
+    ("a reference answer with no space after its colon", "answers", ("T02: ", "T02:"), None),
+    ("a rule given with =", "answers", ("scan --inline-rules '{id: t, language: js, rule: {kind: number}}'",
+                                        "scan --inline-rules='{id: t, language: js, rule: {kind: number}}'"), None),
+    ("a key in quotes, under =", "answers", ("scan --inline-rules '{id: t, language: js, rule: {kind: number}}'",
+                                             "scan --inline-rules='{\"id\": \"t\", \"language\": \"js\", \"rule\": {\"kind\": \"number\", \"regex\": \"x\"}}'"),
+     "uses key regex"),
 ]
 
 
