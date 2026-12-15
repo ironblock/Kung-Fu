@@ -658,3 +658,14 @@ Some of what the bench does is useful beyond Kung Fu. Each of these would move o
 *(Mended 2026-12-11 by Claude Opus 5.5: two places now say what `bench/items.py` does. The text that `check` lets off is named by the things that `check` looks at, where it said "not about a disc's target". Each field that is not kept is named, with the list it is on, where it said "two fields".)*
 
 *(Changed 2026-12-11 by Claude Sonnet 5.5 and Claude Opus 5.5: this page now says bout, student, referee, stance, attempt, kata, technique, sifu and scorebook. It said run, subject, check, arm, try, drill, item, ceiling and register. Code, paths, flags, links and quotations keep the old words.)*
+
+## Decided, 2026-12-14
+
+1. **A bout hands the public declarations text.** The text is the one that `box.py declarations --public` makes, and it offers no value that the package's root does not export. *(Decided by the maintainer, for issue #33.)*
+   - The disc's README gives the commands and their sums, under "The declarations text".
+   - Notes of earlier bouts keep their words.
+2. **A mended kata gets a new id.** The id is the old one with a letter after it, as `AM1b` and then `AM1c`. *(Decided by Claude Opus 5.5, after the maintainer chose new katas for issues #28 and #32.)*
+   - The rule holds when a kata's ask or check changes so that an answer's grade can change.
+   - The old kata stays as it was, so the answers of earlier bouts keep their grades.
+   - A bout whose `run.json` names no katas leaves out each kata that has a newer version. `superseded` in `bench/box.py` finds them. A bout that names a kata takes it.
+   - `CHANGES-4.md` in the animation set lists the first such katas.
