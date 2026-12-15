@@ -404,7 +404,7 @@ Today `items.py` gives that leave only under `runs/_across` and `runs/_bench`, a
 
 **The stances.** Each stance is a text that the student is handed beside the kata, as a bout made by `bench/setup.py --closed` hands a guide. The texts are built in the file's order, and no stance holds a retired technique.
 
-- `none`: no text.
+- `none`: no text. It measures what the student already knows. Its katas enter, and its failures are sorted, by "A stance with no text" in `AGENTS.md`.
 - `one`: one technique, as sentences.
 - `rows`: the same technique, as rows. A technique with `no_row` gets no `rows`, because its text would be the same as `one`.
 - `parts`: the techniques that a combining technique names in `builds_on`, as sentences, without the combining technique.

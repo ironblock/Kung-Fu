@@ -31,6 +31,7 @@ So do these steps in order. Write no reason for any number until the last step i
    - Can a right answer be written from the request alone?
    - Show it: write one, or run a stronger student with exactly what the stance's student was given.
    - A bout with a sifu that saw more than the stance saw does not answer this.
+   - A stance with no text is the one exception. See "A stance with no text" under "Before a bout".
 6. **Sort each failure.**
    - A failure is the student's when the student had what it needed and got it wrong.
    - A failure is the test's when the request, the code or the grader made it.
@@ -50,6 +51,14 @@ So do these steps in order. Write no reason for any number until the last step i
   - The maintainer says go.
   - After that, every change is written down with its date.
 - **The sifu comes first.** A sifu, the stronger student, passes every task as it is worded, with exactly what the stance's student will be given. Run it again when the tasks, the code or the request change. A sifu bout from an earlier version was not measured.
+- **A stance with no text.** The `none` stance measures what a student already knows of the tool. A right answer then needs facts that no request holds, so a sifu passes with no text only if it already knows the tool.
+  - In the study of #51, the sifu did not know `ast-grep outline`. "The sifu comes first" then set aside all 15 katas of that subcommand.
+  - For `none`, the sifu runs each kata with the `whole` stance instead. A kata that it passes there goes into the bout. A pass there shows the wording and the referee are right, and that the facts in the text are enough.
+  - The sifu also runs each kata with `none`. Keep those attempts as data on what the stronger model knows. They decide nothing.
+  - A failure in `none` is the student's when two things hold. The sifu passed the kata with `whole`, and the answer gets wrong a fact that the `whole` text states. Write that fact in `whose.txt`. A syllabus reads it as a technique to teach.
+  - A failure in `none` is the test's when the answer does what the wording asks and the referee refuses it. Any other failure is not known.
+  - The study of #51 ran under the old rule. Its sorts stay as they are.
+  - *(Added 2026-12-15 by Claude Opus 5.5, with the maintainer's approval, after the study of #51.)*
 - **Have a fresh reader read one request.**
   - Give it the request and nothing else.
   - It says what it is asked, in what form, and what is missing or does not agree. It also does the task once.
