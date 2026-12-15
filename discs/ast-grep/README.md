@@ -40,7 +40,7 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
 | `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 21 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 36 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 27 | `outline/0.51/items/demo`, in JavaScript, and `outline/0.51/items/demo-ts`, in TypeScript |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 28 | `outline/0.51/items/demo`, in JavaScript, and `outline/0.51/items/demo-ts`, in TypeScript |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
 
@@ -74,7 +74,7 @@ The old facts were written from the traps of one model in the pilot. These techn
 - `USE`, used only inside the example rules of facts 2 and 3, and not stated by any fact: `rule-has`, `rule-not`, `nthchild-position` and `nthchild-reverse`.
 - `outline`: `outline-files` and `outline-typescript`. Every outline kata today runs on the directory `src`, in JavaScript. So [#50](https://github.com/ironblock/Kung-Fu/issues/50) writes katas for these two techniques.
 
-`outline-typescript` holds what no old fact said. Take a TypeScript `const` or `let` that is not exported and is written with a type. With ast-grep 0.51.2, `outline` lists it both as a `constant` and as a `variable`. A type alias has the type `struct`.
+`outline-typescript` holds what no old fact said. Take a TypeScript `const` or `let` that is not exported and is written with a type. With ast-grep 0.51.2, `outline` lists it as a `constant`, and `--type variable` also finds it. A type alias has the type `struct`.
 
 These were seen on `outline/0.51/items/demo-ts/shapes.ts`, and on one file of eight such declarations.
 

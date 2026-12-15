@@ -73,6 +73,8 @@ SHOWN = [
      ["constant:unit", "constant:hidden", "constant:spare"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type variable demo-ts",
      ["variable:hidden", "variable:shared", "variable:spare"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-ts",
+     ["constant:unit", "constant:hidden", "variable:shared", "constant:spare"]),
     ("outline of TypeScript", "ast-grep outline --items imports --type module demo-ts",
      ["module:\"./hue.js\""])
 ]

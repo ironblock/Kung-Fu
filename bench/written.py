@@ -23,7 +23,9 @@ glossary, `ley.toml`, and, once a bout has handed one of its texts, `texts.toml`
   subcommand. A kind of argument, such as a file in place of a directory, is not read.
 - `read`: dated on or after the technique's `on`, and on or after the day of the last commit that changed one of
   its rows, as `git blame` gives it: the author's day, which a rebase keeps. A `read` changed in the same commit
-  as the rows passes, so a squash on a later day does not break it. A line that is not committed yet counts as
+  as the rows passes, so a squash on a later day does not break it. That leave is wide: a `read` line touched in
+  the commit that changed the rows passes whatever day it gives, and so do rows and a `read` that are both not
+  committed yet. A reviewer reads such a commit. A line that is not committed yet counts as
   changed today. In a shallow clone the days are not known: this part is not judged, and a note says so. A retired
   technique, one that another technique mends, needs no new `read`.
 - each text of `texts.toml`. A text of sentences is built from its techniques, and must be each file that holds it,
@@ -120,7 +122,7 @@ def row_actions(run):
     for n, word in enumerate(argv):
         if n > 0 and argv[n - 1] == "--inline-rules":
             # A key follows "{" or ",", and a regular expression such as ^https?:// does not.
-            actions |= {("key", key) for key in re.findall(r"[{,]\s*([A-Za-z]+)\s*:", word)}
+            actions |= {("key", key) for key in re.findall(r"[{\[,]\s*([A-Za-z]+)\s*:", word)}
         if n > 0 and argv[n - 1] in ("--inline-rules", "--pattern", "-p"):
             if "$$$" in word:
                 actions.add(("meta", "$$$A"))
@@ -208,7 +210,9 @@ def recorded_sums(file_path, root=ROOT):
         for said in (texts.values() if isinstance(texts, dict) else []):
             if isinstance(said, dict) and os.path.normpath(os.path.join(folder, str(said.get("file", "")))) == full:
                 sums.append(said.get("sha256"))
-    for top, _, files in os.walk(folder):
+    for top, dirs, files in os.walk(folder):
+        # An attempt that was set aside and made again is not what the bout handed.
+        dirs[:] = [d for d in dirs if d != "superseded"]
         if "setup.json" in files:
             said = json.load(open(os.path.join(top, "setup.json"))).get("sums") or {}
             if os.path.basename(full) in said:
@@ -517,6 +521,8 @@ FAULTS = [
     ("a kept text built from its techniques", "text", None, None),
     ("a kept text that was changed", "text", ("Kind.\n", "Kind!\n"), "is not the text built from its techniques"),
     ("a kept text whose bout recorded another sum", "text", ("SUM", "0" * 64), "is not the SHA-256 sum"),
+    ("a read changed in the same commit as its rows, on an earlier day", "same", None, None),
+    ("a read changed in an earlier commit than its rows", "same", "apart", "one of its rows changed on 2026-12-20"),
     ("a text handed after a technique that it holds was retired", "text",
      ('\n[[item]]\nid = "both"', MEND + '\n[[item]]\nid = "both"'), "retired on"),
 ]
@@ -556,13 +562,22 @@ def selfcheck():
             open(os.path.join(area, "ley.toml"), "w").write(rows)
             # The techniques are committed on one made-up day, and the glossary on a later one, so that each
             # `read` can be compared with the day its rows last changed.
+            # In the "same" cases, the `read` of kind says 2026-12-15, and the glossary is committed on 2026-12-20, in a
+            # time zone west of UTC. The `read` goes in with the glossary, or in the commit before it.
+            later = items
+            if part == "same":
+                later = items.replace('on = 2999-01-01 }\nby = "a writer"\non = 2026-12-15\n\n[[item]]\nid = "kind"',
+                                      'on = 2026-12-15 }\nby = "a writer"\non = 2026-12-15\n\n[[item]]\nid = "kind"', 1)
+                if change == "apart":
+                    open(os.path.join(area, "items.toml"), "w").write(later)
             subprocess.run(["git", "init", "-q"], cwd=tmp, check=True, capture_output=True)
-            for files, day in ((["."], "2026-12-10"), ([], "2026-12-20")):
-                env = dict(os.environ, GIT_COMMITTER_DATE=f"{day}T12:00:00Z", GIT_AUTHOR_DATE=f"{day}T12:00:00Z")
+            for files, day in ((["."], "2026-12-10T12:00:00Z"), ([], "2026-12-20T23:30:00-08:00")):
+                env = dict(os.environ, GIT_COMMITTER_DATE="2026-12-22T12:00:00Z", GIT_AUTHOR_DATE=day)
                 if files:
                     open(os.path.join(area, "ley.toml"), "w").write("")
                 else:
                     open(os.path.join(area, "ley.toml"), "w").write(rows)
+                    open(os.path.join(area, "items.toml"), "w").write(later)
                 subprocess.run(["git", "add", "-A"], cwd=tmp, check=True, capture_output=True)
                 subprocess.run(["git", "-c", "user.name=selfcheck", "-c", "user.email=selfcheck@invalid", "commit", "-q",
                                 "--allow-empty", "-m", day], cwd=tmp, check=True, env=env, capture_output=True)
