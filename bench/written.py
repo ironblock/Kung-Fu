@@ -22,8 +22,9 @@ glossary, `ley.toml`, and, once a bout has handed one of its texts, `texts.toml`
   must be an action of the technique itself, or of a technique that comes before it in the file, or a part of the
   subcommand. A kind of argument, such as a file in place of a directory, is not read.
 - `read`: dated on or after the technique's `on`, and on or after the day of the last commit that changed one of
-  its rows, as `git blame` gives it. A line that is not committed yet counts as changed today. In a shallow clone
-  the days are not known, and this part is not judged. A retired
+  its rows, as `git blame` gives it: the author's day, which a rebase keeps. A `read` changed in the same commit
+  as the rows passes, so a squash on a later day does not break it. A line that is not committed yet counts as
+  changed today. In a shallow clone the days are not known: this part is not judged, and a note says so. A retired
   technique, one that another technique mends, needs no new `read`.
 - each text of `texts.toml`. A text of sentences is built from its techniques, and must be each file that holds it,
   byte for byte. A text of rows (`form = "rows"`) is kept as it was handed: its files must be the same as one
@@ -118,7 +119,8 @@ def row_actions(run):
             actions.add(("flag", word.split("=")[0]))
     for n, word in enumerate(argv):
         if n > 0 and argv[n - 1] == "--inline-rules":
-            actions |= {("key", key) for key in re.findall(r"([A-Za-z]+)\s*:", word)}
+            # A key follows "{" or ",", and a regular expression such as ^https?:// does not.
+            actions |= {("key", key) for key in re.findall(r"[{,]\s*([A-Za-z]+)\s*:", word)}
         if n > 0 and argv[n - 1] in ("--inline-rules", "--pattern", "-p"):
             if "$$$" in word:
                 actions.add(("meta", "$$$A"))
@@ -128,29 +130,52 @@ def row_actions(run):
 
 
 def blame_days(path):
-    """For each line of a file, counted from 1, the day of the last commit that changed it, or today."""
+    """For each line of a file, counted from 1: the day of the last commit that changed it, and that commit.
+
+    The day is the author's, in the author's own time zone, because a rebase keeps it. A line that is not
+    committed yet is changed today, by the commit "work". Returns "shallow" in a shallow clone, where the
+    oldest commit held is not the day that its lines changed, and None when git cannot say.
+    """
     today = datetime.date.today()
+    folder = os.path.dirname(os.path.abspath(path))
     try:
-        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=os.path.dirname(path),
+        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=folder,
                                  capture_output=True, text=True, check=True).stdout.strip()
         out = subprocess.run(["git", "blame", "--root", "--line-porcelain", "--", os.path.basename(path)],
-                             cwd=os.path.dirname(path), capture_output=True, text=True, check=True).stdout
+                             cwd=folder, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
     if shallow == "true":
-        # In a shallow clone, the oldest commit held is not the day that its lines changed.
-        return None
-    days, commit_day, line = {}, today, 0
+        return "shallow"
+    days, sha, stamp, line = {}, None, None, 0
     for text in out.splitlines():
         if re.match(r"^[0-9a-f]{40} ", text):
-            sha = text.split()[0]
-            commit_day = today if set(sha) == {"0"} else None
-        elif text.startswith("committer-time ") and commit_day is None:
-            commit_day = datetime.datetime.fromtimestamp(int(text.split()[1]), datetime.timezone.utc).date()
+            sha, stamp = text.split()[0], None
+        elif text.startswith("author-time "):
+            stamp = int(text.split()[1])
+        elif text.startswith("author-tz ") and stamp is not None:
+            zone = text.split()[1]
+            offset = (1 if zone[0] == "+" else -1) * (int(zone[1:3]) * 60 + int(zone[3:5]))
+            stamp = datetime.datetime.fromtimestamp(stamp, datetime.timezone(datetime.timedelta(minutes=offset))).date()
         elif text.startswith("\t"):
             line += 1
-            days[line] = commit_day or today
+            if set(sha) == {"0"}:
+                days[line] = (today, "work")
+            else:
+                days[line] = (stamp if isinstance(stamp, datetime.date) else today, sha)
     return days
+
+
+def item_lines(path):
+    """For each technique of an items.toml, by its id, the number of the line that holds its `read`."""
+    found, current = {}, None
+    for n, text in enumerate(open(path, encoding="utf-8").read().splitlines(), 1):
+        match = re.match(r'^id = "(.*)"$', text.strip())
+        if match:
+            current = match.group(1)
+        elif text.startswith("read = ") and current:
+            found[current] = n
+    return found
 
 
 def row_lines(path):
@@ -165,25 +190,29 @@ def row_lines(path):
     return blocks
 
 
-def recorded_sums(file_path):
-    """The SHA-256 sums that the bout of a kept text recorded for it: in its run.json, or in its attempts' setup.json."""
+def recorded_sums(file_path, root=ROOT):
+    """Every SHA-256 sum that the bout of a kept text recorded for it: in the bout's run.json, for that file, and
+    in each attempt's setup.json, for a file of that name. The bout is the folder under `runs/` whose name
+    begins with a day."""
     full = os.path.abspath(file_path)
-    sums = set()
+    runs = os.path.join(os.path.abspath(root), "runs")
     folder = os.path.dirname(full)
-    while folder.startswith(os.path.join(ROOT, "runs")) and folder != os.path.join(ROOT, "runs"):
-        run_json = os.path.join(folder, "run.json")
-        if os.path.isfile(run_json):
-            texts = json.load(open(run_json)).get("texts")
-            for said in (texts.values() if isinstance(texts, dict) else []):
-                if isinstance(said, dict) and os.path.normpath(os.path.join(folder, str(said.get("file", "")))) == full:
-                    sums.add(said.get("sha256"))
-            for top, _, files in os.walk(folder):
-                if "setup.json" in files:
-                    said = json.load(open(os.path.join(top, "setup.json"))).get("sums") or {}
-                    if os.path.basename(full) in said:
-                        sums.add(said[os.path.basename(full)])
-            break
+    while folder.startswith(runs + os.sep) and not re.match(r"^\d{4}-\d{2}-\d{2}-", os.path.basename(folder)):
         folder = os.path.dirname(folder)
+    if not folder.startswith(runs + os.sep):
+        return []
+    sums = []
+    run_json = os.path.join(folder, "run.json")
+    if os.path.isfile(run_json):
+        texts = json.load(open(run_json)).get("texts")
+        for said in (texts.values() if isinstance(texts, dict) else []):
+            if isinstance(said, dict) and os.path.normpath(os.path.join(folder, str(said.get("file", "")))) == full:
+                sums.append(said.get("sha256"))
+    for top, _, files in os.walk(folder):
+        if "setup.json" in files:
+            said = json.load(open(os.path.join(top, "setup.json"))).get("sums") or {}
+            if os.path.basename(full) in said:
+                sums.append(said[os.path.basename(full)])
     return sums
 
 
@@ -314,7 +343,11 @@ def check_area(disc_name, area, where, earlier, say, root):
                 fault(f"a row of {ids[owner]} uses {action[0]} {action[1]}, whose technique {ids[at]} comes after it")
     # `read` against the technique's day, and the day its rows last changed.
     days = blame_days(glossary) if rows else None
+    item_days = blame_days(os.path.join(where, "items.toml")) if rows else None
+    read_lines = item_lines(os.path.join(where, "items.toml"))
     blocks = row_lines(glossary) if rows else []
+    if days == "shallow":
+        say(f"note {disc_name}/{area}: this is a shallow clone, so no `read` is held to the day its rows last changed")
     for item in items:
         if "read" not in item or item["id"] in retired:
             continue
@@ -324,12 +357,15 @@ def check_area(disc_name, area, where, earlier, say, root):
             continue
         if isinstance(item.get("on"), datetime.date) and read_on < item["on"]:
             fault(f"{item['id']} was read on {read_on}, before its words were written on {item['on']}")
-        if days:
-            changed = [days.get(line) for row, lines in zip(rows, blocks)
-                       if row.get("name", "").casefold() == item.get("probe_rows", "").casefold() for line in lines]
-            last = max((d for d in changed if d), default=None)
-            if last and read_on < last:
-                fault(f"{item['id']} was read on {read_on}, and one of its rows changed on {last}")
+        if isinstance(days, dict):
+            changed = [days[line] for row, lines in zip(rows, blocks)
+                       if row.get("name", "").casefold() == item.get("probe_rows", "").casefold() for line in lines
+                       if line in days]
+            # A `read` changed in the same commit as the rows was made with them, whatever day a merge gives it.
+            read_commit = item_days.get(read_lines.get(item["id"]), (None, None))[1] if isinstance(item_days, dict) else None
+            late = [day for day, commit in changed if day > read_on and commit != read_commit]
+            if late:
+                fault(f"{item['id']} was read on {read_on}, and one of its rows changed on {max(late)}")
     # The texts.
     built = {}
     texts_path = os.path.join(where, "texts.toml")
@@ -359,10 +395,11 @@ def check_area(disc_name, area, where, earlier, say, root):
                 made = held
             if held != made:
                 fault(f"text {label}: {path} is not " + ("the other files of the text" if rows_form else "the text built from its techniques"))
-            sums = recorded_sums(full)
-            if hashlib.sha256(held).hexdigest() not in sums:
-                fault(f"text {label}: {path} is not the SHA-256 sum that its bout recorded" if sums
-                      else f"text {label}: the bout of {path} records no sum for it")
+            sums = recorded_sums(full, root)
+            if not sums:
+                fault(f"text {label}: the bout of {path} records no sum for it")
+            elif any(sum_ != hashlib.sha256(held).hexdigest() for sum_ in sums):
+                fault(f"text {label}: {path} is not the SHA-256 sum that its bout recorded")
             day = bout_day(path)
             for technique in text.get("items", []):
                 gone = retired.get(technique)
@@ -432,6 +469,24 @@ name = "kind"
 run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: number}}' code"
 shows = "each number"
 '''
+MEND = '''
+[[item]]
+id = "kind-2"
+about = "ast-grep scan, rule key kind"
+text = "Kind, mended."
+probe_rows = "kind"
+read = { by = "a reader", on = 2999-01-01 }
+by = "a writer"
+on = 2026-12-15
+mends = ["kind"]
+'''
+# A text that a made-up bout handed on 2026-12-21, with the sum that its run.json records.
+TEXT = '''[[text]]
+name = "t"
+title = "T"
+items = ["kind"]
+files = ["runs/made-up/A/2026-12-21-bout/texts/t.md"]
+'''
 FAULTS = [
     ("no fault", None, None, None),
     ("a needed field is missing", "items", ('text = "Kind."\n', ""), "has no `text`"),
@@ -452,6 +507,18 @@ FAULTS = [
                                             "on = 2026-12-15 }\nby = \"a writer\"\non = 2026-12-15\n\n[[item]]\nid = \"kind\""),
      "one of its rows changed on"),
     ("both probe_rows and no_row", "items", ('no_row = "made up"\n', 'no_row = "made up"\nprobe_rows = "scan"\n'), "both"),
+    ("neither probe_rows nor no_row", "items", ('no_row = "made up"\n', ""), "neither"),
+    ("a row's metavariable that no technique covers", "rows", ("{pattern: f()}", "{pattern: f($A)}"), "uses meta $A"),
+    ("a mending technique shares the rows of the one it mends", "items", ('\n[[item]]\nid = "both"', MEND + '\n[[item]]\nid = "both"'), None),
+    ("two techniques share rows, and neither mends the other", "items",
+     ('\n[[item]]\nid = "both"', MEND.replace('mends = ["kind"]\n', "") + '\n[[item]]\nid = "both"'), "share the rows"),
+    ("builds_on names an area that is not before this one", "items", ('builds_on = ["base", "kind"]', 'builds_on = ["B/x"]'),
+     "is not an area before"),
+    ("a kept text built from its techniques", "text", None, None),
+    ("a kept text that was changed", "text", ("Kind.\n", "Kind!\n"), "is not the text built from its techniques"),
+    ("a kept text whose bout recorded another sum", "text", ("SUM", "0" * 64), "is not the SHA-256 sum"),
+    ("a text handed after a technique that it holds was retired", "text",
+     ('\n[[item]]\nid = "both"', MEND + '\n[[item]]\nid = "both"'), "retired on"),
 ]
 
 
@@ -469,13 +536,36 @@ def selfcheck():
             elif part == "rows":
                 assert change[0] in rows, label
                 rows = rows.replace(change[0], change[1], 1)
+            elif part == "text":
+                bout = os.path.join(tmp, "runs", "made-up", "A", "2026-12-21-bout")
+                os.makedirs(os.path.join(bout, "texts"))
+                made = notes.render([{"text": "Kind."}], "T")
+                sum_ = hashlib.sha256(made.encode("utf-8")).hexdigest()
+                kept = made
+                if change and change[0] == "SUM":
+                    sum_ = change[1]
+                elif change and change[0] in made:
+                    kept = made.replace(change[0], change[1], 1)
+                elif change:
+                    items = items.replace(change[0], change[1], 1)
+                open(os.path.join(bout, "texts", "t.md"), "w").write(kept)
+                json.dump({"texts": {"t": {"file": "texts/t.md", "sha256": sum_, "bytes": len(kept)}}},
+                          open(os.path.join(bout, "run.json"), "w"))
+                open(os.path.join(area, "texts.toml"), "w").write(TEXT)
             open(os.path.join(area, "items.toml"), "w").write(items)
             open(os.path.join(area, "ley.toml"), "w").write(rows)
-            # The glossary is committed on the day the made-up commit says, so that `read` can be compared with it.
-            env = dict(os.environ, GIT_COMMITTER_DATE="2026-12-20T12:00:00Z", GIT_AUTHOR_DATE="2026-12-20T12:00:00Z")
-            for argv in (["git", "init", "-q"], ["git", "add", "-A"],
-                         ["git", "-c", "user.name=selfcheck", "-c", "user.email=selfcheck@invalid", "commit", "-q", "-m", "made up"]):
-                subprocess.run(argv, cwd=tmp, check=True, env=env, capture_output=True)
+            # The techniques are committed on one made-up day, and the glossary on a later one, so that each
+            # `read` can be compared with the day its rows last changed.
+            subprocess.run(["git", "init", "-q"], cwd=tmp, check=True, capture_output=True)
+            for files, day in ((["."], "2026-12-10"), ([], "2026-12-20")):
+                env = dict(os.environ, GIT_COMMITTER_DATE=f"{day}T12:00:00Z", GIT_AUTHOR_DATE=f"{day}T12:00:00Z")
+                if files:
+                    open(os.path.join(area, "ley.toml"), "w").write("")
+                else:
+                    open(os.path.join(area, "ley.toml"), "w").write(rows)
+                subprocess.run(["git", "add", "-A"], cwd=tmp, check=True, capture_output=True)
+                subprocess.run(["git", "-c", "user.name=selfcheck", "-c", "user.email=selfcheck@invalid", "commit", "-q",
+                                "--allow-empty", "-m", day], cwd=tmp, check=True, env=env, capture_output=True)
             said = []
             wrong, _ = check(os.path.join(tmp, "discs"), said.append, tmp)
             ok = (wrong == 0) if expect is None else any(expect in line for line in said)

@@ -55,6 +55,10 @@ SHOWN = [
      ["function:later"]),
     ("outline match", "ast-grep outline --items imports --match '^\"\\./paint\\.js\"$' demo",
      ["module:\"./paint.js\""]),
+    ("outline match", "ast-grep outline --items exports --match '^exports$' demo",
+     ["module:exports"]),
+    ("outline match", "ast-grep outline --items all --type module --match '^\"' demo",
+     ["module:\"./tint.js\"", "module:\"./paint.js\"", "module:\"./paint.js\"", "module:\"./tint.js\""]),
     ("outline match", "ast-grep outline --items structure --match inner demo",
      []),
     ("outline match", "ast-grep outline --items all --match old demo",
@@ -66,9 +70,9 @@ SHOWN = [
     ("outline of TypeScript", "ast-grep outline --items structure --type enum demo-ts",
      ["enum:Tone"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type constant demo-ts",
-     ["constant:unit", "constant:spare"]),
+     ["constant:unit", "constant:hidden", "constant:spare"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type variable demo-ts",
-     ["variable:spare"]),
+     ["variable:hidden", "variable:shared", "variable:spare"]),
     ("outline of TypeScript", "ast-grep outline --items imports --type module demo-ts",
      ["module:\"./hue.js\""])
 ]

@@ -39,8 +39,8 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
-| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 21 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 34 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 25 | `outline/0.51/items/demo`, in JavaScript, and `outline/0.51/items/demo-ts`, in TypeScript |
+| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 21 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 36 | `USE/0.51/items/code` |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 27 | `outline/0.51/items/demo`, in JavaScript, and `outline/0.51/items/demo-ts`, in TypeScript |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
 
@@ -53,12 +53,12 @@ The old guides stay as they were, because bouts name them.
 | `USE/0.51/items/facts/facts.md` fact 1: a rule must name a kind | `rule-kind`, `rule-regex`, `rule-nthchild`, and `rule-any` for more than one kind |
 | `USE/0.51/items/facts/facts.md` fact 2: `$$$A` stops at the first place that fits | `pattern-multiple`, and the combining technique `last-argument` |
 | `USE/0.51/items/facts/facts.md` fact 3: a pattern matches the tree | `pattern-tree`, and the combining technique `one-declarator` |
-| `outline/0.51/items/outline/facts.md` fact 1: top-level items | `outline`, and `outline-match` for what is not an item |
+| `outline/0.51/items/outline/facts.md` fact 1: top-level items | `outline`, and `outline-type` and `outline-match` for what is not an item |
 | `outline/0.51/items/outline/facts.md` fact 2: a directory, and `--items` | `outline` and `outline-items` |
 | `outline/0.51/items/outline/facts.md` fact 3: `--type` | `outline-type`, which mends it |
 | `outline/0.51/items/outline/facts.md` fact 4: `--match` | `outline-match`, which mends it |
 | `outline/0.51/items/outline/facts.md` fact 5: every function named exactly `tally` | no technique of its own |
-| `outline/0.51/items/outline2/facts.md` fact 1: top-level items | `outline` and `outline-match` |
+| `outline/0.51/items/outline2/facts.md` fact 1: top-level items | `outline`, and `outline-type` and `outline-match` for what is not an item |
 | `outline/0.51/items/outline2/facts.md` fact 2: a directory, and `--items` | `outline` and `outline-items` |
 | `outline/0.51/items/outline2/facts.md` fact 3: `--type` | `outline-type` |
 | `outline/0.51/items/outline2/facts.md` fact 4: `--match` | `outline-match` |
@@ -70,10 +70,13 @@ Fact 5 of both outline guides uses `--items`, `--type` and `--match` together. T
 
 The old facts were written from the traps of one model in the pilot. These techniques cover actions that the katas or their passing answers use, and that no old fact covered:
 
-- `USE`: `run-pattern`, `pattern-metavariable`, `run-kind`, `scan-rule`, `rule-has`, `rule-field`, `rule-inside`, `rule-stopby`, `rule-not`, `rule-all`, `nthchild-position`, `nthchild-reverse` and `nthchild-ofrule`.
+- `USE`: `run-pattern`, `pattern-metavariable`, `run-kind`, `scan-rule`, `rule-field`, `rule-inside`, `rule-stopby`, `rule-all` and `nthchild-ofrule`.
+- `USE`, used only inside the example rules of facts 2 and 3, and not stated by any fact: `rule-has`, `rule-not`, `nthchild-position` and `nthchild-reverse`.
 - `outline`: `outline-files` and `outline-typescript`. Every outline kata today runs on the directory `src`, in JavaScript. So [#50](https://github.com/ironblock/Kung-Fu/issues/50) writes katas for these two techniques.
 
-`outline-typescript` holds a finding of its own. With ast-grep 0.51.2, a TypeScript `let` that is written with a type is listed both as a `constant` and as a `variable`. A type alias has the type `struct`.
+`outline-typescript` holds what no old fact said. Take a TypeScript `const` or `let` that is not exported and is written with a type. With ast-grep 0.51.2, `outline` lists it both as a `constant` and as a `variable`. A type alias has the type `struct`.
+
+These were seen on `outline/0.51/items/demo-ts/shapes.ts`, and on one file of eight such declarations.
 
 ### Where the cut fits badly
 
@@ -86,15 +89,19 @@ The cut of "Hand-written techniques" names three kinds of action: a subcommand, 
 
 `bench/written.py` reads flags, rule keys and metavariables from a row. `bench/written.py` does not read a kind of argument, such as a file in place of a directory.
 
+The combining techniques `last-argument` and `one-declarator` are recipes: each is one rule that the old facts gave whole. Each says what its rule finds, which the texts of its parts do not say.
+
 `ley`, at the commit that CI builds, has no shape for `ast-grep -p`, the short form of `ast-grep run --pattern`. So no row shows the short form, and no text says it.
 
 ### Actions with no technique yet
 
 No kata, and no passing answer that is known, uses these. Each gets a technique when a kata needs it.
 
-- `ast-grep run`: `--selector`, `--strictness`, `--rewrite`, `--lang`, `--debug-query`, `--json`, `--globs`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, and the context flags `-A`, `-B` and `-C`.
-- `ast-grep scan`: `--rule`, `--config`, `--filter`, `--format`, `--report-style`, `--json`, the severity flags, and the context flags. The rule keys `precedes`, `follows`, `matches`, `constraints`, `utils`, `transform` and `fix`, and the values of `stopBy` other than `end`.
-- `ast-grep outline`: `--lang`, `--json`, `--view`, `--pub-members`, `--globs`, `--stdin`, `--outline-rules` and `--no-default-outline-rules`.
+- `ast-grep run`: `--selector`, `--strictness`, `--rewrite`, `--lang`, `--debug-query`, `--config`, `--json`, `--globs`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--inspect`, `--heading`, `--custom-languages`.
+  - Also the context flags `-A`, `-B` and `-C`.
+- `ast-grep scan`: `--rule`, `--config`, `--filter`, `--format`, `--report-style`, `--include-metadata`, `--max-results`, `--json`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--inspect`, `--custom-languages`.
+  - Also the severity flags and the context flags. The rule keys `precedes`, `follows`, `matches`, `constraints`, `utils`, `transform` and `fix`, and the values of `stopBy` other than `end`.
+- `ast-grep outline`: `--lang`, `--json`, `--view`, `--pub-members`, `--config`, `--globs`, `--stdin`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--custom-languages`, `--outline-rules` and `--no-default-outline-rules`.
 
 *(Paths in this note were rewritten on 2026-12-01 by Claude Opus 5.5, for the move to discs: `design/move.tsv` maps each old path to its new one. At commit db4da51ff they read as first written.)*
 

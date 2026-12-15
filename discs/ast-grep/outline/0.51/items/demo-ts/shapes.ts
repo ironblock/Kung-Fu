@@ -28,4 +28,6 @@ export function measure(shape: Shape): number {
 }
 
 export const unit: Size = "small";
+const hidden: number = 5;
+export let shared: number = 1;
 let spare: Pair = [0, 0];
