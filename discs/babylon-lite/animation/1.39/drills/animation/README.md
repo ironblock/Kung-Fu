@@ -16,3 +16,11 @@ As in `bench/sets/camera`, and one thing more: each code task holds one or more 
 15 tasks ask for code and nine ask a question. On 2026-11-18 `python3 bench/box.py check-tasks bench/sets/animation` graded 105 answers and ended with `window: stub; all as they must be`.
 
 Later that day adversaries passed a wrong answer through each of the 15 code checks, and each check was mended so that it fails them. Their answers are kept as hollow answers, and `CHANGES-1.md` to `CHANGES-3.md` give every change to a check or an ask. `check-tasks` then graded 143 answers and ended with `window: stub; all as they must be`. Two question asks, AG6 and AG7, are 154 and 153 words by `wc -w`, a few over the writers' bound of 150; they are left as written.
+
+## Changes after a bout
+
+- **2026-12-14, `checks/vitest.config.ts`: the alias takes the package's root alone.** Issue #15 has the details. *(Added by Claude Opus 5.5.)*
+  - The alias had a string key. So it also took a path under the package, such as `@babylonjs/lite/camera/arc-rotate.js`, to `src/index.ts/camera/arc-rotate.js`, and the load failed with `ENOTDIR`.
+  - Such an import now fails with "Cannot find package", which names the import. The package exports only `"."`, so the import fails as before, and no grade changes.
+  - `box.py check-katas` now also grades one reference answer with its imports pointed at a path under the package. That answer must fail to load.
+  - `app/vitest.config.ts`, which each student is handed, is not changed.
