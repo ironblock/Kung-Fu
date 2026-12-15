@@ -36,3 +36,32 @@ None of these cases is in the code, so none changes a result. Each is a way that
 - T07: `herald["announce"]()`.
 - T08: single quotes, and an import with no semicolon.
 - T10: `export class X extends Y`, and `extends` followed by a call.
+
+## Which techniques each kata needs
+
+*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50).)*
+
+`needs.toml` in this folder holds the same list. `bench/needs.py check` holds both to the reference answers. A technique whose action shows in the answer, such as a flag or a rule key, must be listed. Which katas count for a technique is settled in [#62](https://github.com/ironblock/Kung-Fu/issues/62), not here.
+
+| Kata | Needs |
+| --- | --- |
+| T01 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-inside`, `rule-not`, `rule-any`, `rule-nthchild`, `nthchild-position`, `nthchild-reverse`, `nthchild-ofrule` |
+| T02 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-inside`, `rule-not`, `rule-any`, `rule-nthchild`, `nthchild-position`, `nthchild-ofrule`, `one-declarator` |
+| T03 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-not`, `rule-all`, `rule-nthchild`, `nthchild-position`, `nthchild-ofrule` |
+| T04 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-not`, `rule-nthchild`, `nthchild-position`, `nthchild-reverse`, `nthchild-ofrule`, `last-argument` |
+| T05 | `pattern-metavariable`, `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-inside`, `rule-not`, `rule-all`, `rule-nthchild`, `nthchild-position`, `nthchild-ofrule`, `one-declarator` |
+| T06 | `scan-rule`, `rule-kind`, `rule-has` |
+| T07 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-all` |
+| T08 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field` |
+| T09 | `scan-rule`, `rule-kind`, `rule-regex`, `rule-has`, `rule-field`, `rule-inside`, `rule-stopby`, `rule-any` |
+| T10 | `scan-rule`, `rule-kind`, `rule-has` |
+
+Three needs are by judgement, because no program can read a combining technique from an answer:
+
+- T02 needs `one-declarator`. Its answer asks for an argument list with no second child, as `one-declarator` asks for a statement with no second declarator.
+- T04 needs `last-argument`. Its answer finds the last element of an array by `has` and `nthChild` with `reverse`, as `last-argument` finds the last argument.
+- T05 needs `one-declarator`. Its answer asks for a `let` statement with no second declarator.
+
+T01 does not need `last-argument`. Its answer puts `nthChild` with `reverse` on the parameter itself, inside the list, and not under `has`.
+
+**Other passing answers.** The writer of this set recorded none. Bouts may have found some, and they are not listed here.

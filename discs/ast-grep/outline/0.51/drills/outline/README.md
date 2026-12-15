@@ -103,3 +103,22 @@ None of these cases is in the code, so none changes a result. Each is a way that
 - T06: an arrow function, not exported, whose first line holds the word `function`. `--match function` would list it, and the reference answer would not.
 
 Three things about `outline` cannot be asked in a set of this form. The grader does not look at members, so no task turns on `--pub-members` or on a method. The view is not judged, so no task turns on `--view`. Every file counts for every task, so no task turns on `--globs` or `--lang`.
+
+## Which techniques each kata needs
+
+*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50).)*
+
+`needs.toml` in this folder holds the same list. `bench/needs.py check` holds both to the reference answers. A technique whose action shows in the answer, such as a flag or a rule key, must be listed. Which katas count for a technique is settled in [#62](https://github.com/ironblock/Kung-Fu/issues/62), not here.
+
+| Kata | Needs |
+| --- | --- |
+| T01 | `outline`, `outline-items`, `outline-type` |
+| T02 | `outline`, `outline-type`, `outline-match` |
+| T03 | `outline`, `outline-items`, `outline-match` |
+| T04 | `outline`, `outline-type` |
+| T05 | `outline`, `outline-type` |
+| T06 | `outline`, `outline-items`, `outline-type`, `outline-match` |
+
+No need here is by judgement.
+
+**Other passing answers.** The section of each task above lists the ones that the writer found, under "These also pass".

@@ -172,7 +172,7 @@ The bench is checked with ast-grep 0.51.2, the version `bench/versions.py` names
 ```sh
 python3 runs/ast-grep/USE/2026-11-10-pilot/build.py /path/to/ast-grep
 python3 runs/ast-grep/USE/2026-11-10-pilot/check.py /path/to/ast-grep
-for set in first outline pairs pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
+for set in first outline pairs kihon kihon-outline pair-example; do python3 bench/build.py /path/to/ast-grep --set $set; done
 python3 bench/selfcheck.py /path/to/ast-grep
 python3 bench/small.py selfcheck
 python3 bench/endpoint.py selfcheck /path/to/ast-grep  # a closed attempt sent to a fake endpoint, and what is kept
@@ -182,6 +182,8 @@ python3 bench/box.py check-setups    # each declarations text a try was handed, 
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check        # also the hand-written techniques, by bench/written.py
 python3 bench/written.py selfcheck  # the check of hand-written techniques, on made-up areas
+python3 bench/needs.py check        # each kata set's needs.toml, against its reference answers and README
+python3 bench/needs.py selfcheck    # the check of needs, on made-up sets
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
 python3 bench/register.py selfcheck  # the register and front-page checks, on made-up registers and front pages
 python3 bench/ranges.py selfcheck    # how an item's range follows from its probes' outcomes, on made-up outcomes

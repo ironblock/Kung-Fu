@@ -6,7 +6,7 @@ Usage: check.py <ast-grep binary>
 `ley check` holds each row of `ley.toml` to its count. This runs each row's command with `--json=stream`
 and compares the items that come back, each as `type:name`, with the list written here. So a row that says
 "a method is not an item" is held to listing nothing, and a row that says "each `let`" to the right names.
-The lists were read from ast-grep 0.51.2 and checked by hand against `demo/facts.js` and `demo-ts/shapes.ts`.
+The lists were read from ast-grep 0.51.2 and checked by hand against `demo/facts.js`, `demo-ts/shapes.ts` and `demo-nested`.
 
 Written 2026-12-15 by Claude Opus 5.5, for ironblock/Kung-Fu#49, after `outline/0.51/items/outline2/check.py`.
 """
@@ -76,7 +76,13 @@ SHOWN = [
     ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-ts",
      ["constant:unit", "constant:hidden", "variable:shared", "constant:spare"]),
     ("outline of TypeScript", "ast-grep outline --items imports --type module demo-ts",
-     ["module:\"./hue.js\""])
+     ["module:\"./hue.js\""]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type interface demo-nested",
+     ["interface:Top", "interface:Part", "interface:Local"]),
+    ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
+     ["interface:Top", "module:Kit", "function:build", "function:make"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class demo-nested",
+     ["class:Helper"]),
 ]
 
 

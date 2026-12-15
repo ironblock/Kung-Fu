@@ -411,3 +411,26 @@ It fetched the set, built it, and read it against what it had meant a pair to be
 Both pinned guides say that an arrow function has the type `function`. A subject that has read one may look for a case the code does not hold. On T10 it can cost more than calls: `--type constant,function` lists the ten function declarations of P05 besides, and fails. The note of the round is to say this before any try.
 
 **For the round of the fourth study none of this stands in the way:** there a pair is two tasks, and each is graded alone.
+
+## Which techniques each kata needs
+
+*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50).)*
+
+`needs.toml` in this folder holds the same list. `bench/needs.py check` holds both to the reference answers. A technique whose action shows in the answer, such as a flag or a rule key, must be listed. Which katas count for a technique is settled in [#62](https://github.com/ironblock/Kung-Fu/issues/62), not here.
+
+| Kata | Needs |
+| --- | --- |
+| T01 | `outline`, `outline-items`, `outline-match` |
+| T02 | `outline`, `outline-items`, `outline-match` |
+| T03 | `outline`, `outline-items`, `outline-match` |
+| T04 | `outline`, `outline-items`, `outline-type` |
+| T05 | `outline`, `outline-items`, `outline-match` |
+| T06 | `outline`, `outline-items`, `outline-match` |
+| T07 | `outline`, `outline-items`, `outline-type`, `outline-match` |
+| T08 | `outline`, `outline-items`, `outline-type`, `outline-match` |
+| T09 | `outline`, `outline-items`, `outline-type` |
+| T10 | `outline`, `outline-items`, `outline-type` |
+
+No need here is by judgement.
+
+**Other passing answers.** The section of each row above lists the ones that the writer found.

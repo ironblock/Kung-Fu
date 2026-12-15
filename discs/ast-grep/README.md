@@ -39,8 +39,8 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
-| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 21 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 36 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 28 | `outline/0.51/items/demo`, in JavaScript, and `outline/0.51/items/demo-ts`, in TypeScript |
+| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 40 | `USE/0.51/items/code` |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 31 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
 
@@ -78,6 +78,17 @@ The old facts were written from the traps of one model in the pilot. These techn
 
 These were seen on `outline/0.51/items/demo-ts/shapes.ts`, and on one file of eight such declarations.
 
+### Added for the katas of #50
+
+*(Added 2026-12-15 by Claude Opus 5.5, for [#50](https://github.com/ironblock/Kung-Fu/issues/50). The table under "Techniques" said 21 techniques and 36 rows for `USE`, and 28 rows for `outline`.)*
+
+The writer of the kihon sets found two facts that no technique said. Each now has rows.
+
+- `run-strictness` is a new technique of `USE`. Kata T04 of `USE/0.51/drills/kihon` asks for each call of `emit` whose first argument is the string `done`, with more arguments or none. With the default strictness, no single pattern finds them all. With `--strictness ast`, the pattern's comma and quotes are not compared, and one pattern does.
+- `outline-typescript` now also says this: in TypeScript, `--type` lists a declaration inside a function or a namespace. The list without `--type` leaves such a declaration out, and in JavaScript `--type` does too. So katas T02 and T03 of `outline/0.51/drills/kihon-outline` use `--match` and not `--type`. `ast-grep outline --help` says that `--type` keeps only top-level items, and that is so in JavaScript.
+
+No bout had handed either technique, so `outline-typescript` was changed in place, and is not mended by a new technique.
+
 ### Where the cut fits badly
 
 The cut of "Hand-written techniques" names three kinds of action: a subcommand, a flag or rule key, and a kind of argument. Some techniques here fit none of them well:
@@ -97,7 +108,7 @@ The combining techniques `last-argument` and `one-declarator` are recipes: each 
 
 No kata, and no passing answer that is known, uses these. Each gets a technique when a kata needs it.
 
-- `ast-grep run`: `--selector`, `--strictness`, `--rewrite`, `--lang`, `--debug-query`, `--config`, `--json`, `--globs`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--inspect`, `--heading`, `--custom-languages`.
+- `ast-grep run`: `--selector`, `--rewrite`, `--lang`, `--debug-query`, `--config`, `--json`, `--globs`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--inspect`, `--heading`, `--custom-languages`.
   - Also the context flags `-A`, `-B` and `-C`.
 - `ast-grep scan`: `--rule`, `--config`, `--filter`, `--format`, `--report-style`, `--include-metadata`, `--max-results`, `--json`, `--files-with-matches`, `--stdin`, `--interactive`, `--update-all`, `--follow`, `--no-ignore`, `--threads`, `--color`, `--inspect`, `--custom-languages`.
   - Also the severity flags and the context flags. The rule keys `precedes`, `follows`, `matches`, `constraints`, `utils`, `transform` and `fix`, and the values of `stopBy` other than `end`.
