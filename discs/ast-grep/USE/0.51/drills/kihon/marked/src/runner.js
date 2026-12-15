@@ -31,6 +31,8 @@ function finish(last, lastly) {
   queue.push(wrap(makeJob("spare", 1), last, last)); // @T08
   queue.push(wrap(last, 1));
   queue.push(wrap(job, job.name, job.pages, job.copies, "late", last)); // @T08
+  queue.push(wrap(last, last, last)); // @T08
+  queue.push(wrap(job, last, job.name, last)); // @T08
   queue.push(wrap(last.next)); // @T01
   queue.push(wrap(lastly)); // @T01
   queue.push(wrap(...last)); // @T01

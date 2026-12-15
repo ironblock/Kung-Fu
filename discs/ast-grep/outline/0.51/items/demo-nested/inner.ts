@@ -22,6 +22,7 @@ function build(): void {
   }
   function step(): void {}
   const local = 1;
+  let count = 0;
 }
 
 class Host {
@@ -30,5 +31,6 @@ class Host {
       size: number;
     }
     class Unseen {}
+    function tick(): void {}
   }
 }

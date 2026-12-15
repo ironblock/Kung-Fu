@@ -84,9 +84,11 @@ SHOWN = [
     ("outline of TypeScript", "ast-grep outline --items structure --type class demo-nested",
      ["class:Crate", "class:Helper", "class:Host"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type function demo-nested",
-     ["function:make", "function:part", "function:build"]),
+     ["function:make", "function:part", "function:build", "function:tick"]),
     ("outline of TypeScript", "ast-grep outline --items structure --type constant,variable demo-nested",
      []),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class,function demo-nested",
+     ["class:Crate", "class:Host", "function:part", "function:build", "function:make"]),
     ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
      ["module:Kit", "class:Host", "interface:Top", "function:build", "function:make"]),
 ]

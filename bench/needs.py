@@ -9,7 +9,8 @@ A kata set of a hand-written area is a folder `drills/<set>` beside the area's `
 `[[kata]]` block for each kata of `tasks.md`, with `name`, such as `T01`, and `needs`, a list of technique ids.
 `needs` lists every technique that the kata's reference answer uses. For each set this checks:
 
-- each kata of `tasks.md` has one block and one reference answer, and each block names a kata of `tasks.md`.
+- each kata of `tasks.md` has one block and one reference answer, and each block and each answer names a kata of
+  `tasks.md`.
 - no block names a technique twice.
 - each id is a technique of a hand-written area of the same disc, and no technique mends it.
 - the actions that a program can read. The flags, the rule keys and the metavariables of each reference answer
@@ -104,6 +105,9 @@ def check_set(disc, set_dir, techniques, mended, say):
     for kata in needs:
         if kata not in tasks:
             fault(f"needs.toml names {kata}, which tasks.md does not hold")
+    for kata in answers:
+        if kata not in tasks:
+            fault(f"reference/answers.txt has an answer for {kata}, which tasks.md does not hold")
     judged = 0
     readme = open(os.path.join(set_dir, "README.md"), encoding="utf-8").read() \
         if os.path.isfile(os.path.join(set_dir, "README.md")) else ""
@@ -246,6 +250,7 @@ FAULTS = [
     ("a set with no needs.toml", "no needs", None, "has no needs.toml"),
     ("an id given twice", "needs", ('needs = ["scan", "kind"]', 'needs = ["scan", "kind", "kind"]'), "names a technique twice"),
     ("a kata with no reference answer", "answers", ("T02: ", "T09: "), "T02 has no reference answer"),
+    ("an answer for a kata that tasks.md does not hold", "answers", ("T02: ", "T09: "), "an answer for T09"),
     ("a reference answer with no space after its colon", "answers", ("T02: ", "T02:"), None),
     ("a rule given with =", "answers", ("scan --inline-rules '{id: t, language: js, rule: {kind: number}}'",
                                         "scan --inline-rules='{id: t, language: js, rule: {kind: number}}'"), None),

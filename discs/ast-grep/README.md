@@ -39,8 +39,8 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
-| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 42 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 34 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
+| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 43 | `USE/0.51/items/code` |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 35 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
 

@@ -389,8 +389,9 @@ T04 needs `run-strictness`, and a program reads that one. The technique was writ
 *(Added 2026-12-15 by Claude Opus 5.5, after the review on [PR 68](https://github.com/ironblock/Kung-Fu/pull/68). The writer did not make these changes, and no bout had run this set.)*
 
 - T04: the code now holds `emit('done', job.name, job.pages, job.copies)`. Before, a rule that is `any` of `emit("done")`, `emit("done", $$$)` and `emit('done')` passed, and it misses such a call.
-- T08: the code now holds a call of `wrap` with six arguments, the last of them `last`. Before, a rule that is `any` of four patterns, one for each number of arguments up to four, passed.
-- The counts in the sections above are from before this change. T04 now expects 7 calls, and T08 expects 7.
+- T08: the code now holds three more calls of `wrap` whose last argument is `last`: one with six arguments, `wrap(last, last, last)` and `wrap(job, last, job.name, last)`. Before, a rule that is `any` of four patterns passed: `wrap($$$A, last)`, `wrap($$$A, last, last)`, `wrap(last, last)` and `wrap(last)`. That rule now misses two calls.
+- The counts in the sections above are from before this change. T03 now expects 13 calls, T04 expects 7, and T08 expects 9. The set expects 67 matches in all, not 62.
+- The rule of T04 that is `any` of three patterns, which the section of T04 lists as passing, now fails.
 - `set.json` now has its own `form` and `graded` lines, which name no subcommand. The bench's own `form` line names `run` and `scan`, and so tells the student which subcommands to use.
 
 ## Held out, and not
