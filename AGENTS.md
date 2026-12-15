@@ -159,7 +159,8 @@ python3 bench/rule.py selfcheck      # the rule that compares two arms, on made-
 python3 bench/box.py selfcheck       # the export check of `box.py setup`, on made-up texts and packages
 python3 bench/box.py check-setups    # each declarations text a try was handed, against what setup found
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
-python3 bench/items.py check
+python3 bench/items.py check        # also the hand-written techniques, by bench/written.py
+python3 bench/written.py selfcheck  # the check of hand-written techniques, on made-up areas
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
 python3 bench/register.py selfcheck  # the register and front-page checks, on made-up registers and front pages
 python3 bench/ranges.py selfcheck    # how an item's range follows from its probes' outcomes, on made-up outcomes
@@ -167,6 +168,8 @@ python3 bench/ranges.py check        # each ranges.toml is what `ranges.py table
 python3 design/relink.py check     # every link leads somewhere; no front page names a path that moved
 ley check --strict                 # the glossary, with ley from Ley Lines
 for check in discs/*/*/*/items/*/check.py; do python3 $check /path/to/ast-grep; done
+for items in discs/*/*/*/items/items.toml; do grep -q '^written = "by hand"' $items && (cd $(dirname $items) && ley check --strict); done
+python3 discs/ast-grep/outline/0.51/items/check.py /path/to/ast-grep
 ```
 
 The totals in `runs/ast-grep/USE/2026-11-10-pilot/README.md`, and each failed answer it lists, are what the grader prints. `runs/ast-grep/USE/2026-11-10-pilot/check.py` holds the README to that: `grade.py` itself exits with 0 whatever it finds. If you change the tasks, the code or the grader, run them and change the guide in the same commit. The self-check plays a student by hand, and says so when the bench stops doing what its guide says. `bench/build.py` stops when a set's reference answers do not match its marked lines. `holds.py check` checks the texts the patch set hands a reader. `items.py check` makes the techniques under `discs/` again from the bouts' lists of notes, and fails if they differ. It then builds each text rendered from those lists, and compares it with the bouts' files and the sums in their `run.json`. A text that a bout under `runs/_across` or `runs/_bench` made for itself, with a `made` key in its `run.json`, is built from no technique: it is held to the size and sum recorded there. *(That sentence was added 2026-12-07 by Claude Fable 5.2, for the glossary run.)* Each guide's `check.py` checks the guide against ast-grep. `ranges.py selfcheck` tries, on made-up outcomes, how a technique's range follows from its probes' outcomes, and whether `ranges.py check` catches a fault of each kind. `ranges.py check` makes each `ranges.toml` under `discs/` again from the results file it names, and fails if they differ. It also fails when a technique that names a probe has no range, or a range names a release that is not in the order of `discs/babylon-lite/versions.toml`. While no area has a `ranges.toml`, it says so and passes. *(The last four sentences were added 2026-12-06 by Claude Fable 5.2, for #8.)*

@@ -1,0 +1,202 @@
+# The techniques of the USE area of ast-grep 0.51: one for each action. Written by hand, as "Hand-written
+# techniques" in design/discs.md says. Each technique names its rows in `ley.toml` by `probe_rows`.
+written = "by hand"
+
+[[item]]
+id = "run-pattern"
+about = "ast-grep run"
+text = "`ast-grep run --pattern P PATH` lists each piece of code under PATH that matches the pattern P."
+probe_rows = "run with a pattern"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "pattern-metavariable"
+about = "ast-grep run, metavariable $A"
+text = "In a pattern, `$A` matches exactly one node, such as one argument. When `$A` is written twice, both places must hold the same code."
+probe_rows = "a metavariable"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "pattern-multiple"
+about = "ast-grep run, metavariable $$$A"
+text = "In a pattern, `$$$A` matches any number of nodes. It stops at the first place where the rest of the pattern fits, and never tries a later place: `wrap($$$A, last)` misses `wrap(last, last)`. A comma written after a node must be in the code: `tally(1, $$$A)` misses `tally(1)`."
+probe_rows = "a multiple metavariable"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 2 }]
+
+[[item]]
+id = "pattern-tree"
+about = "ast-grep run, how a pattern matches"
+text = "A pattern matches the tree of the code, not its text. `var $A = $B` also finds a statement that declares two variables. `var $A = $B;` finds only a statement with one variable that ends with a semicolon in the code."
+probe_rows = "a pattern matches the tree"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 3 }]
+
+[[item]]
+id = "run-kind"
+about = "ast-grep run, flag --kind"
+text = "`ast-grep run --kind K PATH` lists each node of the kind K, such as `class_declaration`, with no pattern."
+probe_rows = "run with a kind"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "scan-rule"
+about = "ast-grep scan"
+text = "`ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: P}}' PATH` lists what the rule matches. The rule is written in YAML."
+probe_rows = "scan with an inline rule"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-kind"
+about = "ast-grep scan, rule key kind"
+text = "`kind: K` matches each node of the kind K. A rule must name a kind of node: a rule made only of `pattern: $X` is refused, and adding `kind` makes it run."
+probe_rows = "a rule needs a kind"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 1 }]
+
+[[item]]
+id = "rule-regex"
+about = "ast-grep scan, rule key regex"
+text = "`regex: R` keeps a node whose text fits the regular expression R, and `^…$` fits the whole text. A rule made only of `regex` is refused, because it names no kind."
+probe_rows = "rule key regex"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 1 }]
+
+[[item]]
+id = "rule-has"
+about = "ast-grep scan, rule key has"
+text = "`has: RULE` keeps a node with a child that the inner rule matches. By itself, `has` looks only at direct children: a function whose body holds a `throw` does not have the `throw` as a child."
+probe_rows = "rule key has"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-field"
+about = "ast-grep scan, rule key has.field"
+text = "Inside `has`, `field: F` asks for the child in the place named F, such as the `name` of a function or the `property` of a member expression."
+probe_rows = "rule key field"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-inside"
+about = "ast-grep scan, rule key inside"
+text = "`inside: RULE` keeps a node whose parent the inner rule matches. By itself, `inside` looks only at the parent: a `throw` in a function's body is not inside the function in this sense."
+probe_rows = "rule key inside"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-stopby"
+about = "ast-grep scan, rule key inside.stopBy"
+text = "`stopBy: end`, inside `inside` or `has`, makes the search go on past the parent or the direct children, to the root or to the leaves."
+probe_rows = "rule key stopBy"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-not"
+about = "ast-grep scan, rule key not"
+text = "`not: RULE` keeps a node that the inner rule does not match."
+probe_rows = "rule key not"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-all"
+about = "ast-grep scan, rule key all"
+text = "`all: [RULE, RULE]` keeps a node that every rule in the list matches. One rule cannot hold the same key twice, so two `has` go in an `all`."
+probe_rows = "rule key all"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "rule-any"
+about = "ast-grep scan, rule key any"
+text = "`any: [RULE, RULE]` keeps a node that at least one rule in the list matches. To take more than one kind, list them: `any: [{kind: K1}, {kind: K2}]`."
+probe_rows = "rule key any"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 1 }]
+
+[[item]]
+id = "rule-nthchild"
+about = "ast-grep scan, rule key nthChild"
+text = "`nthChild: N` keeps a node that is the Nth named child of its parent, counted from 1. A comment is a named child, so it counts. A rule made only of `nthChild` is refused, because it names no kind."
+probe_rows = "rule key nthChild"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 1 }]
+
+[[item]]
+id = "nthchild-position"
+about = "ast-grep scan, rule key nthChild.position"
+text = "`nthChild: {position: N}` is the same as `nthChild: N`."
+probe_rows = "nthChild position"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "nthchild-reverse"
+about = "ast-grep scan, rule key nthChild.reverse"
+text = "`nthChild: {position: 1, reverse: true}` counts from the end, so it keeps the last named child."
+probe_rows = "nthChild reverse"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "nthchild-ofrule"
+about = "ast-grep scan, rule key nthChild.ofRule"
+text = "`nthChild: {position: N, ofRule: RULE}` counts only the siblings that the rule matches. `ofRule: {not: {kind: comment}}` leaves comments out of the count."
+probe_rows = "nthChild ofRule"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+by = "Claude Opus 5.5"
+on = 2026-12-15
+
+[[item]]
+id = "last-argument"
+about = "ast-grep scan, rule key has and rule key nthChild.reverse"
+text = "This rule finds each call of `wrap` whose last argument is `last`, also when `last` is an earlier argument too, where `wrap($$$A, last)` misses it: `{pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true}}}}`."
+probe_rows = "the last argument"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+builds_on = ["pattern-multiple", "rule-has", "rule-regex", "nthchild-reverse"]
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 2 }]
+
+[[item]]
+id = "one-declarator"
+about = "ast-grep scan, rule key not and rule key has and rule key nthChild"
+text = "This rule finds each `var` statement that declares exactly one variable, because it asks for a statement with no second declarator: `{kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: 2}}}`."
+probe_rows = "exactly one declarator"
+read = { by = "Claude Opus 5.5", on = 2026-12-15 }
+builds_on = ["rule-not", "rule-has", "rule-nthchild"]
+by = "Claude Opus 5.5"
+on = 2026-12-15
+cut_from = [{ guide = "USE/0.51/items/facts/facts.md", fact = 3 }]
