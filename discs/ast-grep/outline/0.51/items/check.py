@@ -3,10 +3,10 @@
 
 Usage: check.py <ast-grep binary>
 
-`ley check` holds each row of `ley.toml` to its count. This runs each row's command with `--json=stream`
+`ley check` holds each row of `ley.toml` to nothing, one item, or some. This runs each row's command with `--json=stream`
 and compares the items that come back, each as `type:name`, with the list written here. So a row that says
 "a method is not an item" is held to listing nothing, and a row that says "each `let`" to the right names.
-The lists were read from ast-grep 0.51.2 and checked by hand against `demo/facts.js`, `demo-ts/shapes.ts` and `demo-nested`.
+The lists were read from ast-grep 0.51.2 and checked by hand against the files of the `demo` folders.
 
 Written 2026-12-15 by Claude Opus 5.5, for ironblock/Kung-Fu#49, after `outline/0.51/items/outline2/check.py`.
 """
@@ -23,8 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHOWN = [
     ("outline of a directory", "ast-grep outline demo",
      ["function:tally", "function:settle", "class:Board", "constant:LIMIT", "variable:spare", "constant:loud", "variable:soft", "module:exports", "module:\"./paint.js\"", "module:\"./tint.js\""]),
+    ("outline of a directory", "ast-grep outline demo-hidden",
+     []),
     ("outline of a file", "ast-grep outline demo/facts.js",
      ["function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf", "constant:LIMIT", "constant:floor", "variable:spare", "variable:slack", "function:helper", "function:later", "constant:loud", "variable:soft", "constant:made", "module:exports", "module:\"./paint.js\"", "module:\"./tint.js\""]),
+    ("outline of a file", "ast-grep outline demo-hidden/hidden.js",
+     ["function:hidden"]),
     ("outline items", "ast-grep outline --items structure demo",
      ["function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf", "constant:LIMIT", "constant:floor", "variable:spare", "variable:slack", "function:helper", "function:later", "constant:loud", "variable:soft", "constant:made", "module:exports", "module:\"./paint.js\"", "module:\"./tint.js\""]),
     ("outline items", "ast-grep outline --items exports demo",
@@ -33,6 +37,12 @@ SHOWN = [
      ["module:\"./tint.js\"", "module:\"./paint.js\""]),
     ("outline items", "ast-grep outline --items all demo",
      ["module:\"./tint.js\"", "module:\"./paint.js\"", "function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf", "constant:LIMIT", "constant:floor", "variable:spare", "variable:slack", "function:helper", "function:later", "constant:loud", "variable:soft", "constant:made", "module:exports", "module:\"./paint.js\"", "module:\"./tint.js\""]),
+    ("outline items", "ast-grep outline --items structure demo-hidden",
+     ["function:hidden"]),
+    ("outline items", "ast-grep outline --items exports demo-hidden",
+     []),
+    ("outline items", "ast-grep outline --items imports demo-hidden",
+     ["module:\"./tint.js\""]),
     ("outline type", "ast-grep outline --items structure --type function,class demo",
      ["function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf", "function:helper", "function:later"]),
     ("outline type", "ast-grep outline --items structure --type function demo",
@@ -45,6 +55,10 @@ SHOWN = [
      ["module:\"./tint.js\"", "module:\"./paint.js\"", "module:exports", "module:\"./paint.js\"", "module:\"./tint.js\""]),
     ("outline type", "ast-grep outline --items structure --type method demo",
      []),
+    ("outline type", "ast-grep outline --items structure --type function demo-arrow",
+     ["function:helper"]),
+    ("outline type", "ast-grep outline --items structure --type constant demo-arrow",
+     ["constant:loud"]),
     ("outline match", "ast-grep outline --items structure --match tally demo",
      ["function:tally", "function:tallyAll", "function:settle"]),
     ("outline match", "ast-grep outline --items structure --match '^const ' demo",
@@ -91,6 +105,14 @@ SHOWN = [
      ["class:Crate", "class:Host", "function:part", "function:build", "function:make"]),
     ("outline of TypeScript", "ast-grep outline --items structure demo-nested",
      ["module:Kit", "class:Host", "interface:Top", "function:build", "function:make"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class --match '^Helper$' demo-nested",
+     ["class:Helper"]),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class,function --match '^Helper$' demo-nested",
+     []),
+    ("outline of TypeScript", "ast-grep outline --items structure --match '^Helper$' demo-nested",
+     []),
+    ("outline of TypeScript", "ast-grep outline --items structure --type class --match '^Tool$' demo-nested",
+     []),
 ]
 
 
@@ -115,7 +137,7 @@ def main():
         if ran.returncode != 0 or sorted(found) != sorted(expected):
             print(f"row {n} lists {found}, not {expected}: {run}\n{ran.stderr}")
             bad += 1
-        elif row.get("count", 1) != len(expected):
+        elif row.get("count", 1) != (len(expected) if len(expected) < 2 else "some"):
             print(f"row {n} says {row.get('count', 1)}, and its list has {len(expected)}")
             bad += 1
     if bad:

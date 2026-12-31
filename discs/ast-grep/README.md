@@ -39,10 +39,10 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
-| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml), 22 | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml), 43 | `USE/0.51/items/code` |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml), 6 | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml), 35 | `outline/0.51/items/demo`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
+| `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml) | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml) | `USE/0.51/items/code`, and `USE/0.51/items/alone`, where each file holds one statement |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml) | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml) | `outline/0.51/items/demo`, `outline/0.51/items/demo-hidden` and `outline/0.51/items/demo-arrow`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
 
-`bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists, and not only how many.
+`bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists. `python3 bench/items.py check` prints how many techniques and rows there are.
 
 The old guides stay as they were, because bouts name them.
 
@@ -88,6 +88,18 @@ The writer of the kihon sets found two facts that no technique said. Each now ha
 - `outline-typescript` now also says this: in TypeScript, `--type` lists some declarations that are not at the top level, such as an interface inside a function or a namespace. The list without `--type` leaves them out, and in JavaScript `--type` does too. The rows on `outline/0.51/items/demo-nested` show which declarations it lists and which it does not. So katas T02 and T03 of `outline/0.51/drills/kihon-outline` use `--match` and not `--type`. `ast-grep outline --help` says that `--type` keeps only top-level items, and that is so in JavaScript.
 
 No bout had handed either technique, so `outline-typescript` was changed in place, and is not mended by a new technique.
+
+### Rows with no totals
+
+*(Added 2026-12-31 by Claude Opus 5.6, for [#73](https://github.com/ironblock/Kung-Fu/issues/73).)*
+
+A `count` in Ley Lines is now 0, 1 or `"some"`. The rows here that gave a larger number now say `"some"`, or were split. In a split, each thing that a command finds or misses has its own row, on a small file that holds only that thing.
+
+The split found a sentence that was wrong. `run-strictness` said that `ast-grep run --strictness ast` with the pattern `let $A = a + b` also finds `const all = a + b`. In fact, `ast-grep run` skips a file that does not hold the pattern's longest word, so the file must also hold `let`.
+
+The old row gave a total of 3 on a file that held all the cases, so it passed. No bout had handed the technique, so it was changed in place.
+
+The glossary in `outline/0.51/items/outline2` still has rows with larger numbers, because a bout handed it to students. The present `ley` refuses it. To run it with `ley`, build Ley Lines at commit `0655e72b9163cecc7e9c40e4e58c98ec454efb60`. Its own `check.py` does not need `ley`, and CI still runs it.
 
 ### Where the cut fits badly
 
