@@ -1,73 +1,107 @@
 # The rows of the techniques of the outline area of ast-grep 0.51. The commands run on `demo`, a directory
-# beside this glossary that holds one small JavaScript file, and on `demo-ts`, which holds one small TypeScript
-# file. `ley check` runs every command and compares what it shows with what the row says. `check.py` also checks
-# which items each command lists. The techniques are in `items.toml`, and each one names its rows by `probe_rows`.
+# beside this glossary that holds one small JavaScript file, on `demo-ts`, which holds one small TypeScript
+# file, and on `demo-nested`, which holds declarations inside others. `demo-hidden`, `demo-arrow` and `demo-unlisted`
+# hold only what a row about them needs. `ley check` runs every command and compares what it shows with what the row says: nothing, one item, or some. `check.py` also checks which items each
+# command lists. The techniques are in `items.toml`, and each one names its rows by `probe_rows`.
 
 [[row]]
 name = "outline of a directory"
 run = "ast-grep outline demo"
 shows = "only the items with `export` in front of them, since the path is a directory"
-count = 10
+count = "some"
+
+[[row]]
+name = "outline of a directory"
+run = "ast-grep outline demo-hidden"
+shows = "each item of a file that has an import and a function with no `export`, where the path is a directory"
+count = 0
 
 [[row]]
 name = "outline of a file"
 run = "ast-grep outline demo/facts.js"
 shows = "every top-level item but the imports, exported or not, since the path is a file"
-count = 17
+count = "some"
+
+[[row]]
+name = "outline of a file"
+run = "ast-grep outline demo-hidden/hidden.js"
+shows = "the function with no `export`, and not the import above it"
+
+[[row]]
+name = "outline of a file"
+run = "ast-grep outline demo-unlisted/unlisted.js"
+shows = "each item of a file that holds an exported const that declares two names, an export default of a value, a const that takes a name out of an object, and a generator function"
+count = 0
 
 [[row]]
 name = "outline items"
 run = "ast-grep outline --items structure demo"
 shows = "every top-level item but the imports, exported or not"
-count = 17
+count = "some"
 
 [[row]]
 name = "outline items"
 run = "ast-grep outline --items exports demo"
 shows = "only the items with `export` in front of them, as a directory gives by itself"
-count = 10
+count = "some"
 
 [[row]]
 name = "outline items"
 run = "ast-grep outline --items imports demo"
 shows = "the imports"
-count = 2
+count = "some"
 
 [[row]]
 name = "outline items"
 run = "ast-grep outline --items all demo"
 shows = "the imports and every other item"
-count = 19
+count = "some"
+
+[[row]]
+name = "outline items"
+run = "ast-grep outline --items structure demo-hidden"
+shows = "the function with no `export`, and not the import above it"
+
+[[row]]
+name = "outline items"
+run = "ast-grep outline --items exports demo-hidden"
+shows = "each item of a file where nothing has `export` in front of it"
+count = 0
+
+[[row]]
+name = "outline items"
+run = "ast-grep outline --items imports demo-hidden"
+shows = "the import, and not the function below it"
 
 [[row]]
 name = "outline type"
 run = "ast-grep outline --items structure --type function,class demo"
 shows = "the items of both types"
-count = 7
+count = "some"
 
 [[row]]
 name = "outline type"
 run = "ast-grep outline --items structure --type function demo"
 shows = "each function declaration, exported or not, and each arrow function in a `const` or `let` that is not exported"
-count = 5
+count = "some"
 
 [[row]]
 name = "outline type"
 run = "ast-grep outline --items structure --type constant demo"
 shows = "each `const`, but for those that hold an arrow function and are not exported"
-count = 4
+count = "some"
 
 [[row]]
 name = "outline type"
 run = "ast-grep outline --items structure --type variable demo"
 shows = "each `let`, but for those that hold an arrow function and are not exported"
-count = 3
+count = "some"
 
 [[row]]
 name = "outline type"
 run = "ast-grep outline --items all --type module demo"
-shows = "each import, and each `export` that declares nothing"
-count = 5
+shows = "each import, and each `export` of names or from another file"
+count = "some"
 
 [[row]]
 name = "outline type"
@@ -76,10 +110,20 @@ shows = "each method that is listed as an item"
 count = 0
 
 [[row]]
+name = "outline type"
+run = "ast-grep outline --items structure --type function demo-arrow/arrows.js"
+shows = "the arrow function in a `const` that is not exported"
+
+[[row]]
+name = "outline type"
+run = "ast-grep outline --items structure --type constant demo-arrow/arrows.js"
+shows = "the arrow function in a `const` that is exported"
+
+[[row]]
 name = "outline match"
 run = "ast-grep outline --items structure --match tally demo"
 shows = "each item with these letters in its name or on the line of its name"
-count = 3
+count = "some"
 
 [[row]]
 name = "outline match"
@@ -111,7 +155,7 @@ shows = "each `export` of names declared elsewhere in the file, whose name is ex
 name = "outline match"
 run = "ast-grep outline --items all --type module --match '^\"' demo"
 shows = "each import, and each `export` from another file, whose name is its quoted path"
-count = 4
+count = "some"
 
 [[row]]
 name = "outline match"
@@ -129,13 +173,13 @@ count = 0
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type interface demo-ts"
 shows = "each interface, exported or not"
-count = 2
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type struct demo-ts"
 shows = "each type alias, exported or not"
-count = 2
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
@@ -146,19 +190,19 @@ shows = "each enum"
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type constant demo-ts"
 shows = "each `const`, and each `let` that is not exported and is written with a type"
-count = 3
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type variable demo-ts"
 shows = "each `let`, and each `const` that is not exported and is written with a type"
-count = 3
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type constant,variable demo-ts"
 shows = "each `const` and each `let` once, where one that is not exported and is written with a type is listed as a constant"
-count = 4
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
@@ -169,25 +213,25 @@ shows = "each import, an import of types among them"
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type interface demo-nested"
 shows = "each interface, also one inside a namespace, a function or a method"
-count = 4
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type struct,enum demo-nested"
 shows = "each type alias and enum, also one inside a function"
-count = 2
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type class demo-nested"
 shows = "each class, also one inside a namespace or a TypeScript function, and not one inside a method or a JavaScript function"
-count = 3
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type function demo-nested"
 shows = "each function, also one inside a namespace or a method, and not one inside another function"
-count = 4
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
@@ -199,10 +243,44 @@ count = 0
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure --type class,function demo-nested"
 shows = "each class and function, and not the class inside the function build, which this list keeps"
-count = 5
+count = "some"
 
 [[row]]
 name = "outline of TypeScript"
 run = "ast-grep outline --items structure demo-nested"
 shows = "the top-level items only"
-count = 5
+count = "some"
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --type class --match '^Helper$' demo-nested"
+shows = "the class Helper, which stands inside a function, where the list keeps no functions"
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --type class,function --match '^Helper$' demo-nested"
+shows = "the class Helper, which stands inside a function, where the list keeps functions too"
+count = 0
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --match '^Helper$' demo-nested"
+shows = "the class Helper, which stands inside a function, where no type is asked for"
+count = 0
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --type class --match '^Tool$' demo-nested"
+shows = "the class Tool, which stands inside a function of a JavaScript file"
+count = 0
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --type function demo-arrow/typed.ts"
+shows = "the const that is not exported, is written with a type and holds an arrow function"
+
+[[row]]
+name = "outline of TypeScript"
+run = "ast-grep outline --items structure --type constant,variable demo-arrow/typed.ts"
+shows = "the const that is not exported, is written with a type and holds an arrow function, asked for as a constant or a variable"
+count = 0
