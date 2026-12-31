@@ -188,6 +188,7 @@ python3 bench/box.py selfcheck       # the export check of `box.py setup`, on ma
 python3 bench/box.py check-setups    # each declarations text a try was handed, against what setup found; each kept attempt counted by its run.json
 python3 bench/holds.py check runs/_across/2026-11-20-patch/set
 python3 bench/items.py check        # also the hand-written techniques, by bench/written.py
+python3 bench/items.py selfcheck    # its check that no later text holds a retired technique, on made-up ones
 python3 bench/written.py selfcheck  # the check of hand-written techniques, on made-up areas
 python3 bench/needs.py check        # each kata set's needs.toml, against its reference answers and README
 python3 bench/needs.py selfcheck    # the check of needs, on made-up sets
