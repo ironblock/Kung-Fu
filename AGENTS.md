@@ -151,6 +151,12 @@ So do these steps in order. Write no reason for any number until the last step i
 - A public tool or project is fine. The tool or project is named, with its version. Its own words are quoted exactly. Its files are pointed at by repository and commit, and are not copied in.
 - Put your own name on what you write. Put another person's name on something only after they have told you they approve it.
 
+## When you write a test
+
+Test by attribute, never by wording, wherever an attribute shows the fact. An attribute is something such as a name, a stated value, a state, or what a call does. The maintainer's comparison is feature detection in a browser, and not user agent sniffing. "What a test matches" in [`design/discs.md`](design/discs.md) gives the rule for the test of a technique, and `bench/wording.py` holds part of it.
+
+The bench's own self-checks match the words that the bench prints. The maintainer left them as they are on 2026-12-31, and called it a smell. For a new one, look for an attribute first.
+
 ## Before you publish text
 
 Run each issue, and each page of docs, through the plain English skill before you publish it. The skill is [`writing-plain-english`](https://github.com/ironblock/skills/tree/main/skills/writing-plain-english), in the public repository `ironblock/skills`. Use the newest version on its `main`.
@@ -185,6 +191,8 @@ python3 bench/items.py check        # also the hand-written techniques, by bench
 python3 bench/written.py selfcheck  # the check of hand-written techniques, on made-up areas
 python3 bench/needs.py check        # each kata set's needs.toml, against its reference answers and README
 python3 bench/needs.py selfcheck    # the check of needs, on made-up sets
+python3 bench/wording.py check /path/to/ast-grep      # no new test of a technique matches the words of an error
+python3 bench/wording.py selfcheck /path/to/ast-grep  # that check, on made-up tests
 python3 bench/register.py check      # each register's runs, arms, quotes and texts are there; the README's table of runs is held to the registers and the runs' notes
 python3 bench/register.py selfcheck  # the register and front-page checks, on made-up registers and front pages
 python3 bench/ranges.py selfcheck    # how an item's range follows from its probes' outcomes, on made-up outcomes

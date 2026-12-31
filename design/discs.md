@@ -167,6 +167,34 @@ A technique is meant to be small, and a model is meant to be handed only the tec
 
 Two formats follow. "Techniques rebuilt from bouts" was settled on 2026-12-01, for the notes that writers left in the Babylon Lite bouts. "Hand-written techniques" was settled on 2026-12-14, for the ast-grep guides and for any technique that is written by hand.
 
+### What a test matches
+
+*(Added 2026-12-31 by Claude Opus 5.6, from the maintainer's words that day, for [#69](https://github.com/ironblock/Kung-Fu/issues/69).)*
+
+A test fails when something changes that matters to an understanding of the target, and at no other time. "The file wasn't found" becoming "file not found" does not matter. `FileNotFoundError` becoming `FileMissingErr` does, because code that catches the error stops working.
+
+The maintainer's comparison is feature detection in a browser, and not user agent sniffing. Ask what the target does. Do not read how it describes itself.
+
+This is for the test of a technique, and for a check that CI runs on a guide.
+
+- **A public name.** When the thing has a public name, the test matches that name. It may be an exported name, an error class, a key, or a documented error code. It may also be an exit status that only this thing uses.
+- **A value that the technique states,** such as a default of 60 frames a second.
+- **What a call does.**
+- **Not** the words of a message, the layout of printed text, generated code, or a number that a build assigns.
+- **A private name** only when nothing public shows the same thing. A comment says so.
+
+**An error with no name of its own.** Show its cause with two calls. The first fails. The second is the same but for the cause, on fresh objects, and does not fail.
+
+Do the same when many failures share one exit status.
+
+The first call must not fail by an accident of the language, unless the technique says so. In JavaScript, a `TypeError` or a `ReferenceError` is such an accident.
+
+**When words may be matched.** The words are what the technique is about, or nothing else shows the fact. A comment that starts with `wording:` says which. A test may also match a string that the test itself passed in, with such a comment.
+
+`bench/wording.py` reports a test of a technique that matches the words of an error with no such comment. The tests from before this rule are evidence, so they stay as they are. `bench/wording-kept.txt` lists the ones that match words.
+
+The program reads only the tests that a technique names. A reviewer holds the rest of this rule, and the checks of the guides.
+
 ### Techniques rebuilt from bouts
 
 *(Heading added 2026-12-14 by Claude Opus 5.5. The words under it are as they were, but for two dated notes.)*
