@@ -233,7 +233,7 @@ Where one writer's two notes share a test, the second also gets a number: `an2-e
 
 `convert` keeps the id each technique already has, and stops rather than lose one, so a new list cannot rename a technique.
 
-These ids are less than the recommendation, which was a short readable name for each. Only the animation notes have one, from their tests. The 542 techniques of the camera and the scene have ids made of who made them and a number.
+These ids are less than the recommendation, which was a short readable name for each. Only the animation notes have one, from their tests. The techniques of the camera and the scene have ids made of who made them and a number.
 
 Naming each by hand would be writing new words about each, and it was not done. A readable name can be added beside an id later. The id does not change.
 
@@ -292,7 +292,7 @@ It then builds each text from its techniques and compares it with each file that
 
 **How one of these techniques is mended.** *(Added 2026-12-31 by Claude Opus 5.6, for [#71](https://github.com/ironblock/Kung-Fu/issues/71).)* No one edits `items.toml` by hand. Write a list, `mend/facts.json`, in a new folder under `runs/`.
 
-- Each new note has the new words, and a letter in `mended`. In `was` it has the old words: the text of a note, or the `goal`, `steps` and `without` of a recipe.
+- Each new note has the new words, the `about` of the old one, and a letter in `mended`. In `was` it has the old words: the text of a note, or the `goal`, `steps` and `without` of a recipe.
 - Its test is `mend/probes/ticket-<letter>.test.ts`.
 - Add the list to `SOURCES` in `bench/items.py`, with the kind `mend`, and run `items.py convert`. The new technique names the old one in `mends`, and the old one is retired.
 - Find the ranges of the whole area again with `bench/ranges.py`, because a results file must hold every technique that has a test.

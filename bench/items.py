@@ -63,7 +63,7 @@ def day(text):
 #   mended   a writer's list after a mender; notes marked `mended` are rewrites, the rest are the writer's
 #   merge    a merge of writers' lists; a note is a writer's item, or a new one
 #   edit     an editor's pass over a merge, with a test for each note by its place
-#   mend     a mender's pass over a merge, with tickets
+#   mend     a mender's pass over a merge, or a list of rewrites alone, with tickets
 # The camera writers who tested each note. The other three only read the code.
 TESTED = ("fw-1", "fw-2", "fw-3")
 CN, CU, MN = f"{CAM}/2026-11-15-camera-notes", f"{CAM}/2026-11-15-camera-union", f"{CAM}/2026-11-18-mended-notes"

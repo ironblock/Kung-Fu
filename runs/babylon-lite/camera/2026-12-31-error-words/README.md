@@ -15,11 +15,11 @@ I called the function in four published packages, changed the camera between fra
 | 1.39.2 | `#34` |
 | 1.43.1 | `#50` |
 
-So the old notes are right for 1.39.0. From 1.39.2 on, the words are gone, and the number is not steady either. The source holds the words at every release, so the old test cannot see the change: it runs the source, and not the package.
+So the old notes are right for 1.39.0. From 1.39.2 on, the words are gone, and the number is not steady either. The source holds the words at every release that has the function, so the old test cannot see the change: it runs the source, and not the package.
 
 ## What was done
 
-- [`mend/facts.json`](mend/facts.json) holds the two new notes, each with the words that it replaces. They say that the promise rejects, and when. Nothing else changed.
-- Each note has a new test in `mend/probes/`. The test matches no words. Beside each call that rejects, the same call with nothing changed resolves, so the test cannot pass because every call rejects.
+- [`mend/facts.json`](mend/facts.json) holds the two new notes, each with the words that it replaces. They say that the promise rejects with an Error, and when. Nothing else changed.
+- Each note has a new test in `mend/probes/`. The test looks at the class of the error, and matches no words. Each file also holds calls that nothing disturbs, and those resolve. So a test cannot pass because every call rejects.
 - `fw5-n33` had no test before.
 - `results.json` holds each camera technique that has a test, at each of the 58 releases. `results-again.json` is the same sweep a second time.

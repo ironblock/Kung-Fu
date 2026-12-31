@@ -1,7 +1,17 @@
 // ticket-a: hide a mesh for a while. removeFromScene retires a mesh for good; setMeshVisible hides it.
-import { makeGpuScene, endFrame } from "./stub-scene";
+import { makeGpuScene } from "./scene-helpers";
 import { describe, expect, it } from "vitest";
-import { addToScene, createBox, createDefaultCamera, createSceneContext, createStandardMaterial, removeFromScene, setMeshVisible } from "@babylonjs/lite";
+import { addToScene, createBox, createDefaultCamera, createSceneContext, createStandardMaterial, removeFromScene, setMeshVisible, waitForGpuResourceRetirements } from "@babylonjs/lite";
+
+// How a call ended. A TypeError is a fault in a program, and not the error that the recipe names.
+function ended(call: () => unknown): string {
+    try {
+        call();
+        return "returned";
+    } catch (e) {
+        return e instanceof Error && !(e instanceof TypeError) ? "Error" : String(e);
+    }
+}
 
 function boxIn(engine: Parameters<typeof createBox>[0], x = 0) {
     const box = createBox(engine, 1);
@@ -21,7 +31,7 @@ describe("r04 hide instead of remove", () => {
         expect(scene.meshes).toContain(box);
         expect(box.visible).toBe(false);
         expect(child.visible).toBe(false);
-        await endFrame(engine);
+        await waitForGpuResourceRetirements(engine);
         setMeshVisible(box, true);
         expect(box.visible).toBe(true);
         expect(child.visible).toBe(true);
@@ -58,10 +68,17 @@ describe("r04 hide instead of remove", () => {
         removeFromScene(scene, box);
         expect(scene.meshes).toEqual([]);
         expect(child.parent).toBeNull();
-        await endFrame(engine);
-        expect(box._disposed).toBe(true);
-        expect(() => addToScene(scene, box)).toThrow();
-        expect(() => addToScene(scene, child)).toThrow();
+        await waitForGpuResourceRetirements(engine);
+        expect(ended(() => addToScene(scene, box))).toBe("Error");
+        expect(ended(() => addToScene(scene, child))).toBe("Error");
+    });
+
+    it("added back before that frame, the mesh is taken", () => {
+        const { engine, scene } = makeGpuScene();
+        const box = boxIn(engine);
+        addToScene(scene, box);
+        removeFromScene(scene, box);
+        expect(ended(() => addToScene(scene, box))).toBe("returned");
     });
 
     it("a mesh held by a second scene is not retired when one scene drops it", async () => {
@@ -71,8 +88,7 @@ describe("r04 hide instead of remove", () => {
         addToScene(scene, box);
         addToScene(other, box);
         removeFromScene(scene, box);
-        await endFrame(engine);
-        expect(box._disposed).toBeFalsy();
-        expect(() => addToScene(scene, box)).not.toThrow();
+        await waitForGpuResourceRetirements(engine);
+        expect(ended(() => addToScene(scene, box))).toBe("returned");
     });
 });

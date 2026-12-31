@@ -3,6 +3,16 @@ import { makeGpuScene, drawsOfFrame, frame, settle } from "./scene-helpers";
 import { describe, expect, it } from "vitest";
 import { addToScene, createBox, createFreeCamera, createStandardMaterial, registerScene, removeFromScene, setMeshVisible } from "@babylonjs/lite";
 
+// How a call ended. A TypeError is a fault in a program, and not the error that the recipe names.
+function ended(call: () => unknown): string {
+    try {
+        call();
+        return "returned";
+    } catch (e) {
+        return e instanceof Error && !(e instanceof TypeError) ? "Error" : String(e);
+    }
+}
+
 async function twoBoxes() {
     const s = makeGpuScene();
     addToScene(s.scene, createFreeCamera({ x: 0, y: 0, z: -10 }, { x: 0, y: 0, z: 0 }));
@@ -20,6 +30,7 @@ async function twoBoxes() {
     return { ...s, a, b };
 }
 
+// `_gpu` is private. Nothing public says whether a mesh's buffers were destroyed.
 describe("r03 hide and show", () => {
     it("setMeshVisible(false) stops the draw, setMeshVisible(true) brings it back, the mesh stays in the scene", async () => {
         const { scene, engine, log, a } = await twoBoxes();
@@ -38,14 +49,14 @@ describe("r03 hide and show", () => {
         expect(drawsOfFrame(engine, scene, log)).toHaveLength(1);
         await settle();
         expect((a._gpu.positionBuffer as unknown as { destroyed: boolean }).destroyed).toBe(true);
-        expect(() => addToScene(scene, a)).toThrow();
+        expect(ended(() => addToScene(scene, a))).toBe("Error");
     });
 
     it("added back before that frame: no throw, but its buffers are destroyed all the same and it is drawn from them", async () => {
         const { scene, engine, log, a } = await twoBoxes();
         const pb = a._gpu.positionBuffer as unknown as { destroyed: boolean };
         removeFromScene(scene, a);
-        expect(() => addToScene(scene, a)).not.toThrow();
+        expect(ended(() => addToScene(scene, a))).toBe("returned");
         frame(engine, scene);
         await settle();
         expect(pb.destroyed).toBe(true);
@@ -53,7 +64,7 @@ describe("r03 hide and show", () => {
         expect(draws).toHaveLength(2);
         expect(draws.filter((d) => d.vertexBuffers.includes(pb))).toHaveLength(1);
         removeFromScene(scene, a);
-        expect(() => addToScene(scene, a)).toThrow();
+        expect(ended(() => addToScene(scene, a))).toBe("Error");
     });
 
     it("in a scene never registered, added back later: no throw, but the buffers are destroyed at the first frame", async () => {
@@ -65,7 +76,7 @@ describe("r03 hide and show", () => {
         const pb = a._gpu.positionBuffer as unknown as { destroyed: boolean };
         removeFromScene(s.scene, a);
         await settle();
-        expect(() => addToScene(s.scene, a)).not.toThrow();
+        expect(ended(() => addToScene(s.scene, a))).toBe("returned");
         await registerScene(s.scene);
         frame(s.engine, s.scene);
         await settle();
