@@ -403,7 +403,11 @@ So a technique whose words must change after a bout used it gets a new id, and i
 
 #49 adds a CI step that runs `ley check --strict` on each area's glossary, with the ast-grep version that `bench/versions.py` names, now 0.51.2. So each row's command must still show what the row says.
 
-`ley check` checks only whether a command shows nothing, one result, or some, and that a `rejects` row is refused. A row's `count` is 0, 1 or `"some"`, and never a larger number. So a sentence that says a command misses something needs a row with `count = 0`, on a sample file that holds only what it misses. *(Changed 2026-12-31 by Claude Opus 5.6, for [#73](https://github.com/ironblock/Kung-Fu/issues/73): this said that `ley check` compares counts. A total hid a sentence that was wrong: see "Rows with no totals" in [the ast-grep disc's README](../discs/ast-grep/README.md).)* An area can also keep a `check.py`, as `outline/0.51/items/outline2` does, that checks which items each row's command lists. Where an area has one, CI runs it too.
+`ley check` checks only whether a command shows nothing, one result, or some, and that a `rejects` row is refused.
+
+A row's `count` is 0, 1 or `"some"`, and never a larger number. So a sentence that says a command misses something needs a row with `count = 0`, on a sample file that holds only what it misses. *(Changed 2026-12-31 by Claude Opus 5.6, for [#73](https://github.com/ironblock/Kung-Fu/issues/73): this said that `ley check` compares counts. A total hid a sentence that was wrong: see "Rows with no totals" in [the ast-grep disc's README](../discs/ast-grep/README.md).)*
+
+An area can also keep a `check.py`, as `outline/0.51/items/outline2` does, that checks which items each row's command lists. Where an area has one, CI runs it too.
 
 **What a probe names.** A `ley` row has no id, only a `name`, and several rows can share one name. So the rows of one technique share a name that no other technique's rows use, and `probe_rows` holds that name.
 
