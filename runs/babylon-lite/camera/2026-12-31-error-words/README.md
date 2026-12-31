@@ -15,7 +15,9 @@ I called the function in four published packages, changed the camera between fra
 | 1.39.2 | `#34` |
 | 1.43.1 | `#50` |
 
-So the old notes are right for 1.39.0. From 1.39.2 on, the words are gone, and the number is not steady either. The source holds the words at every release that has the function, so the old test cannot see the change: it runs the source, and not the package.
+So the old notes are right for 1.39.0. From 1.39.2 on, the words are gone, and the number is not steady either. The source holds the words at every release that has the function.
+
+The old test runs the source, and not the package. So it cannot see the change.
 
 ## What was done
 
@@ -23,3 +25,8 @@ So the old notes are right for 1.39.0. From 1.39.2 on, the words are gone, and t
 - Each note has a new test in `mend/probes/`. The test looks at the class of the error, and matches no words. Each file also holds calls that nothing disturbs, and those resolve. So a test cannot pass because every call rejects.
 - `fw5-n33` had no test before.
 - `results.json` holds each camera technique that has a test, at each of the 58 releases. `results-again.json` is the same sweep a second time.
+
+## What came
+
+- Both new notes hold from 1.9.0 to 1.43.1, the newest release in the order. `fw3-n14` has the same range. 1.9.0 is the first release that has the function.
+- The two sweeps agree on every technique at every release. So does the sweep of 2026-12-06, on each technique that it had.
