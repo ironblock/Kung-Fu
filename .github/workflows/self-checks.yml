@@ -91,6 +91,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 bench/needs.py selfcheck
 
+      - name: The tests of the techniques, and the words of errors
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          status=0
+          python3 bench/wording.py check "$(command -v ast-grep)" || status=1
+          python3 bench/wording.py selfcheck "$(command -v ast-grep)" || status=1
+          exit $status
+
       - name: Each register, against the runs it quotes, and the front page against both
         if: ${{ !cancelled() }}
         run: python3 bench/register.py check

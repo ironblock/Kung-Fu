@@ -24,6 +24,7 @@ def rule(text):
 
 FACTS = [
     # 1. A rule must name a kind of node.
+    # wording: the guide quotes what ast-grep says here, so the words are what is checked.
     (rule("{nthChild: 2, inside: {kind: arguments}}"), "Rule must specify a set of AST kinds to match"),
     (rule("{regex: last, nthChild: 2, inside: {kind: arguments}}"), "Rule must specify a set of AST kinds to match"),
     (rule("{pattern: $X, nthChild: 2, inside: {kind: arguments}}"), "Rule must specify a set of AST kinds to match"),

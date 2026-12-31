@@ -5,8 +5,11 @@ Usage: check.py <ast-grep binary>
 
 facts.md is a guide a subject is given: facts about `ast-grep outline`. This runs
 a command for each fact on `src/facts.js` and compares the items that come back,
-each as `type:name`, with what the guide says. A string in place of a list is a
-part of what ast-grep must say when it refuses. It stops at the first fact that is
+each as `type:name`, with what the guide says. `REFUSED` in place of a list means
+that ast-grep must refuse the command: it ends with the exit status that it gives a
+command line it cannot read. Many faults share that status, so the nearest command
+that runs is also here, and shows what was refused. The words of the refusal are not
+compared, because the guide does not quote them. It stops at the first fact that is
 no longer so, for instance with another version of ast-grep.
 """
 import json, os, subprocess, sys
@@ -15,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EVERY = ["function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf",
          "constant:LIMIT", "variable:spare", "function:helper"]
 IMPORT = ['module:"./tint.js"']
+REFUSED = 2
 
 FACTS = [
     # 1. Top-level items only. `Board` has a method `tally`, and `tallyAll` holds a function `inner`.
@@ -27,11 +31,12 @@ FACTS = [
     (["--items", "structure", "src"], EVERY),
     (["--items", "imports", "src"], IMPORT),
     (["--items", "all", "src"], IMPORT + EVERY),
-    (["--items", "exports,imports", "src"], "invalid value 'exports,imports'"),
+    (["--items", "exports,imports", "src"], REFUSED),
+    (["--items", "exports", "src"], ["function:tally", "class:Board", "constant:LIMIT"]),
     # 3. Types.
     (["--items", "structure", "--type", "function,class", "src"],
      ["function:tally", "function:tallyAll", "function:settle", "class:Board", "class:Shelf", "function:helper"]),
-    (["--items", "structure", "--type", "function", "--type", "class", "src"], "cannot be used multiple times"),
+    (["--items", "structure", "--type", "function", "--type", "class", "src"], REFUSED),
     (["--items", "structure", "--type", "constant", "src"], ["constant:LIMIT"]),
     (["--items", "structure", "--type", "variable", "src"], ["variable:spare"]),
     (["--items", "all", "--type", "module", "src"], IMPORT),
@@ -57,8 +62,8 @@ def main():
     for args, expected in FACTS:
         status, found, said = run(binary, args)
         shown = "outline " + " ".join(repr(a) for a in args)
-        if isinstance(expected, str):
-            assert status != 0 and expected in said, f"not refused as the guide says: {shown}\n{said}"
+        if expected == REFUSED:
+            assert status == REFUSED and not found, f"not refused as the guide says: {shown}\n{said}"
         else:
             assert status == 0 and found == expected, f"the guide says {expected}, and it listed {found}: {shown}\n{said}"
     print(f"all {len(FACTS)} commands of the guide do what it says")
