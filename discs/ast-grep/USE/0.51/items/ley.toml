@@ -52,6 +52,17 @@ shows = "the call of tally whose only argument is 1, so that no comma comes afte
 count = 0
 
 [[row]]
+name = "a multiple metavariable"
+run = "ast-grep run --pattern 'tally($$$A)' alone/three-arguments.js"
+shows = "the call of tally, which has three arguments"
+
+[[row]]
+name = "a multiple metavariable"
+run = "ast-grep run --pattern 'wrap($$$A, last, 1)' alone/last-then-more.js"
+shows = "the call of wrap whose arguments are last, 2, last, 1, where the first last is not followed by 1"
+count = 0
+
+[[row]]
 name = "a pattern matches the tree"
 run = "ast-grep run --pattern 'var $A = $B' alone/one-variable.js"
 shows = "the var statement, which declares one variable"
@@ -85,15 +96,14 @@ shows = "each class declaration"
 count = "some"
 
 [[row]]
-name = "run with a strictness"
-run = "ast-grep run --strictness ast -p 'tally(1, $$$A)' alone/one-argument.js"
-shows = "the call of tally whose only argument is 1, so that no comma comes after it"
+name = "run with a kind"
+run = "ast-grep run --kind class_declaration alone/class.js"
+shows = "the class declaration, and no node of another kind"
 
 [[row]]
 name = "run with a strictness"
-run = "ast-grep run -p 'tally(1, $$$A)' alone/one-argument.js"
-shows = "the call of tally whose only argument is 1, so that no comma comes after it, where no strictness is given"
-count = 0
+run = "ast-grep run --strictness ast -p 'tally(1, $$$A)' alone/one-argument.js"
+shows = "the call of tally whose only argument is 1, so that no comma comes after it"
 
 [[row]]
 name = "run with a strictness"
@@ -138,6 +148,27 @@ count = 0
 name = "run with a strictness"
 run = "ast-grep run --strictness ast -p 'flag(true)' code"
 shows = "the call of flag with true, and not the one with false"
+
+[[row]]
+name = "run with a strictness"
+run = "ast-grep run -p \"note('x')\" alone/single-quotes.js"
+shows = "the call of note with x in single quotes, where no strictness is given"
+
+[[row]]
+name = "run with a strictness"
+run = "ast-grep run -p 'let $A = a + b' alone/let-plus.js"
+shows = "the let statement whose value is a + b, where no strictness is given"
+
+[[row]]
+name = "run with a strictness"
+run = "ast-grep run --strictness ast -p '$A === $B' alone/loose-with-strict.js"
+shows = "the comparison with ==, in a file where a comment holds ==="
+
+[[row]]
+name = "run with a strictness"
+run = "ast-grep run --strictness ast -p '$A === $B' alone/loose-equal.js"
+shows = "the comparison with ==, in a file that does not hold ==="
+count = 0
 
 [[row]]
 name = "scan with an inline rule"
@@ -214,7 +245,7 @@ count = 0
 
 [[row]]
 name = "rule key inside"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: identifier, inside: {kind: array}}}' alone/last-twice.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: identifier, inside: {kind: array}}}' alone/one-variable.js"
 shows = "each identifier of a file that has no array"
 count = 0
 
@@ -229,6 +260,11 @@ name = "rule key stopBy"
 run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: function_declaration, has: {kind: throw_statement, stopBy: end}}}' code"
 shows = "each function declaration with a throw statement anywhere in it"
 count = "some"
+
+[[row]]
+name = "rule key stopBy"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: throw_statement, regex: empty, inside: {kind: function_declaration, stopBy: end}}}' code"
+shows = "the throw statement that stands in an if in a function"
 
 [[row]]
 name = "rule key not"
@@ -289,11 +325,6 @@ shows = "the identifier middle, which is the second element of its array"
 
 [[row]]
 name = "nthChild position"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: identifier, regex: ^alpha$, nthChild: {position: 2}, inside: {kind: array}}}' code"
-shows = "the identifier alpha, which comes after a comment, so that the comment is the first child of the array"
-
-[[row]]
-name = "nthChild position"
 run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: identifier, regex: ^beta$, nthChild: {position: 2}, inside: {kind: array}}}' code"
 shows = "the identifier beta, which comes after a comment and one element"
 count = 0
@@ -322,27 +353,43 @@ shows = "the identifier alpha, which comes after a comment, where the comment is
 
 [[row]]
 name = "the last argument"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true}}}}}' alone/last-second.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true, ofRule: {not: {kind: comment}}}}}}}' alone/last-second.js"
 shows = "the call of wrap, where last comes once, at the end"
 
 [[row]]
 name = "the last argument"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true}}}}}' alone/last-twice.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true, ofRule: {not: {kind: comment}}}}}}}' alone/last-twice.js"
 shows = "the call of wrap whose two arguments are both last"
 
 [[row]]
 name = "the last argument"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true}}}}}' alone/last-first.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true, ofRule: {not: {kind: comment}}}}}}}' alone/last-first.js"
 shows = "the call of wrap where last is not the last argument"
 count = 0
 
 [[row]]
+name = "the last argument"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {pattern: wrap($$$A), has: {kind: arguments, has: {kind: identifier, regex: ^last$, nthChild: {position: 1, reverse: true, ofRule: {not: {kind: comment}}}}}}}' alone/last-comment.js"
+shows = "the call of wrap whose last argument is last, with a comment after it"
+
+[[row]]
 name = "exactly one declarator"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: 2}}}}' alone/one-variable.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: {position: 2, ofRule: {kind: variable_declarator}}}}}}' alone/one-variable.js"
 shows = "the var statement, which declares one variable"
 
 [[row]]
 name = "exactly one declarator"
-run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: 2}}}}' alone/two-variables.js"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: {position: 2, ofRule: {kind: variable_declarator}}}}}}' alone/two-variables.js"
 shows = "the var statement, which declares two variables"
+count = 0
+
+[[row]]
+name = "exactly one declarator"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: {position: 2, ofRule: {kind: variable_declarator}}}}}}' alone/one-with-comment.js"
+shows = "the var statement, which declares one variable and holds a comment before it"
+
+[[row]]
+name = "exactly one declarator"
+run = "ast-grep scan --inline-rules '{id: r, language: js, rule: {kind: variable_declaration, not: {has: {kind: variable_declarator, nthChild: {position: 2, ofRule: {kind: variable_declarator}}}}}}' alone/two-with-comment.js"
+shows = "the var statement, which declares two variables and holds a comment between them"
 count = 0

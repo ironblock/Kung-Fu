@@ -399,3 +399,5 @@ T04 needs `run-strictness`, and a program reads that one. The technique was writ
 The techniques of the disc were written before this set, by the writer of `WRITER.md`. Two parts were written after it, with its katas in view: the technique `run-strictness` (for T04), and one sentence of `outline-typescript` (for T02 and T03 of `kihon-outline`). So a score of those texts on those katas is not held out, as "Keep the held-out scores before the first mend" in `AGENTS.md` says.
 
 Some technique texts also hold an answer almost whole. The text of `one-declarator` is T09's rule, the text of `last-argument` passes T08, and the text of `pattern-tree` gives T06's pattern. A stance that hands those texts tests whether the student can use what it was handed, and not whether it knew it.
+
+*(Added 2026-12-31 by Claude Opus 5.6, for [#73](https://github.com/ironblock/Kung-Fu/issues/73): the rules in `one-declarator` and `last-argument` now also have an `ofRule`. With it, a comment does not mislead them. So the reference rules of T08 and T09 are shorter forms of the two recipes. Both recipes find the same code as the references do in this set. No bout has used them.)*

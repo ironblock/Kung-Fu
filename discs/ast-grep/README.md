@@ -40,7 +40,7 @@ Each area now has its techniques in the format of "Hand-written techniques" in [
 | Area | Techniques | Rows | Code that the rows run on |
 | --- | --- | --- | --- |
 | `USE` | [`USE/0.51/items/items.toml`](USE/0.51/items/items.toml) | [`USE/0.51/items/ley.toml`](USE/0.51/items/ley.toml) | `USE/0.51/items/code`, and `USE/0.51/items/alone`, where each file holds one statement |
-| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml) | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml) | `outline/0.51/items/demo`, `outline/0.51/items/demo-hidden` and `outline/0.51/items/demo-arrow`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested`, in both |
+| `outline` | [`outline/0.51/items/items.toml`](outline/0.51/items/items.toml) | [`outline/0.51/items/ley.toml`](outline/0.51/items/ley.toml) | `outline/0.51/items/demo`, `outline/0.51/items/demo-hidden` and `outline/0.51/items/demo-unlisted`, in JavaScript, `outline/0.51/items/demo-ts`, in TypeScript, and `outline/0.51/items/demo-nested` and `outline/0.51/items/demo-arrow`, in both |
 
 `bench/items.py check` holds each file to the format, by `bench/written.py`. CI runs `ley check --strict` in each `items/` folder, with ast-grep 0.51.2. In the `outline` area, [`outline/0.51/items/check.py`](outline/0.51/items/check.py) also checks which items each row lists. `python3 bench/items.py check` prints how many techniques and rows there are.
 
@@ -93,11 +93,13 @@ No bout had handed either technique, so `outline-typescript` was changed in plac
 
 *(Added 2026-12-31 by Claude Opus 5.6, for [#73](https://github.com/ironblock/Kung-Fu/issues/73).)*
 
-A `count` in Ley Lines is now 0, 1 or `"some"`. The rows here that gave a larger number now say `"some"`, or were split. In a split, each thing that a command finds or misses has its own row, on a small file that holds only that thing.
+A `count` in Ley Lines is now 0, 1 or `"some"`. The rows here that gave a larger number now say `"some"`, or were split. In a split, each thing that a command finds or misses has its own row. The row runs on a small file that holds only that thing, or names that one thing by a `regex`.
 
-The split found a sentence that was wrong. `run-strictness` said that `ast-grep run --strictness ast` with the pattern `let $A = a + b` also finds `const all = a + b`. In fact, `ast-grep run` skips a file that does not hold the pattern's longest word, so the file must also hold `let`.
+The split found a sentence that was wrong. `run-strictness` said that `ast-grep run --strictness ast` with the pattern `let $A = a + b` also finds `const all = a + b`. In fact, `ast-grep run` skips a file that does not hold the longest piece of the pattern, so the file must also hold `let`.
 
 The old row gave a total of 3 on a file that held all the cases, so it passed. No bout had handed the technique, so it was changed in place.
+
+The rows give up one thing that a total held: no row of `USE` fails if ast-grep shows only the first match in each file. In the `outline` area, `check.py` holds each row to its whole list.
 
 The glossary in `outline/0.51/items/outline2` still has rows with larger numbers, because a bout handed it to students. The present `ley` refuses it. To run it with `ley`, build Ley Lines at commit `0655e72b9163cecc7e9c40e4e58c98ec454efb60`. Its own `check.py` does not need `ley`, and CI still runs it.
 
