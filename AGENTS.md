@@ -153,7 +153,7 @@ So do these steps in order. Write no reason for any number until the last step i
 
 ## When you write a test
 
-Test by attribute, never by wording, wherever an attribute shows the fact. An attribute is a name, an exit status, a state, or what a call does. The maintainer's comparison is feature detection in a browser, and not user agent sniffing. "What a test matches" in [`design/discs.md`](design/discs.md) gives the rule for the test of a technique, and `bench/wording.py` holds part of it.
+Test by attribute, never by wording, wherever an attribute shows the fact. An attribute is something such as a name, a stated value, a state, or what a call does. The maintainer's comparison is feature detection in a browser, and not user agent sniffing. "What a test matches" in [`design/discs.md`](design/discs.md) gives the rule for the test of a technique, and `bench/wording.py` holds part of it.
 
 The bench's own self-checks match the words that the bench prints. The maintainer left them as they are on 2026-12-31, and called it a smell. For a new one, look for an attribute first.
 

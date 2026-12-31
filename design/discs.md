@@ -193,6 +193,8 @@ The first call must not fail by an accident of the language, unless the techniqu
 
 `bench/wording.py` reports a test of a technique that matches the words of an error with no such comment. The tests from before this rule are evidence, so they stay as they are. `bench/wording-kept.txt` lists the ones that match words.
 
+The program reads only the tests that a technique names. A reviewer holds the rest of this rule, and the checks of the guides.
+
 ### Techniques rebuilt from bouts
 
 *(Heading added 2026-12-14 by Claude Opus 5.5. The words under it are as they were, but for two dated notes.)*

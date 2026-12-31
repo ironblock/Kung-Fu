@@ -6,21 +6,26 @@
     wording.py selfcheck AST_GREP       try the check on made-up tests
 
 A technique of an `items.toml` names its tests in `probes`. This reads each of those files, and each other
-`.ts` file in the same folder, because a test may read a message through a helper. It reports two things:
+TypeScript file in the same folder, because a test may read a message through a helper. It reports two things:
 
 - an argument of `toThrow` or `toThrowError` that is not the name of a class, such as a string or a pattern; and
-  any use of `toThrowErrorMatchingSnapshot` or `toThrowErrorMatchingInlineSnapshot`.
+  any use of `toThrowErrorMatchingSnapshot` or `toThrowErrorMatchingInlineSnapshot`. The name of a class starts
+  with a capital letter and holds a small one, so `NOT_FOUND` is not taken for a class. An
+  `expect.objectContaining` that does not name `message` passes too, because it can hold a code.
 - a read of `.message`.
 
-A match passes when a comment that starts with `wording:` stands on the same line, or alone on the line before.
-The comment says why the words matter, or why nothing else shows the fact.
+A match passes when a comment that starts with `wording:` stands on one of its lines, or alone on the line
+before it. The comment says why the words matter, or why nothing else shows the fact. It may go on over the
+comment lines that follow it.
 
 `bench/wording-kept.txt` lists the files that matched words before the rule. They are evidence, so they are not
-edited, and the check passes them. It fails when a listed file is gone or has nothing to report, so the list
-only gets shorter.
+edited, and the check passes them. It fails when a listed file is gone or has nothing to report. It cannot tell
+a new line of the list from an old one, so a reviewer refuses a new line.
 
-It reads the code with ast-grep. It does not see a message that is read another way, such as `String(error)`
-or `const { message } = error`. A reviewer looks for those.
+It reads the code with ast-grep, and only `.ts`, `.mts` and `.cts` files. A test of another kind is a fault,
+because nothing reads it. It does not see a message that is matched another way, such as `toMatchObject({ message })`,
+`toHaveProperty("message")`, `String(error)` or `const { message } = error`. It does not see a helper in
+another folder, or a new test that uses a helper of the list. A reviewer looks for those.
 
 Written 2026-12-31 by Claude Opus 5.6, for ironblock/Kung-Fu#69.
 """
@@ -35,16 +40,17 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEPT = "bench/wording-kept.txt"
-A_CLASS = re.compile(r"[A-Z]\w*(\.[A-Z]\w*)*")
+READ = (".ts", ".mts", ".cts")
+A_CLASS = re.compile(r"(\w+\.)*[A-Z]\w*[a-z]\w*")
+A_SHAPE = re.compile(r"expect\.objectContaining\((?!.*\bmessage\b).*\)", re.S)
 RULES = """
 id: throws
 language: typescript
 rule:
   kind: call_expression
-  has:
-    field: function
-    kind: member_expression
-    has: {field: property, regex: ^toThrow}
+  all:
+    - has: {field: function, kind: member_expression, has: {field: property, regex: ^toThrow, pattern: $NAME}}
+    - has: {field: arguments, pattern: $ARGUMENTS}
 ---
 id: message
 language: typescript
@@ -65,8 +71,9 @@ def files_of(root):
         for item in tomllib.load(open(path, "rb")).get("item", []):
             for test in item.get("probes", []):
                 found.add(test)
-                beside = glob.glob(os.path.join(root, os.path.dirname(test), "*.ts"))
-                found.update(os.path.relpath(p, root) for p in beside if not p.endswith(".test.ts"))
+                beside = glob.glob(os.path.join(root, os.path.dirname(test), "*"))
+                found.update(os.path.relpath(p, root) for p in beside
+                             if p.endswith(READ) and ".test." not in os.path.basename(p))
     return sorted(found)
 
 
@@ -85,29 +92,35 @@ def matches(binary, root, files):
 
 def on_words(match):
     """Whether a `toThrow…` call says anything of the message."""
-    call = match["text"]
-    name = re.search(r"\.\s*(toThrow\w*)\s*(?:<[^()]*>)?\(", call)
-    if name and "Snapshot" in name[1]:
+    parts = match["metaVariables"]["single"]
+    if "Snapshot" in parts["NAME"]["text"]:
         return True
-    argument = call[name.end():].strip().rstrip(")").strip().rstrip(",") if name else call
-    return bool(argument) and not A_CLASS.fullmatch(argument)
+    argument = parts["ARGUMENTS"]["text"][1:-1].strip().rstrip(",")
+    return bool(argument) and not A_CLASS.fullmatch(argument) and not A_SHAPE.fullmatch(argument)
 
 
 def faults_of(found, text):
     """The lines, counted from 1, of one file that match words with no comment that says why."""
     lines = text.splitlines()
-    excused = set()
+    alone, reasons, before = {}, set(), set()
     for comment in found.get("comment", []):
-        if not re.match(r"(//|/\*)\s*wording:\s*\S", comment["text"]):
-            continue
         first, last = comment["range"]["start"], comment["range"]["end"]["line"]
-        excused.update(range(first["line"], last + 1))
         if not lines[first["line"]][:first["column"]].strip():
-            excused.add(last + 1)
-    # A long chain starts lines above its `toThrow`, so the end of a call is the line that counts.
-    at = [m["range"]["end"]["line"] for m in found.get("message", [])]
-    at += [m["range"]["end"]["line"] for m in found.get("throws", []) if on_words(m)]
-    return sorted({line + 1 for line in at if line not in excused})
+            alone[first["line"]] = last
+        if re.match(r"(//|/\*)\s*wording:\s*[^\s*]", comment["text"]):
+            reasons.update(range(first["line"], last + 1))
+    # A reason on lines of its own speaks for the line after it, and after the comments that go on from it.
+    for line in reasons & set(alone):
+        while line in alone:
+            line = alone[line] + 1
+        before.add(line)
+    at = found.get("message", []) + [match for match in found.get("throws", []) if on_words(match)]
+    faults = set()
+    for match in at:
+        first, last = match["range"]["start"]["line"], match["range"]["end"]["line"]
+        if first not in before and not reasons & set(range(first, last + 1)):
+            faults.add(last + 1)
+    return sorted(faults)
 
 
 def check(binary, root=ROOT, say=print):
@@ -119,6 +132,9 @@ def check(binary, root=ROOT, say=print):
     wrong = [f"{path} is named by a technique, and is not there" for path in files
              if not os.path.isfile(os.path.join(root, path))]
     files = [path for path in files if os.path.isfile(os.path.join(root, path))]
+    wrong += [f"{path} is not a .ts, .mts or .cts file, and this check reads no other" for path in files
+              if not path.endswith(READ)]
+    files = [path for path in files if path.endswith(READ)]
     found = matches(binary, root, files) if files else {}
     left = set(kept)
     for path in files:
@@ -148,15 +164,28 @@ CASES = [
     ("a snapshot of the words", "expect(f).toThrowErrorMatchingInlineSnapshot();\n", [1]),
     ("a message that is read", "expect(error.message).toBe(words);\n", [1]),
     ("a message that may not be there", "expect(error?.message).toBe(words);\n", [1]),
+    ("words in a variable", "expect(f).toThrow(words);\n", [1]),
+    ("words in a constant", "expect(f).toThrow(NOT_FOUND);\n", [1]),
+    ("a class that is called with words", 'expect(f).toThrow(Error("no"));\n', [1]),
+    ("a shape that holds the message", 'expect(f).toThrow(expect.objectContaining({ message: "no" }));\n', [1]),
+    ("two faults", 'expect(f).toThrow("no");\nexpect(g).toThrow("no");\n', [1, 2]),
     ("no argument", "expect(f).toThrow();\n", []),
     ("a class", "expect(f).toThrow(FileNotFoundError);\n", []),
     ("a class of a module", "expect(f).toThrow(Files.NotFoundError);\n", []),
+    ("a class of a package", "expect(f).toThrow(lite.NotFoundError);\n", []),
+    ("a shape that holds a code", 'expect(f).toThrow(expect.objectContaining({ code: "ENOENT" }));\n', []),
+    ("a call inside another", "expect(() => {\n  expect(g).toThrow(TypeError);\n}).not.toThrow();\n", []),
     ("words in a comment and a string", '// f throws error.message\nconst a = "x.message";\n', []),
     ("a reason on the line", "expect(f).toThrow(/a/); // wording: the technique quotes it\n", []),
     ("a reason on the line before", "// wording: the technique quotes it\nexpect(f).toThrow(/a/);\n", []),
+    ("a reason before a long call", '// wording: quoted\nexpect(() =>\n  f()\n).toThrow(\n  "no"\n);\n', []),
+    ("a reason inside a long call", 'expect(f).toThrow(\n  // wording: quoted\n  "no"\n);\n', []),
+    ("a reason over two lines", "// wording: the technique\n// quotes it\nexpect(f).toThrow(/a/);\n", []),
+    ("a reason too far away", "// wording: quoted\n\nexpect(f).toThrow(/a/);\n", [3]),
     ("a reason for another line", "g(error.message); // wording: quoted\nexpect(f).toThrow(/a/);\n", [2]),
     ("a comment that gives no reason", "// it throws\nexpect(f).toThrow(/a/);\n", [2]),
     ("a reason that is empty", "expect(f).toThrow(/a/); // wording:\n", [1]),
+    ("a block with an empty reason", "expect(f).toThrow(/a/); /* wording: */\n", [1]),
 ]
 
 
@@ -170,7 +199,7 @@ def selfcheck(binary):
             os.makedirs(items)
             os.makedirs(os.path.join(root, "runs/tests"))
             os.makedirs(os.path.join(root, "bench"))
-            probes = [path for path in tests if path.endswith(".test.ts")] or ["runs/tests/gone.test.ts"]
+            probes = [path for path in tests if ".test." in path] or ["runs/tests/gone.test.ts"]
             with open(os.path.join(items, "items.toml"), "w", encoding="utf-8") as out:
                 out.write(f"[[item]]\nid = \"one\"\nprobes = {json.dumps(probes)}\n")
             for path, text in tests.items():
@@ -183,17 +212,19 @@ def selfcheck(binary):
         if starts != wanted:
             wrong.append(f"{name}: wanted {wanted}, and got {got}")
 
-    one, helper = "runs/tests/one.test.ts", "runs/tests/lib.ts"
+    one, two, helper = "runs/tests/one.test.ts", "runs/tests/two.test.ts", "runs/tests/lib.ts"
     for name, text, lines in CASES:
         attempt(name, {one: text}, [], [f"{one}:{line}" for line in lines])
-    bad, good = CASES[0][1], CASES[9][1]
+    bad, good = CASES[0][1], "expect(f).toThrow();\n"
     attempt("a helper beside a test", {one: good, helper: HELPER}, [], [f"{helper}:1"])
     attempt("a kept test", {one: bad}, [one], [])
+    attempt("a kept test beside a new one", {one: bad, two: bad}, [one], [f"{two}:1"])
+    attempt("a test that is not TypeScript", {"runs/tests/one.test.js": bad}, [], ["runs/tests/one.test.js"])
     attempt("a kept test that has nothing to report", {one: good}, [one], [KEPT])
-    attempt("a kept test that is gone", {one: good}, ["runs/tests/two.test.ts"], [KEPT])
+    attempt("a kept test that is gone", {one: good}, [two], [KEPT])
     attempt("a test that is not there", {}, [], ["runs/tests/gone.test.ts"])
     if not wrong:
-        print(f"all {len(CASES) + 5} made-up cases come out as they should")
+        print(f"all {len(CASES) + 7} made-up cases come out as they should")
     return wrong
 
 
