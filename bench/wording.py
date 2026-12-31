@@ -218,7 +218,7 @@ def selfcheck(binary):
     bad, good = CASES[0][1], "expect(f).toThrow();\n"
     attempt("a helper beside a test", {one: good, helper: HELPER}, [], [f"{helper}:1"])
     attempt("a kept test", {one: bad}, [one], [])
-    attempt("a kept test beside a new one", {one: bad, two: bad}, [one], [f"{two}:1"])
+    attempt("a kept test beside a new one", {one: bad, two: bad}, [two], [f"{one}:1"])
     attempt("a test that is not TypeScript", {"runs/tests/one.test.js": bad}, [], ["runs/tests/one.test.js"])
     attempt("a kept test that has nothing to report", {one: good}, [one], [KEPT])
     attempt("a kept test that is gone", {one: good}, [two], [KEPT])
