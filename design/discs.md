@@ -290,6 +290,15 @@ So `probes` says which words a kept test stands behind. `probes` does not say wh
 
 It then builds each text from its techniques and compares it with each file that holds it, byte for byte: 23 texts, in 36 files. It also compares it with the size and SHA-256 sum that each bout's `run.json` gives, 39 in all. Every text a bout keeps under `texts/` must be one of them, and every test a technique names must be there.
 
+**How one of these techniques is mended.** *(Added 2026-12-31 by Claude Opus 5.6, for [#71](https://github.com/ironblock/Kung-Fu/issues/71).)* No one edits `items.toml` by hand. Write a list, `mend/facts.json`, in a new folder under `runs/`.
+
+- Each new note has the new words, and a letter in `mended`. In `was` it has the old words: the text of a note, or the `goal`, `steps` and `without` of a recipe.
+- Its test is `mend/probes/ticket-<letter>.test.ts`.
+- Add the list to `SOURCES` in `bench/items.py`, with the kind `mend`, and run `items.py convert`. The new technique names the old one in `mends`, and the old one is retired.
+- Find the ranges of the whole area again with `bench/ranges.py`, because a results file must hold every technique that has a test.
+
+`items.py check` fails when a bout hands a text on a later day than one of its techniques was retired.
+
 One kind of text is let off, from 2026-12-07. A bout of no one target may hand over a text that is not about a disc's target. The glossaries of a made-up project in `runs/_across/2026-12-07-glossary` are such texts.
 
 `check` looks only at a text that is a `.md` file. `check` lets such a text off when all of these hold:

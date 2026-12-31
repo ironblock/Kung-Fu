@@ -5,6 +5,7 @@
     items.py check [DIR]                        make them again and compare; rebuild every text and
                                                 compare it with each file that holds it
     items.py text AREA NAME [DIR]               print one text, built from its techniques
+    items.py selfcheck                          try the check on retired techniques, on made-up ones
 
 DIR is where the areas are, `discs/babylon-lite` by default: `<area>/1.39/items/items.toml` and
 `texts.toml`. The format, and why, is in `design/discs.md` under "Techniques".
@@ -25,7 +26,8 @@ passes `check`.
 
 `check` makes the techniques again, keeping their ids, and compares them with DIR byte for byte. Then it
 builds each text and compares it with each file that holds it, and with the size and SHA-256 sum each
-bout's `run.json` gives. It exits with 1 when anything differs.
+bout's `run.json` gives. It also fails when a bout handed a text on a later day than one of its techniques
+was retired. It exits with 1 when anything differs.
 
 Added 2026-12-01 by Claude Opus 5.5, for issue #5.
 """
@@ -66,6 +68,8 @@ def day(text):
 TESTED = ("fw-1", "fw-2", "fw-3")
 CN, CU, MN = f"{CAM}/2026-11-15-camera-notes", f"{CAM}/2026-11-15-camera-union", f"{CAM}/2026-11-18-mended-notes"
 SC, AN = f"{SCN}/2026-11-15-scene", f"{ANI}/2026-11-18-animation"
+# The mend of #71: techniques that quoted the words of an error.
+CW, SW = f"{CAM}/2026-12-31-error-words", f"{SCN}/2026-12-31-error-words"
 SOURCES = {
     "camera": (
         [(f"{CN}/writers/fw-{n}/facts.json", f"fw-{n}", CN, day("2026-11-15"), "writer") for n in range(1, 7)]
@@ -73,10 +77,12 @@ SOURCES = {
         + [(f"{CU}/merge/facts.json", "merger", CU, day("2026-11-15"), "merge"),
            # The edit's README: written on 2026-11-17, and handed to no subject.
            (f"{CU}/edit/facts.json", "editor", CU, day("2026-11-17"), "edit"),
-           (f"{MN}/mend/facts.json", "mender", MN, day("2026-11-18"), "mend")]),
+           (f"{MN}/mend/facts.json", "mender", MN, day("2026-11-18"), "mend"),
+           (f"{CW}/mend/facts.json", "words-mender", CW, day("2026-12-31"), "mend")]),
     "scene": (
         [(f"{SC}/writers/fw-{n}/facts.json", f"fw-{n}", SC, day("2026-11-15"), "writer") for n in range(7, 11)]
-        + [(f"{SC}/writers/fw-{n}/facts-mended.json", "mender", SC, day("2026-11-15"), "mended") for n in range(7, 11)]),
+        + [(f"{SC}/writers/fw-{n}/facts-mended.json", "mender", SC, day("2026-11-15"), "mended") for n in range(7, 11)]
+        + [(f"{SW}/mend/facts.json", "words-mender", SW, day("2026-12-31"), "mend")]),
     "animation": (
         [(f"{AN}/notes/an-{n}/facts.json", f"an-{n}", AN, day("2026-11-18"), "writer") for n in range(1, 4)]
         + [(f"{AN}/notes/merged/facts.json", "merger", AN, day("2026-11-18"), "merge")]),
@@ -206,11 +212,12 @@ def convert_area(name, kept):
         run_name = os.path.basename(run)
         if kind == "mend":
             # A ticket's letter is on each note it made. The note that names the words it rewrote
-            # gives the ticket's `mends`, and a ticket split in two gives it to both halves.
+            # gives the ticket's `mends`, and a ticket split in two gives it to both halves. The words of a
+            # recipe are its goal, its steps and its `without`, so there `was` holds those three.
             was_of = {}
             for record in records:
                 if record.get("mended") and record.get("was"):
-                    was = area.by_words.get(("note", record["was"]))
+                    was = area.by_words.get(words(record["was"]) if isinstance(record["was"], dict) else ("note", record["was"]))
                     if not was:
                         sys.exit(f"items.py: {path}: ticket {record['mended']} rewrote words that are no item's")
                     was_of[record["mended"]] = was["id"]
@@ -434,6 +441,45 @@ def convert_all(keep):
     return made
 
 
+def handed_late(items, texts):
+    """Each text that a bout handed on a later day than one of its techniques was retired. A technique is retired
+    on the day of the technique that mends it. The same day passes: some camera texts of 2026-11-15 hold notes
+    that were mended that day, after the text was handed."""
+    retired = {}
+    for item in items:
+        if "mends" in item:
+            retired[item["mends"]] = min(item["on"], retired.get(item["mends"], item["on"]))
+    faults = []
+    for text in texts:
+        for path in text["files"]:
+            handed = hand.bout_day(path)
+            for technique in text["items"]:
+                if technique in retired and handed and handed > retired[technique]:
+                    faults.append(f"{path} was handed on {handed}, and holds {technique}, retired on {retired[technique]}")
+    return faults
+
+
+def selfcheck():
+    """Try `handed_late` on made-up techniques and texts."""
+    old, new = {"id": "old"}, {"id": "new", "mends": "old", "on": day("2026-01-02")}
+    again = {"id": "again", "mends": "old", "on": day("2026-01-04")}
+    cases = [
+        ("a text of a later day holds a retired technique", [old, new], "2026-01-03", ["old"], 1),
+        ("a text of the same day holds it", [old, new], "2026-01-02", ["old"], 0),
+        ("a text of an earlier day holds it", [old, new], "2026-01-01", ["old"], 0),
+        ("a text of a later day holds the one that mends it", [old, new], "2026-01-03", ["new"], 0),
+        ("no technique mends it", [old], "2026-01-03", ["old"], 0),
+        ("two techniques mend it, and the first counts", [old, new, again], "2026-01-03", ["old"], 1),
+    ]
+    wrong = 0
+    for name, items, handed, held, expected in cases:
+        found = handed_late(items, [{"files": [f"runs/t/a/{handed}-x/texts/x.md"], "items": held}])
+        wrong += len(found) != expected
+        print(f"{'ok  ' if len(found) == expected else 'WRONG'} {name}")
+    print(f"{len(cases) - wrong} of {len(cases)} made-up cases as they must be")
+    return 1 if wrong else 0
+
+
 def check(directory, quiet=False):
     say = (lambda line: None) if quiet else print
     wrong, count, built = 0, 0, {}
@@ -461,6 +507,9 @@ def check(directory, quiet=False):
                 if held != made:
                     say(f"WRONG {area}/{text['name']}: built from its items, it is not {path}")
                     wrong += 1
+        for fault in handed_late(items.values(), texts):
+            say(f"WRONG {area}: {fault}")
+            wrong += 1
         for item in items.values():
             for path in item.get("probes", []):
                 if not os.path.isfile(os.path.join(ROOT, path)):
@@ -550,11 +599,14 @@ def main():
     one.add_argument("--keep", default=DISC, help="keep the ids of the techniques here (default: the discs)")
     two = sub.add_parser("check")
     two.add_argument("dir", nargs="?", default=DISC)
+    sub.add_parser("selfcheck", help="try the check on retired techniques, on made-up ones")
     three = sub.add_parser("text")
     three.add_argument("area")
     three.add_argument("name")
     three.add_argument("dir", nargs="?", default=DISC)
     args = parser.parse_args()
+    if args.command == "selfcheck":
+        sys.exit(selfcheck())
     if args.command == "convert":
         made = convert_all(args.keep)
         # What is made is checked in a directory of its own first: nothing is written to --out unless

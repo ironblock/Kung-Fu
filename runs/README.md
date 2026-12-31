@@ -62,6 +62,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2026-11-18-mended-notes`](babylon-lite/camera/2026-11-18-mended-notes) | Mending the notes on the tasks we have, and what that cannot show |
 | [`2026-11-19-camera-regrade`](babylon-lite/camera/2026-11-19-camera-regrade) | The small model's camera tries, graded again by the mended checks |
 | [`2026-12-06-ranges`](babylon-lite/camera/2026-12-06-ranges) | The camera items' ranges |
+| [`2026-12-31-error-words`](babylon-lite/camera/2026-12-31-error-words) | Camera notes that quoted the words of an error |
 
 ## Babylon Lite, building a scene
 
@@ -70,6 +71,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2026-11-15-scene`](babylon-lite/scene/2026-11-15-scene) | Scene building: bare signatures, the makers' comments, notes, or recipes |
 | [`2026-11-16-known-case`](babylon-lite/scene/2026-11-16-known-case) | The known case: do the tasks made from a model's record hold that model's failure? |
 | [`2026-12-06-ranges`](babylon-lite/scene/2026-12-06-ranges) | The scene items' ranges |
+| [`2026-12-31-error-words`](babylon-lite/scene/2026-12-31-error-words) | Scene recipes that quoted the words of an error |
 
 ## Babylon Lite, the animation code
 

@@ -2064,3 +2064,41 @@ by = "mender"
 run = "2026-11-15-scene"
 on = 2026-11-15
 mends = "fw10-r14"
+
+[[item]]
+id = "mend-01"
+goal = "Hide a mesh for a while and show it again"
+steps = '''
+setMeshVisible(crate, false); // also hides everything in crate.children
+setMeshVisible(crate, true);'''
+without = [
+    "With removeFromScene instead, the mesh is retired: its children are removed with it, and after the next frame addToScene(scene, crate) throws (unless another scene still holds the mesh).",
+    "A hidden mesh is left out of createDefaultCamera's framing.",
+]
+about = "scene/scene-remove.ts"
+probes = [
+    "runs/babylon-lite/scene/2026-12-31-error-words/mend/probes/ticket-a.test.ts",
+]
+by = "words-mender"
+run = "2026-12-31-error-words"
+on = 2026-12-31
+mends = "fw10-r04"
+
+[[item]]
+id = "mend-02"
+goal = "Hide a mesh for a while and show it again"
+steps = '''
+setMeshVisible(mesh, false);
+// later
+setMeshVisible(mesh, true);'''
+without = [
+    "With removeFromScene instead, the mesh is disposed: its GPU buffers are destroyed once the next frame is submitted, and addToScene of it then throws. Added back sooner, it does not throw, but its buffers are destroyed all the same and it stays in the draw list with them: create it again.",
+]
+about = "scene/scene-remove.ts"
+probes = [
+    "runs/babylon-lite/scene/2026-12-31-error-words/mend/probes/ticket-b.test.ts",
+]
+by = "words-mender"
+run = "2026-12-31-error-words"
+on = 2026-12-31
+mends = "fw9-r03-mended"
