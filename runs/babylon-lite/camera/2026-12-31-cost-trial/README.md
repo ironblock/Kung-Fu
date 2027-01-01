@@ -134,4 +134,8 @@ python3 trial.py tally --strict && python3 trial.py compare
 
 ## Changes after this was written
 
-None yet.
+**2026-12-31, after the first `trial.py probe`, and before any attempt.** The probe's student had its first command refused. Claude Code's permission check refuses a command that holds both `cd` and a `>` into a file. That is its own rule, and not the sandbox.
+
+- Each student now starts in the app's own folder, so it has less need of `cd`. Nothing that the student may do was widened.
+- A student can still meet such a refusal. Each attempt's record counts them, and `tally` prints them for each stance.
+- The probe now makes its test file with `Write`, and tries such a command on purpose. It no longer stops at a new kind of event in the stream.

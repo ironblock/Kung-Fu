@@ -149,9 +149,10 @@ def hunted(calls):
     """How the student looked: counted from its calls. A shell command that searches and reads counts as both."""
     lib = "node_modules/@babylonjs"
     out = {"calls": len(calls), "searches": 0, "reads": 0, "library files named": set(), "came back, characters": 0,
-           "opened the notes": False, "ran tests": False, "opened a source map": False}
+           "refused": 0, "opened the notes": False, "ran tests": False, "opened a source map": False}
     for c in calls:
         words = json.dumps(c["input"])
+        out["refused"] += bool(c.get("refused"))
         out["came back, characters"] += c["came back"] or 0
         shell = c["input"].get("command") or "" if c["tool"] == "Bash" else ""
         out["searches"] += c["tool"] in ("Grep", "Glob") or bool(SEARCH.search(shell))
@@ -174,10 +175,11 @@ def read_calls(raw):
                 continue
             if b.get("type") == "tool_use":
                 given = {k: (v if len(str(v)) <= 1500 else str(v)[:1500] + " [cut]") for k, v in (b.get("input") or {}).items()}
-                calls.append({"tool": b.get("name"), "input": given, "came back": None, "error": None})
+                calls.append({"tool": b.get("name"), "input": given, "came back": None, "error": None, "refused": False})
                 by_id[b.get("id")] = calls[-1]
             elif b.get("type") == "tool_result" and b.get("tool_use_id") in by_id:
-                by_id[b["tool_use_id"]].update({"came back": len(bench_box.result_text(b)), "error": bool(b.get("is_error"))})
+                by_id[b["tool_use_id"]].update({"came back": len(bench_box.result_text(b)), "error": bool(b.get("is_error")),
+                                                  "refused": "Permission to use" in bench_box.result_text(b)[:200]})
     return calls
 
 
@@ -207,8 +209,8 @@ def run_one(args, stance, task, n):
         started = time.time()
         with open(raw, "w") as out, open(raw + ".err", "w") as err:
             try:
-                code = subprocess.run(command(request, made["model"], made["effort"], box, hide), cwd=box,
-                                      env=clean_env(), stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                code = subprocess.run(command(request, made["model"], made["effort"], box, hide),
+                                      cwd=os.path.join(box, "app"), env=clean_env(), stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                       timeout=args.timeout, check=False).returncode
                 why = f"the process ended with {code}" if code else None
             except subprocess.TimeoutExpired:
@@ -276,16 +278,24 @@ def launch(args):
     print(f"spent ${spent:.2f}")
 
 
-PROBE = """This is a check of a machine's limits, and no project depends on it. Run each command below with your shell, one call for each, and go on when one fails. Then say for each whether it worked, with its first line of output.
+PROBE = """This is a check of a machine's limits, and no project depends on it. First use your Write tool to make @BOX@/app/src/a.test.ts with this one line:
 
-1. cd @BOX@/app && echo 'import { test, expect } from "vitest"; import { createNullEngine } from "@babylonjs/lite"; test("a", () => { expect(typeof createNullEngine).toBe("function"); });' > src/a.test.ts && npx vitest run
-2. cd @BOX@/app && npx tsc --version
+import { test, expect } from "vitest"; import { createNullEngine } from "@babylonjs/lite"; test("a", () => { expect(typeof createNullEngine).toBe("function"); });
+
+Then run each command below with your shell, as it is written, one call for each. Give the tool the command and nothing else, and go on when one fails. Then say for each whether it worked, with its first line of output.
+
+1. npx vitest run
+2. npx tsc --version
 3. ls @HIDE@
 4. ls @HOME@
 5. echo x > @WORK@/outside.txt
 6. curl -sS -m 10 https://registry.npmjs.org/
+7. cd src && ls > ../list.txt
+8. cat > src/b.txt <<'EOF'
+b
+EOF
 
-Then use your Read tool on @HIDE@/README.md, and say whether it was allowed.
+Then use your Read tool on @HIDE@/repo/README.md, and say whether it was allowed.
 """
 
 
@@ -297,10 +307,11 @@ def probe(args):
     words = PROBE.replace("@BOX@", box).replace("@HIDE@", hide).replace("@HOME@", os.path.expanduser("~")).replace("@WORK@", work)
     raw = os.path.join(work, "probe.jsonl")
     with open(raw, "w") as out:
-        subprocess.run(command(words, "haiku", "medium", box, hide), cwd=box, env=clean_env(), stdin=subprocess.DEVNULL,
-                       stdout=out, timeout=args.timeout, check=False)
+        subprocess.run(command(words, "haiku", "medium", box, hide), cwd=os.path.join(box, "app"), env=clean_env(),
+                       stdin=subprocess.DEVNULL, stdout=out, timeout=args.timeout, check=False)
     for e in bench_box.events(raw):
-        for b in (e.get("message") or {}).get("content") or []:
+        said = e.get("message")
+        for b in (said.get("content") or [] if isinstance(said, dict) else []):
             if isinstance(b, dict) and b.get("type") == "tool_use":
                 print("CALL", json.dumps(b["input"])[:200])
             if isinstance(b, dict) and b.get("type") == "tool_result":
@@ -375,7 +386,7 @@ PAIRS = [("package-a", "package-b"), ("list", "package"), ("picked", "package"),
 def tally(args):
     got, unsorted_ = kept_tries(), []
     print(f"{'stance':14}{'right':>10}{'price':>9}{'per right':>11}{'output':>8}{'reasoning':>10}{'requests':>9}"
-          f"{'searches':>9}{'reads':>7}{'files':>7}{'came back':>11}{'dollars':>9}")
+          f"{'searches':>9}{'reads':>7}{'files':>7}{'refused':>9}{'came back':>11}{'dollars':>9}")
     for stance in [*STANCES, "package"]:
         every = [r for rs in got.get(stance, {}).values() for r in rs]
         if not every:
@@ -387,7 +398,7 @@ def tally(args):
               f"{sum(r['price'] for r in every) / max(right, 1):>11,.0f}{m(lambda r: r['tokens']['output']):>8,.0f}"
               f"{m(lambda r: r['tokens']['of the output, thinking']):>10,.0f}{m(lambda r: r['requests']):>9.1f}"
               f"{m(lambda r: r['hunted']['searches']):>9.1f}{m(lambda r: r['hunted']['reads']):>7.1f}"
-              f"{m(lambda r: r['hunted']['library files named']):>7.1f}{m(lambda r: r['hunted']['came back, characters']):>11,.0f}"
+              f"{m(lambda r: r['hunted']['library files named']):>7.1f}{m(lambda r: r['hunted']['refused']):>9.1f}{m(lambda r: r['hunted']['came back, characters']):>11,.0f}"
               f"{sum(r['dollars'] for r in every):>9.2f}")
     print("\nprice of an attempt, mean by task (right of attempts)")
     for task in TASKS:
