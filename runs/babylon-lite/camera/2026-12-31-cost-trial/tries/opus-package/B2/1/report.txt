@@ -1,0 +1,9 @@
+I added `src/fast-orbit.ts`. It attaches the library's own `attachControl`, so wheel zoom, panning, pinch and all the listeners are exactly the library's. Around the library's per-frame glide step it adds two small hooks, so each drag step turns the camera twice as far while the glide slows and stops on the same frames as the default. I also added `src/fast-orbit.test.ts`, which compares it against the library's default controls on a headless scene. Its 4 tests pass and the type-check is clean. They check:
+- mouse and touch drags turn exactly 2× left-right and up-down, on every frame including the glide;
+- wheel zoom and panning match the default exactly;
+- the returned function leaves no listeners on the canvas and no per-frame hooks.
+
+Things I wasn't sure of:
+- **Internal parts of the library:** the code uses the scene's `_beforeRender` list, which isn't in the public types. It also copies the library's glide cutoff value (0.001) from 1.39.0. If you upgrade, this needs checking again. If it can't find the library's per-frame hook, it throws an error rather than quietly behaving differently.
+- **Anything else that spins the camera:** the doubling applies to the camera's whole built-up rotation (its inertial offsets). If other code in your app adds to those offsets, for example an auto-rotate, that motion would be doubled too.
+- **Approach:** I didn't just halve `angularSensibility`. That would make the glide run a few frames longer than the default, so the total turn would come out slightly more than 2×.

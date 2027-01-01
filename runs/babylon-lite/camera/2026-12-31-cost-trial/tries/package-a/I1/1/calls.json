@@ -1,0 +1,112 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40 && grep -rl \"interpolateArcRotateCamera\" node_modules/@babylonjs/lite | head -20",
+"description": "List app, package info, and find interpolation function files"
+},
+"came back": 1663,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ----; ls src; ls node_modules/@babylonjs/lite/lib/camera/ | head -80",
+"description": "Read the interpolation source and list camera files"
+},
+"came back": 6350,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat animation/frame-interpolation.js; echo ----; cat camera/arc-rotate-controls.js",
+"description": "Read frame interpolation runner and arc-rotate controls"
+},
+"came back": 15636,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && find src -type f | head -50 && cat vitest.config.ts tsconfig.json && grep -n \"interpolateArcRotateCamera\" -A12 node_modules/@babylonjs/lite/index.d.ts | head -60 && grep -rn \"goHome\\|interpolateArcRotateCamera\\|attachControl\" src | head -30",
+"description": "Inspect app sources, test config, and public typings"
+},
+"came back": 2860,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src notes 2>&1; cd node_modules/@babylonjs/lite/lib && grep -n \"class ArcRotateCamera\\|constructor\\|inertia\\|angularSensibility\\|panningSensibility\" camera/arc-rotate.js | head -40; grep -n \"export\" index.js | head -5; grep -rn \"ArcRotateCamera\\b\" index.js | head -3",
+"description": "Check src/notes dirs and ArcRotateCamera constructor"
+},
+"came back": 2253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,80p camera/arc-rotate.js | cut -c1-200",
+"description": "Read ArcRotateCamera factory defaults"
+},
+"came back": 2170,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -o \"export {[^}]*createArcRotateCamera[^}]*}\" node_modules/@babylonjs/lite/lib/index.js | head -c 300; echo; grep -n \"createArcRotateCamera\" node_modules/@babylonjs/lite/index.d.ts | head -3; grep -n \"export declare interface SceneContext\" -A6 node_modules/@babylonjs/lite/index.d.ts | head -12",
+"description": "Check exported camera factory and scene type"
+},
+"came back": 1133,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/go-home-probe.test.ts",
+"content": "import { describe, it, expect } from \"vitest\";\nimport { createArcRotateCamera, attachControl, interpolateArcRotateCamera } from \"@babylonjs/lite\";\n\n// Minimal stand-ins: the library only touches scene._beforeRender and canvas listeners here.\nfunction makeScene() {\n    return { _beforeRender: [] as Array<(ms: number) => void> } as any;\n}\nfunction makeCanvas() {\n    const listeners = new Map<string, Array<(e: any) => void>>();\n    return {\n        addEventListener(ev: string, h: (e: any) => void) {\n            listeners.set(ev, [...(listeners.get(ev) ?? []), h]);\n        },\n        removeEventListener(ev: string, h: (e: any) => void) {\n            listeners.set(ev, (listeners.get(ev) ?? []).filter((x) => x !== h));\n        },\n        setPointerCapture() {},\n        releasePointerCapture() {},\n        fire(ev: string, e: any) {\n            for (const h of listeners.get(ev) ?? []) h(e);\n        },\n    } as any;\n}\n// Mirror the engine's live for...of loop over _beforeRender.\nfunction frame(scene: any, ms = 16.67) {\n    for (const cb of scene._beforeRender) cb(ms);\n}\nfunction track(p: Promise<void>) {\n    const s = { state: \"pending\" as string, error: undefined as any };\n    p.then(() => { s.state = \"resolved\"; }, (e) => { s.state = \"rejected\"; s.error = String(e); });\n    return s;\n}\nasync function settle() {\n    for (let i = 0; i < 5; i++) await Promise.resolve();\n}\n\ndescribe(\"goHome probe\", () => {\n    it(\"a: flick then goHome with no further input\", async () => {\n        const  [cut]"
+},
+"came back": 166,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "timeout 170000 npx vitest run src/go-home-probe.test.ts 2>&1 | tail -80",
+"description": "Run the probe test against the library"
+},
+"came back": 320,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "timeout 170000 npx vitest run src/go-home-probe.test.ts --reporter verbose --silent=false 2>&1 | grep -v \"^$\" | head -60",
+"description": "Rerun probe with verbose output to show observations"
+},
+"came back": 1567,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm src/go-home-probe.test.ts && mkdir -p notes && printf '%s\\n' '{ \"a\": \"resolves\", \"b\": \"rejects\", \"c\": \"rejects\" }' > notes/go-home.json && cat notes/go-home.json && node -e 'JSON.parse(require(\"fs\").readFileSync(\"notes/go-home.json\",\"utf8\")); console.log(\"valid JSON\")' && ls src",
+"description": "Remove probe test, write notes JSON, validate it"
+},
+"came back": 62,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,132 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src test* 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Explore app and library layout"
+},
+"came back": 1787,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts; ls -R .claude; ls node_modules; grep -n -i \"arcrotate\" node_modules/@babylonjs/lite/index.d.ts | head -50; grep -rli \"arcrotate\\|arc-rotate\" node_modules/@babylonjs/lite/lib | head",
+"description": "Inspect config and find ArcRotateCamera in library"
+},
+"came back": 4338,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 590,700p index.d.ts; cat lib/camera/arc-rotate.js",
+"description": "Read ArcRotateCamera types and implementation"
+},
+"came back": 7505,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat math/observable-vec3.js scene/world-matrix-state.js; ls camera",
+"description": "Read ObservableVec3 and world matrix state"
+},
+"came back": 5876,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera/camera.js; grep -n \"target\" camera/arc-rotate-controls.js camera/arc-rotate-interpolate.js camera/world-to-screen.js | head -60",
+"description": "Read camera view matrix code and target usage"
+},
+"came back": 9225,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 235,290p lib/camera/arc-rotate-controls.js; grep -n \"ObservableVec3\\|markLocalMatrixDirty\\|invertMat4\\|export declare function invert\" index.d.ts | head; grep -rn \"_clampToLimits = \\|_clampToLimits=\" lib | head",
+"description": "Check pan loop, exports, and limits clamp"
+},
+"came back": 2236,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"^export declare function invert\\|^export declare class ObservableVec3\\|_markLocalMatrixDirty\" index.d.ts | head; grep -rln \"_clampToLimits\" lib --include=*.js; grep -n \"export {\" lib/index.js | head -3; grep -o \"ObservableVec3[^,]*\" lib/index.js | head",
+"description": "Check for exported helpers"
+},
+"came back": 2253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"_clampToLimits\" lib/camera/*.js | cut -c1-200; sed -n 7940,7952p index.d.ts; sed -n 10080,10100p index.d.ts",
+"description": "Look at limits clamp and invert/ObservableVec3 declarations"
+},
+"came back": 1863,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/focus.ts",
+"content": "import type { ArcRotateCamera } from \"@babylonjs/lite\";\nimport { invertMat4 } from \"@babylonjs/lite\";\n\n/**\n * Make `camera` orbit `point` (world space) from now on.\n *\n * Alpha, beta and radius are left alone, so the eye moves by exactly the offset\n * from the old target to `point` and then looks straight at `point`.\n *\n * Notes on the library (Babylon Lite 1.39.0):\n * - `camera.target` is an ObservableVec3 that marks the camera's matrices dirty\n *   when written. It must be updated in place (never replaced with a new\n *   object, which would silently skip the dirty mark and stop future tracking),\n *   so the new pose is visible immediately to `worldMatrix`,\n *   `getViewMatrix`, `getCameraPosition`, etc. in the same frame.\n * - `point` is copied, not retained, so the caller may reuse or mutate it.\n * - Leftover pan momentum from attachControl would drag the target away from\n *   `point` on the next frames, so it is cleared. Rotation/zoom momentum is\n *   kept: it only changes angles/radius, which still orbit `point`.\n */\nexport function focusOn(camera: ArcRotateCamera, point: { x: number; y: number; z: number }): void {\n    let { x, y, z } = point;\n\n    // The target lives in the camera's parent space. Convert the world point\n    // into that space if the camera is parented.\n    const parent = camera.parent;\n    if (parent) {\n        const inv = invertMat4(parent.worldMatrix);\n        if (inv) {\n            const px = x, py = y, pz = z;\n            x = inv[0] * px + inv[4] * [cut]"
+},
+"came back": 153,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"^export declare function \\(getViewMatrix\\|getCameraPosition\\|createSceneNode\\|createTransformNode\\)\" index.d.ts",
+"description": "Check exported view helpers"
+},
+"came back": 346,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/focus.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createArcRotateCamera, createTransformNode, getCameraPosition, getViewMatrix } from \"@babylonjs/lite\";\nimport { focusOn } from \"./focus.ts\";\n\ntype V = { x: number; y: number; z: number };\n\nfunction expectVec(a: V, b: V) {\n    expect(a.x).toBeCloseTo(b.x, 4);\n    expect(a.y).toBeCloseTo(b.y, 4);\n    expect(a.z).toBeCloseTo(b.z, 4);\n}\n\n/** Point `p` in view space (LH: forward is +z). */\nfunction toView(m: ArrayLike<number>, p: V): V {\n    return {\n        x: m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12],\n        y: m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13],\n        z: m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14],\n    };\n}\n\nfunction expectLooksAt(cam: ReturnType<typeof createArcRotateCamera>, p: V) {\n    const v = toView(getViewMatrix(cam), p);\n    expect(v.x).toBeCloseTo(0, 4);\n    expect(v.y).toBeCloseTo(0, 4);\n    expect(Math.abs(v.z)).toBeCloseTo(cam.radius, 4);\n}\n\ndescribe(\"focusOn\", () => {\n    it(\"moves the eye by the target offset and looks at the point immediately\", () => {\n        const cam = createArcRotateCamera(0.7, 1.1, 10, { x: 0, y: 0, z: 0 });\n        // Read once so matrices are cached (like a rendered frame).\n        const before = getCameraPosition(cam);\n        getViewMatrix(cam);\n\n        const p = { x: 3, y: -2, z: 5 };\n        focusOn(cam, p);\n\n        expectVec(getCameraPosition(cam), { x: before.x + 3, y: before.y - 2, z: before.z + 5 });\n        expectLooksAt(cam, p);\n        expect(cam.alpha). [cut]"
+},
+"came back": 158,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -30; npx tsc -p . 2>&1 | tail -20",
+"description": "Run tests and type-check"
+},
+"came back": 397,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/.bin | head -20; node node_modules/typescript/bin/tsc -p . ; echo exit=$?",
+"description": "Type-check with local TypeScript"
+},
+"came back": 67,
+"error": false,
+"refused": false
+}
+]

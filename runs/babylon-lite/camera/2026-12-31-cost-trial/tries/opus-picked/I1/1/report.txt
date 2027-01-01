@@ -1,0 +1,14 @@
+I wrote `notes/go-home.json` with `{ "a": "resolves", "b": "rejects", "c": "rejects" }`. I got these answers from the library's source and confirmed them with a new test, `src/go-home.test.ts`, which passes.
+
+- **(a) Resolves.** The controls' per-frame coasting step runs before the transition's step, because `attachControl` registered first. So the last bit of coasting becomes the starting pose. The transition's first frame then clears the leftover motion, so nothing else moves the camera and it reaches the goal.
+- **(b) Rejects.** The drag moves the camera between the transition's frames, so it stops with "ArcRotate camera interpolation was interrupted."
+- **(c) Rejects.** The second call's first frame moves the camera. On the next frame the first call sees a change it didn't make and rejects. The second call carries on and resolves. So the first `await` throws even though the camera still gets home.
+
+So the try/catch belongs around the `await` for (b) and (c).
+
+Things I'm less sure of:
+- **Order of setup.** (a) only resolves because the controls were attached before `goHome()` ran. If something re-attached the controls afterwards, the coasting would move the camera first on each frame and (a) would reject.
+- **The library's own comment.** It says "decaying inertia" cancels a transition. That doesn't match what the code does when the camera is already coasting at the start, so don't rely on that comment.
+- **The test setup.** It uses a stand-in scene that runs the per-frame callbacks the same way the library does, plus fake mouse events, not a real rendered scene.
+
+Running the test with `npx` tried to reach the npm registry and was blocked, but the tests still ran. I first tried a throwaway script outside the app, which was refused, so the test file is the only addition besides the JSON. Delete it if you don't want it.

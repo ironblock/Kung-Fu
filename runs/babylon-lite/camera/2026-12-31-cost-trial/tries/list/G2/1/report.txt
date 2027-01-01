@@ -1,0 +1,10 @@
+I added `src/center-on.ts` exporting `centerOnLatLon`, plus `src/center-on.test.ts`, which is seven tests covering the surface point, zoom/heading/tilt preservation, and north/east. All seven pass, `tsc` is clean, and I confirmed the east tests fail when east is flipped. The function builds the point from the camera's own local basis at (0, 0) and assigns a new `center` object so the view re-orbits at once.
+
+I checked the source rather than relying only on the notes. Two things I was unsure of and confirmed: a new object is needed for `center` to re-orbit (note 11), and in this left-handed build east at longitude 0 is −Y (note 54).
+
+Things I'm not sure of:
+- I only tested the default left-handed build. The `babylon-lite-rh` variant should work because the code uses the library's own `computeLocalBasis`, but I did not run it.
+- An in-flight `flyGeospatialCameraToAsync` or other camera motion can move the centre again after this call.
+- The function does no input validation. Latitudes within ±80 are fine; the library clamps anything beyond about ±87° itself.
+
+The sandbox blocked one `npx` call trying to reach the npm registry. That was harmless; I ran `tsc` and `vitest` from `node_modules/.bin` directly. All changes are inside the app folder.

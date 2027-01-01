@@ -1,0 +1,16 @@
+I wrote `src/screen-shift.ts` and a test file, `src/screen-shift.test.ts`, but I could not run either the tests or the type check. Bash was denied in this session, so both are unverified.
+
+`trackScreenShift` copies the camera's view and view-projection matrices and the canvas sizes at each mark, then projects the point through the library's own `projectWorldToScreenToRef` with the saved matrices and again with the live ones, and returns the difference in CSS pixels. The test file compares results against a hand-written left-handed pinhole projection, covering orbit, zoom, fov change, a hi-DPI canvas, and floating origin.
+
+Please run these from the app folder:
+
+```
+npx vitest run
+npx tsc -p tsconfig.json
+```
+
+Things I was not sure of:
+- **Target reassignment:** `camera.target = {...}` does not dirty the camera (note 3 holds in the source). The shift then stays at zero until an alpha, beta or radius write, the same as the rendered picture. I did not test this.
+- **Floating origin:** I read `_useFloatingOrigin`, a private field, through a cast. If the library renames it, the floating-origin branch silently stops working.
+- **Behind the camera:** points behind the camera are not special-cased, so the result for them is meaningless.
+- **Notes:** I checked the notes I relied on against the source (31, 35, 36, 63) and they hold. I did not check the rest.

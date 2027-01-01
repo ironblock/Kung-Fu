@@ -1,0 +1,10 @@
+I wrote `notes/go-home.json` in the app: `a` resolves, `b` rejects, `c` rejects. The answers come from reading the library source (`arc-rotate-interpolate.js`, `frame-interpolation.js`, `arc-rotate-controls.js`), not from running it. Bash was denied partway through, so I couldn't execute a test. The only file I changed is the new `notes/go-home.json`.
+
+- **(a) resolves.** The first frame of the transition zeroes the leftover inertia offsets, and no rejection check runs on that frame. After that the offsets are zero, so nothing else moves the camera and the check passes.
+- **(b) rejects.** The drag sets inertial offsets, which move alpha or beta before the transition's step runs on the next frame. The step sees the changed pose and throws `Error("ArcRotate camera interpolation was interrupted.")`.
+- **(c) rejects.** The second call starts its own driver. The first call's driver moves the camera on the next frame, then the second driver's first frame moves it again. On the frame after that, the first driver sees a pose it didn't write and rejects. The second call's promise resolves normally.
+
+Things I'm not sure of:
+- I didn't run anything, and `src/` in the app is empty, so I couldn't check your real `goHome()` or your scene setup.
+- In (b), a pointer move with zero delta doesn't change the pose and won't reject. A drag that happens after `goHome()` but before the transition's first frame is absorbed by that first frame and won't reject either.
+- Your `catch` will also see the rejection from (b) and (c), so you'll need to tell an interruption apart from a real error if you want to handle them differently.

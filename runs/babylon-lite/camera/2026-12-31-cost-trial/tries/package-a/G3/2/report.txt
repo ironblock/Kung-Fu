@@ -1,0 +1,7 @@
+I added `src/fly-to-place.ts`, which wraps the library's own `flyGeospatialCameraToAsync` so the flight runs from the scene's render loop. It resolves `true` only if the camera ends at the place, and `false` on interruption or error. I also added `src/fly-to-place.test.ts`; the type check and all 5 tests pass, with no changes outside the app folder.
+
+Things I'm not fully sure of:
+- **Arrival is inferred, not reported.** The library resolves the promise both on completion and on interruption without saying which. So after it settles, I compare the camera's yaw, pitch, radius and centre against the place, using the camera's own clamping rules. If an interruption happens to stop within about 1e-6 of the place, it reports `true`, which I think is correct since the camera is effectively there.
+- **The clamping logic mirrors library internals.** It matches 1.39.0, which you said you can't move from, but it would need rechecking on any upgrade.
+- **Some choices are mine:** a non-finite `durationMs` falls back to the library's 1000 ms default, and user input that stops the flight (via `attachGeospatialControls`) counts as an interruption.
+- **Sandbox messages:** the test run printed two denied `registry.npmjs.org` connections. The local `tsc` and `vitest` binaries are installed, so I believe `npx` was trying a registry lookup and it had no effect on the results.

@@ -1,0 +1,8 @@
+I added `src/focus.ts` with `focusOn`, plus `src/focus.test.ts` covering the behaviour you described. I could not run the tests or the type checker: the Bash tool refused to run in this session, so the code is checked only by reading the library source.
+
+What the code does: it sets `camera.target` to `point` and leaves `alpha`, `beta` and `radius` alone. The eye is computed as target plus radius times the angle direction, so the camera moves by the same offset and still looks at `point`. The target is written in place, which marks the camera dirty, so `worldMatrix` is correct on the next read in the same frame. If the app has replaced `target` with a plain object, the function falls back to a tiny alpha change and restore to mark the camera dirty.
+
+Things to check:
+- **Note 1 disagrees with the source.** It says writes to `target` don't mark the camera dirty. In 1.39.0, `target` is an `ObservableVec3` whose setters do call the dirty hook. Only a replaced plain-object `target` fails to notify. I followed the source, not the note's first sentence.
+- **The test file is unrun.** Run `npx vitest run` in the app folder to confirm it passes. It imports `ObservableVec3`, `createArcRotateCamera` and `ArcRotateCamera` from `@babylonjs/lite`, which could fail if the package has browser-only code at import time.
+- **The plain-object fallback is a workaround.** It nudges alpha by 1e-9 and restores it exactly. If limits are set and alpha sits at a wall, that nudge can clear the inertia offset. It's a corner case, but you should know it's there.

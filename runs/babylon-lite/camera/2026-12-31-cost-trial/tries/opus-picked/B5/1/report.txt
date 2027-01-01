@@ -1,0 +1,7 @@
+I wrote `src/label-position.ts` with the `labelPosition` function you asked for, and `src/label-position.test.ts` with 9 tests. All 9 pass and `tsc` reports no errors. It uses the library's `projectWorldToScreen` and sets `visible` when the point is not `offscreen`, which is true for points behind the camera or outside the picture. I checked the two notes against the library source and they hold. One thing the notes don't say is that this release uses reversed depth, so a point beyond the far plane gets a negative depth, not one above 1. It is still only flagged `clipped`, so distant mountains come out visible.
+
+Things I wasn't sure of:
+- **Canvas size:** I measure the canvas with `clientWidth`/`clientHeight`, the same as the library's `resizeSurface`. If your canvas has CSS padding or a border, positions can be a little off.
+- **Hidden or zero-size canvas:** if the canvas isn't laid out (for example `display: none`), `visible` is false. If it has zero size, `x` and `y` are NaN.
+- **Large-world mode:** in this mode the library's view matrix is centred on the camera rather than the world origin. I handle that by treating a view matrix with no translation as "centred on the camera". That rule relies on my reading of this release's source. My floating-origin test sets internal fields by hand, and I wasn't allowed to run a quick check that it really runs that path. So it is covered less well than the other cases.
+- **Side viewports:** you said the camera fills the canvas, but the code also follows `camera.viewport` if one is ever set.

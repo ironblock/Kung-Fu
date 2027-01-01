@@ -1,0 +1,92 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40 && grep -rl \"interpolateArcRotateCamera\" node_modules/@babylonjs/lite | head -20",
+"description": "List app files and locate interpolation function in library"
+},
+"came back": 1663,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-interpolate.js && ls && grep -n \"interpolat\\|Interpolat\" index.js ../index.js 2>/dev/null | head",
+"description": "Read the interpolation source and neighbouring camera files"
+},
+"came back": 2236,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,400p arc-rotate-interpolate.js | tail -n +30 | head -250",
+"description": "Read the core of the interpolation implementation"
+},
+"came back": 3942,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat animation/frame-interpolation.js | grep -v sourceMappingURL && ls camera && ls camera | grep -i control",
+"description": "Read frame interpolation runner and list camera modules"
+},
+"came back": 3725,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && grep -v sourceMappingURL arc-rotate-controls.js",
+"description": "Read the arc-rotate controls source"
+},
+"came back": 12929,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -n \"interpolateArcRotateCamera\\|attachControl\\|enableArcRotate\" node_modules/@babylonjs/lite/lib/index.js | head; ls -R src | head -50; grep -rn \"goHome\\|interpolateArcRotateCamera\" src | head -20; cat vitest.config.ts tsconfig.json",
+"description": "Check library exports and app source usage"
+},
+"came back": 2251,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la; ls src 2>/dev/null; grep -rln \"goHome\" --include=*.ts . --exclude-dir=node_modules; cat vitest.config.ts; cat tsconfig.json",
+"description": "Inspect app directory, source files and configs"
+},
+"came back": 937,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > $TMPDIR/probe.mjs <<'EOF'\nconst LIB = \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nconst { attachControl, interpolateArcRotateCamera } = await import(LIB);\n\nconst tick = () => new Promise(r => setTimeout(r, 0));\n\nfunction makeEnv() {\n  const handlers = {};\n  const canvas = {\n    addEventListener(ev, h) { (handlers[ev] ??= []).push(h); },\n    removeEventListener() {},\n    setPointerCapture() {}, releasePointerCapture() {},\n  };\n  const scene = { _beforeRender: [] };\n  const camera = {\n    alpha: 1, beta: 1.2, radius: 10, target: { x: 0, y: 0, z: 0 },\n    inertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0,\n    inertialPanningX: 0, inertialPanningY: 0,\n    inertia: 0.9, angularSensibility: 1000, panningSensibility: 1000,\n    panningInertia: 0.9, wheelPrecision: 50,\n  };\n  const fire = (ev, e) => handlers[ev]?.forEach(h => h({ preventDefault() {}, ...e }));\n  return { scene, camera, canvas, fire };\n}\n\n// Same frame semantics as the engine: walk the live _beforeRender array.\nfunction frame(scene) {\n  for (const cb of scene._beforeRender) cb(1000 / 60);\n}\n\nfunction track(p) {\n  const s = { state: \"pending\" };\n  p.then(() => { s.state = \"resolves\"; }, e => { s.state = \"rejects: \" + e.message; });\n  return s;\n}\n\nasync function runFrames(scene, n, s) {\n  for (let i = 0; i < n && s.state === \"pending\"; i++) { frame(scene); await tick(); }\n}\n\nconst out = {};\n\n// (a) flick, then goHome with no further input\n{\n  const  [cut]",
+"description": "Run a probe script against the real library to check the three cases"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves\",\n  \"b\": \"rejects\",\n  \"c\": \"rejects\"\n}\n"
+},
+"came back": 159,
+"error": false,
+"refused": false
+}
+]

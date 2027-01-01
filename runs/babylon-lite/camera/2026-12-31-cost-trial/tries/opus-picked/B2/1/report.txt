@@ -1,0 +1,8 @@
+I added `src/fast-orbit.ts`. It calls the library's own `attachControl` and, each frame right after the library applies the drag, applies the same turn a second time, so a drag and its glide turn the camera exactly twice as far. Wheel zoom, pinch zoom and right-button panning are left to the library unchanged. The returned function removes the library's listeners and hooks along with my two listeners and two per-frame hooks. I also added `src/fast-orbit.test.ts`, which compares the result with the default controls on a stand-in canvas and scene. It passes, and `tsc` reports no errors.
+
+Things I'm not fully sure of:
+- **Internal field:** the per-frame hooks go into `scene._beforeRender`. That is a private field, but the library's own controls use it, and there's no public way to remove a hook.
+- **Simple halving wasn't exact:** halving `angularSensibility` would have been simpler, but the glide would come out slightly more than twice as far. The library stops the glide once it falls below a fixed small amount, and a bigger glide takes longer to get there.
+- **Untested setups:** I tested only with stand-ins, not a real browser or a real scene. The right-handed build wasn't tested either; my code detects the direction the library turns rather than reading a setting. If you turn on the library's optional keyboard controls, arrow keys keep their default speed, and a key press during a mouse glide may be slightly off.
+
+The two notes in `camera-notes.md` matched the source.

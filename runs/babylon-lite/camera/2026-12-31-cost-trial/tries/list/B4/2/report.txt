@@ -1,0 +1,6 @@
+I added `src/globe-tilt.ts`, which sets the camera's pitch and holds it at any zoom. It works by setting `camera.limits.pitchDisabledRadiusScale` to `null`, which is the library's documented way to stop pitch from being tied to radius, then calling `setGeospatialOrientation(camera, { pitch })`. The default setting forces pitch to 0.001 at 4R, which is why a tilt written at the starting zoom would otherwise be undone. I also added `src/globe-tilt.test.ts`, which passes 4 of 4 tests: the fresh camera, tilt held through zoom changes, the 0.1–1.2 range, and a control case showing the default clamp.
+
+Things to know:
+- **Side effect:** the change applies to the camera's shared `limits` object, so any other code using that camera loses the radius-based pitch fade. I believe holding the tilt at every zoom requires this, but it is a choice you should confirm.
+- **Not verified:** I didn't run a TypeScript type-check, because the sandbox denied that command. The `| null` type in the library's typings matches the assignment.
+- **Notes:** I checked notes 7, 37, 44, 45 and 54 against the source and they hold. I did not check the rest of the 78 notes.

@@ -1,0 +1,12 @@
+I wrote `src/turntable.ts` and a test file, `src/turntable.test.ts`, but I could not run either one. Bash was denied by the session's permission mode partway through, so vitest and tsc never ran. Please run `npx vitest run` and `npx tsc -p tsconfig.json` to confirm.
+
+**What I did**
+- `spinAround` does not call `interpolateArcRotateCamera`. That function always takes the shortest arc, so a goal of `start + 2π·turns` gives no motion and then jumps to the goal on the first frame. This is the trap in your note 3. I confirmed it by tracing `lerpAngleShortest`.
+- Instead, the function drives `alpha` toward the unwrapped goal with the library's `expDampFactor` and `dampScalar`, run through the exported `runFrameInterpolation`. It uses the same 0.1 time constant and 0.001 settle threshold as the library. Beta, radius and target are never touched.
+- I read the source for all three notes. They match this release. I did not run their backing tests, because those aren't in this project.
+
+**Things to check**
+- **Start of the spin:** the library's easing is exponential with no ease-in, so the first frame moves about 11% of the total angle. For two turns that is roughly 40° in one frame. That is the library's own curve, but it may look like a jump to you.
+- **Final settle:** the last step snaps alpha onto the goal, by less than 0.001 rad, as the library does.
+- **Not handled:** if the camera has alpha limits, they will stop the spin short of the target. User input during a spin is not detected, because the spec says nothing else moves the camera.
+- **Negative turns:** the promise rejects with a `RangeError`.

@@ -1,0 +1,8 @@
+I wrote `src/big-world-fly.ts`. It runs two copies of the library's own `attachFreeControl`: one gets only the mouse events and the real camera, and the other gets only the key events and a camera that reports 20× `camera.speed`. So every movement key goes exactly 20× as far, coasting included, while mouse look is the library's default. I didn't just raise `camera.speed`, because the library also uses it to decide when mouse-look coasting stops, so a faster camera would turn less for the same drag.
+
+I added `src/big-world-fly.test.ts`, which runs the same input through the library's default controls and through mine. It covers each movement key (20× while held and after coming to rest), mouse look (identical turn), turning while moving, and cleanup (no canvas listeners or per-frame hooks left). All 17 tests pass and the type check is clean. I meant to also confirm the tests fail against the plain "speed × 20" version, but that command was denied, so that check wasn't run.
+
+Things I wasn't sure of:
+- **Coasting:** I took "20 times as far" to include the glide after you let go of the key, not just the distance while it's held. Both are exactly 20×.
+- **Internal hook:** the fix depends on how 1.39.0 works inside, where one `camera.speed` value controls both movement and the point where mouse-look coasting stops. That's fine while you stay on this release.
+- **`speed` changes:** if your app changes `camera.speed` later, movement still stays 20× the new value.

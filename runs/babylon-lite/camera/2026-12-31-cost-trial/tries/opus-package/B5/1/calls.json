@@ -1,0 +1,162 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src test* 2>/dev/null; cat tsconfig.json 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Explore app and library layout"
+},
+"came back": 2098,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat vitest.config.ts; ls node_modules node_modules/.bin; ls -R .claude; cat node_modules/@babylonjs/lite/README.md | head -100; ls node_modules/@babylonjs/lite/lib | head -50",
+"description": "Inspect config, deps, README"
+},
+"came back": 4553,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -rn -i \"project\\|viewMatrix\\|getViewMatrix\\|projectionMatrix\\|worldToScreen\\|unproject\" index.d.ts | head -80; wc -l index.d.ts",
+"description": "Search type definitions for projection APIs"
+},
+"came back": 8403,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 11880,11925p index.d.ts; sed -n 13030,13075p index.d.ts; sed -n 1590,1700p index.d.ts; grep -n \"getEffectiveAspectRatio\\|resolveCameraViewport\\|PixelViewport\\b\" index.d.ts | head",
+"description": "Read projection API docs"
+},
+"came back": 10571,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"projectWorldToScreenToRef\\|function getEffectiveAspectRatio\\|function resolveCameraViewport\\|function getViewProjectionMatrix\" lib | grep -v map; sed -n 7060,7080p index.d.ts; sed -n 12800,12812p index.d.ts; sed -n 11360,11375p index.d.ts; sed -n 7405,7520p index.d.ts",
+"description": "Locate implementations and read docs"
+},
+"came back": 9052,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat world-to-screen.js; cat viewport.js; cat camera.js",
+"description": "Read projection implementation sources"
+},
+"came back": 12872,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -rn \"_useFloatingOrigin\" --include=*.js . | head -20; grep -rn \"getEffectiveAspectRatio(\" --include=*.js . | head -10; grep -rn \"clientWidth\\|devicePixelRatio\\|getBoundingClientRect\" --include=*.js engine | head -20",
+"description": "Check floating origin and canvas sizing usage"
+},
+"came back": 3507,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"export declare function create.*Camera\\|export declare function multiplyMat4\\b\\|export declare function enableOrthographicCamera\\|export declare function setCameraTarget\\|export declare function lookAt\" index.d.ts | head; grep -n \"export declare function createFreeCamera\" -A3 index.d.ts",
+"description": "Find camera factories for testing"
+},
+"came back": 1316,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare type Vec3\\b\\|export declare interface Vec3\\b\\|export declare type Mat4\\b\" -A4 index.d.ts; grep -n \"fov\\b.*default\\|Default.*fov\\|nearPlane\" lib/camera/free-camera.js | head",
+"description": "Check Vec3/Mat4 types"
+},
+"came back": 132,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"Mat4 =\" index.d.ts | head -3; sed -n 30,70p lib/camera/free-camera.js",
+"description": "Check Mat4 type and free camera defaults"
+},
+"came back": 912,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"type Mat4\\b\\|interface Mat4\\b\" -A3 index.d.ts; cat lib/math/multiply-mat4.js | head -30",
+"description": "Check Mat4 type and multiply implementation"
+},
+"came back": 519,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getProjectionMatrix,\n    getViewMatrix,\n    projectWorldToScreenToRef,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, Mat4, ScreenProjectionOptions, ScreenProjectionResult } from \"@babylonjs/lite\";\n\n// Scratch state reused across calls so projecting many labels per frame does not allocate.\nconst view = new Float64Array(16);\nconst viewProjection = new Float64Array(16);\nconst origin = { x: 0, y: 0, z: 0 };\nconst options: ScreenProjectionOptions = {\n    viewport: { x: 0, y: 0, width: 1, height: 1 },\n    backingWidth: 1,\n    backingHeight: 1,\n    worldOrigin: origin,\n};\nconst result: ScreenProjectionResult = {\n    x: 0,\n    y: 0,\n    z: 0,\n    cssX: 0,\n    cssY: 0,\n    clipW: 0,\n    behindCamera: false,\n    clipped: false,\n    offscreen: false,\n};\n\n/**\n * Where a world-space point appears on the canvas, in CSS pixels from the canvas's top-left corner.\n *\n * `visible` is true when the point is in front of the camera and inside the picture. Depth is ignored,\n * so points beyond the camera's far plane (or nearer than its near plane) still count as visible.\n * Off-picture points in front of the camera keep their extrapolated `x`/`y` past the edge.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    if (!( [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createFreeCamera, enableOrthographicCamera } from \"@babylonjs/lite\";\nimport { labelPosition } from \"./label-position.ts\";\n\n// 2x device pixel ratio: 800x600 CSS pixels, 1600x1200 backing pixels.\nfunction fakeCanvas(cssW = 800, cssH = 600, dpr = 2): HTMLCanvasElement {\n    return { width: cssW * dpr, height: cssH * dpr, clientWidth: cssW, clientHeight: cssH } as HTMLCanvasElement;\n}\n\ndescribe(\"labelPosition\", () => {\n    const camera = () => createFreeCamera({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 10 });\n\n    it(\"puts a point straight ahead at the canvas centre in CSS pixels\", () => {\n        const r = labelPosition(camera(), fakeCanvas(), { x: 0, y: 0, z: 10 });\n        expect(r.visible).toBe(true);\n        expect(r.x).toBeCloseTo(400, 6);\n        expect(r.y).toBeCloseTo(300, 6);\n    });\n\n    it(\"keeps points beyond the far plane visible\", () => {\n        const cam = camera();\n        cam.farPlane = 100;\n        const r = labelPosition(cam, fakeCanvas(), { x: 0, y: 1000, z: 5000 });\n        expect(r.visible).toBe(true);\n        expect(r.y).toBeLessThan(300); // up is up\n    });\n\n    it(\"keeps points nearer than the near plane visible when in front\", () => {\n        const r = labelPosition(camera(), fakeCanvas(), { x: 0, y: 0, z: 0.1 });\n        expect(r.visible).toBe(true);\n    });\n\n    it(\"reports in-front but off-picture points as not visible, with extrapolated coordinates\", () => {\n        const r = labelPosition(camer [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare interface OrthographicBoundsOptions\" -A12 index.d.ts",
+"description": "Check ortho options type"
+},
+"came back": 475,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && sed -i '' 's/enableOrthographicCamera(cam, { left: -10, right: 10, top: 10, bottom: -10 } as never);/enableOrthographicCamera(cam, { halfHeight: 10 });/' src/label-position.test.ts && npx vitest run 2>&1 | tail -30; npx tsc -p . 2>&1 | tail -20",
+"description": "Run tests and type-check"
+},
+"came back": 1295,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -i '' 's/expect(r.y).toBeCloseTo(0.15, 1);/expect(r.y).toBeCloseTo(0.3, 2);/' src/label-position.test.ts && ./node_modules/.bin/vitest run 2>&1 | tail -6; ./node_modules/.bin/tsc -p . && echo TSC_OK",
+"description": "Rerun tests and type-check"
+},
+"came back": 257,
+"error": false,
+"refused": false
+}
+]

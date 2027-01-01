@@ -1,0 +1,8 @@
+I added `src/fast-orbit.ts` exporting `attachFastOrbit`, which wraps the library's `attachControl` and applies each frame's rotation a second time, so drags and the glide turn twice as far while zoom is unchanged. Its five tests in `src/fast-orbit.test.ts` pass, and the returned function removes all listeners and both per-frame hooks.
+
+Things I'm not sure of or didn't verify:
+- **Type check not run.** I tried the local `tsc`, but the command was denied, so the TypeScript types are unchecked. Vitest only transpiles.
+- **Internal hook.** The module uses `scene._beforeRender`, which isn't in the public types. The public `onBeforeRender` can't be unregistered, so I used the same internal list the library uses. This depends on 1.39.0 behaviour.
+- **Pole clamp.** Near the top and bottom limits, the turn stops at the clamp, so it isn't exactly 2× there.
+- **Panning is not doubled.** I read "drag turns the camera" as rotation only; say if you want right-button pan doubled too.
+- **Baseline.** "Default" means the library's controls with this camera's current `angularSensibility`, not a hard-coded 1000.

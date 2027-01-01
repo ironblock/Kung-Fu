@@ -1,0 +1,6 @@
+I added `src/limited-orbit.ts`, which exports `attachLimitedOrbit`. It sets the radius bounds with the library's `setCameraLimits`, which clamps the radius on every write, including wheel inertia and pinch. It then attaches the library's `attachControl` with the scene. The returned cleanup detaches the canvas listeners, removes the per-frame inertia hook, and restores any radius limits that were set before. I also added `src/limited-orbit.test.ts`, and all 6 tests pass under vitest.
+
+Things I'm not sure of:
+- **Type checking didn't run.** The sandbox denied the `tsc` command, so the TypeScript types are unchecked. Vitest only transpiles.
+- **Tests are Node-only.** They use a stub canvas and scene, so real browser pointer, wheel, and touch behaviour is unverified.
+- **The radius limit is a single slot on the camera.** If other code calls `setCameraLimits` on the same camera, the two will conflict. The cleanup only clears the hook if it is still ours.

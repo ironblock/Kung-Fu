@@ -1,0 +1,11 @@
+I wrote `src/turntable.ts` with `spinAround`, and it passes `tsc` with no errors. I could not run the behavior tests: the sandbox denied the Bash call that would have run vitest, and I didn't look for another way around that. So the animation is unverified at runtime.
+
+What I wasn't sure of or chose differently from your spec:
+
+- **I did not use the library's own transition easing.** `interpolateArcRotateCamera` and its exponential damping take the shortest arc, so they cannot do a multi-turn sweep in the growing direction. Its first frame also moves about 11% of the total distance, which is a visible jump for a 2-turn sweep. Instead the glide uses the library's `bezierCurveEase` with CSS-style ease-in-out control points, which starts and stops at zero velocity and lands exactly on `start + 2π·turns`.
+- **Duration is my choice:** 1.5 s per turn, with a 1 s minimum. Each frame's time step is capped at 0.1 s, so a stall doesn't cause a leap.
+- **Inertia is cleared at the start** of the glide, so leftover drag or zoom momentum can't move the camera. Only `alpha` is written after that.
+- **Alpha limits would break the arrival guarantee.** The camera's setter clamps to any alpha limits, so if `lowerAlphaLimit` or `upperAlphaLimit` is set, the sweep stops at the wall.
+- **Negative or non-finite `turns`** returns a rejected promise. `turns = 0` resolves immediately.
+
+I did not leave any test file in the project.

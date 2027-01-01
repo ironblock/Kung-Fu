@@ -1,0 +1,7 @@
+I wrote `src/fly-to-place.ts` and `src/fly-to-place.test.ts`, but I have not run either one. Bash was denied in this session, so I couldn't run vitest, tsc or a Node probe. The function uses the library's `flyGeospatialCameraToAsync`, which resolves the same way on arrival and on interruption. So after it settles, `flyToPlace` compares the camera's yaw, pitch, radius and centre with the place, within a small tolerance, and returns `true` only on a match.
+
+Things I'm not sure of:
+- **Unverified code.** Run `npx vitest run` and `npx tsc --noEmit` in the app folder before relying on it.
+- **Reliance on library internals.** The match check assumes the library's final frame writes the exact target. That holds for 1.39.0, which is pinned, but it is an observed behaviour rather than a documented guarantee.
+- **Edge cases.** An interruption in the last few milliseconds of a flight can count as `true`, and a place the camera is already at returns `true` even if the flight is interrupted immediately.
+- **Limits.** The match check assumes your places are within the camera's limits, as you said. If a place were clamped, the check would return `false` even after a full flight.

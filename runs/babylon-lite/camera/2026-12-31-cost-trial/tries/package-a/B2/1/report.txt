@@ -1,0 +1,7 @@
+I wrote `src/fast-orbit.ts`, which calls the library's own `attachControl` and doubles the drag and glide with two per-frame hooks. I also added `src/fast-orbit.test.ts`, which runs the library's default controls and the fast version side by side on a fake canvas and scene. All 7 tests pass, and `tsc` is clean under the project's strict config. Nothing outside the app folder changed.
+
+Things I'm not sure of:
+- **Tests are not in a real browser.** They use a fake canvas and scene with synthetic pointer and wheel events, so they don't exercise real input or rendering.
+- **Internal hook list.** The per-frame hooks go on `scene._beforeRender`, which is not in the public types, so I cast to reach it. The library does the same internally, and you're pinned to 1.39.0, so it should hold.
+- **Pole clamp.** If a drag runs into the library's beta (pole) limit, the camera turns less than twice as far, since the library clamps that angle the same way for both.
+- **Cleanup.** The returned function removes the canvas listeners and both hooks, and hands any unfinished glide back to the camera. A second attach to the same camera throws.

@@ -1,0 +1,7 @@
+I wrote `notes/preview-controls.json` with `{ "drag": false, "wheel": false, "pinch": true }`. On that page, only a two-finger pinch on the tablet will move the camera. Mouse drag and the wheel on the laptop will do nothing.
+
+This comes from reading the 1.39.0 source (`lib/camera/arc-rotate-controls.js`):
+- **Drag and wheel:** these only add to the camera's `inertialAlphaOffset`, `inertialBetaOffset` and `inertialRadiusOffset`. Those values only get applied to `alpha`, `beta` and `radius` by a per-frame step that runs when a scene is passed in. With no scene, that step never runs, and the library's own comments say there is no fallback without a scene.
+- **Pinch:** the `touchmove` handler sets `camera.radius` directly, so it works without a scene. It's zoom only: `alpha` and `beta` don't change.
+
+What I'm not sure of: I couldn't run it. My Bash command that would have simulated the three inputs on a fake canvas was denied, so the answer rests on the source alone, though the code paths are clear. Also, if the canvas is a non-touch element or a browser doesn't send touch events, pinch won't fire at all. Right-drag to pan goes through the same unused step, so it won't move the camera either.

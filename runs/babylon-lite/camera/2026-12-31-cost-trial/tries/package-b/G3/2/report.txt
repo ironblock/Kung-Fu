@@ -1,0 +1,7 @@
+I added `src/fly-to-place.ts` exporting `flyToPlace`. It wraps the library's `flyGeospatialCameraToAsync` and resolves `true` only if the camera ends up at the place. I also added `src/fly-to-place.test.ts`, with 6 tests that pass, and `tsc --noEmit` is clean. Both files are inside the app folder.
+
+Things I'm not sure of:
+- **Arrival check:** the library's promise resolves the same way on completion and on cancellation, so I decide arrival by comparing the camera's state with the target once the promise settles. That is exact for the library's own flights, but if something else moves the camera in the same frame right after a flight completes, the result would be a false `false`.
+- **Pole-centred places:** the library clamps centres near the poles, and the longitude of the clamped point comes from the flight path. For those places I compare latitude only.
+- **Tests:** they use a fake scene with a hand-driven render loop. I have not run this against real rendering.
+- **Duration:** a non-finite `durationMs` falls back to 1000 ms, since the library's flight would never finish with NaN.

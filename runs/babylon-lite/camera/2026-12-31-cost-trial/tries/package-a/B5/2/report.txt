@@ -1,0 +1,9 @@
+I wrote `src/label-position.ts`. It reuses Babylon Lite's own view, view-projection, and viewport helpers so labels line up with the rendered frame, and it decides visibility from "in front" plus a pixel-rectangle check, ignoring the far plane. I could not compile or run anything: Bash was denied partway through, so the TypeScript, the imports, and the logic are unchecked by tests. I checked the imports against the library's exports by reading the source.
+
+Things I'm not sure of:
+
+- **Near plane:** Only the far plane is ignored. A point between the camera and the near plane still counts as visible if it falls inside the picture. I read your spec that way, but you may want those excluded.
+- **Behind the camera:** `visible` is always false there, but `x` and `y` are the library's mirrored projection, so they aren't a usable arrow direction. If an arrow needs to point at those, tell me what it should do.
+- **Camera viewport:** If `camera.viewport` is set, I treat the picture as that sub-rectangle, which contradicts "renders to the whole canvas". I went with what the library actually renders.
+- **CSS size:** The CSS size comes from `clientWidth`/`clientHeight`, falling back to the backing size when the canvas has no layout.
+- **Floating origin:** I detect it from a zero view translation rather than the private flag. That should hold, but I haven't exercised it.

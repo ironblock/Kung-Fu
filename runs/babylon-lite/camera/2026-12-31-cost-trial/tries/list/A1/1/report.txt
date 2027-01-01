@@ -1,0 +1,6 @@
+I wrote `src/focus.ts`. It sets the camera's `target` to `point` by writing `x`, `y` and `z` in place. The eye is computed from `target`, `alpha`, `beta` and `radius`, so the camera keeps its angles and distance, moves by the same offset, and looks at `point`. I read the library source to confirm this; the write path marks the world matrix dirty, so the change is visible on the next read.
+
+I could not run anything. The sandbox denied my Bash calls, so the code is unexecuted and there is no test. Two things I'm unsure of:
+
+- **Parent:** if the camera has a parent, `point` must be in the target's space, not world space. The function assumes there is no parent.
+- **Notes #3:** it says writes to `target` don't mark the camera dirty. That only holds when the app has assigned a new object to `target`. The library's own target object does notify on in-place writes. So if your code ever assigns `camera.target = {...}`, `focusOn` won't update the view until the next angle or distance change.

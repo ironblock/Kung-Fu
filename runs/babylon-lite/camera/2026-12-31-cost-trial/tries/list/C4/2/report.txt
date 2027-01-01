@@ -1,0 +1,7 @@
+I wrote `src/turntable.ts` with `spinAround`, plus `src/turntable.test.ts`. The 6 tests pass against a real `createArcRotateCamera` driven by a fake frame loop, and `tsc` is clean. I didn't use `interpolateArcRotateCamera` because it takes the shortest arc, so a whole-turn goal wouldn't move the camera at all. Instead I used the library's exported `expDampFactor` and `dampScalar` with the same 0.1 s factor, which gives one continuous ease with no stops at waypoints.
+
+Things I'm not sure of:
+- **Large first step.** Exponential damping has no ease-in. At 60 fps the first frame moves about 11% of the remaining distance, so a 2-turn spin jumps about 78° on its first frame. I worked this out from the formula; I could not measure it, because the shell was denied partway through. If you want a gentler start, that is a design change.
+- **Final snap.** The camera snaps onto the goal once it is within 1e-6 rad, so the last move is under that.
+- **Limits and interruptions.** The promise rejects if the camera has alpha limits, since they would block the spin, or if anything else moves the camera during it.
+- **Not tested in a browser.** The tests use a fake render loop, not the real WebGPU one.

@@ -1,0 +1,7 @@
+I wrote `notes/preview-controls.json` with `{ "drag": false, "wheel": false, "pinch": true }`. I checked this by reading `attachControl` in `lib/camera/arc-rotate-controls.js`, which is the function the package exports, and it matches your notes. I could not run a test or scratch script, because the shell was denied in this session, so the result rests on the source alone. The app has no `src` tests, and the preview page's code is not in the repo, so I took its `createArcRotateCamera` + `attachControl(camera, canvas)` setup from your description.
+
+- **Drag: false.** Drags only add to `inertialAlphaOffset` and `inertialBetaOffset`. Those offsets are applied only by a per-frame hook on the scene, and this page has no scene.
+- **Wheel: false.** The wheel only changes `inertialRadiusOffset`, which is applied only by that same scene hook.
+- **Pinch: true.** The two-finger move writes `camera.radius` directly, with no scene needed.
+
+I am not fully sure of two things. First, on a tablet, the page's CSS `touch-action` or a browser's own page zoom could take the gesture before it reaches the camera, and I could not check the page's CSS. Second, the "no scene" behavior depends on the page really passing no scene, which I could not confirm in the repo.

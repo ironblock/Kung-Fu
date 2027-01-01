@@ -1,0 +1,9 @@
+I wrote `src/focus.ts`, but I have not run it. Bash was denied in don't-ask mode, so I couldn't run the tests or `tsc`. The only file I changed is `BOX/app/src/focus.ts`, which is the only file under `src/`.
+
+What `focusOn` does: it clears the camera's pending pan inertia, then sets `camera.target` to `point` through its x/y/z setters. Alpha, beta and radius are untouched, so the eye moves by `point - oldTarget` and the view looks at `point`. I checked in the library source (`camera/arc-rotate.js`, `camera/camera.js`, `scene/world-matrix-state.js`) that these setters invalidate the world matrix and the cached view matrix at once, so reads in the same frame are correct.
+
+Things I'm not sure of:
+- **Unverified:** the check I did was reading the library source. Please run `npx vitest run` and `npx tsc -p .` to confirm the behaviour and types.
+- **Pan inertia:** I clear `inertialPanningX/Y` because otherwise the target would drift off `point` on later frames. I left rotation and zoom inertia alone, so a fling still in progress can still change the angles after the call.
+- **Parented cameras:** I assumed `point` is in the same space as `camera.target`. If the camera has a parent transform, the point would need converting through the inverse parent matrix first, and I did not do that.
+- **Plain-object targets:** the code relies on `camera.target` being the library's observable vector, which is what `createArcRotateCamera` creates and what its own pan code relies on.

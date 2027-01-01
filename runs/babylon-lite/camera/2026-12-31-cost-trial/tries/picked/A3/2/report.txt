@@ -1,0 +1,11 @@
+I wrote `src/screen-shift.ts` and a test file, but I could not run either of them. The shell command was denied, so vitest and `tsc` never ran, and the code is unverified.
+
+**What I did:** `mark()` copies the camera's view-projection matrix, because the library returns cache buffers that get overwritten. `shift(point)` projects the point through the marked matrix and through the camera's current matrix, then returns the difference in CSS pixels, with dy positive downward. The matrices come from the library's own `getViewProjectionMatrix`, so fov, near/far, orthographic bounds and handedness are handled by the library. The test file is `src/screen-shift.test.ts`. It covers a hand-computed pan, pitch and zoom, a mark-then-move-back check, a cross-check against the library's `projectWorldToScreen` on an ArcRotate camera, and floating-origin equivalence.
+
+**What I'm not sure of:**
+- **Nothing has been executed.** Please run `npm test` and `npx tsc -p tsconfig.json` before relying on this.
+- **The camera notes file has only one note**, and I checked it against the source. The source confirms it. I found no test backing it in the project.
+- **`camera.viewport` is ignored**, following your "whole canvas" statement. The aspect ratio is the canvas backing size, which is what the renderer uses.
+- **CSS size** comes from `clientWidth`/`clientHeight`, falling back to the backing size if the canvas has no layout yet.
+- **Floating origin** is handled by reading the library's private `_useFloatingOrigin` flag, which is not in its public types.
+- **Points behind the camera** are not special-cased.

@@ -1,0 +1,9 @@
+I added `src/screen-shift.ts`, which works as you specified. `mark()` saves a copy of the camera's view and projection matrices, plus the canvas size. `shift(point)` projects the point once with the saved copy and once with the camera as it is now, using Babylon Lite's own projection helpers. It returns the difference in CSS pixels. I also added `src/screen-shift.test.ts` with 5 tests, all of which pass, and `tsc` reports no errors. The tests compare the results against a projection I calculated by hand after moving and turning a free camera, changing only the field of view, orbiting an arc-rotate camera, and zooming an orthographic camera.
+
+The main trap in this version is that the library's matrix functions return the camera's own stored matrices and overwrite them in place whenever the camera changes. Keeping a reference at `mark()` would therefore always give a shift of zero, so the code copies them instead.
+
+Things I wasn't sure of:
+- **Canvas resizing:** the canvas size is saved at `mark()`, so after a resize the shift is measured from where the point appeared at the old size. Tell me if you'd rather use the current size for both.
+- **CSS size:** this comes from `canvas.clientWidth/clientHeight`, falling back to the backing size if the canvas hasn't been laid out. That follows the library's own picking code, but it would be wrong if your canvas has CSS transforms or padding.
+- **Large-world mode:** I handle Babylon Lite's "floating origin" by reading one of its internal flags (`_useFloatingOrigin`). That isn't public API, and I haven't tested it.
+- **Not tested in a browser:** the tests use a fake canvas object in Node.

@@ -1,0 +1,102 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && ls -la && cat package.json && ls src test* 2>/dev/null",
+"description": "Read notes and list project"
+},
+"came back": 1017,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts; ls -R .claude; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40; grep -ril geospatial node_modules/@babylonjs/lite --include=*.js -l | head; grep -ril geospatial node_modules/@babylonjs/lite --include=*.d.ts | head",
+"description": "Inspect config and library layout"
+},
+"came back": 2032,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && wc -l camera/geospatial-*.js && cat camera/geospatial-camera.js",
+"description": "Read geospatial camera source"
+},
+"came back": 9422,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat engine/coordinate-system.js engine/coordinate-system-rh.js; grep -rn \"_rightHanded\\|useRightHanded\\|rightHanded\" --include=*.js . | grep -v \"^./camera/geospatial-camera.js\" | head -30; grep -n \"GeospatialCamera\\b\" ../index.d.ts | head; grep -rn \"babylon-lite-rh\" ../README.md ../CHANGELOG.md | head",
+"description": "Check handedness configuration"
+},
+"came back": 8009,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 6860,6915p index.d.ts; grep -n \"computeLocalBasis\\|setGeospatialOrientation\\|normalizeRadians\" index.d.ts | head; sed -n 95,130p README.md; cat lib/camera/geospatial-limits.js | head -54",
+"description": "Read camera types and exports"
+},
+"came back": 7052,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -n \"computeLocalBasis\\|createGeospatialCamera\" node_modules/@babylonjs/lite/lib/index.js | head; ls node_modules/.bin | grep -E \"vitest|tsc\"",
+"description": "Confirm runtime exports and tools"
+},
+"came back": 2253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point (and with it the view) to the ground point at\n * the given latitude/longitude, on a sphere of the camera's planet radius\n * centred at the origin. Yaw (heading), pitch (tilt) and radius (zoom) are kept.\n *\n * Latitude 0, longitude 0 is the centre of a newly created camera (+X).\n * North and east are taken from the camera's own local basis at that point, so\n * the result matches the camera's yaw convention (yaw = \u03c0/2 looks east, toward\n * positive longitude) in both the left-handed and the right-handed\n * (`babylon-lite-rh`) builds, where east at +X is -Y and +Y respectively.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const planetRadius = camera.limits.planetRadius;\n\n    // The camera's own east/north at latitude 0, longitude 0.\n    const east0: Vec3 = { x: 0, y: 0, z: 0 };\n    const north0: Vec3 = { x: 0, y: 0, z: 0 };\n    const up0: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: 1, y: 0, z: 0 }, east0, north0, up0);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const a = cosLat * Math.cos(lon); // along up0 (+X)\n    const b = cosLat * Math.sin(lon); // along east0\n    const c = sinLat; // along nor [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { computeLocalBasis, createGeospatialCamera } from \"@babylonjs/lite\";\nimport type { Vec3 } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.ts\";\n\nconst R = 6_378_137;\nconst dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;\nconst sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });\nconst len = (a: Vec3) => Math.hypot(a.x, a.y, a.z);\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"0,0 is the default centre\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        const before = { ...cam.center };\n        centerOnLatLon(cam, 0, 0);\n        expect(cam.center.x).toBeCloseTo(before.x, 3);\n        expect(cam.center.y).toBeCloseTo(before.y, 3);\n        expect(cam.center.z).toBeCloseTo(before.z, 3);\n    });\n\n    it(\"puts the centre on the surface and positive latitude to the north (+Z)\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        centerOnLatLon(cam, 45, 30);\n        expect(len(cam.center)).toBeCloseTo(R, 3);\n        expect(cam.center.z / R).toBeCloseTo(Math.sin(Math.PI / 4), 9);\n        centerOnLatLon(cam, -80, 0);\n        expect(cam.center.z / R).toBeCloseTo(-Math.sin((80 * Math.PI) / 180), 9);\n    });\n\n    it(\"heading 90\u00b0 at 0,0 looks toward positive longitude\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        cam.radius = R * 0.5;\n        cam.pitch = 1.2;\n        cam.yaw = Math.P [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -20 && npx vitest run --resolve.conditions=babylon-lite-rh 2>&1 | tail -8; npx tsc -p . 2>&1 | tail -10",
+"description": "Run tests and type-check"
+},
+"came back": 919,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "S=/private/tmp/claude-501/s/542682624928/scratchpad && mkdir -p $S && cat > $S/vitest.rh.config.ts <<EOF\nimport { defineConfig } from \"vitest/config\";\nexport default defineConfig({\n    root: \"$PWD\",\n    resolve: { conditions: [\"babylon-lite-rh\", \"module\", \"node\", \"import\", \"default\"] },\n    ssr: { resolve: { conditions: [\"babylon-lite-rh\", \"module\", \"node\", \"import\", \"default\"] } },\n    test: { environment: \"node\", include: [\"src/**/*.test.ts\"], server: { deps: { inline: [/@babylonjs\\/lite/] } } },\n});\nEOF\nnpx vitest run --config $S/vitest.rh.config.ts 2>&1 | tail -8\ncat > $S/check.test.ts <<EOF\nimport { it } from \"vitest\";\nimport { computeLocalBasis } from \"@babylonjs/lite\";\nit(\"h\", () => { const e={x:0,y:0,z:0},n={x:0,y:0,z:0},u={x:0,y:0,z:0}; computeLocalBasis({x:1,y:0,z:0},e,n,u); console.log(\"EAST\", JSON.stringify(e)); });\nEOF\ncp $S/check.test.ts src/zz-check.test.ts; npx vitest run --config $S/vitest.rh.config.ts src/zz-check.test.ts 2>&1 | grep EAST; npx vitest run src/zz-check.test.ts 2>&1 | grep EAST; rm src/zz-check.test.ts",
+"description": "Run tests under right-handed build condition"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

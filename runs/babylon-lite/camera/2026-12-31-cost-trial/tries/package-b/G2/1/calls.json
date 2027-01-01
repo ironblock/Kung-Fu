@@ -1,0 +1,111 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List project files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -ril \"GeospatialCamera\" --include=*.d.ts . | head -20",
+"description": "Find type declarations mentioning GeospatialCamera"
+},
+"came back": 12,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"GeospatialCamera\" index.d.ts | head -50; wc -l index.d.ts",
+"description": "Locate GeospatialCamera declarations in index.d.ts"
+},
+"came back": 1591,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6860,6960p index.d.ts; sed -n 13540,13575p index.d.ts; grep -n \"GeospatialOrientation\\b\" index.d.ts | head; grep -n \"interface GeospatialOrientation\" -A 30 index.d.ts",
+"description": "Read GeospatialCamera interface and orientation declarations"
+},
+"came back": 9564,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -ril \"createGeospatialCamera\" . | head; ",
+"description": "Find implementation files for geospatial camera"
+},
+"came back": 74,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js"
+},
+"came back": 10391,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat engine/coordinate-system.js; echo ----; cat engine/coordinate-system-rh.js; echo ----; cd .. && grep -n \"computeLocalBasis\\|computeLookAtFromYawPitch\\|_rightHanded\\|normalizeRadians\\|clampCenterFromPoles\\|computeYawPitchFromLookAt\" index.d.ts | head; grep -n \"geospatial-camera\\|coordinate-system\" lib/index.js | head",
+"description": "Read coordinate-system variants and check exports"
+},
+"came back": 2647,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat tsconfig.json vitest.config.ts; ls -la src .claude; cd node_modules/@babylonjs/lite && grep -n \"^export declare interface Vec3\\|^export declare type Vec3\\|Vec3 }\" index.d.ts | head -3; grep -n \"export declare interface Vec3\" -A4 index.d.ts; grep -n \"function createGeospatialLimits\" -A25 lib/camera/geospatial-limits.js",
+"description": "Check project config, src dir, Vec3 export and limits defaults"
+},
+"came back": 1866,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move a geospatial camera's centre point to the ground point at the given latitude and\n * longitude (degrees; north and east positive) on the planet surface. Zoom (radius), heading\n * (yaw) and tilt (pitch) are left unchanged.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n\n    // The camera's own east/north/up frame at the point where a new camera is centred\n    // (latitude 0, longitude 0). Building the surface point from this frame keeps the\n    // camera's north and east consistent with the geographic ones, whichever handedness\n    // the library was built for.\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: radius, y: 0, z: 0 }, east, north, up);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    // Point on the sphere: R * (cos(lat) cos(lon) up0 + cos(lat) sin(lon) east0 + sin(lat) north0).\n    const wUp = cosLat * cosLon;\n    const wEast = cosLat * sinLon;\n    const wNorth = sinLat;\n\n    const c [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > src/scratch-center-on.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { createGeospatialCamera, computeLocalBasis } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on\";\n\nconst R = 6371000;\nconst v = (x: number, y: number, z: number) => ({ x, y, z });\nconst dot = (a: any, b: any) => a.x * b.x + a.y * b.y + a.z * b.z;\nconst sub = (a: any, b: any) => v(a.x - b.x, a.y - b.y, a.z - b.z);\nconst norm = (a: any) => { const l = Math.hypot(a.x, a.y, a.z); return v(a.x / l, a.y / l, a.z / l); };\nfunction frame(p: any) {\n    const e = v(0, 0, 0), n = v(0, 0, 0), u = v(0, 0, 0);\n    computeLocalBasis(p, e, n, u);\n    return { e, n, u };\n}\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"default camera is at lat 0 lon 0 and the centre lands there\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        expect(cam.center.x).toBeCloseTo(R, 3);\n        centerOnLatLon(cam, 0, 0);\n        expect(cam.center.x).toBeCloseTo(R, 3);\n        expect(Math.abs(cam.center.y)).toBeLessThan(1e-3);\n        expect(Math.abs(cam.center.z)).toBeLessThan(1e-3);\n    });\n\n    it(\"centre is on the sphere and camera north/east match geographic directions\", () => {\n        for (const lat of [-80, -45, -10, 0, 10, 45, 80]) {\n            for (const lon of [-170, -90, -30, 0, 30, 90, 170]) {\n                const cam = createGeospatialCamera({ planetRadius: R });\n                centerOnLatLon(cam, lat, l [cut]",
+"description": "Write scratch verification test and run vitest"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/*",
+"path": "BOX/app"
+},
+"came back": 61,
+"error": false,
+"refused": false
+}
+]

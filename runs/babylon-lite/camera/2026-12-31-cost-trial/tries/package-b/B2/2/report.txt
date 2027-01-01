@@ -1,0 +1,10 @@
+I couldn't run the tests or the type-check: the Bash tool was denied in this session, so I stopped rather than try to work around it. The code is written but not executed.
+
+**What I did:** I wrote `src/fast-orbit.ts`. It calls the library's own `attachControl` after halving `camera.angularSensibility`, which is the divisor the library uses for drag deltas. That doubles horizontal, vertical and touch drags, and the inertial glide too, since it's built from the same offsets. The wheel and keyboard don't read that value, so they're unchanged. The returned cleanup calls the library's detach (listeners and the per-frame hook) and restores the sensitivity. I also added `src/fast-orbit.test.ts`, which compares against a second camera on the stock controls, including glide, and checks cleanup.
+
+**Not sure of:**
+- **Baseline:** I took "twice the default" to mean twice the camera's sensitivity at attach time (1000 unless the app changed it). If you meant the library's hard-coded 1000 regardless, say so.
+- **Visible side effect:** while attached, `camera.angularSensibility` reads as half its configured value. If the app sets it during attach, that value is kept on cleanup rather than restored.
+- **Touch:** I doubled one-finger touch drags as well, since they go through the same handler. If you only wanted mouse, that needs a different approach.
+
+**To verify:** run `npx vitest run` and `npx tsc -p tsconfig.json` in `BOX/app`. Both were blocked by the permission setting in this session.

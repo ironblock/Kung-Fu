@@ -1,0 +1,7 @@
+I've added `src/center-on.ts` with `centerOnLatLon`, plus tests in `src/center-on.test.ts`. The tests and the type-check pass in the library's default build.
+
+The function turns the latitude and longitude into a point on a sphere of radius `camera.limits.planetRadius` and sets only the camera's centre. It uses the library's `setGeospatialOrientation` for this, so zoom, heading and tilt stay as they were. Latitude 0, longitude 0 is `(planetRadius, 0, 0)`, where a new camera starts, and north is +Z. I take east from the library's own `computeLocalBasis`, the same function the camera uses to turn a heading into a direction. That way a heading of 90° always faces increasing longitude. The tests check this at several places, along with the surface point, the latitude, and that heading, tilt and zoom are unchanged.
+
+What I'm not sure of:
+- **Right-handed build:** the library has an optional right-handed build (the `babylon-lite-rh` condition) in which east points along the opposite world axis. From reading the library source, the function should still be correct there, because it takes east from the library. But I couldn't test it: the permission settings blocked the command that would have run the tests in that build. To check it yourself, run `NODE_OPTIONS="--conditions=babylon-lite-rh" npx vitest run` in the app folder.
+- **Planet radius:** the camera only stores its planet radius in `limits.planetRadius`, so I used that. If your code changes that value, the function will follow it.

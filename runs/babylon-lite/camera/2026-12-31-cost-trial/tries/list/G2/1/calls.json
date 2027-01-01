@@ -1,0 +1,121 @@
+[
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/camera-notes.md"
+},
+"came back": 15494,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -30",
+"description": "List app files and Babylon Lite package info"
+},
+"came back": 1613,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls node_modules/@babylonjs/lite/lib && grep -ril \"geospatial\" node_modules/@babylonjs/lite/lib | head -50",
+"description": "Inspect src, configs and geospatial source files"
+},
+"came back": 2162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat geospatial-camera.js && echo ----- && cat geospatial-limits.js | head -150",
+"description": "Read GeospatialCamera source"
+},
+"came back": 11504,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n -i \"geospatial\\|computeLocalBasis\\|ComputeLocal\" lib/index.js | head -40; echo ----; grep -n -i \"geospatial\" -A3 index.d.ts | head -150; echo ----; cat lib/engine/coordinate-system.js; ls lib/engine | grep -i coord",
+"description": "Check geospatial exports and coordinate system"
+},
+"came back": 2253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"GeospatialCamera\\|computeLocalBasis\\|setGeospatialOrientation\\|createGeospatialCamera\" index.d.ts | head -40; echo ----; ls lib/engine | grep -i coord; cat lib/engine/coordinate-system.js 2>/dev/null; cat lib/engine/coordinate-system-rh.js 2>/dev/null; echo ----; grep -n \"WORLD\\|LeftHanded\\|_rightHanded\" lib/engine/coordinate-system*.js | head",
+"description": "Find GeospatialCamera type and coordinate system files"
+},
+"came back": 4024,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 2190,2205p index.d.ts; echo ----; sed -n 6860,6990p index.d.ts; echo ----; grep -n \"Vec3 \\|export declare interface Vec3\" index.d.ts | head -3; grep -n \"Vec3 = \\|interface Vec3\" -A5 index.d.ts | head -12",
+"description": "Read GeospatialCamera type declarations"
+},
+"came back": 7570,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(vitest|tsc)$\"; node --version; cat .claude/.cc-writes 2>/dev/null | head -2; ls -la .claude/.cc-writes",
+"description": "Check vitest and tsc binaries are installed"
+},
+"came back": 120,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, type GeospatialCamera, type Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move a GeospatialCamera's centre to the ground point at the given latitude and\n * longitude (degrees; north and east positive). The point lies on the sphere of\n * `camera.limits.planetRadius` centred at the origin. Zoom (radius), heading (yaw)\n * and tilt (pitch) keep their values.\n *\n * The point is built from the camera's own local basis at latitude 0, longitude 0\n * (the default centre), so north and east match the camera's own orientation\n * regardless of the build's handedness.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n\n    // Local frame at lat 0, lon 0: up0 points along +X, east0 and north0 are the\n    // camera's own east and north there.\n    const up0: Vec3 = { x: 0, y: 0, z: 0 };\n    const east0: Vec3 = { x: 0, y: 0, z: 0 };\n    const north0: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: radius, y: 0, z: 0 }, east0, north0, up0);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    // Unit direction = cos(lat)cos(lon)*up0 + cos(lat)sin(lon)*east0 + sin(lat)*north0.\n    const ux = cosLat * cosLon * up0.x + cosLat * sinLon * east0.x + sinLat * n [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera, setGeospatialOrientation, type GeospatialCamera, type Vec3 } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on\";\n\nconst R = 6_371_000;\n\nfunction makeCamera(): GeospatialCamera {\n    return createGeospatialCamera({ planetRadius: R });\n}\n\nfunction sub(a: Vec3, b: Vec3): Vec3 {\n    return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };\n}\n\nfunction dot(a: Vec3, b: Vec3): number {\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\n\nfunction norm(a: Vec3): number {\n    return Math.hypot(a.x, a.y, a.z);\n}\n\nfunction unit(a: Vec3): Vec3 {\n    const n = norm(a);\n    return { x: a.x / n, y: a.y / n, z: a.z / n };\n}\n\n/** Point on the planet at (lat, lon) in degrees, computed with a scratch camera. */\nfunction pointAt(latDeg: number, lonDeg: number): Vec3 {\n    const scratch = makeCamera();\n    centerOnLatLon(scratch, latDeg, lonDeg);\n    return { ...scratch.center };\n}\n\n/** Unit view direction of the camera (from eye towards centre). */\nfunction viewDir(cam: GeospatialCamera): Vec3 {\n    return unit(sub(cam.center, cam.position));\n}\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"lat 0, lon 0 is the default centre of a new camera\", () => {\n        const cam = makeCamera();\n        const before = { ...cam.center };\n        centerOnLatLon(cam, 0, 0);\n        expect(cam.center.x).toBeCloseTo(before.x, 3);\n        expect(cam.center.y).toBeCloseTo(before.y, 3);\n        expect(cam.center.z).toBeCloseTo(bef [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -40; npx tsc -p tsconfig.json 2>&1 | tail -20; echo \"tsc exit: $?\"",
+"description": "Run vitest suite and type-check the project"
+},
+"came back": 410,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc -p tsconfig.json; echo \"tsc exit: $?\"; sed 's/cosLat \\* sinLon \\* east0.x/-cosLat * sinLon * east0.x/; s/cosLat \\* sinLon \\* east0.y/-cosLat * sinLon * east0.y/; s/cosLat \\* sinLon \\* east0.z/-cosLat * sinLon * east0.z/' src/center-on.ts > src/mut-check.ts && sed 's#./center-on#./mut-check#' src/center-on.test.ts > src/mut-check.test.ts && ./node_modules/.bin/vitest run src/mut-check.test.ts 2>&1 | grep -E \"\u2713|\u00d7|FAIL|Tests\" | head -20; rm -f src/mut-check.ts src/mut-check.test.ts; ls src",
+"description": "Type-check directly and run a mutation check on the tests"
+},
+"came back": 524,
+"error": false,
+"refused": false
+}
+]

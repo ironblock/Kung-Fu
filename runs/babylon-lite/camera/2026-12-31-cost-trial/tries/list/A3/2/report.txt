@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`, plus `src/screen-shift.test.ts` with 7 tests that all pass; `tsc` is clean. `mark()` copies the camera's view and view-projection matrices, since the library overwrites its own caches. `shift(point)` projects the same world point through the marked matrices and through the live ones, and returns the difference in CSS pixels. Every change is inside the app directory.
+
+Things I'm not sure of:
+
+- **Note 3 is wrong for in-place writes.** Writing `target.x/y/z` does update the view immediately. But assigning a whole new `target` object is not seen until the next real alpha, beta or radius change. I confirmed this in a quick run. `shift()` uses the same stale view the renderer draws, so I didn't work around it. Your app should write `target.x/y/z` in place, or change radius along with the target.
+- **Canvas resizes count as shifts.** The aspect ratio and CSS-pixel mapping are read at each call, so a resize between `mark()` and `shift()` moves the point. If you want only camera motion, tell me and I'll change it.
+- **Floating origin** relies on the internal `_useFloatingOrigin` flag. I only tested that it gives the same result as the normal path.
+- **Viewport and zero-size canvas.** I ignored `camera.viewport`, as you described the camera filling the canvas. A canvas with zero CSS size returns `NaN`.
+- **Checks.** I checked the notes only where this code depends on them (projection, view caching, aspect, floating origin, ortho bounds). I did not check the other notes.

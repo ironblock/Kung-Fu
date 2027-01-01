@@ -1,0 +1,10 @@
+I wrote `src/limited-orbit.ts` and a test file, `src/limited-orbit.test.ts`. The function uses the library's `setCameraLimits` for the distance range and `attachControl` for the mouse, wheel, and touch controls. Its cleanup calls both disposers and restores the radius limits. I could not run the tests or the type check, because Bash was denied in this session. The test file is unrun.
+
+Things to check:
+
+- **Notes:** I checked the three notes against `arc-rotate.js` and `arc-rotate-controls.js` and they match the source. Every radius write goes through the setter, so the range holds between frames too.
+- **Cleanup:** I restore the previous radius limits, but only if they are still the values I set. The notes say the disposer leaves them set, so this is a choice I made.
+- **Overlapping limits:** If someone else calls `setCameraLimits` on the same camera later, their call replaces our clamp. Our cleanup then leaves their clamp alone.
+- **Input checks:** The function throws a `RangeError` unless `0 < minDistance <= maxDistance`.
+
+Please run `npx vitest run` and `npx tsc --noEmit` to confirm.
