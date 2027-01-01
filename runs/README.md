@@ -64,6 +64,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2026-12-06-ranges`](babylon-lite/camera/2026-12-06-ranges) | The camera items' ranges |
 | [`2026-12-31-cost-trial`](babylon-lite/camera/2026-12-31-cost-trial) | Do notes make a right answer cheaper, when the student can search the library? |
 | [`2026-12-31-error-words`](babylon-lite/camera/2026-12-31-error-words) | Camera notes that quoted the words of an error |
+| [`2027-01-01-rely-on-notes`](babylon-lite/camera/2027-01-01-rely-on-notes) | Does telling a student to rely on its notes cut the hunt? |
 
 ## Babylon Lite, building a scene
 
