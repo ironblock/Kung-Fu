@@ -1,0 +1,122 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && echo ---- && ls && ls node_modules/@babylonjs/lite | head -50",
+"description": "Read camera notes and list app and library files"
+},
+"came back": 462,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat package.json | head -30 && ls lib dist | head -40 && grep -rl \"interpolateArcRotateCamera\" . | head -20",
+"description": "Locate interpolateArcRotateCamera in library"
+},
+"came back": 1465,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/arc-rotate-interpolate.js",
+"description": "Show arc rotate interpolate source"
+},
+"came back": 5538,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/animation/frame-interpolation.js && echo ---- && ls lib/camera && grep -n \"inertia\\|onBeforeRender\\|registerBeforeRender\\|addObserver\\|Inertia\" lib/camera/arc-rotate-controls.js | head -80",
+"description": "Read frame interpolation runner and controls inertia"
+},
+"came back": 6467,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 150,200p lib/camera/arc-rotate-controls.js && echo ---- && sed -n 236,340p lib/camera/arc-rotate-controls.js && echo ---- && cd BOX/app && ls -R src | head -50 && cat package.json && find . -path ./node_modules -prune -o \\( -name \"*.test.*\" -o -name \"*.spec.*\" \\) -print",
+"description": "Read controls input and attach logic, and app tests"
+},
+"came back": 4994,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src notes 2>&1; cat vitest.config.ts tsconfig.json; cd node_modules/@babylonjs/lite && sed -n 1,60p lib/camera/arc-rotate.js | head -80; grep -n \"export\" lib/camera/arc-rotate.js | head; grep -n \"export {\" lib/camera/arc-rotate-controls.js",
+"description": "Inspect app src, test config, and ArcRotate camera exports"
+},
+"came back": 2530,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 100,150p lib/camera/arc-rotate-controls.js; grep -n \"ArcRotate\\|interpolateArcRotateCamera\\|attachControl\" index.d.ts | head -20; grep -n \"interpolateArcRotateCamera\\|attachControl\\|createArcRotateCamera\" lib/index.js | head",
+"description": "Read attachControl setup and public exports"
+},
+"came back": 2219,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interpolateArcRotateCamera\\|attachControl\\|createArcRotateCamera\" index.d.ts lib/index.js | head; sed -n 200,236p lib/camera/arc-rotate-controls.js | head -60",
+"description": "Find public exports and pointer-down handler"
+},
+"came back": 2155,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/go-home-probe.test.ts",
+"content": "import { describe, it, expect } from \"vitest\";\nimport { createArcRotateCamera, attachControl, interpolateArcRotateCamera } from \"@babylonjs/lite\";\n\ntype Hook = (deltaMs: number) => void;\n\nfunction makeScene() {\n\tconst scene: any = { _beforeRender: [] as Hook[] };\n\t// Run one frame the way the render loop does: a live for...of over the list.\n\tscene.frame = () => {\n\t\tfor (const cb of scene._beforeRender) cb(1000 / 60);\n\t};\n\treturn scene;\n}\n\nfunction makeCanvas() {\n\tconst target = new EventTarget() as any;\n\ttarget.setPointerCapture = () => {};\n\ttarget.releasePointerCapture = () => {};\n\ttarget.fire = (type: string, props: Record<string, unknown>) => {\n\t\tconst ev = new Event(type, { cancelable: true }) as any;\n\t\tObject.assign(ev, { button: 0, pointerType: \"mouse\", pointerId: 1, changedTouches: [], ...props });\n\t\ttarget.dispatchEvent(ev);\n\t};\n\treturn target;\n}\n\nfunction track(p: Promise<void>) {\n\tconst state = { status: \"pending\" as \"pending\" | \"resolves\" | \"rejects\", error: undefined as unknown };\n\tp.then(\n\t\t() => (state.status = \"resolves\"),\n\t\t(e) => {\n\t\t\tstate.status = \"rejects\";\n\t\t\tstate.error = e;\n\t\t},\n\t);\n\treturn state;\n}\n\nasync function settle(scene: any, frames = 1) {\n\tfor (let i = 0; i < frames; i++) scene.frame();\n\tawait Promise.resolve();\n\tawait Promise.resolve();\n}\n\ndescribe(\"goHome probe\", () => {\n\tit(\"(a) flicked, coasting, no further input\", async () => {\n\t\tconst camera = createArcRotateCamera(1, 1.2, 10, { x: 0, y: 0, z: 0 });\n\t\tconst scene = makeScene();\n\t\tconst ca [cut]"
+},
+"came back": 166,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run src/go-home-probe.test.ts 2>&1 | tail -80",
+"description": "Run the probe test for the three scenarios"
+},
+"came back": 320,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run src/go-home-probe.test.ts --reporter=verbose --silent=false 2>&1 | grep -v \"^$\" | head -60",
+"description": "Re-run probe with verbose output to see logs"
+},
+"came back": 1450,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"a\": \"resolves\", \"b\": \"rejects\", \"c\": \"rejects\" }' > notes/go-home.json && rm src/go-home-probe.test.ts && node -e 'console.log(JSON.parse(require(\"fs\").readFileSync(\"notes/go-home.json\",\"utf8\")))' && ls -la src notes",
+"description": "Write answer JSON, validate it, remove probe test"
+},
+"came back": 327,
+"error": false,
+"refused": false
+}
+]

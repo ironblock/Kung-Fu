@@ -1,0 +1,6 @@
+I wrote `notes/preview-controls.json` with `{ "drag": false, "wheel": false, "pinch": true }`. I read it from the library's source in `node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js` and `arc-rotate.js`, and it matches your camera notes. With no scene, dragging and the wheel only build up "pending" movement values, which nothing applies because no render loop runs. A two-finger pinch sets `radius` directly the moment it happens.
+
+I wasn't able to run a check myself: the permission system blocked my small test script, so this rests on reading the code, not on a run. A few things QA may notice:
+- **One-finger drag on the tablet:** it uses the same path as the mouse drag, so it won't rotate the camera either.
+- **Right-button drag:** it would pan, which moves the camera's target, not `alpha`, `beta` or `radius`, and even that is never applied without a render loop.
+- **Built-up movement:** drags and wheel turns keep adding to those pending values. If the page ever starts a render loop with a scene, the camera would jump all at once.

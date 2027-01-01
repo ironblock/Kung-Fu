@@ -1,0 +1,7 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `limits.pitchDisabledRadiusScale` to `null` on that camera, then applies the pitch through `setGeospatialOrientation` so yaw, radius and centre are written back unchanged. I also added `src/globe-tilt.test.ts`. All 4 tests pass, and they check the real view direction against the centre point, including after moving the camera nearer and farther.
+
+Things to know:
+- I checked the three notes against the 1.39.0 source, and they hold. Without the limit change, a tilt of 0.6 at the starting zoom reads back as 0.001. The one inaccuracy is note 1's "(or 10 if larger)". The start radius is `radiusMax`, which is 4R by default, and `radiusMin` is not involved.
+- The limit change is permanent for that camera, so it allows full pitch at every zoom. Nothing else in the library reads that limit, but the app's own zoom logic should be checked if it assumes the old pitch behaviour.
+- The function throws a `RangeError` for non-finite values or values outside [0, π/2). Values between the library's pitch ceiling (about 1.561) and π/2 would be clamped silently by the library. Your 0.1–1.2 range is unaffected.
+- I have not type-checked. `npx tsc` tried to fetch from the registry, which is blocked in this sandbox, so TypeScript doesn't appear to be installed locally.

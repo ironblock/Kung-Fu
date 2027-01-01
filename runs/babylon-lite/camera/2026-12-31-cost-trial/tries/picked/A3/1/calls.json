@@ -1,0 +1,141 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && echo ---- && ls -la && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Read camera notes, project files, and library package info"
+},
+"came back": 2072,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls node_modules/@babylonjs/lite/lib | head -100 && grep -ril \"camera\" node_modules/@babylonjs/lite/lib --include=*.js | head -50",
+"description": "List project src, config, and library camera files"
+},
+"came back": 4811,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat camera.js && echo ---- && cat world-to-screen.js && echo ---- && cat viewport.js",
+"description": "Read library camera, world-to-screen, and viewport source"
+},
+"came back": 12882,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"interface Camera\\b\" -A60 index.d.ts | head -120; echo ----; grep -n \"projectWorldToScreen\\|getViewMatrix\\|getProjectionMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|resolveCameraViewport\\|getCameraPosition\" index.d.ts | head -30; echo ----; cat lib/math/write-perspective-mat4-lh-into-buffer.js; echo ----; cat lib/engine/coordinate-system.js; echo ----; grep -rn \"worldMatrixVersion\" lib/camera/*.js lib/scene/*.js 2>/dev/null | head -40",
+"description": "Inspect Camera typings, exports, projection writer, and world matrix updates"
+},
+"came back": 7809,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat scene/world-matrix-state.js; echo ----; sed -n 1,120p camera/free-camera.js; echo ----; sed -n 40,110p camera/arc-rotate.js",
+"description": "Read world matrix state and free/arc-rotate camera definitions"
+},
+"came back": 8139,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"^export.*\\(getViewMatrix\\|getProjectionMatrix\\|getViewProjectionMatrix\\|projectWorldToScreenToRef\\|getEffectiveAspectRatio\\|resolveCameraViewport\\)\" lib/index.js | head; grep -n \"export type Mat4\\|type Mat4 \\|interface ScreenProjectionOptions\\|interface ScreenProjectionResult\\|export declare interface Vec3 \\|type Vec3 \" -A14 index.d.ts | head -90; grep -rn \"_useFloatingOrigin\\s*=\" lib --include=*.js | head; ls BOX/app/node_modules/.bin | grep -i \"vitest\\|tsc\"",
+"description": "Check exports, option types, floating-origin flag, and test tooling"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(getViewMatrix|getProjectionMatrix|getViewProjectionMatrix|projectWorldToScreenToRef|getEffectiveAspectRatio|resolveCameraViewport)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content"
+},
+"came back": 369,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(export (declare )?(type|interface) (Mat4|ScreenProjectionOptions|ScreenProjectionResult|Vec3)\\b|type Mat4 =)",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-A": 12
+},
+"came back": 2671,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_useFloatingOrigin\\s*=",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"output_mode": "content"
+},
+"came back": 108,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/scene/scene-core.js",
+"offset": 1,
+"limit": 45
+},
+"came back": 2344,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n    getCameraPosition,\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreenToRef,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, Mat4, ScreenProjectionResult } from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\n/** Everything needed to map a world point to CSS pixels for one camera state. */\ninterface Snapshot {\n    /** Copies: the library returns cache objects that are overwritten in place. */\n    view: Mat4;\n    viewProjection: Mat4;\n    /** World position that the matrices treat as zero (floating origin), or undefined. */\n    origin: Vec | undefined;\n    viewport: ReturnType<typeof resolveCameraViewport>;\n    backingWidth: number;\n    backingHeight: number;\n    cssWidth: number;\n    cssHeight: number;\n}\n\nfunction copyMat(m: Mat4): Mat4 {\n    return Float64Array.from(m) as unknown as Mat4;\n}\n\nfunction cssSize(canvas: HTMLCanvasElement): { cssWidth: number; cssHeight: number } {\n    // Before layout, clientWidth/clientHeight are 0; the library rejects non-positive CSS sizes,\n    // so fall back to the backing size (1 backing pixel = 1 CSS pixel).\n    const cw = canvas.clientWidth;\n    const ch = canvas.clientHeight;\n    return cw > 0 && ch > 0 ? { cssWidth: cw, cssHeight: ch } : { cssWidth: canvas.width, cssHeight: canvas.height };\n}\n\nfunction takeSnapshot(camera: C [cut]"
+},
+"came back": 160,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "getCameraPosition|getEffectiveAspectRatio",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content",
+"-o": true,
+"-n": true
+},
+"came back": 97,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare (interface|type) (ScreenProjectionResult|Mat4|Camera)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content"
+},
+"came back": 169,
+"error": false,
+"refused": false
+}
+]

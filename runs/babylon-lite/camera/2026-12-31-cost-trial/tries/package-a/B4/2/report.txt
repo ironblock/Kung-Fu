@@ -1,0 +1,6 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `camera.limits.pitchDisabledRadiusScale` to `null` and then calls `setGeospatialOrientation(camera, { pitch })`. The library's zoom-dependent pitch cap is what blocked the tilt: past 2× the planet radius it pulls the pitch limit down toward straight-down, which is why a fresh, fully zoomed-out camera could not tilt. Zoom, heading and centre are left unchanged, and the tilt holds as the camera moves. I also added `src/globe-tilt.test.ts`, which passes (3 tests), and the project type-checks cleanly.
+
+Things I'm not sure of:
+- **Mutating limits:** `tiltGlobeCamera` changes the camera's `limits` object, which disables the zoom-out pitch cap for that camera, so the library's default zoom-out tilt behaviour goes away. Each camera gets its own limits object, so other cameras are not affected. If you want the cap back later, you'd need to restore `pitchDisabledRadiusScale` yourself.
+- **Untested fix:** I was denied permission to run a check that would confirm the tests fail without the fix, so I haven't proven that the tests catch the bug.
+- **Poles:** If the centre is very close to a pole, the library nudges it away from the pole, so the centre can shift slightly.

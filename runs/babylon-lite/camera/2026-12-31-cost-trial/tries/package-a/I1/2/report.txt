@@ -1,0 +1,9 @@
+I wrote `notes/go-home.json` with `a: resolves`, `b: rejects`, `c: rejects`. I didn't run anything: the Bash tool was denied in this session, so these answers come from reading the library source, not from a test. The app's `src/` is also empty, so there's no `goHome` in the project yet.
+
+- **(a) resolves.** `attachControl` registers its inertia step before the interpolation's per-frame step, so inertia is applied first. The interpolation's first frame zeroes the inertial offsets and takes the current pose as its start, and with no further input the pose doesn't change between frames, so its interruption check passes.
+- **(b) rejects.** The drag adds to the inertial offsets, and the next frame's inertia step moves alpha or beta before the interpolation checks the pose. It sees a change and throws "ArcRotate camera interpolation was interrupted.", which rejects the promise. A mousedown with no movement doesn't reject it, because the pose doesn't change.
+- **(c) rejects.** The second call starts a new interpolation that runs after the first on each frame. The first one steps once, then the second moves the camera, and on a later frame the first sees a pose it didn't write and rejects with the same "interrupted" error. The second call resolves normally.
+
+For your try/catch: in (a) the `await` completes, so nothing needs catching. In (b) and (c) it throws that "interrupted" error, which is expected and probably should be caught and ignored rather than logged as a failure. The library documents this behaviour in `arc-rotate-interpolate.js`.
+
+Two things I'm not certain of. First, I assumed the second `goHome()` runs between frames, not inside a `beforeRender` callback. Second, I haven't checked the timing against a real render loop. Running a short script against the library would confirm all three. The permission was denied, so you'd need to allow it or run it yourself.

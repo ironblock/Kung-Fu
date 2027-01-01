@@ -1,0 +1,7 @@
+I wrote `src/limited-orbit.ts`, which wraps the library's `attachControl` (orbit, wheel, pinch) with `setCameraLimits` to hold the radius between `minDistance` and `maxDistance`. The returned cleanup removes the canvas listeners and the per-frame inertia hook. I also added `src/limited-orbit.test.ts`; all 5 tests pass and `tsc --noEmit` is clean.
+
+I'm not sure of these points:
+- **Not tested in a browser.** The tests run in Node with a fake canvas, so real mouse drag and real trackpad or wheel input are unverified.
+- **Cleanup restores the old radius limits.** You didn't specify this. I chose it so the camera goes back to its previous state.
+- **Invalid ranges throw.** I throw a `RangeError` unless `0 < minDistance <= maxDistance`. I chose this; `minDistance` must be above zero because a radius of zero makes the camera degenerate.
+- **The guarantee depends on the library's internals.** It holds because the 1.39.0 radius setter calls the clamp hook that `setCameraLimits` installs. I confirmed this in the library source, but a future release could change it.

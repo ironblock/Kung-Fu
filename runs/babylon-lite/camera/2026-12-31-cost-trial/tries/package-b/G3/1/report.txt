@@ -1,0 +1,11 @@
+I wrote `src/fly-to-place.ts`, but I have not compiled or run it: the shell was denied for the rest of the session, so I could not run `tsc` or vitest.
+
+The library's `flyGeospatialCameraToAsync` resolves the same way on arrival and on cancellation, so `flyToPlace` decides `true`/`false` by comparing the camera's stored pose with the place after the flight settles. It never rejects, and it treats a NaN or infinite `durationMs` as instant, since the library would otherwise never finish that flight.
+
+Things I'm not sure of:
+- **Pole clamp:** a place whose center is within about 3° of a pole gets clamped by the camera, so it will always return `false`. I assumed your places don't go that close to the poles.
+- **Same-frame drift:** if a controls inertia hook runs after the fly driver in the frame the flight ends, the pose can drift past the tolerance and give a false `false`. This only happens if the controls were attached after the flight started.
+- **Skipped callback:** the library walks `_beforeRender` with `for...of` while the fly driver removes itself, so the hook right after it can miss one frame when a flight completes. This is a library quirk I did not work around.
+- **Already at the place:** a flight to the place the camera is already at, cancelled before its first frame, returns `true`.
+
+I did not add a test file, because I could not run one. Once you can run the shell, `npx tsc --noEmit` and a vitest case with a stub scene (`{ _beforeRender: [] }`) would confirm the arrival and cancellation paths.

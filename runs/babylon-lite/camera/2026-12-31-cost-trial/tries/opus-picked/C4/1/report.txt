@@ -1,0 +1,8 @@
+I wrote `src/turntable.ts` and a test file, `src/turntable.test.ts`. `spinAround` drives `alpha` toward start + 2π·`turns` using the library's own easing, with the same settings as `interpolateArcRotateCamera` (`expDampFactor` with factor 0.1 and the 0.001 end threshold), run by the library's frame driver `runFrameInterpolation`. It never touches beta, radius or target. The 6 tests pass and `tsc` reports no errors. They cover 0.75, 1 and 2 turns landing exactly on the goal, steady forward motion with no snap at the end, and the same result at different frame rates; they use a stand-in scene, not the real renderer.
+
+I didn't just call `interpolateArcRotateCamera`. The source confirms note 2: it always takes the shortest way round. A goal of start + 2π counts as already reached, so it jumps straight there on the first frame without moving, as note 3 says. A goal of 0.75 turns would turn the camera backwards by a quarter turn.
+
+Things I'm not sure of:
+- **Fast start:** the library's easing starts at full speed and slows down, with no gentle start. For 2 turns at 60 fps the first frame moves about 78°, which may look like a lurch even though it's the library's normal behaviour.
+- **Length:** a tour lasts only about 1.3 seconds whatever the number of turns. Raising the factor (the 0.1) would make it slower if you want that.
+- **Extra checks I added:** the promise rejects if the camera has alpha limits that block the full turn, or if something else changes `alpha` mid-tour (the library's transition does the same on interruption). Negative or non-finite `turns` are also rejected.

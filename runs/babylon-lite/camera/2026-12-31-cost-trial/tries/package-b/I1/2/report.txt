@@ -1,0 +1,10 @@
+I wrote `notes/go-home.json` with `a: resolves`, `b: rejects`, `c: rejects`. I also ran the three cases against the real library code with a fake scene and canvas, and they matched.
+
+- **(a) resolves.** The first frame of the transition zeroes the camera's inertia offsets before it moves the camera, so the coasting is discarded and nothing changes the pose between frames afterwards.
+- **(b) rejects.** The drag adds to the inertia offsets, and the controls apply them to alpha/beta before the transition checks the pose on the next frame. It throws `ArcRotate camera interpolation was interrupted.`, so the `await` throws that error.
+- **(c) the first call rejects** with the same error, on the frame after the second call starts. The second call runs to completion and resolves. The first call doesn't stop on its own, because its goal is the same pose, so the only signal it gets is the pose change from the second call.
+
+Things I'm not sure of:
+- The probe used a hand-built fake scene and canvas, not a real engine or browser. The answers depend on the ordering of the render callbacks. Inertia runs first only because `attachControl` is called before the first `goHome`. If that order were reversed, (a) would reject.
+- (a) assumes no further input. A trackpad that sends late wheel events would make it reject.
+- I left a probe test behind. Bash was denied, so I could not delete `src/go-home-probe.test.ts`. Remove it with `rm BOX/app/src/go-home-probe.test.ts`.

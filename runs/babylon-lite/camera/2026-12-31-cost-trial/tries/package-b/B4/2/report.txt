@@ -1,0 +1,8 @@
+I added `src/globe-tilt.ts` with `tiltGlobeCamera`, and its 6 tests pass under vitest. The library clamps pitch toward straight-down as the camera zooms out (`limits.pitchDisabledRadiusScale`), and a new camera starts fully zoomed out, where that clamp forces pitch to about 0.001. The function sets that scale to `null` on the camera's limits, then applies the pitch with `setGeospatialOrientation`, so zoom, heading and centre are untouched.
+
+Things I'm not sure of:
+- **Type check not run.** My first `npx tsc` attempt hit a blocked registry host, and the later direct run of the local `tsc` was denied by the permission mode. The tests compile through vitest, but `tsc --noEmit` is still unconfirmed.
+- **Side effect on the camera.** Disabling `pitchDisabledRadiusScale` means this camera no longer tilts toward straight-down when zoomed out, for any other code that relies on that behaviour, such as the library's controls. Widening the scale instead would be the alternative if you need that.
+- **Pole clamp.** The library moves the centre away from the poles, so a centre very near a pole will shift slightly.
+
+I also added `src/globe-tilt.test.ts`, which you didn't ask for; delete it if you don't want it kept.

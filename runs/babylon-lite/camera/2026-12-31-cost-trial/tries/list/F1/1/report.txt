@@ -1,0 +1,11 @@
+I wrote `src/big-world-fly.ts` and a test file, but I have not run them. The sandbox denied Bash, which is the only way to run vitest or tsc here, so the tests and the type check are unverified.
+
+**What I did:** `attachBigWorldFly` reproduces the library's `attachFreeControl` update loop and pointer handlers, with movement increments and the movement stop threshold multiplied by 20. Mouse look is copied unchanged, and the cleanup removes the canvas listeners, the frame hook and any tabindex it added. I didn't use the library's `attachConfigurableFreeControl` with `fastMultiplier`, because it only scales the increment and leaves the stop threshold alone, so the coast would not be exactly 20x. The test file compares the library and our version side by side on identical fake canvases for every movement key, combined turn-and-move, and the drag totals.
+
+**What I'm unsure of:**
+- The sign for the handedness of the library build is hard-coded as left-handed (`RIGHT_HANDED = false`). `_rightHanded` isn't exported from the package, so I couldn't import it. The source shows the default build is left-handed, and the test compares our drag and movement against the library's, which would catch a wrong sign.
+- Cleanup removes the tabindex the library would have set, which the library itself does not do.
+- Like the library, keys stay held if the window loses focus mid-press. I didn't add a blur handler, since the spec asked for the library's behavior plus the 20x change.
+- Of the camera notes, I checked the ones that bear on this code (27, 30, 55, 65, 66) against the source and they match it. I didn't check the rest.
+
+To verify, run `npx vitest run` and `npx tsc -p tsconfig.json` in the app directory.

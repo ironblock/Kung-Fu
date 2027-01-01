@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` as `{ "a": "resolves", "b": "rejects", "c": "rejects" }`. I got this from reading the 1.39.0 source, then checked it with a short script that drives the real library with a stand-in scene and canvas. All three came out as above, and in (c) the second call resolves.
+
+- **(a) resolves.** The library's comment says leftover coasting cancels the transition, but the code doesn't do that. On its first frame the transition sets the camera's coasting motion to zero before it starts checking for interruptions, so nothing moves the camera after that.
+- **(b) rejects.** A drag moves the camera on the next frame, the transition notices the camera is no longer where it left it, and it fails with "ArcRotate camera interpolation was interrupted."
+- **(c) rejects.** The second call moves the camera too, so the first call sees the same kind of change and fails the same way.
+
+So the try/catch is needed for (b) and (c), not (a).
+
+**What I'm not sure of:** my test replaced the real scene, canvas and browser frame loop with stand-ins, so this hasn't been run in a browser. Also, (a) depends on the code behaving differently from its own comment. A later release could change that, but it doesn't affect 1.39.0.
+
+I didn't change anything in the app except adding that note. The test script is at `/private/tmp/claude-501/s/847896564036/scratchpad/sim.mjs`, which is outside the app folder. It's only a temporary file, and you can delete it.

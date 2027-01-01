@@ -1,0 +1,6 @@
+I wrote `src/label-position.ts` in the app folder, and `labelPosition` matches the signature you gave. I couldn't run anything: the shell was denied partway through, so I have not run `tsc` or `vitest`, and I wrote no tests. I checked both notes by reading the library source, and they match it. `visible` comes from the library's `offscreen` flag, so a point past the far plane still counts as visible.
+
+Things to know:
+- **Hidden canvas:** if the canvas has zero backing or CSS size, the library throws a `RangeError`. I left that alone rather than invent a return value, so a per-frame call on a hidden canvas would throw.
+- **Camera viewport:** I use the camera's own viewport, which is the whole canvas unless the camera sets one. That matches the renderer, but it differs from your "whole canvas" assumption if the camera sets a sub-rectangle.
+- **Floating origin:** when the scene uses floating origin, I rebase the point onto the camera position. This reads an internal `_useFloatingOrigin` field, so it could break in a future release, though you can't change release anyway.

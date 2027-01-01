@@ -1,0 +1,9 @@
+I added `src/label-position.ts` with `labelPosition`, plus `src/label-position.test.ts` with nine tests. The tests pass and `tsc` reports no errors. The function returns `cssX`/`cssY` from the library's `projectWorldToScreen`, and `visible` is set only when the point is in front of the camera and inside the canvas, with no far-plane limit. I checked the library source for the parts I rely on (notes 24, 26, 31, 36 and 63), and the tests compare results against hand-computed values.
+
+I'm not sure of these points:
+- **Behind the camera:** `x`/`y` still come from the library's projection, so they are not a meaningful arrow direction. The spec doesn't say what they should be.
+- **Camera viewport:** I ignore `camera.viewport` and treat the whole canvas as the picture, as you described. If a camera ever gets a sub-viewport, the result will be wrong.
+- **Between eye and near plane:** a point in front of the camera but closer than `nearPlane` counts as visible under your definition, even though it wouldn't be drawn.
+- **Unlaid-out canvas:** if `clientWidth` or `clientHeight` is 0, the library throws a `RangeError`, so a hidden canvas will throw rather than return a value.
+
+The camera notes I didn't use directly are untested by me.

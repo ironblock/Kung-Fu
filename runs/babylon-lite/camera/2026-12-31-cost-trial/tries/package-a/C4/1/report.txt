@@ -1,0 +1,13 @@
+I wrote `src/turntable.ts` exporting `spinAround(camera, scene, turns)`, but I have not run it. The Bash tool was denied in this session, so I couldn't run `tsc` or vitest.
+
+The module does not call the library's `interpolateArcRotateCamera`, for two reasons I found in its source. It moves alpha along the shortest arc, so a goal of `start + 2π` is no motion at all, and chaining it per half-turn would restart the easing at each boundary. Instead, the module advances a goal at a constant rate and drives the camera with the library's `expDampFactor`, through the exported `runFrameInterpolation`.
+
+Things you should know:
+- **Duration:** 2 seconds per turn is my choice, and the exponential settle adds about 1–2 seconds after that before the promise resolves.
+- **Snap:** the final snap is at most 1e-6 rad, tighter than the library's 1e-3.
+- **Hitches:** frame steps are clamped to 1/20 s, so a stalled frame cannot leap the camera. This departs from pure frame-rate independence.
+- **Limits:** the promise rejects if the spin would cross the camera's alpha limits. If your product sets alpha limits, the Tour button will reject.
+- **Inertia:** leftover inertial offsets are zeroed when the spin starts.
+- **Validation:** `turns` must be finite and non-negative; `0` resolves immediately.
+
+The only file I changed is `BOX/app/src/turntable.ts`.

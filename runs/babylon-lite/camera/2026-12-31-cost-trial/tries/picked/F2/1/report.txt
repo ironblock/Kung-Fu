@@ -1,0 +1,14 @@
+I wrote `src/walkthrough.ts` and a test file, but I could not run either. The Bash tool was denied in this session, so the tests and the type check have not run.
+
+- **`src/walkthrough.ts`**: `createWalkthrough` builds the camera with the library's `createFreeCamera`, sets `scene.camera`, and attaches the library's `attachFreeControl`. `jumpTo` sets the position and target, then writes `_yaw`/`_pitch` with the same formula `createFreeCamera` uses, so W and mouse drags continue from the new view. `dispose` calls the library's cleanup, which removes the canvas listeners and the per-frame hook.
+- **`src/walkthrough.test.ts`** (new, not requested): checks the initial view, that W moves toward the new target after `jumpTo`, that a drag turns about 0.1 rad from there, and that `dispose` removes the listeners and the frame hook.
+
+Your notes check out against the source in `lib/camera/free-camera*.js`: the controls rebuild `target` from `_yaw`/`_pitch` on every move or drag, and `createFreeCamera` sets `_yaw = atan2(dx, dz)`. The folder has no test files backing the notes, so that rests on my reading of the source.
+
+Things I'm not sure of:
+- Whether `@babylonjs/lite` imports cleanly under vitest's node environment. I haven't confirmed the test file runs.
+- `FreeCamera` doesn't declare `_yaw`/`_pitch`, so `jumpTo` casts the camera to write them. That is the only part that depends on library internals.
+- The controls' inertia state is private to the closure. If the viewer was still moving when `jumpTo` ran, it drifts a little in the old direction for up to about a second.
+- I checked only the default left-handed build this project uses, not the right-handed one.
+
+To run the checks yourself: `cd BOX/app && npx vitest run && npx tsc -p tsconfig.json`.

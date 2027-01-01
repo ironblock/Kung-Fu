@@ -1,0 +1,6 @@
+`src/fast-orbit.ts` is written, and `src/fast-orbit.test.ts` is a test file I added that passes, 7 of 7. The type check is clean. The controls use the library's own `attachControl`, and a wrapper around its frame hook doubles the rotation it applies, so mouse and touch drags and the glide all turn exactly twice as far. Wheel, pinch, and pan are unchanged. The returned function removes the canvas listeners and both frame hooks.
+
+Things I'm not sure of:
+- **Internal field:** the wrapper pushes onto `scene._beforeRender`, which isn't in the public typings. The library's own `attachControl` uses it, and it's stable in 1.39.0, but a library upgrade could break it.
+- **Why not the public option:** halving `camera.angularSensibility` would be simpler. I tried it first, and the library stops a glide once the offset drops below a fixed 0.001. Doubling the offset moves that stop to a different frame, so the glide came out about 0.008 rad off from exactly twice. Fixing that needs the frame hook.
+- **Not tested in a browser:** the tests use a fake canvas and real camera objects, since the project has no DOM. I checked the notes only where this change depends on them, and I confirmed those against the source.

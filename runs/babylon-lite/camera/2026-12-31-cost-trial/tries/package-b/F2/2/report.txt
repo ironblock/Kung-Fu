@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`, which builds on the library's `createFreeCamera` and `attachFreeControl`. Its `jumpTo` sets the pose and also writes the camera's internal `_yaw`/`_pitch` so the controls continue from the new view. I also added `src/walkthrough.test.ts`, which you didn't ask for; delete it if you don't want it. All 7 tests pass under vitest and `tsc --noEmit` is clean.
+
+Things I'm not sure about:
+- **Internal fields:** `_yaw` and `_pitch` are not in the public typings, so `jumpTo` reaches them through a cast. That is safe while you stay on 1.39.0, but an upgrade could break it.
+- **Reattaching the controls:** I reattach them on each jump to clear their hidden momentum. Any held key is forgotten until it is pressed again, though key auto-repeat usually restores movement almost at once, and an in-progress drag is dropped.
+- **Target distance:** the library moves `target` to one unit ahead of the eye whenever the view moves or turns. That is library behaviour, not mine, but it means the target you pass in is not kept at its original distance.
+- **Unverified in a browser:** the tests drive the real controls against a fake canvas and scene in Node, so I have not checked this in a real browser.
+- **Edge cases:** `jumpTo` after `dispose` does nothing, and `dispose` leaves `scene.camera` pointing at the camera.

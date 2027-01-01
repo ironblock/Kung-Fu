@@ -1,0 +1,7 @@
+I added `src/turntable.ts` with `spinAround`, plus a test file `src/turntable.test.ts`; all 5 tests pass and `tsc` is clean. The library's own `interpolateArcRotateCamera` always takes the shortest arc, so I reused its easing (`expDampFactor` at the same 0.1 time constant) and damped alpha toward the unwrapped goal, `start + 2π·turns`. Radius, beta and target are never written, and the promise resolves with alpha set exactly to the goal.
+
+I was not sure about these points:
+- **Start of the spin:** the library's easing covers about 11% of the remaining distance on the first frame. At 60 fps that is roughly 0.7 rad for one turn and 1.4 rad for two, so the spin starts fast and then slows. That is smooth, but it may look like a jump to you. Changing it would mean departing from the library's easing.
+- **Alpha limits:** the glide never arrives if alpha limits are set on the camera, because the limit clamp keeps pulling alpha back. I did not handle that.
+- **Invalid input:** negative or non-finite `turns` reject with a `RangeError`. Zero turns resolves immediately.
+- **Not run:** the checks are the unit tests with a fake scene, not a real render loop. I could not run the library-behaviour script because that command was denied. The claim that `interpolateArcRotateCamera` does not move for whole turns comes from reading its code.

@@ -1,0 +1,9 @@
+I added `src/fly-to-place.ts` with `flyToPlace`, plus `src/fly-to-place.test.ts` with six tests. All six pass, and `tsc` is clean.
+
+The library's promise resolves the same way whether the flight arrives or is cut short, so `flyToPlace` wraps the camera's internal `_cancelFly` hook to record interruptions. Both notes in `camera-notes.md` match the library source, and I reproduced the wheel behaviour in a test.
+
+Things you should know:
+- **Internal hook:** `_cancelFly` is not in the public types. It is pinned to 1.39.0, so this is safe for now, but a library upgrade could break it.
+- **Same-pass race:** if something stops the camera in the same render pass where the flight reaches its target, before the promise callback runs, `flyToPlace` returns `false`. This needs input handling that runs after the flight in that same pass, so it is rare.
+- **Duration:** a `NaN` or infinite `durationMs` would make the library's flight never finish, so I use 1 ms for those values.
+- **Notes:** `camera-notes.md` has only two notes, and I found no test files for them in the app. The tests I wrote check them indirectly.

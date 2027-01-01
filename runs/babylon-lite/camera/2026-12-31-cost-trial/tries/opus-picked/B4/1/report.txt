@@ -1,0 +1,6 @@
+I wrote `src/globe-tilt.ts` with a test in `src/globe-tilt.test.ts`. Both tests and the type check pass. The function turns off the library's rule that flattens the camera as it zooms out (`camera.limits.pitchDisabledRadiusScale = null`). It then sets the pitch in one call, passing the current zoom, heading and centre through unchanged. The tests check the camera's real tilt from its actual position, both on a new camera (fully zoomed out) and after later zoom changes.
+
+Things to be aware of:
+- **Lasting change:** the function changes that camera's limits for good, not just for the one call. From then on the camera can stay tilted at any zoom, even when the user zooms out with the mouse. I assumed that is what you want, since the camera must stay tilted as the app zooms.
+- **Pitch range:** if some other code has narrowed the allowed pitch range so that it excludes the requested value, the function widens it to fit. The default range already covers 0.1–1.2.
+- **One small error in the notes:** note 1 says a new camera starts at 4× the planet radius "or 10 if larger". The source actually uses the maximum zoom distance, or 4× the planet radius if that is unlimited. Either way a default camera starts at 4×, so this doesn't affect your code.

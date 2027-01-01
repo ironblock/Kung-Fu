@@ -1,0 +1,6 @@
+I added `src/globe-tilt.ts` exporting `tiltGlobeCamera`, which sets `camera.limits.pitchDisabledRadiusScale` to `null` and then applies the pitch through `setGeospatialOrientation`. The library flattens pitch as the camera zooms out, and a fresh camera starts fully zoomed out, so without this step the pitch would be clamped to about 0.001. The 6 vitest tests pass, including a geometric check that the view direction matches the requested tilt at several zoom levels. I also added `src/globe-tilt.test.ts`, which you can delete if you don't want it.
+
+Things I'm not sure of:
+- **Type check not run:** I could not run `tsc`. The command was denied, so the TypeScript types are unchecked. Vitest only transpiles.
+- **Trade-off:** clearing `pitchDisabledRadiusScale` on that camera also turns off the library's automatic pitch reduction when zooming out. That is what keeps the tilt when you zoom later, but it changes zoom-out behaviour for that camera.
+- **Not rendered:** I have not checked this in a real WebGPU render, only with the camera math in Node.

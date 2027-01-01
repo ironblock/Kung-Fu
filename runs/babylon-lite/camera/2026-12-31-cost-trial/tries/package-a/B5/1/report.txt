@@ -1,0 +1,12 @@
+I wrote `src/label-position.ts`, but I could not run the typecheck or tests: the sandbox denied the Bash call. I did not try to get around that. The file is untested.
+
+The helper computes the projection directly from the library's `getViewMatrix` and `getViewProjectionMatrix`, not from `projectWorldToScreen`, for two reasons:
+- **Far plane:** the helper's `clipped`/NaN path depends on the far plane. With `farPlane = Infinity` the projection gives a NaN clip z, and the helper returns NaN for every point. My version never reads the clip z.
+- **Visibility:** `visible` is true only when the point is in front of the camera (view-space depth > 0) and its NDC x and y are within [-1, 1]. Points behind the camera are never visible, and distant points are visible.
+
+Things I was not sure of or did not handle:
+- **Not verified:** I did not run `tsc` or vitest. I had a temporary test file ready to check orientation, behind-camera and off-screen points, far-plane and infinite-far cases, and floating origin, but I could not run it and did not leave it in `src/`. To check, run `npx tsc -p .` and `npx vitest run` in the app directory once Bash is allowed.
+- **Floating origin:** the library's `_useFloatingOrigin` flag is internal and not in the public typings. I detect that mode from the view matrix's zero translation instead, and subtract the camera position in that case.
+- **Behind-camera coordinates:** `x` and `y` for points behind the camera are the mathematical projection, which is mirrored, so don't draw arrows from them.
+- **Near plane:** points between the camera and the near plane count as visible if they fall inside the picture.
+- **Canvas size:** the CSS scale uses `canvas.clientWidth`/`clientHeight`, so a canvas with CSS border or padding would be offset slightly. The aspect ratio and viewport assume the camera renders to the whole canvas, as you specified.

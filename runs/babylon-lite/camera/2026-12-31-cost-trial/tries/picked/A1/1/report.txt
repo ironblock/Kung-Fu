@@ -1,0 +1,7 @@
+I added `src/focus.ts`, which exports `focusOn`. It writes the point into `camera.target.x/y/z` in place, so the eye moves by the same offset and the camera looks at the point from the next read. It also zeroes the pan inertia, so a leftover pan doesn't keep moving the centre. I also added `src/focus.test.ts` with five tests against the real `ArcRotateCamera`. They pass, and `tsc --noEmit` is clean.
+
+The notes file has one entry, about reassigning `target`. I checked it against the 1.39.0 source and a test, and it holds.
+
+Things I'm not sure of:
+- **Parented cameras:** I assumed the camera has no parent. If it does, `target` is in the parent's local space, and I write the raw `point` without converting it.
+- **Pan momentum:** zeroing `inertialPanningX/Y` is my choice, not something you asked for. Remove those two lines if you want pan momentum kept across calls.

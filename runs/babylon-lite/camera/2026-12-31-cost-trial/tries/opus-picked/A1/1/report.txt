@@ -1,0 +1,7 @@
+I added `src/focus.ts`. `focusOn` writes the point's x/y/z into the camera's existing `target` object and never replaces that object. I also added `src/focus.test.ts`, which checks the new pose right after the call, the pose after later angle and distance changes, and many calls in a row. All 3 tests pass and the type check is clean.
+
+Things you should know:
+
+- **Note 1 in `camera-notes.md` is partly wrong.** Its conclusion is right: write `target.x/y/z` in place. But in 1.39.0, each in-place write that changes a value marks the camera dirty straight away. You don't need to change alpha, beta or radius to make it show. It's replacing the object (`camera.target = {...}`) that breaks things. The camera then stops noticing target changes, and the fix won't work on that camera. I didn't change the notes file.
+- **Parented cameras.** The camera's target is measured in its parent's space. If your camera ever has a parent, the picked point would need converting first. I assumed it has none.
+- **Camera animations.** If a library camera animation (`arc-rotate-interpolate`) is running when `focusOn` is called, the library stops it with an "interrupted" error. That's how the library handles any outside change to the camera.

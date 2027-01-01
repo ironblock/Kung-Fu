@@ -1,0 +1,6 @@
+I wrote `src/limited-orbit.ts`, which wraps the library's `attachControl` and `setCameraLimits` with a radius range of `[minDistance, maxDistance]`, and added `src/limited-orbit.test.ts`. The 7 tests pass on the real library code with a fake canvas and scene, and `tsc` is clean. The clamp lives in the camera's radius setter, so wheel, inertia and pinch writes are all bounded, and the returned function removes the listeners, the per-frame hook, and the radius limits.
+
+Things I'm not sure of:
+- I ran no browser or WebGPU check. The tests use a fake canvas in Node.
+- If other code already installed a `setCameraLimits` hook on the camera, my call replaces it, and the returned function removes it. I did not restore the old hook because it is private (`_clampToLimits`).
+- Arguments that are not finite, or where `minDistance` is not positive or exceeds `maxDistance`, throw a `RangeError`. The spec did not ask for this; it is my choice.

@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`. It moves the camera's centre onto `point` and leaves the angles and distance alone, so the camera shifts by the same offset and looks straight at the point. The new position and view can be read right away, in the same frame. I also added `src/focus.test.ts`, which runs against the real 1.39.0 camera: all 6 tests pass and the type check is clean.
+
+- **Why it's written this way:** the camera's centre is a special vector that tells the camera it needs recomputing. If you replace it with a new object (`camera.target = point`), the camera doesn't update and keeps showing the old view that frame. Later changes to the centre are missed too. So `focusOn` updates the existing vector in place. It copies `point` rather than keeping it, so your code can reuse that object, and repeated calls work.
+- **One side effect:** it stops any leftover drift from a pan the user just made. Otherwise that drift would pull the centre off the part over the next few frames. Spin and zoom drift are left alone, since they still orbit the point.
+
+I wasn't sure of two things:
+- I assumed `point` is a world-space position, as a pick usually gives. If the camera has a parent, I convert the point into the parent's space.
+- If your app has ever replaced `camera.target` with a plain object, the camera has already stopped noticing changes to its centre, and this function can't fix that.

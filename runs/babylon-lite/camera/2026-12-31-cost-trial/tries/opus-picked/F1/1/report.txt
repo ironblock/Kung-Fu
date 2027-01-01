@@ -1,0 +1,14 @@
+I wrote `src/big-world-fly.ts`. It runs the library's own `attachFreeControl` twice: one copy handles mouse look only, on the real camera, and the other handles the movement keys only, on a view of the camera whose `speed` reads as 20× the real value. All 23 tests in `src/big-world-fly.test.ts` pass, and the type check is clean.
+
+**Why not just raise `camera.speed`:** your note #1 holds up. The library uses one cut-off, `speed × 0.001`, to stop both the movement glide and the look glide. So a 20× speed would also cut mouse look short and change how far a drag turns, and the tests confirm it. Splitting the work keeps look identical to the default. The movement copy's push and cut-off both scale with speed, so the key moves go exactly 20× as far, both while the key is held and in the glide after release.
+
+**What the tests check against the stock controls:**
+- Each of the 13 movement keys (W/A/S/D, the four arrows, Space, PageUp, both Shifts, PageDown) travels 20× as far, held and after coming to rest.
+- Drags of 5, 200 and 3000 px at speed 2 and at speed 1000 give exactly the same final yaw and pitch as the default.
+- Moving and turning at the same time follows the same path, 20× as far.
+- The returned function leaves no listeners on the canvas and none of our per-frame code, and it doesn't touch the scene's other per-frame hooks.
+
+**What I wasn't sure of:**
+- **Rounding:** movement matches 20× to about 9 decimal places, not bit-for-bit, because of floating-point rounding. Mouse look matches bit-for-bit.
+- **Which keys count:** I took "the keys that rise and sink" to mean the library's defaults: Space/PageUp to rise, Shift/PageDown to sink.
+- **Library internals:** the approach depends on how `attachFreeControl` works inside 1.39.0. That's safe because you're staying on this release, but it would need checking if you ever upgrade.

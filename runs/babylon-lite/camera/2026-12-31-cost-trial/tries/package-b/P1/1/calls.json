@@ -1,0 +1,82 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && grep -rn \"createArcRotateCamera\\|attachControl\" --include=*.ts --include=*.js --include=*.tsx --include=*.jsx --include=*.html . --exclude-dir=node_modules | head -50",
+"description": "Locate camera setup and attachControl calls in app"
+},
+"came back": 60,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat package.json | head -40 && ls",
+"description": "Inspect installed Babylon Lite package"
+},
+"came back": 1108,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && find src -type f | head -100 && grep -rln \"ArcRotate\\|attachControl\" src | head",
+"description": "List app source files and find camera usage"
+},
+"came back": 31,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && ls lib && grep -rl \"attachControl\" lib | head -20",
+"description": "Find attachControl implementation in library"
+},
+"came back": 848,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js",
+"description": "Read ArcRotate controls source"
+},
+"came back": 12978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat arc-rotate.js | head -150",
+"description": "Read ArcRotate camera source"
+},
+"came back": 3353,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node --input-type=module -e '\nconst lib = await import(\"file://BOX/app/node_modules/@babylonjs/lite/lib/index.js\");\nconst { createArcRotateCamera, attachControl } = lib;\nconst canvas = new EventTarget();\ncanvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {};\nfunction ev(type, props = {}) { const e = new Event(type, { cancelable: true }); Object.assign(e, props); return e; }\nfunction touchEv(type, list) { const e = ev(type); Object.defineProperty(e, \"changedTouches\", { value: list }); return e; }\nconst snap = (c) => ({ alpha: +c.alpha.toFixed(6), beta: +c.beta.toFixed(6), radius: +c.radius.toFixed(6) });\nconst results = {};\n// drag\nlet cam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\nlet detach = attachControl(cam, canvas);\nlet before = snap(cam);\ncanvas.dispatchEvent(ev(\"pointerdown\", { button: 0, pointerId: 1, pointerType: \"mouse\", clientX: 100, clientY: 100 }));\nfor (let i = 1; i <= 10; i++) canvas.dispatchEvent(ev(\"pointermove\", { pointerId: 1, pointerType: \"mouse\", clientX: 100 + i * 20, clientY: 100 + i * 10 }));\ncanvas.dispatchEvent(ev(\"pointerup\", { pointerId: 1, pointerType: \"mouse\" }));\nresults.drag = { before, after: snap(cam) };\ndetach();\n// wheel\ncam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\ndetach = attachControl(cam, canvas);\nbefore = snap(cam);\nfor (let i = 0; i < 5; i++) canvas.dispatchEvent(ev(\"wheel\", { deltaY: 120 }));\nre [cut]",
+"description": "Run attachControl with fake canvas to test drag, wheel, pinch"
+},
+"came back": 510,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"drag\": false, \"wheel\": false, \"pinch\": true }' > notes/preview-controls.json && cat notes/preview-controls.json && node -e 'console.log(JSON.parse(require(\"fs\").readFileSync(\"notes/preview-controls.json\",\"utf8\")))'",
+"description": "Write answer JSON file in app notes folder and validate it"
+},
+"came back": 91,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,10 @@
+I wrote `src/walkthrough.ts` and a test file, but I could not run either. The Bash tool was denied in this session, so the tests and the TypeScript check have not been run.
+
+`createWalkthrough` builds the camera with `createFreeCamera`, sets `scene.camera`, and attaches `attachFreeControl`. `jumpTo` detaches the controls, sets the position, target, and the `_yaw`/`_pitch` fields the controls aim from, then re-attaches them so old momentum and held keys don't carry past the jump. `dispose` detaches and removes the `tabindex` if we added it. I read the library's free-camera source to confirm these details.
+
+Things I'm not sure of:
+- **Untested:** the file paths are `src/walkthrough.ts` and `src/walkthrough.test.ts`. Please run `npm test` and `npx tsc -p tsconfig.json`. The `toMatchObject` checks against the `ObservableVec3` getters are the part I'm least sure of.
+- **Private fields:** `_yaw` and `_pitch` are not in the `FreeCamera` type, so I write them through a cast. This depends on this exact release.
+- **Pitch clamp:** pitch is clamped to about ±89.4°, as the library's drag does. A target steeper than that will be shown exactly until the first key or drag, then snaps to the clamped angle.
+- **Vertical target:** a target exactly above or below the eye is not handled well. The library's view code gives an identity rotation there, so the view will not face the target.
+- **Held keys:** the library's free camera does not clear held keys when the canvas loses focus, so a key released elsewhere can keep the camera moving. `jumpTo` clears this, but I did not change the library behaviour.

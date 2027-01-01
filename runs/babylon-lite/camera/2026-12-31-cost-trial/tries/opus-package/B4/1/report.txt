@@ -1,0 +1,9 @@
+I added `src/globe-tilt.ts`. The function turns off the library's "no tilt when zoomed out" limit on the camera, then sets the pitch while leaving zoom, heading and centre point alone. I also added `src/globe-tilt.test.ts`, which checks the camera's actual world matrix rather than just its `pitch` value. All 7 tests pass and `tsc` is clean.
+
+- **Why a plain pitch change isn't enough:** by default the camera reduces the allowed tilt from 2× the planet radius outwards and forces it to straight down at 4×. A new camera starts at 4×, so setting `pitch` there gets quietly undone, and it would also flatten out whenever the app zoomed out. The function sets `camera.limits.pitchDisabledRadiusScale = null` to switch that off. If a pitch ever falls outside `pitchMin`/`pitchMax`, it widens those too, but with the default limits your 0.1–1.2 range never does. It then re-applies the orientation through `setGeospatialOrientation`, which works even if the camera already has that pitch stored.
+- **What the tests cover:** a new camera at full zoom-out with pitches from 0.1 to 1.2; several zoom levels, headings and centre points; and changing the zoom afterwards. In each case the camera points at its centre at the requested angle, and zoom, heading and centre are exactly as before.
+
+Things I wasn't sure of:
+- **The limit change is permanent:** it stays on the camera after the call, so the mouse and keyboard controls can now tilt at any zoom as well. I assumed that's fine because it's needed to keep the tilt when zooming out.
+- **Close-up checks use the camera's position:** the world matrix stores numbers at lower precision, about half a metre at Earth scale. At very close zoom (10 m) the tests take the eye position from `camera.position` instead and check the matrix against it loosely.
+- **Harmless error in the output:** `npx` tried to reach the npm registry and was blocked because there's no network, but it used the installed packages.

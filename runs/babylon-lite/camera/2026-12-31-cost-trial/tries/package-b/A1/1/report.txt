@@ -1,0 +1,6 @@
+I added `src/focus.ts`, which exports `focusOn(camera, point)`. It sets the camera's target to `point` by assigning its x/y/z fields, so the angles and distance stay the same and the camera moves by the same offset. The view updates straight away because the camera's world matrix is recomputed on read. The type-check passes, but I could not run the behaviour: my test run was denied by the sandbox permission policy, so the runtime checks are unverified.
+
+Things I'm not sure of:
+- **Pan momentum:** `focusOn` also zeroes `inertialPanningX/Y`. I added that because the controls' per-frame inertia would otherwise slide the target off `point`. It is a choice you may want to change.
+- **Parent transform:** if the camera has a `parent`, I treat `point` as a target in the camera's local space and do no conversion from world space.
+- **Interpolation:** if `interpolateArcRotateCamera` is running when `focusOn` is called, that library function will throw "interrupted" on its next frame, because the target changed.

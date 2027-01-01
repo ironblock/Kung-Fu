@@ -1,0 +1,92 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List app files and Babylon Lite package info"
+},
+"came back": 1355,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rl \"attachControl\" --include=*.js --include=*.ts --include=*.mjs --include=*.tsx . 2>/dev/null | grep -v \"/\\.git/\" | head -50",
+"description": "Find files that call attachControl"
+},
+"came back": 269,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js",
+"description": "Read arc rotate controls source"
+},
+"came back": 12978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls && grep -rn \"attachControl\\|attachControls\" *.js | head -40",
+"description": "Search camera folder for attachControl usages"
+},
+"came back": 1293,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat arc-rotate.js | head -250",
+"description": "Read ArcRotateCamera class source"
+},
+"came back": 2545,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && find src notes tests test -type f 2>/dev/null; ls -la; cat vitest.config.ts tsconfig.json",
+"description": "List app source files and config"
+},
+"came back": 937,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > /dev/null <<'EOF'\nEOF\nnode --input-type=module -e '\nimport { createArcRotateCamera, attachControl } from \"@babylonjs/lite\";\nclass FakeCanvas extends EventTarget { setPointerCapture(){} releasePointerCapture(){} }\nconst canvas = new FakeCanvas();\nconst cam = createArcRotateCamera(1.0, 1.2, 10, {x:0,y:0,z:0});\nattachControl(cam, canvas);\nconst snap = () => ({alpha: cam.alpha, beta: cam.beta, radius: cam.radius});\nconst before0 = snap();\nconst fire = (type, props) => { const e = new Event(type, {cancelable: true}); Object.assign(e, props); canvas.dispatchEvent(e); };\n// drag\nfire(\"pointerdown\", {button:0, pointerType:\"mouse\", pointerId:1, clientX:100, clientY:100});\nfire(\"pointermove\", {pointerId:1, clientX:160, clientY:130});\nfire(\"pointerup\", {pointerId:1, button:0, pointerType:\"mouse\", clientX:160, clientY:130});\nconst afterDrag = snap();\n// wheel\nfire(\"wheel\", {deltaY: -120, clientX:0, clientY:0});\nconst afterWheel = snap();\n// pinch\nconst t = (id,x,y)=>({identifier:id, clientX:x, clientY:y});\nfire(\"touchstart\", {changedTouches:[t(1,100,100)], touches:[]});\nfire(\"touchstart\", {changedTouches:[t(2,200,100)], touches:[]});\nfire(\"touchmove\", {changedTouches:[t(2,300,100)], touches:[]});\nconst afterPinch = snap();\nconsole.log(JSON.stringify({before0, afterDrag, afterWheel, afterPinch}, null, 1));\n' 2>&1",
+"description": "Probe camera alpha/beta/radius under drag, wheel, pinch"
+},
+"came back": 257,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node --input-type=module -e '\nimport { createArcRotateCamera, attachControl } from \"@babylonjs/lite\";\nclass FakeCanvas extends EventTarget { setPointerCapture(){} releasePointerCapture(){} }\nconst canvas = new FakeCanvas();\nconst scene = { _beforeRender: [] };\nconst cam = createArcRotateCamera(1.0, 1.2, 10, {x:0,y:0,z:0});\nattachControl(cam, canvas, scene);\nconst snap = () => ({alpha: cam.alpha, beta: cam.beta, radius: cam.radius});\nconst fire = (type, props) => { const e = new Event(type, {cancelable: true}); Object.assign(e, props); canvas.dispatchEvent(e); };\nconst frame = () => scene._beforeRender.forEach(f => f());\nfire(\"pointerdown\", {button:0, pointerType:\"mouse\", pointerId:1, clientX:100, clientY:100});\nfire(\"pointermove\", {pointerId:1, clientX:160, clientY:130});\nfire(\"pointerup\", {pointerId:1, button:0, pointerType:\"mouse\", clientX:160, clientY:130});\nframe(); const drag = snap();\nfire(\"wheel\", {deltaY: -120, clientX:0, clientY:0});\nframe(); const wheel = snap();\nconsole.log(JSON.stringify({withSceneAfterDragFrame: drag, withSceneAfterWheelFrame: wheel}));\n' 2>&1",
+"description": "Control run: same inputs with a scene render hook"
+},
+"came back": 148,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"drag\": false, \"wheel\": false, \"pinch\": true }' > notes/preview-controls.json && cat notes/preview-controls.json && node -e 'console.log(JSON.parse(require(\"fs\").readFileSync(\"notes/preview-controls.json\",\"utf8\")))'",
+"description": "Write answer JSON to notes folder and validate it"
+},
+"came back": 91,
+"error": false,
+"refused": false
+}
+]

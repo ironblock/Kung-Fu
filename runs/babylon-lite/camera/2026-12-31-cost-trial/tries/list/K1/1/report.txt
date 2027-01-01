@@ -1,0 +1,8 @@
+I'm stopping the runtime test here. The sandbox denied the Bash call, so it didn't run, and I won't try another route around that denial. No temporary test file was created, so the only change is `src/orbit-camera.ts`.
+
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. It makes an `ArcRotateCamera` at radius 10 looking at the origin, calls `enableArcRotateKeyboardControls()`, then calls `attachControl(camera, canvas, scene, { keyboard: true })` and returns the camera. `tsc --noEmit` passes. I checked the keyboard-enable step, the `attachControl` keyboard handling, and the beta clamp against the 1.39.0 source, and they match what the notes say.
+
+Things to know:
+- **Not run:** I could not run the behavior test. The Bash call was denied, so I have not confirmed at runtime that the arrow keys move the camera or that disposal detaches the listeners. `vitest` is also unrun, since the project has no test files.
+- **Choices I made:** The starting angles are alpha 0 and beta π/3 (about 60° from the top), because you didn't specify them. The controls are registered with `onSceneDispose`, so disposing the scene removes the canvas listeners. The function still returns only the camera, as you asked.
+- **Not in the notes:** The library's `attachControl` doc warns that `disposeScene` does not remove canvas listeners unless you register them, so I did that here.
