@@ -134,34 +134,40 @@ python3 trial.py tally --strict && python3 trial.py compare
 
 ## What came
 
-Written on 2027-01-01. All 140 attempts were kept, for $17.51 at list price, probes included.
+Written on 2027-01-01, and mended the same day after a review: one record was wrong. "Changes after this was written" says what moved. All 140 attempts were kept, for $17.47 at list price, probes included.
 
-**Neither list of notes saved a fifth.** A student with the package and search paid about the same with notes and without.
+**Neither list of notes saved a fifth.** A Haiku student with the package, a shell and search paid about the same with notes and without. This was under a permission check that refused a command in 90 of the 112 Haiku attempts.
 
 | Pair | Ratio of price | The rule says |
 | --- | --- | --- |
 | `package-a` against `package-b` | 1.01 (0.90 to 1.14) | no saving as large as a fifth, and no cost as large as a quarter |
 | `list` against `package` | 1.07 (0.97 to 1.19) | the same |
-| `picked` against `package` | 0.95 (0.82 to 1.10) | the same |
-| `picked` against `list` | 0.89 (0.80 to 0.97) | costs less, by under a fifth |
+| `picked` against `package` | 1.02 (0.88 to 1.16) | the same |
+| `picked` against `list` | 0.95 (0.88 to 1.02) | the same |
 | `opus-picked` against `opus-package` | 0.93 (0.87 to 0.99) | costs less, by under a fifth |
 
-Over right answers only, each ratio moves by 0.02 or less. The Opus interval then reaches 1.01. The last two rows are the weak kind of answer: with no true difference, the rule names a small one 13 times in 100.
+Over right answers only, each ratio moves by 0.01 or less. With any one task left out, no interval of `list` or `picked` against `package` goes below 0.85.
+
+**The Opus row is weak.** With no true difference, the rule names a small one 13 times in 100. Over right answers only, its interval reaches 1.01. It also reaches 1 or more with any one of several tasks left out, such as G3.
+
+The price counts a read from the cache as 0.1 of new input. For this Opus model, the dollars show 0.05. With that, its ratio is still 0.94 (0.88 to 0.99).
 
 | Stance | Right | Price | Output | Reasoning | Requests | Library files named | Refused |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `package-a` | 25 of 28 | 232,035 | 18,208 | 11,076 | 14.8 | 6.8 | 1.0 |
 | `package-b` | 26 of 28 | 228,941 | 17,508 | 10,762 | 15.1 | 7.7 | 0.8 |
 | `list` | 25 of 28 | 247,603 | 19,439 | 12,592 | 13.9 | 7.4 | 0.8 |
-| `picked` | 25 of 28 | 219,616 | 18,109 | 12,024 | 13.5 | 8.7 | 0.8 |
+| `picked` | 25 of 28 | 234,949 | 19,654 | 13,221 | 13.5 | 8.7 | 0.8 |
 | `opus-package` | 13 of 14 | 164,828 | 9,451 | 3,194 | 13.2 | 8.1 | 0.6 |
 | `opus-picked` | 13 of 14 | 153,139 | 9,387 | 3,349 | 13.1 | 9.3 | 0.5 |
 
 Each number is a mean for one attempt. In the stances with notes, the file of notes itself adds up to 0.3 to the library files named. No pair differs in passing by a quarter.
 
-**The notes did not replace the reading.** Students with notes named about as many library files as students without, and reasoned no less.
+**The notes did not replace the reading.** Students with notes named about as many library files as students without, and reasoned no less. For `picked` against `package`, reasoning is 1.21 (1.01 to 1.41). No rule decides on that.
 
-I read what each of the 70 reports with notes says of them. In 45 of 56 from Haiku, the student says that it held notes against the library or a test. In 11 of 14 from Opus it says so too. Such a student paid for the notes and for the search.
+I read what each of the 70 reports with notes says of them. In 46 of 56 from Haiku, the student says that it held notes against the library or a test. A second reader found four of these open to dispute. In 11 of 14 from Opus it says so too.
+
+Such a student paid for the notes and for the search.
 
 That may explain the result, but it is not shown. No stance told its students to rely on the notes.
 
@@ -169,8 +175,8 @@ That may explain the result, but it is not shown. No stance told its students to
 
 1. The two package rounds are not told apart. **Right.**
 2. `list` costs more, by under a quarter. **Not shown.** The ratio is 1.07, and the interval holds 1.
-3. `picked` costs less, by 10% to 20%. **Wrong on the size.** It is 5%, and the interval holds 1. I did write that the rule might find none.
-4. `opus-picked` saves a larger share than `picked`. **Not shown.** 7% against 5%.
+3. `picked` costs less, by 10% to 20%. **Wrong.** It costs as much, at 1.02. I did write that the rule might find no saving.
+4. `opus-picked` saves a larger share than `picked`. **Not shown.** `opus-picked` saves 7% and `picked` saves nothing, but the Opus row is weak.
 5. `package` is right in 24 or more of 28, in each round. **Right.** 25 and 26.
 
 ### The failures
@@ -179,7 +185,8 @@ That may explain the result, but it is not shown. No stance told its students to
 
 - **C4, all 10 attempts, in every stance.** Eight are the test's, and two are the students', which used an easing of their own.
   - The request asks for the library's easing and for "no jump". That easing, over a whole turn, starts with a step of 0.66 rad. The check allows 0.5, and the request does not say so.
-- **F2, one each of `package-a` and `picked`.** The students'. A jump made soon after a key is let go slides on past the new place.
+  - Two facts speak against that sort. Haiku with the same list passed C4 in all 3 attempts of `2026-11-15-camera-union`. And both Opus attempts failed it here, so C4 has no pass by the sifu.
+- **F2, one each of `package-a` and `picked`.** The students'. A jump made soon after a key is let go slides on past the new place. This sort is a close call: in `2026-11-19-camera-regrade`, one judge of three held that the check asks for more than the request.
 - **B5, one of `list`.** The student's. It added a condition that the request does not have.
 
 C4 failed alike with notes and without, so it does not bear on the answer. Its request needs a mend before the next use.
@@ -188,16 +195,21 @@ C4 failed alike with notes and without, so it does not bear on the answer. Its r
 
 - **Refused commands.** Claude Code's permission check refused a command in 90 of the 112 Haiku attempts, and in 14 of the 28 Opus ones. Some were as plain as a type check followed by `echo`.
   - After the last refusal, 75 Haiku attempts never used the shell again: 35 of 56 without notes, and 40 of 56 with.
-  - So the refusals cut work short, and the prices are not those of a student left alone.
+  - For 25 of those 75, the refused command was the last call of all. For the other 50, work went on without a shell.
+  - So the prices are not those of a student left alone. Only 22 of the 112 had no refusal, too few to compare.
 - **The request invites checking.** It says that most of the notes are backed by a passing test. The app holds no such tests, and several students went to look for them. For `picked` it speaks of "notes" where the file often holds one, and students remarked on that too.
 - **One note can be read two ways.** On A1, the note says that a new target does not mark the camera dirty, "nor do writes to it". Three students read "it" as the target that the library made, and called the note wrong. A fourth said that it holds only for the new one.
 - **One reader.** I wrote the plan, sorted the failures and read the reports.
 
-I searched the calls for paths outside the box. One student wrote a scratch file in its own temporary folder, and none reached this repository.
+I searched the calls for paths outside the box.
+
+- One student wrote a scratch file in its own temporary folder.
+- Another, `picked/B2/2`, searched the whole disk for test files. The search ran out of time, and showed it nothing.
+- None reached this repository.
 
 ### What follows
 
-The table written before the run gives the answer: **most of #72 is not worth building**. That holds for saving cost, with a student that can search. By the same table, notes like these are for students that cannot search, or that get the answer wrong without them.
+The table written before the run gives the answer: **most of #72 is not worth building**. That holds for saving cost, with a student that can search, under these refusals. By the same table, notes like these are for students that cannot search, or that get the answer wrong without them.
 
 This says nothing of long sessions, of tasks where the search is long, or of notes that a student is told to rely on.
 
@@ -213,4 +225,13 @@ This says nothing of long sessions, of tasks where the search is long, or of not
 
 In group 1, each of the 7 attempts of `package-a` had one or two commands refused, and 2 of the 7 of `opus-package` had one. Nothing was changed for it, and the run went on.
 
-The cost of the whole was worked out at $17.55, from group 1. That is over the $15 that the maintainer was told, and under the $18 where the run would have stopped.
+The cost of the whole was worked out at $17.55, from group 1. That is over the $15 that the maintainer was told, and under $18. Past that I would have asked the maintainer.
+
+The plan gives no such number. The script was told to stop group 2 at $20 in all.
+
+**2027-01-01, after the review of pull request 78.** The record of `picked/B2/2` held the tokens of its second turn only. That turn began when a background command of the student ended. The raw stream gives both turns.
+
+- **What was mended:** the record's tokens and its price, from 21,717 to 451,048. The record keeps the old numbers. `trial.py` now adds up every turn. No other stream of the 140 holds two turns.
+- **What moved:** I ran `compare` a second time, on the mended record. `picked` against `package` went from 0.95 (0.82 to 1.10) to 1.02. `picked` against `list` went from 0.89 (0.80 to 0.97), "costs less, by under a fifth", to 0.95.
+- **The report:** `report.txt` of that attempt is the one from the second turn. `report-first-turn.txt` holds the first.
+- **Not explained:** `package-a/A3/1` cost a fifth more in dollars than its tokens give. Its stream has one turn, and agrees with its record.

@@ -192,6 +192,19 @@ def price(tokens, first_new=True):
                  + (t["cache read"] - moved) * PRICE["cache read"] + t["output"] * PRICE["output"])
 
 
+def all_turns(events):
+    """The tokens of every turn. A background command that ends after the student's last message starts one more
+    turn, with a result event of its own, and that event's usage counts its own turn only. (Added 2027-01-01.)"""
+    used = [e.get("usage") or {} for e in events if e.get("type") == "result"]
+    named = {"input": "input_tokens", "cache write": "cache_creation_input_tokens", "cache read": "cache_read_input_tokens",
+             "output": "output_tokens"}
+    out = {ours: sum(u.get(theirs) or 0 for u in used) if all(u.get(theirs) is not None for u in used) else None
+           for ours, theirs in named.items()}
+    thought = [(u.get("output_tokens_details") or {}).get("thinking_tokens") for u in used]
+    out["of the output, thinking"] = None if None in thought else sum(thought)
+    return out
+
+
 def run_one(args, stance, task, n):
     kept = os.path.join(TRIES, stance, task, str(n))
     made = json.load(open(os.path.join(kept, "setup.json")))
@@ -234,7 +247,7 @@ def store(kept, raw, box, source, seconds):
     _, record, result = bench_box.read_stream(raw, box)
     if not result or result.get("subtype") != "success" or result.get("is_error"):
         return "no result of subtype success"
-    tokens = record["tokens"]
+    tokens = {**record["tokens"], **all_turns(bench_box.events(raw))}
     if tokens["output"] is None or tokens["of the output, thinking"] is None:
         return "the stream does not say how much of the output was reasoning"
     first = next((e["message"].get("usage") or {} for e in bench_box.events(raw) if e.get("type") == "assistant"), {})
@@ -465,6 +478,9 @@ def selfcheck(_):
     assert price(tokens) == 10 + 2 * 500 + 60 + 100
     assert price({**tokens, "cache write": 500, "cache read": 600, "first cache read": 0}) == price(tokens), \
         "a warm cache at the start must not make an attempt cheaper"
+    turn = [{"type": "result", "usage": {"input_tokens": i, "cache_creation_input_tokens": 2, "cache_read_input_tokens": 3,
+                                         "output_tokens": 5, "output_tokens_details": {"thinking_tokens": 1}}} for i in (36, 4)]
+    assert all_turns(turn) == {"input": 40, "cache write": 4, "cache read": 6, "output": 10, "of the output, thinking": 2}
     looked = hunted([{"tool": "Bash", "input": {"command": "grep -rn foo node_modules/@babylonjs/lite/lib/a.js | head"}, "came back": 5},
                      {"tool": "Read", "input": {"file_path": "/x/app/camera-notes.md"}, "came back": 7},
                      {"tool": "Bash", "input": {"command": "npx vitest run"}, "came back": 1}])
