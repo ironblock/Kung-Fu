@@ -53,7 +53,7 @@ With 26 attempts a stance, that rule sees only a large loss. So I also read each
 2. `rely` costs 10% to 20% less than `none`. The rule calls that a smaller saving, or cannot tell.
 3. `picked` against `none` comes out as last time: no saving as large as a fifth.
 4. `rely` is right as often as `none`, within two attempts of 26.
-5. On A1, at least one attempt of `rely` takes its note in the wrong sense: that a write to the camera's own target is not seen. It still passes, because the advice in the note is right.
+5. On A1, at least one attempt of `rely` takes its note in the wrong sense. It says that a write to the camera's own target is not seen. It still passes, because the advice in the note is right.
 
 ## What each result leads to
 
