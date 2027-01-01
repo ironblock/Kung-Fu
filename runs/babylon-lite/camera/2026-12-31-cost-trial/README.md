@@ -134,8 +134,12 @@ python3 trial.py tally --strict && python3 trial.py compare
 
 ## Changes after this was written
 
-**2026-12-31, after the first `trial.py probe`, and before any attempt.** The probe's student had its first command refused. Claude Code's permission check refuses a command that holds both `cd` and a `>` into a file. That is its own rule, and not the sandbox.
+**2026-12-31, after the first `trial.py probe`, and before any attempt.** The probe's student had its first command refused. The refusal came from Claude Code's permission check, and not from the sandbox.
 
 - Each student now starts in the app's own folder, so it has less need of `cd`. Nothing that the student may do was widened.
 - A student can still meet such a refusal. Each attempt's record counts them, and `tally` prints them for each stance.
 - The probe now makes its test file with `Write`, and tries such a command on purpose. It no longer stops at a new kind of event in the stream.
+
+**2026-12-31, after group 1.** I had first written here that the check refuses a command that holds both `cd` and a `>` into a file. That was a guess, and it was wrong: the second probe ran such a command. I do not know the exact rule. In group 1, each of the 7 attempts of `package-a` had one or two commands refused, and 2 of the 7 of `opus-package` had one. Nothing was changed for it, and the run went on.
+
+The cost of the whole was worked out at $17.55, from group 1. That is over the $15 that the maintainer was told, and under the $18 where the run would have stopped.
