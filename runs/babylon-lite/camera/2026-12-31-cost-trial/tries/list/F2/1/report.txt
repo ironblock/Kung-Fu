@@ -1,0 +1,9 @@
+I added `src/walkthrough.ts` and a test file, `src/walkthrough.test.ts`, in the app's `src/` folder. The 7 tests pass and `tsc` is clean. `jumpTo` sets the camera's yaw and pitch, which `attachFreeControl` rebuilds its target from on every move. It then re-attaches the controls so a drag's leftover turn or key glide doesn't carry on after the jump. `dispose` removes the listeners and the frame hook, and undoes the canvas tabindex the controls add.
+
+Things I'm not sure of:
+- **Internal fields:** yaw and pitch aren't in the public `FreeCamera` type, so I set them through a narrow cast. That works on 1.39.0 but would break on an upgrade.
+- **Pitch clamp:** pitch is limited to the same ±(π/2 − 0.01) the library's drag uses. A target straight above or below therefore doesn't match exactly.
+- **Held keys:** re-attaching forgets which keys are held, so a key held across a jump only resumes on the browser's key repeat. I haven't checked that in a browser.
+- **Tests:** they use a fake canvas and scene, so nothing has been run in a browser. I didn't confirm the drag turn direction, only its size.
+
+I checked the notes that matter here (5, 52, 68, 69, 15) against the library source, and they hold. I didn't check the other notes.

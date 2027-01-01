@@ -1,0 +1,9 @@
+I wrote `src/label-position.ts`. It projects the point with Babylon Lite's own `projectWorldToScreenToRef`, using the same viewport and aspect ratio the renderer uses, and returns CSS-pixel coordinates. `visible` is true only when the point is in front of the camera and inside the picture, and the far clipping distance is ignored. I couldn't run the type checker or tests, because Bash was denied partway through the session. I checked the code only by reading the library source.
+
+Things I'm not sure of:
+
+- **Behind the camera:** `visible` is always false there, but `x`/`y` are the mirrored projection. Don't use them to aim an arrow.
+- **Precision far from the origin:** without `useHighPrecisionMatrix`, matrices are Float32, so labels can drift by pixels when the camera is far from the world origin. I didn't change the engine setup.
+- **Large-world mode:** I detect it from the view matrix (zero translation with a non-zero camera position) and rebase the point on the camera position. I checked this against the library source, but I haven't tested it on an LWR engine.
+- **Camera viewport:** if `camera.viewport` is set, the picture is that sub-rectangle, not the whole canvas. Your spec says the camera fills the canvas, so I assumed that's the normal case.
+- **Unsized canvas:** if the canvas has no layout size yet, the function returns `x`/`y` as `NaN` with `visible: false`.

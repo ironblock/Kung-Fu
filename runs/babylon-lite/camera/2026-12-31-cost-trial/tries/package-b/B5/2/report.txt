@@ -1,0 +1,10 @@
+I wrote `src/label-position.ts`, which computes the label position with the library's own projection helpers, and added `src/label-position.test.ts` to cover it. All nine tests pass under the project's vitest setup and `tsc` is clean. Both files are inside the app folder, and the tests use the real Babylon Lite 1.39.0 camera and math rather than a mock.
+
+Things I was not sure of or did not cover:
+
+- **Near plane:** only points behind the camera are excluded. A point between the eye and the near plane counts as visible, because the spec only mentions the far plane.
+- **Camera viewport:** I ignore `camera.viewport` and treat the camera as filling the canvas, as you described. If a camera has a sub-viewport set, the positions will be wrong.
+- **CSS size:** I use `canvas.clientWidth` and `clientHeight`. If the canvas has a CSS border, the label offset will be off by that border.
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag, which the library documents but does not export as public API. I tested that path with the flag set by hand, not with a real large-world engine.
+- **Zero-size canvas:** it returns `visible: false` with `NaN` coordinates instead of throwing. That was my choice.
+- **Browser testing:** I have not run this in a browser with a real WebGPU render.

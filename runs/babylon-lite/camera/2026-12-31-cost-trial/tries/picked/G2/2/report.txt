@@ -1,0 +1,13 @@
+I've written `src/center-on.ts` and a test file, but I couldn't finish verifying them. The Bash tool was denied partway through, so I can't re-run the tests after my last edit or run the type check.
+
+**What I did**
+- `src/center-on.ts` exports `centerOnLatLon(camera, latitudeDeg, longitudeDeg)`. It sets `camera.center` to the point on the sphere of `camera.limits.planetRadius`, with the pole on +Z. Setting `center` keeps yaw, pitch and radius.
+- The sign of longitude comes from the library's exported `computeLocalBasis` at the prime meridian, not a hard-coded handedness, so it follows whichever build is loaded.
+- `src/center-on.test.ts` has 7 checks. The first run had 6 passing. The one failure was my test's step size: a 10° chord is about 5° off the tangent, so I changed it to 0.01°. That change is not yet re-run.
+
+**What I'm not sure of**
+- The type check (`tsc`) hasn't run.
+- Tests only ran against the default build. I did not test the right-handed build (`babylon-lite-rh`).
+- The notes file has one entry, not several, and I checked it against the source myself rather than relying on a test. The source agrees: north is +Z, and east at +X is -Y in the default build.
+
+To finish, run `./node_modules/.bin/vitest run` and `./node_modules/.bin/tsc --noEmit -p .` in the app folder. I'd expect both to pass, but I haven't seen it.

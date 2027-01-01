@@ -1,0 +1,6 @@
+I wrote `src/screen-shift.ts` in the app. It projects the point through the marked camera and the current camera, using the library's own view, projection, and viewport functions, and returns the CSS-pixel difference. I checked it with a throwaway vitest suite against a hand-derived projection, covering random moves, FOV changes, floating origin, orthographic zoom and a 2× backing store, then deleted that suite. Type-checking passes.
+
+Things I'm not sure of:
+- **Canvas resize:** if the canvas is resized between `mark()` and `shift()`, the resize counts as movement. If you want camera-only motion, tell me and I'll change it.
+- **Large coordinates without floating origin:** the library stores the view matrix as float32, so at around 50,000 units the result can be about 0.4 px off the exact value. The renderer has the same error. With floating origin the result is exact to about 1e-5 px.
+- **Not covered:** I did not test the right-handed build or run it in a browser with WebGPU.

@@ -1,0 +1,8 @@
+I wrote `src/fly-to-place.ts` in the app folder. I could not compile or run it: the shell was denied partway through, and I didn't try to work around that. The design comes from reading the 1.39.0 source. It wraps `flyGeospatialCameraToAsync`, and once that promise settles it checks whether the camera's pose matches the place (angles compared modulo 2π, and the camera's read-back values used, so pitch clamps are accounted for). It resolves `false` without flying if the place or duration is not finite, and it never rejects.
+
+Things I'm not sure of:
+- **Not compiled or tested.** Please run `npx tsc --noEmit` and a quick fly test before relying on it.
+- **Arrival is checked after the promise settles.** If a hook later in the same frame moves the camera after the flight finishes, the result is `false` even though the camera did arrive. I judged this rare.
+- **Places outside the limits always return `false`.** For example, pitch 0 is below `pitchMin` (0.001), so it never matches. The camera reads back the clamped pitch.
+- **Tolerances.** Center direction is compared to within 1e-7 rad, about 0.6 m on an Earth-sized planet. A flight cut short within that distance of the place would count as arrived.
+- **Notes.** I checked notes 10, 41 and 50 against the source and they hold. I did not run the tests the notes mention, since the repo has no test files. I also found that the render loop skips the next hook when a running hook removes itself, which is why I didn't add a per-frame watcher.

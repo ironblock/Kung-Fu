@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` with `a` resolves, `b` rejects, `c` rejects. I did not run anything: the Bash tool was denied in this session, so the scratch check I wrote couldn't run. The answers come from reading `arc-rotate-interpolate.js`, `frame-interpolation.js` and `arc-rotate-controls.js` in the installed 1.39.0, and I checked the camera notes against that source.
+
+- **(a) resolves:** the coasting input is applied by the controls hook in the first frame, but the interpolation's first frame zeroes the inertia offsets and skips the check, so nothing interrupts it.
+- **(b) rejects:** a drag changes alpha, beta or target between frames, and the next frame throws "ArcRotate camera interpolation was interrupted."
+- **(c) rejects for the first call:** the second call's driver moves the camera, so the first driver's check throws. The second call resolves.
+
+I'm not sure of two things. First, none of this is tested. `src/` is empty, so there's no `goHome()` in the repo to test against, and I didn't check any of the notes by running tests. Second, case (a) assumes `attachControl` was called before `goHome()`; the answer holds either way, but I haven't confirmed the order in your app.

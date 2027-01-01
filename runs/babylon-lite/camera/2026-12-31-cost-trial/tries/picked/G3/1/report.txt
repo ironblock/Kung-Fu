@@ -1,0 +1,9 @@
+I added `src/fly-to-place.ts` with `flyToPlace`, plus `src/fly-to-place.test.ts`, which has 8 passing vitest cases. I did not run the TypeScript type check: the `tsc` run was denied by the sandbox permissions, so the new files are untyped-checked.
+
+The library's fly promise resolves both when the flight finishes and when it is cut short, and doesn't say which. So `flyToPlace` compares the camera's pose with the place after the promise settles. It treats the camera as arrived only if each component is within 1e-6 of its total travel. The tests confirm both of your notes: a newer flight cuts a flight short, and a wheel event with nonzero `deltaY` does too, while `deltaY` 0 does not.
+
+Things I'm not sure of:
+- A flight cut in the last fraction of a percent of its easing lands within tolerance and reports `true`.
+- A place whose centre is near a pole, or whose pitch is below the library's 0.001 minimum, is clamped by the camera. The check then reports `false` even though the camera stopped at its clamped pose. Your places are within limits, so this may not apply.
+- If the controls were attached after a flight started, a control hook that runs after the driver in the final frame could move the camera and make a completed flight report `false`.
+- The project had no test files for the camera, so I couldn't find the tests behind the notes. My tests are the only ones in the project; delete `src/fly-to-place.test.ts` if you don't want it.

@@ -1,0 +1,8 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera`. It sets `camera.limits.pitchDisabledRadiusScale` to `null`, then calls `setGeospatialOrientation(camera, { pitch })`. The library's default limits pull pitch down to about 0.001 when zoomed out, which is why a plain `camera.pitch = p` would fail at the starting zoom. Nulling that setting lets the tilt hold at every zoom level.
+
+I also added `src/globe-tilt.test.ts`, which checks the real view angle against the requested pitch, confirms zoom, heading and centre are unchanged, and confirms the tilt survives later zoom changes. All 4 tests pass under vitest.
+
+Things I'm not sure of:
+- **Side effect:** the `null` setting applies to the whole camera, so any other code that relies on the zoom-dependent pitch limit will see different behaviour.
+- **Not verified:** I didn't confirm that the naive `camera.pitch = p` really fails at the default zoom, because the shell was denied part-way through. I also didn't run the TypeScript type-check; `npx tsc` tried to reach the network and I couldn't confirm a local binary.
+- **Yaw:** the library re-wraps yaw to [-π, π), so a stored value such as 4.0 can read back as about -2.28. It is the same heading.

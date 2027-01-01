@@ -1,0 +1,7 @@
+I added `src/orbit-camera.ts`. It makes an `ArcRotateCamera` 10 units from the origin and calls `enableArcRotateKeyboardControls()` before `attachControl(camera, canvas, scene, { keyboard: true })`. In 1.39.0 the arrow keys only work if that first call comes first; without it, the `keyboard` option is silently ignored. I also added `src/orbit-camera.test.ts`, which uses a fake canvas and scene: the tests pass and `tsc` reports no errors, but I haven't tried it in a real browser.
+
+Things I wasn't sure of or added myself:
+- **Starting angle:** you only gave the distance, so I picked `alpha = -π/2, beta = π/3`, which looks at the origin from slightly above. You can change those two numbers freely.
+- **Active camera:** the function doesn't set `scene.camera` to the new camera, since you only asked for it to be returned. If you don't set it yourself, the controls will change the camera but nothing on screen will move.
+- **Cleanup:** I connected the controls' cleanup to `onSceneDispose`, which you didn't ask for. The library doesn't remove the canvas listeners when the scene is disposed, so without this they would stay attached.
+- **Keyboard focus:** the library sets `tabIndex = 0` on the canvas if it has none. The arrow keys only work while the canvas has focus (after a click or Tab).

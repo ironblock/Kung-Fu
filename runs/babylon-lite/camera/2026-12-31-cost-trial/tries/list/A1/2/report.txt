@@ -1,0 +1,7 @@
+I wrote `src/focus.ts` with `focusOn`, and it passes a new test file (`src/focus.test.ts`, 4 tests) along with the typecheck. It moves `camera.target` in place, so the eye shifts by the same offset and the view is aimed at the point straight away. If `target` was replaced with a plain object, it swaps in an observable one and forces a refresh by nudging alpha and restoring it.
+
+Things I'm not sure of:
+- **Note 3 conflicts with the source.** The source shows `target` is an `ObservableVec3` whose in-place writes do mark the camera dirty. I went with the source and the tests. I couldn't run a separate check on the plain-object path, because a Bash command was denied.
+- **The notes mention backing tests, but `src/` had none**, so I couldn't check those claims against tests.
+- **Pending pan inertia can move the target after the call.** `inertialPanningX/Y` from an earlier drag will still shift the target on the next frame, so the camera stops orbiting the point. I left them alone because the spec didn't ask for it.
+- **The plain-object fallback can zero inertia.** If `setCameraLimits` is active and the alpha nudge hits a bound, that channel's inertial offset gets cleared.

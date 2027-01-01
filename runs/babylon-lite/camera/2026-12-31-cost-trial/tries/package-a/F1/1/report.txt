@@ -1,0 +1,10 @@
+I wrote `src/big-world-fly.ts`, but I have not compiled or run it. The Bash tool was denied partway through, so I couldn't run `tsc` or the tests.
+
+**What it does:** `attachBigWorldFly` copies the library's `attachFreeControl` loop (1.39.0) and scales only the movement increment and its decay cutoff by 20. I didn't change `camera.speed`, because the library uses it for the rotation cutoff too, and that would change the mouse-look result. Mouse look and the release coast are therefore exactly 20× the library's movement. The returned function removes the six canvas listeners, the per-frame update, and the `tabindex` it may have added.
+
+**Things I'm not sure of:**
+- **Not verified.** I read the code carefully and the only type errors from my first `tsc` run were the `_yaw`/`_pitch` lines I then fixed, but nothing has been compiled or tested. Running `npx tsc -p tsconfig.json` and a drag/key comparison against `attachFreeControl` would settle it.
+- **Handedness is hard-coded to the default left-handed build.** The library doesn't expose it publicly. If the app is bundled with the `babylon-lite-rh` condition, the X movement and yaw signs need flipping.
+- **Copied logic, not the library's function.** The library's function can't take a movement multiplier, so if the library's controls change in a future release, this copy won't pick that up.
+- **Internal hook.** It pushes onto `scene._beforeRender`, which is not in the typings. The library's own controls use it the same way.
+- **Inherited quirks, kept for parity:** keys can stick if the canvas loses focus before key-up, and arrow keys still scroll the page.

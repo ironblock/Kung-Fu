@@ -1,0 +1,131 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src test* 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Explore app and library layout"
+},
+"came back": 1787,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts; ls -R .claude; grep -rli geospatial node_modules/@babylonjs/lite/lib | head -30; grep -i -n geospatial node_modules/@babylonjs/lite/CHANGELOG.md | head -30",
+"description": "Find geospatial camera sources"
+},
+"came back": 1813,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && wc -l geospatial*.js && cat geospatial-camera.js",
+"description": "Read geospatial camera source"
+},
+"came back": 9387,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/engine/coordinate-system.js lib/engine/coordinate-system-rh.js; grep -n -i \"geospatial\\|computeLocalBasis\\|coordinate-system\\|rightHanded\\|useRightHanded\" lib/index.js | head -40; grep -n -i \"computeLocalBasis\\|rightHanded\" index.d.ts | head",
+"description": "Check coordinate system and exports"
+},
+"came back": 2039,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -o \".\\{0,80\\}\\(computeLocalBasis\\|setGeospatialOrientation\\|createGeospatialCamera\\|flyTo\\|GeospatialCamera\\b\\)[^,;]\\{0,80\\}\" lib/index.js index.d.ts | head -30",
+"description": "Check public geospatial exports"
+},
+"came back": 1883,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 2190,2210p index.d.ts; sed -n 6860,6990p index.d.ts; sed -n 13550,13565p index.d.ts; grep -n \"planetRadius\" index.d.ts | head",
+"description": "Read GeospatialCamera type declarations"
+},
+"came back": 8819,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p BOX/app/src && cat > BOX/app/src/center-on.ts <<'EOF'\nimport { computeLocalBasis, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point (and with it the view) to the ground point at the given\n * latitude / longitude, on the planet sphere (radius `camera.limits.planetRadius`, centred at the\n * origin). Yaw (heading), pitch (tilt) and radius (zoom) are kept.\n *\n * Latitude 0 / longitude 0 is the point a new camera is centred on, `(planetRadius, 0, 0)`.\n * North and east are taken from the camera's own local basis (`computeLocalBasis`, the same\n * function the camera uses for yaw), so a yaw of \u03c0/2 always faces increasing longitude \u2014 in both\n * the left-handed and the right-handed (`babylon-lite-rh`) builds, where \"east\" points to\n * opposite world axes.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    // Camera frame at latitude 0, longitude 0: up = +X, north = +Z, east = \u00b1Y by handedness.\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: 1, y: 0, z: 0 }, east, north, up);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const r = camera.limits.planet [cut]",
+"description": "Write center-on.ts and type-check"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point (and with it the view) to the ground point at the given\n * latitude / longitude, on the planet sphere (radius `camera.limits.planetRadius`, centred at the\n * origin). Yaw (heading), pitch (tilt) and radius (zoom) are kept.\n *\n * Latitude 0 / longitude 0 is the point a new camera is centred on, `(planetRadius, 0, 0)`.\n * North and east come from the camera's own local basis (`computeLocalBasis`, the function the\n * camera itself uses to turn yaw into a direction), so a yaw of \u03c0/2 always faces increasing\n * longitude \u2014 in the left-handed build and in the right-handed (`babylon-lite-rh`) build, where\n * \"east\" points along opposite world axes.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    // Camera frame at latitude 0, longitude 0: up = +X, north = +Z, east = \u00b1Y depending on handedness.\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: 1, y: 0, z: 0 }, east, north, up);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const r = camera.limits.planetRadius;\n    const cu = r * Math.cos(lat) * Math.cos(lon);\n    const ce = r * Math.cos(lat) * Math.sin(l [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-limits.js"
+},
+"came back": 2447,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.ts\";\n\nconst R = 6_378_137;\nconst D = Math.PI / 180;\n\nfunction sub(a: Vec3, b: Vec3): Vec3 {\n    return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };\n}\nfunction dot(a: Vec3, b: Vec3): number {\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\nfunction len(a: Vec3): number {\n    return Math.hypot(a.x, a.y, a.z);\n}\nfunction unit(a: Vec3): Vec3 {\n    const l = len(a);\n    return { x: a.x / l, y: a.y / l, z: a.z / l };\n}\n\n/** Ground point the function would centre on, read back from a fresh camera. */\nfunction groundPoint(lat: number, lon: number): Vec3 {\n    const c = createGeospatialCamera({ planetRadius: R });\n    centerOnLatLon(c, lat, lon);\n    return { ...c.center };\n}\n\n/** Unit horizontal part of the camera's viewing direction (look vector minus its vertical part). */\nfunction horizontalLook(camera: GeospatialCamera): Vec3 {\n    const look = unit(sub(camera.center, camera.position));\n    const up = unit(camera.center);\n    const v = dot(look, up);\n    return unit({ x: look.x - up.x * v, y: look.y - up.y * v, z: look.z - up.z * v });\n}\n\nfunction tiltedCamera(yaw: number): GeospatialCamera {\n    const camera = createGeospatialCamera({ planetRadius: R });\n    camera.radius = R * 0.05;\n    camera.pitch = Math.PI / 4;\n    camera.yaw = yaw;\n    return camera;\n}\n\ndescribe(\"c [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -30; npx tsc -p . && echo TSC OK",
+"description": "Run tests and type-check"
+},
+"came back": 405,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "for c in \"\" \"--conditions=babylon-lite-rh\"; do node $c --input-type=module -e 'import {computeLocalBasis as f} from \"@babylonjs/lite\"; const e={},n={},u={}; f({x:1,y:0,z:0},e,n,u); console.log(process.execArgv.join(\" \")||\"default\", \"east\", e, \"north\", n)'; done; NODE_OPTIONS=\"--conditions=babylon-lite-rh\" npx vitest run 2>&1 | grep -E \"Tests|FAIL|passed|failed\"",
+"description": "Verify basis and tests in both builds"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Bash",
+"input": {
+"command": "NODE_OPTIONS=\"--conditions=babylon-lite-rh\" npx vitest run 2>&1 | tail -8",
+"description": "Run tests under the right-handed build condition"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

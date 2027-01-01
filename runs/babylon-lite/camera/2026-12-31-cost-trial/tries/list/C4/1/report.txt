@@ -1,0 +1,8 @@
+I added `src/turntable.ts` with `spinAround`, plus a test file `src/turntable.test.ts`. I could not run either one: the sandbox denied Bash, so the tests and the type check are unverified.
+
+The function does not use `interpolateArcRotateCamera`. That function follows the shortest arc, so a goal of `alpha + 2π·turns` resolves on its first frame with no sweep. `spinAround` instead drives only `alpha` through the library's `runFrameInterpolation` and `expDampFactor`, using the same 0.1 time constant. I checked notes 6, 32, 56 and 58 against the source and they hold. I did not check the other notes.
+
+Things I'm not sure about:
+- **First-frame burst:** the library's exponential easing moves about 11% of the remaining sweep on the first frame. That is roughly 0.5 rad for 0.75 turns and 1.4 rad for 2 turns. That is the library's curve, but it may look like a jump.
+- **Final snap:** the camera snaps to the exact end alpha once it is within 1e-4 rad, which is invisible but not zero.
+- **Limits and input:** if the camera has alpha limits that the sweep would cross, the promise rejects. Pending inertia is cleared when the spin starts.

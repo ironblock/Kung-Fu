@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` with the requested exports, and a vitest file beside it in `src/screen-shift.test.ts`. The module projects the point through the camera's view-projection at the mark and now, using Babylon Lite's own projection helpers, and returns the CSS-pixel difference. I could not run anything: Bash was denied for this session, so the tests and the type check have not been run.
+
+Things I'm not sure of:
+- **Untested:** the code and the test file have not been compiled or run, and importing `@babylonjs/lite` under vitest's node environment is unverified.
+- **Floating origin:** I detect it from a zero view translation, not from the internal `_useFloatingOrigin` flag, and pass the camera position as the origin in that case. The tests cover both modes, but only if they run.
+- **Canvas resize:** a resize between mark and shift counts as movement, since each position is computed in that call's CSS pixels.
+- **CSS size:** I read it from `getBoundingClientRect()`, so borders and CSS transforms are included.
+- **Zero-size canvas:** `shift` returns NaN instead of throwing.
+- **Matrix cast:** `Mat4` is opaque, so I copy matrices into `Float64Array`s and cast them back at the library call. The library only reads them by index.

@@ -1,0 +1,10 @@
+I wrote the module and a test file, but I could not run either. The sandbox denied Bash, so the tests and the type check are unverified.
+
+**What I did:** `src/big-world-fly.ts` exports `attachBigWorldFly`. It installs the library's `attachFreeControl`, then adds two frame hooks on either side of it. The "after" hook adds 19× the frame's displacement to both `position` and `target`, so every movement key, including coasting, moves the camera 20× as far. I did not change `camera.speed`, because the library's rotation cutoff also reads `speed`, which would change mouse look. Mouse look is the library's own code, untouched. The cleanup removes the library's listeners and hook, both of my hooks, and the `tabindex` the library added if the canvas had none.
+
+**Not verified:**
+- **Tests never ran.** `src/big-world-fly.test.ts` compares each movement key against a twin camera driven by the library alone, checks mouse look for exact equality, and checks cleanup. Run `npx vitest run` and `npx tsc -p tsconfig.json` from the app folder.
+- **Internal hook list.** `_beforeRender` is not in the public typings. `onBeforeRender` prepends, so it can't place the after-hook behind the library's update. The code reaches `_beforeRender` through a cast, which the library's own controls also rely on.
+- **Coasting scales too.** After a key is released, the library's glide is 20× as well. I read "while the key is held" as the per-key distance, but tell me if you want the glide left alone.
+
+I checked the free-camera notes (27, 30, 40, 55, 65, 66) by reading the source, and they matched. I did not run the notes' backing tests.

@@ -1,0 +1,152 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && ls -la && cat package.json && ls src test* 2>/dev/null; ls node_modules/@babylonjs/lite",
+"description": "Read notes and list project"
+},
+"came back": 1323,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts; ls -R node_modules/@babylonjs/lite | head -50; grep -rn \"projectWorldToScreen\" node_modules/@babylonjs/lite --include=*.d.ts --include=*.js -l | head",
+"description": "Inspect config and find projection function"
+},
+"came back": 1303,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/package.json; cat node_modules/@babylonjs/lite/index.d.ts | head -80; grep -n \"projectWorldToScreen\\|clipped\\|behindCamera\" -r node_modules/@babylonjs/lite/CHANGELOG.md node_modules/@babylonjs/lite/README.md",
+"description": "Read package metadata and docs"
+},
+"came back": 5113,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/world-to-screen.js; grep -n \"projectWorldToScreen\\|ScreenProjection\\|interface Viewport\\b\\|WorldToScreen\" node_modules/@babylonjs/lite/index.d.ts",
+"description": "Read projection source and types"
+},
+"came back": 5754,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "D=node_modules/@babylonjs/lite/index.d.ts; sed -n 11880,11925p $D; sed -n 13030,13080p $D; grep -n \"export declare function getViewMatrix\\|export declare function getViewProjectionMatrix\\|export declare function getEffectiveAspectRatio\\|export declare function resolveCameraViewport\\|export declare function getProjectionMatrix\\|export declare type Camera \\|export declare interface Camera \\|worldOrigin\\|floatingOrigin\" $D",
+"description": "Read relevant type declarations"
+},
+"came back": 5892,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "D=node_modules/@babylonjs/lite/index.d.ts; sed -n 1595,1680p $D; sed -n 7065,7076p $D; sed -n 7405,7416p $D; sed -n 7505,7518p $D; sed -n 12800,12812p $D; ls node_modules/@babylonjs/lite/lib/camera",
+"description": "Read Camera interface and helper docs"
+},
+"came back": 7723,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite/lib; cat $L/camera/camera.js | head -250; cat $L/camera/viewport.js",
+"description": "Read camera and viewport source"
+},
+"came back": 7810,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite/lib; grep -rn \"_useFloatingOrigin\" $L --include=*.js | grep -v \"^.*\\.map\" | head -20; grep -rln \"function resizeSurface\" $L --include=*.js; cat $L/math/write-perspective-mat4-lh-into-buffer.js",
+"description": "Find floating origin usage and perspective writer"
+},
+"came back": 768,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite/lib; grep -rn \"_useFloatingOrigin\" $L --include='*.js' | head -20; grep -rn \"function resizeSurface\" -A25 $L --include='*.js' | head -40",
+"description": "Find floating origin usage and resizeSurface"
+},
+"came back": 3999,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite/lib; sed -n 15,40p $L/scene/scene-core.js; grep -n \"export declare function \\(createFreeCamera\\|createArcRotateCamera\\|enableOrthographicCamera\\|setCameraPosition\\|setTarget\\)\" node_modules/@babylonjs/lite/index.d.ts; grep -n \"createFreeCamera\\b\" -B3 -A20 node_modules/@babylonjs/lite/index.d.ts | head -60; ls node_modules node_modules/.bin | head -60",
+"description": "Check scene FO wiring and camera factories"
+},
+"came back": 5573,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, ScreenProjectionOptions } from \"@babylonjs/lite\";\n\n/**\n * Where a world-space point lands on the canvas, in CSS pixels from the canvas's\n * top-left corner.\n *\n * `visible` is true when the point is in front of the camera and inside the picture.\n * Depth is ignored on purpose: points nearer than the near plane or beyond the far\n * plane still count as visible. Points in front of the camera but outside the picture\n * are not visible, and keep their unclamped, extrapolated `x`/`y` so an edge arrow can\n * point at them. Points behind the camera are never visible.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    if (!(backingWidth > 0) || !(backingHeight > 0)) {\n        // Nothing is drawn on a zero-size canvas (the library would throw a RangeError).\n        return { x: NaN, y: NaN, visible: false };\n    }\n\n    const view = getViewMatrix(camera);\n    const viewProjection = getViewProjectionMatrix(camera, getEffectiveAspectRatio(camera, backingWidth, backingHeight));\n\n    const options: ScreenProjectionOptions = {\n        viewport: resolveCameraViewport(camera, backingWidth, backingHe [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createFreeCamera, enableOrthographicCamera } from \"@babylonjs/lite\";\nimport type { Camera } from \"@babylonjs/lite\";\nimport { labelPosition } from \"./label-position.ts\";\n\n// Backing store is 2x the CSS size, like a devicePixelRatio = 2 display.\nfunction fakeCanvas(cssW = 400, cssH = 200, dpr = 2): HTMLCanvasElement {\n    return { width: cssW * dpr, height: cssH * dpr, clientWidth: cssW, clientHeight: cssH } as unknown as HTMLCanvasElement;\n}\n\nfunction camera(): Camera {\n    const cam = createFreeCamera({ x: 0, y: 0, z: -10 }, { x: 0, y: 0, z: 0 });\n    cam.nearPlane = 0.5;\n    cam.farPlane = 100;\n    return cam;\n}\n\ndescribe(\"labelPosition\", () => {\n    it(\"puts the look-at target at the canvas centre in CSS pixels\", () => {\n        const r = labelPosition(camera(), fakeCanvas(), { x: 0, y: 0, z: 0 });\n        expect(r.visible).toBe(true);\n        expect(r.x).toBeCloseTo(200, 3);\n        expect(r.y).toBeCloseTo(100, 3);\n    });\n\n    it(\"maps +x to the right and +y upwards\", () => {\n        const r = labelPosition(camera(), fakeCanvas(), { x: 1, y: 1, z: 0 });\n        expect(r.visible).toBe(true);\n        expect(r.x).toBeGreaterThan(200);\n        expect(r.y).toBeLessThan(100);\n    });\n\n    it(\"counts points beyond the far plane as visible\", () => {\n        const r = labelPosition(camera(), fakeCanvas(), { x: 0, y: 0, z: 5000 });\n        expect(r.visible).toBe(true);\n        expect(r.x).toBeCloseTo(200, 3);\n        expect(r. [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -40; npx tsc -p . 2>&1 | head -20; grep -n \"interface OrthographicBoundsOptions\" -A12 node_modules/@babylonjs/lite/index.d.ts",
+"description": "Run tests and type check"
+},
+"came back": 874,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -i '' 's/ as never);/);/' src/label-position.test.ts && ./node_modules/.bin/tsc -p . ; echo \"tsc exit $?\"; ./node_modules/.bin/vitest run 2>&1 | grep -E \"Tests|fail\"",
+"description": "Type check with local tsc and rerun tests"
+},
+"came back": 145,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > $TMPDIR/fo.test.ts <<'EOF'\nimport { it, expect } from \"vitest\";\nimport { createFreeCamera, getViewMatrix } from \"@babylonjs/lite\";\nit(\"fo zeroes translation\", () => {\n  const c: any = createFreeCamera({ x: 1e5, y: 50, z: 1e5 }, { x: 1e5 + 10, y: 40, z: 1e5 + 30 });\n  c._useFloatingOrigin = true; c._viewVer = -1;\n  const v = getViewMatrix(c); console.log(v[12], v[13], v[14]); expect(v[14]).toBe(0);\n});\nEOF\ncp $TMPDIR/fo.test.ts src/zz-fo.test.ts && ./node_modules/.bin/vitest run src/zz-fo.test.ts 2>&1 | grep -E \"Tests|^[-0-9 .e]+$\"; rm src/zz-fo.test.ts",
+"description": "Confirm floating-origin test path is exercised"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

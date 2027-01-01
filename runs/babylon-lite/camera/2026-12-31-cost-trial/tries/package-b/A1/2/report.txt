@@ -1,0 +1,8 @@
+I added `src/focus.ts`. `focusOn` moves the camera's existing target to `point` in place, which shifts the eye by the same offset and keeps the angles and distance. The new view is visible to `camera.worldMatrix` reads straight after the call. I also cleared any pending panning inertia, since it would otherwise pull the orbit centre off `point` on the next frame. Typecheck passes, and a temporary vitest check against the real library camera passed. I then deleted that check, so `src/focus.ts` is the only change.
+
+I'm not sure of these points:
+- Pending rotation and zoom inertia are left alone, so a drag still decaying after a double-click will keep turning or zooming the camera. It won't move the orbit centre, but you may want to clear it too.
+- If `interpolateArcRotateCamera` is running, it throws "interrupted" on the next frame because the target changed under it.
+- The function relies on `camera.target` staying the library's `ObservableVec3`. Replacing the target object elsewhere in the app would make the view go stale without any error.
+- I didn't render anything. The checks ran in Node against the library's camera math.
+- `npx` tried to reach the npm registry and was blocked by the sandbox, so I ran the local `tsc` and `vitest` binaries directly.

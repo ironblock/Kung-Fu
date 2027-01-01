@@ -1,0 +1,13 @@
+I wrote `notes/go-home.json` with `a: "resolves"`, `b: "rejects"` and `c: "rejects"`. For (c), the first call rejects and the second resolves. The rejection is a plain `Error` with the message "ArcRotate camera interpolation was interrupted."
+
+**What I did:** I read `camera-notes.md`, which has only one note, and checked it against the 1.39.0 source in `lib/camera/arc-rotate-interpolate.js`, `frame-interpolation.js` and `arc-rotate-controls.js`. The note holds. Then I wrote a temporary vitest probe with a fake canvas and a fake scene that runs `_beforeRender` each frame. It covered a coasting flick, a mid-transition drag, and a second `goHome()` at about half way. All three matched the answers above. I deleted the probe afterwards, so the only change is `notes/go-home.json`.
+
+**Why:**
+- **(a)** The controls' inertia hook runs before the interpolation's first frame. That first frame zeroes the inertial offsets and skips the interruption check, so the coasting doesn't cancel it. The probe confirmed the offset was still non-zero at the call.
+- **(b)** A drag changes alpha, beta, radius or target between frames, and the next step throws, which rejects the promise.
+- **(c)** The second call's first frame moves the camera, so the first call's next step sees a change and rejects. The second call isn't affected.
+
+**Not sure of:**
+- The probe used a fake scene and canvas, not the real render loop. It assumes the engine runs `_beforeRender` callbacks in array order, as the frame-interpolation code suggests.
+- In (c), the first call only rejects if the second call actually moves the camera on its first frame. That holds for `goHome()` unless the camera is already exactly at the goal, which I didn't test.
+- Vitest tried a network fetch to the npm registry, which the sandbox blocked. It didn't affect the result.

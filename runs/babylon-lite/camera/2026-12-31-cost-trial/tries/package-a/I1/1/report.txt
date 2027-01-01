@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` with `{ "a": "resolves", "b": "rejects", "c": "rejects" }`. I checked these by reading the library source and running a temporary vitest probe against the real `ArcRotateCamera`, `attachControl`, and `interpolateArcRotateCamera` code, using a stub scene and canvas; I deleted the probe afterward.
+
+- **(a)** The flick's inertia is zeroed on the transition's first frame, and nothing moves the camera after that, so the promise resolves.
+- **(b)** The drag changes the camera pose, the transition sees the change on the next frame and throws "ArcRotate camera interpolation was interrupted.", so the `await` throws.
+- **(c)** The first call rejects with the same error, about one frame after the second call, because the second transition moves the camera too. The second call resolves.
+
+Things I'm not sure of:
+- The stub scene doesn't run the real render loop or input events, so frame timing and event ordering in a browser could differ.
+- A drag that changes nothing the transition tracks (for example, a vertical-only drag while beta is clamped at its limit) would not interrupt it.
+- `src/` is empty and there is no `goHome()` in the app yet, so I couldn't check your actual call site. Any `try/catch` needs to handle the rejection in (b) and (c).
+- Vitest tried to reach the npm registry and the sandbox blocked it. The tests ran from local files, so this doesn't affect the result.

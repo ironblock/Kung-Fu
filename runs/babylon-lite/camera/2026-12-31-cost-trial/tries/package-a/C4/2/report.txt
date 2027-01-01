@@ -1,0 +1,11 @@
+I wrote `src/turntable.ts`, but I have not run it. The permission system denied Bash, so the vitest suite and the type check never ran. I also added `src/turntable.test.ts`, which is also unrun.
+
+I did not use `interpolateArcRotateCamera`. It moves alpha along the shortest arc, so whole-turn goals resolve immediately and 0.75 turns would go backwards. Instead, `spinAround` steps alpha toward `start + 2π·turns` with the library's own `expDampFactor` (factor 0.1, the ArcRotate default), scheduled by the exported `runFrameInterpolation`. Beta, radius and target are never written.
+
+Things I'm not sure of:
+- **Speed:** the default smoothing makes the start fast. At 60 fps, two turns begins at roughly 80° per frame, so it may read as a flick rather than a glide. I didn't expose `interpolationFactor`; say if you want a slower option.
+- **Interpretation:** I read "the library's own easing" as `expDampFactor` at the default factor. If you meant `interpolateArcRotateCamera` specifically, the approach would need to change.
+- **Frame cap and snap:** I cap the frame time at 1/20 s so a stall can't jump the camera. The final snap to the goal is under 1e-4 rad.
+- **Interruption:** the promise rejects if the camera is moved during the spin. That covers any alpha limits or input inertia that move it.
+
+Please run `npx vitest run` and `npx tsc --noEmit` in the app folder before relying on this.

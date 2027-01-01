@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts`, but I have not run it. This session's Bash access was denied partway through, so I could not run `tsc`, `vitest` or any test. I also didn't add a test file.
+
+The function drives the flight with the library's public `runFrameInterpolation`, and it resolves `true` only if the camera's final pose matches `place` after the camera's own clamps. It resolves `false` if a newer `flyToPlace` call supersedes it, or if another writer moves the camera, including input. It never rejects. I checked the notes I relied on (7, 10, 45, 51, 59) against the library source, and they matched.
+
+Things I'm not sure about:
+- **Polar places:** the camera pole-clamps a centre beyond about 87.13° latitude (note 51), so those places will always return `false`.
+- **Pitch limits:** if `place.pitch` is above the pitch allowed at `place.radius` (for example, radius ≥ 4R forces pitch to 0.001), the camera can't arrive and you get `false`. I assumed "within the camera's limits" covers that.
+- **`_cancelFly`:** to stop a flight started with the library's own `flyGeospatialCameraToAsync`, I call the private `_cancelFly` hook, which is not in the typings. If that hook is missing, nothing happens.
+- **Detection timing:** outside writers are noticed one frame late. A writer that leaves the pose unchanged would go unnoticed.

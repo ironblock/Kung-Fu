@@ -1,0 +1,7 @@
+I wrote `src/label-position.ts`, which uses Babylon Lite's own `projectWorldToScreenToRef` with the camera's matrices and the canvas's backing and CSS sizes. It counts a point as visible when it is in front of the camera and inside the picture, ignoring depth, so mountains past the far plane still show. I added `src/label-position.test.ts` with 9 tests (ahead, past the far plane, off to the side, behind the camera, the top edge of the view, a moved camera, and an orthographic camera); they pass and `tsc` is clean.
+
+Things I wasn't sure of:
+- **Canvas size:** CSS pixels come from `clientWidth`/`clientHeight`, which count padding but not the border. If your canvas has padding or a border, positions will be off by that much. If the canvas hasn't been laid out yet, it falls back to treating canvas pixels as CSS pixels.
+- **Viewport:** if a camera ever has its own `viewport` set, I follow it rather than assume the whole canvas, since that's what the renderer does.
+- **Edges:** a point exactly on the edge of the picture counts as visible.
+- **Large-world mode:** I work out positions relative to the camera's own position, so they come out right whether or not the scene uses that mode. I tested this with plain math, not with a running large-world scene.

@@ -1,0 +1,9 @@
+I wrote `src/walkthrough.ts` in the app, and it passes `tsc` and a temporary behavioral test. It uses Babylon Lite's `attachFreeControl` for the WASD/mouse controls. `jumpTo` also sets the internal `_yaw`/`_pitch` fields that control reads each frame, so W flies toward the new target. `dispose` calls the library's cleanup, which removes the canvas listeners and the per-frame hook.
+
+Things I'm not sure about:
+- **Residual motion:** the library keeps its inertia and drag state in closure variables I can't reset. If you jump during a drag or while moving, a few frames of the old momentum can carry on after the jump. Fixing that would mean re-attaching the controls, which would lose held-key state.
+- **Internal fields:** `_yaw` and `_pitch` aren't in the public typings, so I used a narrow cast. It depends on 1.39.0 keeping those names.
+- **Look distance:** the library rewrites `target` to 1 unit from the eye on its first movement or drag frame. The view direction is preserved, but the target distance is not.
+- **Not verified in a browser:** my test used fake canvas and scene objects, so I have not checked this in a real browser or on WebGPU.
+
+I deleted the temporary test afterward. Bash was denied once (for reading library source), so I read those files with the Read tool instead.

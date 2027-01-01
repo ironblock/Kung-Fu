@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` with `a: resolves`, `b: rejects` and `c: rejects`, and I checked all three against the library source and a run of the real code. The run used a fake canvas and scene, not a browser.
+
+- **(a) resolves.** `attachControl` pushes its inertia hook before `goHome` runs. On the first frame the hook applies the coasting offset, then the interpolation zeroes the offsets and takes its start pose from there. After that nothing moves the camera, so no check fails.
+- **(b) rejects** with "ArcRotate camera interpolation was interrupted." The drag sets offsets, the hook applies them on the next frame, and the interpolation sees a changed pose and throws.
+- **(c) the first call rejects, the second resolves.** The second call's first frame moves the camera, and the first call's next frame sees that change. Its promise rejects with the same message, and the second call carries on to the goal.
+
+For your try/catch placement: (a) needs no handler. (b) and (c) reject, so an unhandled `goHome()` will surface an error, and (c) rejects the earlier call, not the newest one.
+
+Two things to know:
+- **Leftover file:** I could not delete `notes/check-go-home.mjs`, my throwaway check script, because the shell was denied. Please remove it.
+- **Assumptions:** The (a) and (b) results depend on `attachControl` having been called before `goHome`, which your setup does. (b) also assumes the drag actually moves the camera, which a real drag does.

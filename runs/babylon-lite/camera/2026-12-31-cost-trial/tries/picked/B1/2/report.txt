@@ -1,0 +1,9 @@
+I wrote `src/limited-orbit.ts` with `attachLimitedOrbit`, plus `src/limited-orbit.test.ts`. The radius limits are set with `setCameraLimits` and the mouse, wheel and touch controls come from `attachControl` with the scene passed in. The six tests pass against the real library, including 500 frames of hard wheel input and repeated pinches that never leave `[minDistance, maxDistance]`. The returned function removes the canvas listeners, the per-frame inertia hook and the radius clamp.
+
+I checked your three notes against `arc-rotate.js` and `arc-rotate-controls.js` and they match the source. The radius setter clamps on every write once limits are set, and the disposer only stops the clamp.
+
+Things to know:
+- **Not typechecked.** Running `tsc` was denied by the sandbox permissions, so the strict typecheck hasn't run. Vitest only transpiles, so please run `tsc -p tsconfig.json` yourself. The test file in particular has casts I haven't type-checked.
+- **Cleanup clears the radius fields only if they still hold our values.** The disposer doesn't report whether someone else has since called `setCameraLimits`, so this avoids wiping their limits.
+- **`minDistance` must be greater than 0** and not exceed `maxDistance`; otherwise the function throws a `RangeError`.
+- **The library's JSDoc is stale.** Its `ArcRotateCameraLimits` comment says `attachControl`'s per-frame loop enforces the limits, but the source enforces them in the setters.

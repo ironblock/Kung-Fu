@@ -1,0 +1,9 @@
+I added `src/limited-orbit.ts`. It attaches the library's normal `attachControl` controls and sets the zoom range with the library's own `setCameraLimits`. That way every change to `radius`, including pinch zoom, which sets it straight from the touch event, is clamped the moment it happens. The camera is pulled into range as soon as the function is called, and hitting a limit stops leftover zoom momentum, so zooming back the other way responds at once.
+
+The returned function removes every canvas listener and the per-frame hook, and puts back whatever zoom limits the camera had before. I also added `src/limited-orbit.test.ts`, which sends fake wheel, pinch and drag events to a stand-in canvas and scene rather than a real browser. All 7 tests pass and the type check is clean.
+
+Things I wasn't sure of:
+- **Internal field:** to put back any limits the camera already had, the code reads and restores one of the library's internal fields, `_clampToLimits`. A future release could change it, though you're staying on 1.39.0.
+- **Other code setting limits:** if anything else calls `setCameraLimits` on the same camera while the viewer is attached, it can change or replace the zoom range.
+- **What "distance" means:** the limit applies to `radius`, the camera's distance from its target. If the camera has a scaled parent, the distance in world space will differ.
+- **Invalid range:** I chose to throw a `RangeError` if the range is invalid (min greater than max, a negative value, or not a number).

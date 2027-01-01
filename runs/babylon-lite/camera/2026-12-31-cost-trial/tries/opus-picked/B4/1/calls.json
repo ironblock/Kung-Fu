@@ -1,0 +1,112 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && ls -la && cat package.json && ls src test* 2>/dev/null"
+},
+"came back": 1518,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40; grep -rl \"pitchDisabledRadiusScale\" node_modules/@babylonjs/lite | head"
+},
+"came back": 1843,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && ls; cat geospatial-limits.js; ls geospatial* ; wc -l geospatial*.js"
+},
+"came back": 3538,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat geospatial-camera.js"
+},
+"came back": 9207,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"pitch\\|radius\\|limits\\|_setOrientation\\|setGeospatialOrientation\" geospatial-camera-controls.js geospatial-movement.js geospatial-camera-fly.js | head -120"
+},
+"came back": 3155,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"GeospatialLimits\\b\\|interface GeospatialLimits\" -A22 index.d.ts | grep -n \"pitchDisabledRadiusScale\\|readonly\\|limits\" | head; grep -n \"export.*setGeospatialOrientation\\|export.*createGeospatialCamera\\|export.*GeospatialCamera\\b\" index.d.ts lib/index.js | head"
+},
+"came back": 1611,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6950,6980p index.d.ts"
+},
+"came back": 1381,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > src/globe-tilt.ts <<'EOF'\nimport { setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera } from \"@babylonjs/lite\";\n\n/**\n * Tilt a geospatial camera to `pitch` radians (0 = looking straight down,\n * towards \u03c0/2 = horizon) around its current centre point, keeping zoom\n * (radius), heading (yaw) and centre unchanged.\n *\n * By default the library forces the pitch towards `pitchMin` (\u22480) as the camera\n * zooms out between 2\u00d7 and 4\u00d7 the planet radius, and a new camera starts at\n * 4\u00d7 the planet radius. So the tilt would be lost at the start zoom and on later\n * zoom-out. We turn that limit off (`pitchDisabledRadiusScale = null`) so the\n * tilt is kept at every radius.\n */\nexport function tiltGlobeCamera(camera: GeospatialCamera, pitch: number): void {\n    const limits = camera.limits;\n\n    // Keep the tilt at any zoom, now and when the radius changes later.\n    limits.pitchDisabledRadiusScale = null;\n\n    // Make sure the requested pitch is inside the pitch range (the defaults,\n    // 0.001 .. \u03c0/2 - 0.01, already cover 0.1 .. 1.2; this only matters if the\n    // range was narrowed elsewhere).\n    if (pitch < limits.pitchMin) limits.pitchMin = pitch;\n    if (pitch > limits.pitchMax) limits.pitchMax = pitch;\n\n    // One recompute; yaw, radius and centre are passed through unchanged.\n    // (Always recomputes, even if `pitch` equals the stored value.)\n    setGeospatialOrientation(camera, {\n        yaw [cut]"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.ts",
+"content": "import { setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera } from \"@babylonjs/lite\";\n\n/**\n * Tilt a geospatial camera to `pitch` radians (0 = looking straight down,\n * towards \u03c0/2 = horizon) around its current centre point, keeping zoom\n * (radius), heading (yaw) and centre unchanged.\n *\n * By default the library forces the pitch towards `pitchMin` (\u22480) as the camera\n * zooms out between 2\u00d7 and 4\u00d7 the planet radius, and a new camera starts at\n * 4\u00d7 the planet radius. So the tilt would be lost at the start zoom and on later\n * zoom-out. We turn that limit off (`pitchDisabledRadiusScale = null`) so the\n * tilt is kept at every radius.\n */\nexport function tiltGlobeCamera(camera: GeospatialCamera, pitch: number): void {\n    const limits = camera.limits;\n\n    // Keep the tilt at any zoom, now and when the radius changes later.\n    limits.pitchDisabledRadiusScale = null;\n\n    // Make sure the requested pitch is inside the pitch range. The defaults\n    // (0.001 .. \u03c0/2 - 0.01) already cover 0.1 .. 1.2; this only matters if the\n    // range was narrowed elsewhere.\n    if (pitch < limits.pitchMin) limits.pitchMin = pitch;\n    if (pitch > limits.pitchMax) limits.pitchMax = pitch;\n\n    // One recompute, which runs even if `pitch` equals the stored value.\n    // Yaw, radius and centre are passed through unchanged.\n    setGeospatialOrientation(camera, {\n        yaw: camera.yaw,\n        pitch,\n        radius: camera.radius,\n        center: { x: camera.center [cut]"
+},
+"came back": 158,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera } from \"@babylonjs/lite\";\nimport { tiltGlobeCamera } from \"./globe-tilt\";\n\nconst R = 6_378_137;\n\n/** Real tilt from the camera's position: angle between \"down\" at the centre and the view direction. */\nfunction actualPitch(cam: GeospatialCamera): number {\n    const c = cam.center;\n    const d = { x: c.x - cam.position.x, y: c.y - cam.position.y, z: c.z - cam.position.z };\n    const dl = Math.hypot(d.x, d.y, d.z);\n    const cl = Math.hypot(c.x, c.y, c.z);\n    const cos = -(d.x * c.x + d.y * c.y + d.z * c.z) / (dl * cl);\n    return Math.acos(Math.min(1, Math.max(-1, cos)));\n}\n\nfunction distance(cam: GeospatialCamera): number {\n    const c = cam.center;\n    const p = cam.position;\n    return Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z);\n}\n\ndescribe(\"tiltGlobeCamera\", () => {\n    for (const pitch of [0.1, 0.5, 0.8, 1.2]) {\n        it(`tilts a fresh (fully zoomed-out) camera to ${pitch}`, () => {\n            const cam = createGeospatialCamera({ planetRadius: R });\n            const radius = cam.radius;\n            const yaw = cam.yaw;\n            const center = { ...cam.center };\n            expect(radius).toBe(4 * R);\n            tiltGlobeCamera(cam, pitch);\n            expect(cam.pitch).toBeCloseTo(pitch, 9);\n            expect(actualPitch(cam)).toBeCloseTo(pitch, 6);\n            expect(cam.radius).toBe(radius);\n          [cut]"
+},
+"came back": 163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -20"
+},
+"came back": 320,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/.bin | grep -x tsc && node_modules/.bin/tsc -p . 2>&1 | tail"
+},
+"came back": 3,
+"error": false,
+"refused": false
+}
+]

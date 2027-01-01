@@ -1,0 +1,7 @@
+I wrote `src/screen-shift.ts`, but I could not compile or run it. Bash was denied partway through the session, so there is no test run and no `tsc` check. It's built on the library's own `getViewMatrix`, `getViewProjectionMatrix` and `projectWorldToScreenToRef`. `mark()` copies the view and view-projection matrices, because the library overwrites its cache objects in place (note 1 checks out against the source). `shift()` projects the point through the marked copy and through the current camera, then returns the difference in CSS pixels. The notes file has only the one entry, so I checked it directly against the source.
+
+Things I'm not sure of:
+- **Untested.** Please run `tsc --noEmit` and a quick check that moves, turns and zooms the camera, including `fov` changes, produce the shifts you expect.
+- **Floating origin.** When the scene sets the camera's internal `_useFloatingOrigin` flag, I offset the point by the camera position. That flag is internal, so this could break on a library update.
+- **Canvas size.** `mark()` throws if the canvas has no backing size yet. If `clientWidth`/`clientHeight` are zero, I treat backing pixels as CSS pixels.
+- **Points behind the camera.** Their shift is whatever the library's extrapolated projection gives, not NaN. Your points are in front, so I left it.

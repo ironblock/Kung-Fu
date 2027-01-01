@@ -1,0 +1,10 @@
+`src/screen-shift.ts` is written and its 8 tests pass, but I could not run the type checker. The denial came from the environment; I have not tried to get around it.
+
+The module uses the engine's own projection (`getProjectionMatrix`, `projectWorldToScreen`) and rebuilds the view translation from `worldMatrix`, so it also works when floating origin is on. I also added `src/screen-shift.test.ts`, which checks against the engine's own projection for moves, turns, fov changes, and DPR; delete it if you didn't want it.
+
+Things I'm not sure of:
+- **Type check not run:** `tsc` was blocked, so the types are unverified. Vitest only transpiles.
+- **Resize counts as movement:** a canvas CSS-size change between mark and shift shows up as shift. Tell me if you want resizes ignored.
+- **CSS size:** taken from `clientWidth` (falling back to the backing size when the canvas has no layout), matching the engine's `pointer-drag` code. That's integer-rounded and ignores borders.
+- **Points behind the camera:** not handled; the result is just the projected value. You said the points are in front, so I left it.
+- **Camera viewport:** if a camera has a non-full `viewport`, the result follows it. You said the camera renders to the whole canvas, so I didn't special-case it.

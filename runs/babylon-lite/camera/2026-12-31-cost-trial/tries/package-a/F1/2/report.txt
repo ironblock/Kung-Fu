@@ -1,0 +1,10 @@
+I wrote `src/big-world-fly.ts`, but I have not run it. The shell was denied in this session, so the tests and the type check never ran.
+
+The module calls the library's own `attachFreeControl` unchanged, so mouse look and key handling are the library's. It adds two per-frame hooks around the library's update. The post-hook multiplies the position change by 20 and shifts `target` by the same extra amount, so the view direction is unchanged. Cleanup removes both hooks, then calls the library's cleanup.
+
+I also added `src/big-world-fly.test.ts`, which compares the library's controls against mine on a fake canvas and scene. It checks the 20x ratio for held keys and for the coast-down, checks that mouse look matches exactly, and checks that cleanup leaves nothing behind. Run `npx vitest run` and `npx tsc -p tsconfig.json` from the app folder to check it.
+
+Things I'm not sure of:
+- **Internal hook:** the per-frame list is `scene._beforeRender`, which is not in the public typings. The library uses it the same way, so it should hold for 1.39.0, but a library upgrade could break it.
+- **Coast-down:** the 20x also applies to the inertia tail after a key is released, so the camera keeps drifting 20x further after release. That follows from "20 times as far as the library moves it," but tell me if you wanted only the held-key motion scaled.
+- **Floating-point:** the scaling is exact up to rounding, not bit-identical to 20 times the library's values.

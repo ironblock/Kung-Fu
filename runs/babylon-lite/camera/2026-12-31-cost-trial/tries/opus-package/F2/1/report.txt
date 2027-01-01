@@ -1,0 +1,9 @@
+I wrote `src/walkthrough.ts`. It creates a `FreeCamera`, sets it as `scene.camera`, and attaches the library's standard `attachFreeControl`. `jumpTo` also updates the camera's internal turn angles, because the library works them out only once when the camera is created. If you only move the position and target, W and mouse-look keep steering from the old view. `jumpTo` also detaches and reattaches the controls, so leftover drift from the old view doesn't carry over. `dispose` removes every canvas listener and the per-frame hook.
+
+I also added `src/walkthrough.test.ts`. After a jump, it checks that W flies toward the new target, that a small drag turns the view a little, that no old drift remains, and that `dispose` leaves nothing behind. All 5 tests pass and `tsc` is clean. With the angle fix removed, the W and drag tests fail, so they do catch the bug.
+
+Things I wasn't sure of:
+- **Internal fields:** the angle fix writes the camera's `_yaw`/`_pitch` fields. These are internal and not in the library's type definitions, so a future release could change them.
+- **Reset on jump:** a jump also drops any key being held or drag in progress, so the user has to press the key again after a jump.
+- **Same eye and target:** I made both functions throw if `eye` and `target` are the same point, since the view direction would be undefined.
+- **No browser test:** the tests use a fake canvas and scene in Node. I didn't try it in a browser.

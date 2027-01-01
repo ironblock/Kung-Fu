@@ -1,0 +1,144 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && echo ---- && ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite | head -50",
+"description": "Read camera notes and project layout"
+},
+"came back": 16056,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude; cat tsconfig.json vitest.config.ts; ls node_modules/@babylonjs/lite/lib | head; cat node_modules/@babylonjs/lite/package.json | head -40; grep -rl \"projectWorldToScreen\" node_modules/@babylonjs/lite/lib | head; grep -rl \"projectWorldToScreen\" node_modules/@babylonjs/lite/index.d.ts",
+"description": "Inspect project config and locate projection code"
+},
+"came back": 2105,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/camera/world-to-screen.js; echo ----; grep -n \"projectWorldToScreen\\|WorldToScreen\\|ScreenProjection\" -A30 index.d.ts | head -120",
+"description": "Read projectWorldToScreen source and typings"
+},
+"came back": 11470,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls lib/camera; grep -n \"export declare function getViewMatrix\\|export declare function getProjectionMatrix\\|export declare function getViewProjectionMatrix\\|export declare function getEffectiveAspectRatio\\|export declare function resolveCameraViewport\\|export declare interface PixelViewport\\|export declare interface Camera \\|export declare type Camera \\|export declare interface CameraViewport\\|export declare function getCameraPosition\" -A12 index.d.ts | head -300",
+"description": "Find camera matrix and viewport typings"
+},
+"came back": 5802,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/viewport.js; echo ----; grep -n \"getViewMatrix\\|getProjectionMatrix\\|getViewProjectionMatrix\" lib/camera/camera.js | head; echo ----; cat lib/camera/camera.js | head -250",
+"description": "Read viewport and camera matrix source"
+},
+"came back": 8269,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/engine/coordinate-system.js; echo ----; sed -n 1604,1640p index.d.ts; echo ----; grep -n \"_useFloatingOrigin\" index.d.ts | head; echo ----; cat lib/math/write-perspective-mat4-lh-into-buffer.js | head -40",
+"description": "Check handedness, Camera type, and perspective matrix"
+},
+"came back": 3982,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -o \"projectWorldToScreen[A-Za-z]*\\|getViewMatrix\\|getViewProjectionMatrix\\|getCameraPosition\\|getEffectiveAspectRatio\\|getProjectionMatrix\" lib/index.js | sort | uniq -c; echo ----; grep -n \"projectWorldToScreen\\|getViewMatrix\\|getCameraPosition\\|getEffectiveAspectRatio\" lib/index.js | head; echo; ls BOX/app/node_modules/.bin | grep -i \"vitest\\|tsc\"; cat BOX/app/node_modules/@babylonjs/lite/lib/index.js | grep -n \"camera/\" | head -20",
+"description": "Confirm public exports and tool availability"
+},
+"came back": 2253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(vitest|tsc)$\"; ls node_modules | head -50",
+"description": "Check vitest and tsc availability"
+},
+"came back": 376,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getCameraPosition,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n} from \"@babylonjs/lite\";\nimport type { Camera } from \"@babylonjs/lite\";\n\n/**\n * Where a world-space point lands on a canvas that the camera renders to in full.\n *\n * - `x`, `y`: CSS pixels from the canvas's top-left corner. Points outside the picture\n *   keep their extrapolated position (past the edge), so they can drive an arrow.\n * - `visible`: the point is in front of the camera and inside the picture. Distance is\n *   not checked, so points beyond the far clipping plane can still be visible.\n *   A point behind the camera is never visible.\n *\n * Throws RangeError (from the library) if the canvas has no backing size or no CSS size.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    const cssWidth = canvas.clientWidth;\n    const cssHeight = canvas.clientHeight;\n\n    // The camera renders to the whole canvas, so the viewport is the full backing store\n    // and the aspect is the backing aspect (as getEffectiveAspectRatio gives with no viewport).\n    const aspect = backingWidth / backingHeight;\n    const view = getViewMatrix(camera);\n    const viewProjection = getViewProjectionMatrix(camera, aspect);\n\n    // With floating origin, the matrices are camera-relat [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"export declare function createFreeCamera\\|export declare function createArcRotateCamera\" -A3 index.d.ts; grep -n \"function createFreeCamera\" -A30 lib/camera/free-camera.js | head -60",
+"description": "Inspect camera factory signatures"
+},
+"came back": 1903,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createFreeCamera } from \"@babylonjs/lite\";\nimport type { Camera } from \"@babylonjs/lite\";\nimport { labelPosition } from \"./label-position\";\n\n// Minimal canvas stand-in: backing size in device pixels, layout size in CSS pixels.\nfunction fakeCanvas(width: number, height: number, cssWidth = width, cssHeight = height): HTMLCanvasElement {\n    return { width, height, clientWidth: cssWidth, clientHeight: cssHeight } as unknown as HTMLCanvasElement;\n}\n\n// Camera at `position` looking along +Z (left-handed build: +Z is forward).\nfunction cameraAt(position: { x: number; y: number; z: number }): Camera {\n    return createFreeCamera(position, { x: position.x, y: position.y, z: position.z + 1 }) as unknown as Camera;\n}\n\ndescribe(\"labelPosition\", () => {\n    it(\"puts a point straight ahead at the canvas centre, visible\", () => {\n        const cam = cameraAt({ x: 0, y: 0, z: 0 });\n        const r = labelPosition(cam, fakeCanvas(800, 600), { x: 0, y: 0, z: 10 });\n        expect(r.x).toBeCloseTo(400, 6);\n        expect(r.y).toBeCloseTo(300, 6);\n        expect(r.visible).toBe(true);\n    });\n\n    it(\"matches a hand-computed position (fov 0.8, aspect 4/3)\", () => {\n        // ndcY = (1/10) / tan(0.4); y = 300 * (1 - ndcY). Points above the centre have smaller y.\n        const cam = cameraAt({ x: 0, y: 0, z: 0 });\n        const r = labelPosition(cam, fakeCanvas(800, 600), { x: 0, y: 1, z: 10 });\n        const expectedY = 300 * (1 - 0.1 / Ma [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -60",
+"description": "Run the label-position tests with vitest"
+},
+"came back": 1098,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/label-position.test.ts",
+"old_string": "        expect(r.y).toBeCloseTo(expectedY, 6);",
+"new_string": "        // Library matrices are Float32, so allow ~1e-4 px of rounding.\n        expect(r.y).toBeCloseTo(expectedY, 4);"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run 2>&1 | tail -15; ./node_modules/.bin/tsc -p tsconfig.json 2>&1 | tail -20; echo \"tsc exit: $?\"",
+"description": "Rerun tests and type-check the project"
+},
+"came back": 213,
+"error": false,
+"refused": false
+}
+]

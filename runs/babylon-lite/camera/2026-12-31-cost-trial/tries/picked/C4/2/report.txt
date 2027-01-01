@@ -1,0 +1,11 @@
+I wrote `src/turntable.ts` with `spinAround`, but I haven't run anything. The Bash tool was denied in this session, so I had no way to run the code, the type-checker or the tests, and I didn't try to get around that.
+
+The library's `interpolateArcRotateCamera` can't do this spin. It takes the shortest arc, so a goal of `alpha + 2π·turns` does nothing for whole turns and runs backwards for 0.75 turns. Instead, `spinAround` drives alpha along the unwrapped path using the library's exported `expDampFactor` and `dampScalar`, with the same 0.1 smoothing the library uses. It rejects if the pose is changed mid-glide or if the spin would cross the alpha limits.
+
+Things I'm not sure of:
+- **The notes are unverified.** I checked all three against the source by reading it. Note 3 holds, and it is the trap: the library's version would snap alpha to `2π` on the first frame. I didn't run their tests, and the project has no test files for them.
+- **The start is fast.** The library's easing starts at its fastest, so with 2 turns the first 60 fps frame moves about 1.37 rad (~79°). That conflicts with "no jump at any frame". Using the library's easing as you asked makes this unavoidable. A gentler start would need a different easing or duration, which is your call.
+- **Final snap.** The glide lands within 1e-9 rad of the goal before it sets alpha exactly, so the snap should be invisible.
+- **Alpha limits.** If the camera has alpha limits that don't cover the full spin, the promise rejects instead of clamping.
+
+Once you can run Bash again, `npx tsc --noEmit` and a quick vitest run against a fake scene are the first things to check.

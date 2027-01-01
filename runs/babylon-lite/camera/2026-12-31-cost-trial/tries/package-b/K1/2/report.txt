@@ -1,0 +1,8 @@
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. It creates an `ArcRotateCamera` at radius 10 looking at the origin, sets it as `scene.camera`, attaches the library's mouse and touch controls, and enables arrow-key control. It type-checks cleanly with the project's tsconfig, but I have not run it at runtime: the permission mode blocked my attempt to run a test script, so the keyboard path is untested.
+
+Things to know:
+
+- **Keyboard setup order:** the library ignores the `keyboard` option unless `enableArcRotateKeyboardControls()` has already run, so the function calls it first. That call is process-wide.
+- **Focus:** arrow keys only reach the canvas when it has focus. The library gives the canvas `tabIndex = 0` if it has none, so a click should focus it.
+- **Cleanup:** the control listeners are removed when the scene is disposed, through `onSceneDispose`. Your signature returns only the camera, so there is no other way to detach them.
+- **Starting pose:** I chose alpha = -π/2 and beta = π/2, so the camera starts level with the origin on the -Z side. You didn't specify an angle, so change it if you want a different view.

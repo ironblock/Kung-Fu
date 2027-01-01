@@ -1,0 +1,8 @@
+I added `src/limited-orbit.ts`, which wraps the library's own `setCameraLimits` and `attachControl`, and a vitest file `src/limited-orbit.test.ts` covering clamping, hard wheel and pinch input, and cleanup. All 6 tests pass and `tsc --noEmit` reports no errors.
+
+Things to check:
+- **Cleanup also removes the radius limits.** The returned function restores the camera's previous `lowerRadiusLimit` and `upperRadiusLimit`, so the camera is left unclamped. I read "nothing of ours left running" as including the limits; if you want them to stay, tell me.
+- **Tested against fake input, not a browser.** The tests use a fake canvas and scene. Real wheel and touch event scaling is untested.
+- **Invalid ranges throw.** `minDistance` must be positive, finite, and no greater than `maxDistance`; otherwise the function throws a `RangeError`.
+- **Limits are per camera.** If other code calls `setCameraLimits` on the same camera, it replaces this function's clamp.
+- **npx network attempt.** The sandbox blocked an outbound request to the npm registry from `npx`; the tests still ran from the local install.

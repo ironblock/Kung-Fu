@@ -1,0 +1,6 @@
+I wrote `src/limited-orbit.ts` with `attachLimitedOrbit`, plus `src/limited-orbit.test.ts`, which has 8 tests that all pass. The function attaches the library's `attachControl` and clamps the radius with `setCameraLimits`, and it adds a small per-frame guard. The returned function detaches everything and restores the camera's previous limit fields. `tsc --noEmit` is clean. I checked the behaviour against the library source, not only your notes.
+
+Things I was not sure of or chose myself:
+- **Per-frame guard:** The library's setter clamp misses NaN, and I confirmed that two opposite huge wheel deltas in one frame produce a NaN radius. The guard repairs that before render. It reads `scene._beforeRender`, which is not in the public types, so it is a cast onto a 1.39.0 internal.
+- **Restoring limits on detach:** I put back whatever radius limit fields the camera had before. You did not specify this, so change it if you want the limits kept.
+- **Tests are not a browser run:** They use a fake canvas and fake events, so real trackpad and touch input is untested. Also, a later call to `setCameraLimits` on the same camera replaces our clamp and drops the range guarantee.

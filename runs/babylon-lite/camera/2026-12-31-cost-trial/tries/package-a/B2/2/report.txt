@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts` with `attachFastOrbit`, plus `src/fast-orbit.test.ts`. All 8 tests pass under vitest, but I could not run the TypeScript type check because the tool permission was denied partway through.
+
+**What it does:** it runs the library's own `attachControl` unchanged, then wraps the library's per-frame inertia step so each frame's alpha/beta change is applied twice. Drags, touch drags, and the glide after release all come out exactly 2×, and the tests confirm this against a stock camera. Wheel zoom and panning are untouched. The returned function removes the canvas listeners and restores the library's hook.
+
+**What I was not sure of:**
+- **Type check not run.** The `tsc` run was denied, so the new files are untested for types. Please run `./node_modules/.bin/tsc -p tsconfig.json` yourself.
+- **Internal hook.** The wrapper reads and replaces `scene._beforeRender`, which the library does not type publicly. It is safe only on 1.39.0, and the function throws if the layout differs.
+- **Tests are not a browser run.** They use a fake canvas and scene, so I have not checked the feel in a real browser.
+- **Clamping.** The 2× holds until a beta bound or a camera limit is hit. At those walls the result is clamped rather than doubled.

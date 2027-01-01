@@ -62,6 +62,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2026-11-18-mended-notes`](babylon-lite/camera/2026-11-18-mended-notes) | Mending the notes on the tasks we have, and what that cannot show |
 | [`2026-11-19-camera-regrade`](babylon-lite/camera/2026-11-19-camera-regrade) | The small model's camera tries, graded again by the mended checks |
 | [`2026-12-06-ranges`](babylon-lite/camera/2026-12-06-ranges) | The camera items' ranges |
+| [`2026-12-31-cost-trial`](babylon-lite/camera/2026-12-31-cost-trial) | Do notes make a right answer cheaper, when the student can search the library? |
 | [`2026-12-31-error-words`](babylon-lite/camera/2026-12-31-error-words) | Camera notes that quoted the words of an error |
 
 ## Babylon Lite, building a scene

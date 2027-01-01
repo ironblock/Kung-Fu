@@ -1,0 +1,14 @@
+I wrote `src/fly-to-place.ts`, which uses the library's own `flyGeospatialCameraToAsync` to fly to the place. The hard part is that the library's promise resolves the same way whether the flight finished or was cut short (your note 1 says so, and the source agrees). So `flyToPlace` temporarily wraps the camera's internal cancel hook, `camera._cancelFly`. Everything that stops a flight calls that hook: another fly-to from anywhere, user input through `attachGeospatialControls`, or the controls' double-click fly. A flight that runs to the end doesn't. That gives `true` only when the camera actually reached the place.
+
+I also added `src/fly-to-place.test.ts`. The tests and the type check both pass, but the tests run on a stand-in scene that I advance frame by frame, not a real WebGPU scene, so it hasn't been tried in the running app. They cover:
+- a flight that completes
+- a second `flyToPlace`, or a direct library fly-to, interrupting it
+- a real wheel zoom through `attachGeospatialControls`
+- scene disposal
+- bad input, which gives `false` instead of rejecting
+
+Things I wasn't sure of:
+- **It relies on library internals.** There's no public way to tell "finished" from "interrupted" in 1.39.0, so the code reads the fly-to's cancel hook and its per-frame callback in the scene's render loop. If those aren't what it expects, it falls back to comparing where the camera ended up with the place.
+- **Disposing the scene mid-flight.** The library would leave its promise pending forever, so I made that case resolve `false`. You didn't ask for this.
+- **`durationMs` of zero, negative or NaN.** These become a one-frame flight. A NaN passed straight to the library would put NaN into the camera and the flight would never end.
+- **Places very near the poles.** The camera quietly moves centres that are very close to a pole. One of my test places hit this, so I moved it. If a place ever sits that close to a pole, the camera won't land exactly on its centre, even though the function still returns `true`.
