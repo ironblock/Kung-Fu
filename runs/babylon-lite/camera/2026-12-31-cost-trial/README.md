@@ -132,6 +132,75 @@ python3 trial.py tally --strict && python3 trial.py compare
 
 `LIBRARY` is Babylon Lite's repository at commit `2dddc888f6695e433ab29ae5918bee221375d86f`. `RUNNER` holds the packages of `discs/babylon-lite/camera/1.39/drills/camera/checks/runner-package.json`.
 
+## What came
+
+Written on 2027-01-01. All 140 attempts were kept, for $17.51 at list price, probes included.
+
+**Neither list of notes saved a fifth.** A student with the package and search paid about the same with notes and without.
+
+| Pair | Ratio of price | The rule says |
+| --- | --- | --- |
+| `package-a` against `package-b` | 1.01 (0.90 to 1.14) | no saving as large as a fifth, and no cost as large as a quarter |
+| `list` against `package` | 1.07 (0.97 to 1.19) | the same |
+| `picked` against `package` | 0.95 (0.82 to 1.10) | the same |
+| `picked` against `list` | 0.89 (0.80 to 0.97) | costs less, by under a fifth |
+| `opus-picked` against `opus-package` | 0.93 (0.87 to 0.99) | costs less, by under a fifth |
+
+Over right answers only, each ratio moves by 0.02 or less. The Opus interval then reaches 1.01. The last two rows are the weak kind of answer: with no true difference, the rule names a small one 13 times in 100.
+
+| Stance | Right | Price | Output | Reasoning | Requests | Library files named | Refused |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `package-a` | 25 of 28 | 232,035 | 18,208 | 11,076 | 14.8 | 6.8 | 1.0 |
+| `package-b` | 26 of 28 | 228,941 | 17,508 | 10,762 | 15.1 | 7.7 | 0.8 |
+| `list` | 25 of 28 | 247,603 | 19,439 | 12,592 | 13.9 | 7.4 | 0.8 |
+| `picked` | 25 of 28 | 219,616 | 18,109 | 12,024 | 13.5 | 8.7 | 0.8 |
+| `opus-package` | 13 of 14 | 164,828 | 9,451 | 3,194 | 13.2 | 8.1 | 0.6 |
+| `opus-picked` | 13 of 14 | 153,139 | 9,387 | 3,349 | 13.1 | 9.3 | 0.5 |
+
+Each number is a mean for one attempt. In the stances with notes, the file of notes itself adds up to 0.3 to the library files named. No pair differs in passing by a quarter.
+
+**The notes did not replace the reading.** Students with notes named about as many library files as students without, and reasoned no less.
+
+I read what each of the 70 reports with notes says of them. In 45 of 56 from Haiku, the student says that it held notes against the library or a test. In 11 of 14 from Opus it says so too. Such a student paid for the notes and for the search.
+
+That may explain the result, but it is not shown. No stance told its students to rely on the notes.
+
+### My guesses, beside what came
+
+1. The two package rounds are not told apart. **Right.**
+2. `list` costs more, by under a quarter. **Not shown.** The ratio is 1.07, and the interval holds 1.
+3. `picked` costs less, by 10% to 20%. **Wrong on the size.** It is 5%, and the interval holds 1. I did write that the rule might find none.
+4. `opus-picked` saves a larger share than `picked`. **Not shown.** 7% against 5%.
+5. `package` is right in 24 or more of 28, in each round. **Right.** 25 and 26.
+
+### The failures
+
+13 of the 140 failed, and each has a line in its `whose.txt`.
+
+- **C4, all 10 attempts, in every stance.** Eight are the test's, and two are the students', which used an easing of their own.
+  - The request asks for the library's easing and for "no jump". That easing, over a whole turn, starts with a step of 0.66 rad. The check allows 0.5, and the request does not say so.
+- **F2, one each of `package-a` and `picked`.** The students'. A jump made soon after a key is let go slides on past the new place.
+- **B5, one of `list`.** The student's. It added a condition that the request does not have.
+
+C4 failed alike with notes and without, so it does not bear on the answer. Its request needs a mend before the next use.
+
+### What weakens this
+
+- **Refused commands.** Claude Code's permission check refused a command in 90 of the 112 Haiku attempts, and in 14 of the 28 Opus ones. Some were as plain as a type check followed by `echo`.
+  - After the last refusal, 75 Haiku attempts never used the shell again: 35 of 56 without notes, and 40 of 56 with.
+  - So the refusals cut work short, and the prices are not those of a student left alone.
+- **The request invites checking.** It says that most of the notes are backed by a passing test. The app holds no such tests, and several students went to look for them. For `picked` it speaks of "notes" where the file often holds one, and students remarked on that too.
+- **One note can be read two ways.** On A1, the note says that a new target does not mark the camera dirty, "nor do writes to it". Three students read "it" as the target that the library made, and called the note wrong. A fourth said that it holds only for the new one.
+- **One reader.** I wrote the plan, sorted the failures and read the reports.
+
+I searched the calls for paths outside the box. One student wrote a scratch file in its own temporary folder, and none reached this repository.
+
+### What follows
+
+The table written before the run gives the answer: **most of #72 is not worth building**. That holds for saving cost, with a student that can search. By the same table, notes like these are for students that cannot search, or that get the answer wrong without them.
+
+This says nothing of long sessions, of tasks where the search is long, or of notes that a student is told to rely on.
+
 ## Changes after this was written
 
 **2026-12-31, after the first `trial.py probe`, and before any attempt.** The probe's student had its first command refused. The refusal came from Claude Code's permission check, and not from the sandbox.
@@ -140,6 +209,8 @@ python3 trial.py tally --strict && python3 trial.py compare
 - A student can still meet such a refusal. Each attempt's record counts them, and `tally` prints them for each stance.
 - The probe now makes its test file with `Write`, and tries such a command on purpose. It no longer stops at a new kind of event in the stream.
 
-**2026-12-31, after group 1.** I had first written here that the check refuses a command that holds both `cd` and a `>` into a file. That was a guess, and it was wrong: the second probe ran such a command. I do not know the exact rule. In group 1, each of the 7 attempts of `package-a` had one or two commands refused, and 2 of the 7 of `opus-package` had one. Nothing was changed for it, and the run went on.
+**2026-12-31, after group 1.** I had first written here that the check refuses a command that holds both `cd` and a `>` into a file. That was a guess, and it was wrong: the second probe ran such a command. I do not know the exact rule.
+
+In group 1, each of the 7 attempts of `package-a` had one or two commands refused, and 2 of the 7 of `opus-package` had one. Nothing was changed for it, and the run went on.
 
 The cost of the whole was worked out at $17.55, from group 1. That is over the $15 that the maintainer was told, and under the $18 where the run would have stopped.
