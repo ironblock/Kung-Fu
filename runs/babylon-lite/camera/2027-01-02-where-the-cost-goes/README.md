@@ -31,7 +31,7 @@ The table is for Haiku. A share is of the mean price of one attempt, which the t
 ## What this says of the notes
 
 - **A note that gives one fact can save about a tenth, if the student trusts it.** The rest of the hunt stays.
-- **Two thirds of what `rely` saved was in types and signatures,** and not in the file with the fact: about 34,000 of 51,000. The notes say nothing of types. So the two added sentences seem to have cut looking in general. This trial cannot show that, as its README says.
+- **Two thirds of what `rely` saved was in types and signatures,** and not in the file with the fact: about 34,000 of 51,000. This sets the 28 attempts of `rely` beside the 28 with no notes in the same trial. The notes say nothing of types. So the two added sentences seem to have cut looking in general. This trial cannot show that, as its README says.
 - **P1 and I1 are close to a pure test.** They ask a question, and the note holds the answer. Students told to rely on it still looked in the library 2.5 and 3.5 times. In each of the four attempts they opened the file that the note describes.
 
 ## Did a student answer from memory?
