@@ -2,12 +2,13 @@
 """Where the tokens and the time of an attempt go. README.md beside it says what this can and cannot tell.
 
     where.py extract --raw DIR --tries DIR --out FILE   from raw streams: one line for each attempt, and no text
+    where.py read                                       where the price of an attempt went, by stance
     where.py selfcheck
 
 `extract` keeps numbers and the names of tools only. A call is named by its place in the attempt's kept
 calls.json, which holds its words.
 """
-import argparse, glob, json, os, sys, tempfile
+import argparse, collections, glob, json, os, re, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
@@ -89,6 +90,107 @@ def extract(args):
     print(len(lines), "attempts,", os.path.getsize(args.out), "bytes")
 
 
+# ------------------------------------------------------------------------------------------------- read
+
+CAMERA = os.path.join(HERE, "..")
+TRIALS = {"cost-trial.jsonl": "2026-12-31-cost-trial", "rely-trial.jsonl": "2027-01-01-rely-on-notes"}
+# The library files that hold what a task's notes say. From each task's where.md, "What decides it".
+DECIDES = {"A1": ["arc-rotate"], "A3": ["camera", "arc-rotate"], "B1": ["arc-rotate-controls", "arc-rotate"],
+           "B2": ["arc-rotate-controls", "arc-rotate"], "B4": ["geospatial-camera", "geospatial-limits"],
+           "B5": ["world-to-screen"], "C4": ["arc-rotate-interpolate", "damp"],
+           "F1": ["free-camera-controls", "configurable-free-camera-controls"], "F2": ["free-camera", "free-camera-controls"],
+           "G2": ["geospatial-camera"], "G3": ["geospatial-camera-fly", "geospatial-camera-controls"],
+           "I1": ["arc-rotate-interpolate"], "K1": ["arc-rotate-controls", "arc-rotate-keyboard-controls"],
+           "P1": ["arc-rotate-controls"]}
+# What a request was for. A request with calls of two kinds goes to the first of these that fits.
+KINDS = ["write the answer", "write a test or a probe", "run something", "look where the note's fact is",
+         "look up types and signatures", "read other library source", "find a file or a name in the library",
+         "look at the app or the notes", "last message"]
+START = "the request, before any step"
+
+
+def kind_of(call, task):
+    words, tool = json.dumps(call["input"]), call["tool"]
+    command = call["input"].get("command") or ""
+    path = call["input"].get("file_path") or ""
+    writes = tool in ("Write", "Edit") or re.search(r"(?:cat|tee)\s*>+\s*\S|sed -i|<<\s*'?EOF", command)
+    if writes:
+        target = path or command
+        return KINDS[1] if re.search(r"test|probe|check|tmp|TMPDIR|scratch|config|\.mjs", target, re.I) else KINDS[0]
+    if re.search(r"vitest run|npx vitest|bin/vitest|\btsc\b(?!onfig)|(?:^|[;&|]\s*|\s)node\s+(?:-|\S+\.[mc]?js)", command) and "ls " not in command[:3]:
+        return KINDS[2]
+    if any(re.search(rf"(?<![\w-]){re.escape(name)}\.(?:js|d\.ts)", words) for name in DECIDES[task]):
+        return KINDS[3]
+    if "index.d.ts" in words:
+        return KINDS[4]
+    if [x for x in re.findall(r"([\w-]+)\.js\b", words) if x != "index"]:
+        return KINDS[5]
+    if "@babylonjs" in words or "lib/" in words or "index.js" in words or "_chunks" in words:
+        return KINDS[6]
+    return KINDS[7]
+
+
+def account(attempt, calls, task):
+    """Each request's share of the price: what the model wrote, and what the request added to all later ones.
+    Returns {kind: {"price", "reasoning", "written", "came back", "ms", "requests"}}, and the whole price."""
+    steps, out = attempt["steps"], collections.defaultdict(collections.Counter)
+    usage = [r["usage"] for r in attempt["results"]]
+    total, thought = sum(u["output_tokens"] for u in usage), sum(u["output_tokens_details"]["thinking_tokens"] for u in usage)
+    guess = [sum(e[1]["estimated_tokens_delta"] for e in s["reasoning estimates"]) for s in steps]
+    chars = [sum(w[1] for w in s["wrote"] if w[0] != "reasoning") for s in steps]
+    last = len(steps) - 1
+    out[START]["price"] = steps[0]["held"] * (2 + 0.1 * last)
+    for k, s in enumerate(steps):
+        named = [kind_of(calls[w[2]], task) for w in s["wrote"] if w[0] == "call"]
+        kind = min(named, key=KINDS.index) if named else KINDS[-1]
+        reasoning = thought * guess[k] / (sum(guess) or 1)
+        written = (total - thought) * chars[k] / (sum(chars) or 1)
+        grew = max(steps[k + 1]["held"] - s["held"], 0) if k < last else 0
+        row = out[kind]
+        row["reasoning"] += reasoning
+        row["written"] += written
+        row["came back"] += max(grew - reasoning - written, 0)
+        row["requests"] += 1
+        row["reasoning ms"] += s["reasoning ms"]
+        row["price"] += 5 * (reasoning + written) + (grew * (2 + 0.1 * (last - k - 1)) if k < last else 0)
+        row["price of reasoning"] += 5 * reasoning + (min(reasoning, grew) * (2 + 0.1 * (last - k - 1)) if k < last else 0)
+    return out, sum(r["price"] for r in out.values())
+
+
+def load():
+    for name, trial in TRIALS.items():
+        for line in open(os.path.join(HERE, name), encoding="utf-8"):
+            attempt = json.loads(line)
+            stance, task, n = attempt["attempt"].split("/")
+            at = os.path.join(CAMERA, trial, "tries", stance, task, n)
+            yield trial, stance, task, n, attempt, json.load(open(os.path.join(at, "calls.json"))), json.load(open(os.path.join(at, "record.json")))
+
+
+def read(args):
+    table, off, seen = collections.defaultdict(list), [], collections.defaultdict(collections.Counter)
+    for trial, stance, task, n, attempt, calls, record in load():
+        out, whole = account(attempt, calls, task)
+        off.append((whole / record["price"], f"{stance}/{task}/{n}"))
+        table[trial[5:10], stance].append((out, whole, record, attempt))
+        kinds = [kind_of(c, task) for c in calls]
+        wrote = kinds.index(KINDS[0]) if KINDS[0] in kinds else len(kinds)
+        seen[trial[5:10], stance].update(attempts=1, opened=KINDS[3] in kinds, first=KINDS[3] in kinds[:wrote],
+                                         ms=sum(r["duration_ms"] for r in attempt["results"]))
+    off.sort()
+    print(f"price rebuilt here over the record's: {off[0]} to {off[-1]}, median {off[len(off) // 2][0]:.3f}\n")
+    for key, rows in table.items():
+        n = len(rows)
+        whole = sum(r[1] for r in rows) / n
+        print(f"{' '.join(key)}: {n} attempts, price {whole:,.0f}")
+        for kind in [START, *KINDS]:
+            m = {k: sum(r[0][kind][k] for r in rows if kind in r[0]) / n for k in ("price", "price of reasoning", "reasoning", "written", "came back", "requests", "reasoning ms")}
+            print(f"  {kind:38}{m['price']:>9,.0f}{m['price'] / whole:>6.0%}   reasoning {m['reasoning']:>6,.0f}  written {m['written']:>6,.0f}"
+                  f"  came back {m['came back']:>7,.0f}  requests {m['requests']:>4.1f}  reasoning {m['reasoning ms'] / 1000:>5.1f} s")
+        print(f"  opened the file that holds the note's fact: {seen[key]['opened']} of {n}, before writing the answer: {seen[key]['first']}"
+              f"; {seen[key]['ms'] / n / 1000:.0f} s an attempt")
+        print(f"  {'(all reasoning)':38}{sum(r[0][k]['price of reasoning'] for r in rows for k in r[0]) / n:>9,.0f}\n")
+
+
 def selfcheck(_):
     made = [
         {"type": "system", "subtype": "init"},
@@ -118,6 +220,8 @@ def main():
     for name in ("--raw", "--tries", "--out"):
         one.add_argument(name, required=True)
     one.set_defaults(run=extract)
+    one = subs.add_parser("read")
+    one.set_defaults(run=read)
     subs.add_parser("selfcheck").set_defaults(run=selfcheck)
     args = parser.parse_args()
     args.run(args)
