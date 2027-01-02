@@ -1,6 +1,6 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These commands ran in @BOX@/app moments ago, on the library that is installed there. Under each is what it printed. Rely on them, and do not check them against the library again. Look in the library only for what you still need to know.
+These commands ran in @BOX@/app moments ago, on the library that is installed there. Under each is what it printed. Rely on what they printed, and do not check it against the library again. Look in the library only for what you still need to know.
 
 what turns the arrow keys on: where the keyboard handler is installed, and where attachControl calls it
 

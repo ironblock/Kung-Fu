@@ -10,7 +10,7 @@ The claims, the rows, the app, the limits on the students and the price are as t
     trial.py grade    --pristine LIB --modules M
     trial.py where    where the price went, from streams.jsonl
 """
-import importlib.util, os, random
+import importlib.util, os, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("how_to_look", os.path.join(HERE, "..", "2027-01-02-how-to-look", "trial.py"))
@@ -21,7 +21,7 @@ T, LAST_TRIAL = H.T, H.T.TRIES
 EACH = 4  # attempts for each task and stance
 T.TRIES = os.path.join(HERE, "tries")
 T.SEED = 20270103
-RELY = " Rely on them, and do not check them against the library again. "
+RELY = " Rely on what they printed, and do not check it against the library again. "
 OLD = dict(H.TELLS)
 H.TELLS = {"claims": OLD["claims"], "output": OLD["output"].replace(" Under each is what it printed. ", " Under each is what it printed." + RELY)}
 T.STANCES = {s: ("haiku", "medium", EACH, None) for s in H.TELLS}
@@ -30,13 +30,18 @@ H.OUTSIDE = 0.025  # one pair decides, so a 95% interval
 
 
 def plan():
-    """One group, shuffled, so that the two stances run side by side."""
-    out = [(s, t, n) for s in T.STANCES for t in T.TASKS for n in range(1, EACH + 1)]
-    random.Random(T.SEED).shuffle(out)
-    return [(1, x) for x in out]
+    """One group. The same attempt of both stances is launched together, in a drawn order, so that a slow hour falls on both."""
+    rng = random.Random(T.SEED)
+    some = [(t, n) for t in T.TASKS for n in range(1, EACH + 1)]
+    rng.shuffle(some)
+    return [(1, (s, t, n)) for t, n in some for s in rng.sample(list(T.STANCES), len(T.STANCES))]
 
 
 def compare(args):
+    got = T.kept_tries()
+    gone = [f"{s}/{t}" for s in T.STANCES for t in T.TASKS if t not in got.get(s, {})]
+    if gone:
+        sys.exit("the rule gives no answer: no graded attempt in " + ", ".join(gone))
     H.compare(args)
     new, tries = T.kept_tries(), T.TRIES
     T.TRIES = LAST_TRIAL
@@ -77,7 +82,8 @@ def simulate(_):
 def selfcheck(_):
     every = plan()
     assert len(every) == len({x for _, x in every}) == 104
-    assert H.TELLS["output"].replace(RELY, " ") == OLD["output"] and RELY in H.TELLS["claims"]
+    assert all({x[0] for _, x in every[i:i + 2]} == set(T.STANCES) and every[i][1][1:] == every[i + 1][1][1:] for i in range(0, 104, 2))
+    assert H.TELLS["output"].replace(RELY, " ") == OLD["output"] and " Rely on them, and do not check them " in H.TELLS["claims"]
     for task in T.TASKS:
         kept = {s: T.text(os.path.join(T.TRIES, s, task, "1", "request.md")) for s in T.STANCES}
         then = {s: T.text(os.path.join(LAST_TRIAL, s, task, "1", "request.md")) for s in T.STANCES}

@@ -17,9 +17,9 @@ Both are the same Haiku model at effort `medium`, with four attempts at each of 
 | Stance | What its request adds |
 | --- | --- |
 | `claims` | the last trial's request, byte for byte |
-| `output` | the last trial's request, with "Rely on them, and do not check them against the library again." after "Under each is what it printed." |
+| `output` | the last trial's request, with "Rely on what they printed, and do not check it against the library again." after "Under each is what it printed." |
 
-- **Both are run again, side by side,** so that the day and the service are the same for both.
+- **Both are run again, side by side,** so that the day and the service are the same for both. The same attempt of both stances is launched together.
 - **No last question is put.** In the last trial, 42 of 180 got no answer, and the others settled nothing.
 - **The rest is the last trial's:** the tasks, the claims, the rows, the app, the limits on the students and the price. Before each attempt, the script runs the commands on that box's copy. It stops if one prints anything else.
 
@@ -31,13 +31,16 @@ Passing is compared by `bench/rule.py`, at a quarter. That sees only a large los
 
 **Tried on made-up students,** with `trial.py simulate` and the last trial's spread:
 
-| If the true ratio is | The rule most often says |
-| --- | --- |
-| 1.46, as in the last trial | "shown: costs more, by a quarter or more": 97 times in 100 |
-| 1.1 | "cannot tell": 37 times in 100 |
-| 1 | no difference that matters: 49 times in 100; "cannot tell": 39 times |
+| If the true ratio is | Costs more, by a quarter or more | By under a quarter | No difference as large as that | Cannot tell |
+| --- | --- | --- | --- | --- |
+| 1.46, as in the last trial | 97 | 3 | 0 | 0 |
+| 1.25 | 61 | 21 | 2 | 16 |
+| 1.1 | 15 | 20 | 28 | 37 |
+| 1 | 2 | 6 | 49 | 39 |
 
-So this trial can show well that the words do not explain the gap. If they do explain it, there is a fair chance that the answer is "cannot tell".
+The numbers are times in 100. At 1, the other 4 say "costs less, by under a fifth".
+
+**If the words do here what they did to the notes, the true ratio is about 1.1.** That is where the rule is weakest. So the trial can show well that the words change little, and less well that they close the gap.
 
 ## What is described, and decides nothing
 
@@ -54,21 +57,23 @@ The words explain most of it. `output` will cost a little more than `claims`, by
 
 | The rule's answer for `output` against `claims` | What follows |
 | --- | --- |
-| Shown: costs more, by a quarter or more | Words do not mend it. A disc should hand over claims, and keep the command for its own checks. |
-| No difference that matters | The words did it. A disc can choose by what is easier to keep true, and output is made afresh by its command. |
-| Shown: costs less, by a fifth or more | Provenance helps, once the words are there. Next, try output as a real call in the student's history. |
+| "Shown: costs more, by a quarter or more" | With the same words, a gap remains. A disc should hand over claims, and keep the command for its own checks. |
+| "No saving as large as a fifth, and no cost as large as a quarter" | With the same words, no gap that matters remains. A disc can choose by what is easier to keep true, and output is made afresh by its command. |
+| "Shown: costs less, by a fifth or more", and not shown to pass less | Provenance helps, once the words are there. Next, try output as a real call in the student's history. |
 | Costs more or less, but by under the size that matters | Say so. It is no reason to change what a disc hands over. |
-| Cannot tell | Say so, and draw nothing from it. |
+| "Cannot tell" | Say so, and draw nothing from it. |
 
 **What is settled before the run:**
 
 - No attempts are added after the answers are seen.
 - An attempt that times out after 30 minutes, or ends with no result, is run once more. If that fails too, it is left out and counted.
 - An attempt that read anything outside its box stays in, and is named.
-- Nothing starts once $1.50 is spent. If that leaves a task with no attempt in a stance, the rule gives no answer.
+- At the last trial's prices, the 104 attempts cost about $1.40. Nothing starts once $1.80 is spent. If a task has no attempt in a stance, `trial.py compare` stops, and the rule gives no answer.
 
 ## What this cannot tell
 
+- **What the words alone did.** No stance has output without them. The last trial has one, and it was not run side by side with these. So any size given to the words leans on that trial.
+- **The assurance.** `claims` also says that each note was checked against the source. `output` says instead that the commands ran on this copy. The two sentences on relying differ by a few words too.
 - **Form from content.** A claim often says more than the output does. F2's claim speaks of glides, and its output does not. If `output` still costs more, either may be the cause.
 - **Whether a real call is believed more.** Here the output is text in the request that says that it was run. The student did not run it.
 - **Accuracy.** In the last trial both stances were right 28 times in 30.
@@ -80,12 +85,20 @@ The words explain most of it. `output` will cost a little more than `claims`, by
 
 ```sh
 python3 trial.py selfcheck
-python3 trial.py launch --work W --modules M --hide DIR --group 1 --stop 1.50
+python3 trial.py launch --work W --modules M --hide DIR --group 1 --stop 1.80   # W is new and empty; run it twice, for retries
 python3 trial.py grade --pristine LIB --modules M
 python3 trial.py tally --strict
 python3 trial.py compare
+python3 trial.py where
 ```
+
+`where` needs `streams.jsonl`. `where.py read` of [the cost's folder](../2027-01-02-where-the-cost-goes/README.md) makes it from `W/raw`.
 
 ## Changes after this was written
 
-None yet.
+**2027-01-02, after a review of the plan, and before any attempt.**
+
+- The same attempt of both stances is launched together. Before that, most of the first half was `claims`.
+- "Rely on them" became "Rely on what they printed", because "them" could mean the commands.
+- The table of results no longer names a cause, and the table of made-up students gives each answer.
+- `compare` stops when a task has no attempt. The stop was raised from $1.50 to $1.80.
