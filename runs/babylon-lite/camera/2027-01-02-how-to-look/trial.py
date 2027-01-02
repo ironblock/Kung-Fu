@@ -152,7 +152,7 @@ def ask(raw, box):
             return None
     result = next((e for e in T.bench_box.events(out.name) if e.get("type") == "result" and not e.get("is_error")), None)
     return result and {"said": (result.get("result") or "").replace(box, "BOX").replace(os.path.expanduser("~"), "HOME"),
-                       "tokens": T.all_turns([result]), "dollars": result.get("total_cost_usd")}
+                       "tokens": T.all_turns([result]), "dollars": question_cost(raw)}
 
 
 def store(kept, raw, box, source, seconds):
@@ -171,12 +171,25 @@ def store(kept, raw, box, source, seconds):
     return None
 
 
-def spent_on(*paths):
-    """What streams say they cost. One that ended without a result is counted as 5 cents, more than twice the mean."""
+def cost_of(path):
+    """What a stream says it cost, or None if it ended without a result."""
+    costs = [e.get("total_cost_usd") or 0 for e in T.bench_box.events(path) if e.get("type") == "result"] if os.path.exists(path) else []
+    return max(costs) if costs else None
+
+
+def question_cost(raw):
+    """What the last question cost by itself. A resumed session gives a running total, with the attempt's own cost in it."""
+    own, both = cost_of(raw) or 0, cost_of(raw[:-len(".jsonl")] + ".asked")
+    return None if both is None else both - own if both >= own else both
+
+
+def spent_on(raws):
+    """What these attempts cost with their questions. An end without a result counts as 5 cents, or as 1 for a question."""
     total = 0
-    for p in paths:
-        costs = [e.get("total_cost_usd") or 0 for e in T.bench_box.events(p) if e.get("type") == "result"]
-        total += max(costs) if costs else 0.05
+    for raw in raws:
+        own, more = cost_of(raw), question_cost(raw)
+        total += 0.05 if own is None else own
+        total += more if more is not None else 0.01 if os.path.exists(raw[:-len(".jsonl")] + ".asked") else 0
     return total
 
 
@@ -184,9 +197,9 @@ def launch(args):
     """The first trial's launch. Every stream counts to the total: kept or not, and the last question's too."""
     raw = os.path.join(args.work, "raw")
     os.makedirs(os.path.join(args.work, "boxes"), exist_ok=True)
-    def of(x):
-        return [p for end in ("jsonl", "asked") for p in glob.glob(os.path.join(raw, x[0], x[1], f"{x[2]}-*.{end}"))]
-    lock, held = threading.Lock(), {"total": sum(spent_on(*of(x)) for _, x in plan()), "left": 0}
+    def of(x, end="jsonl"):
+        return glob.glob(os.path.join(raw, x[0], x[1], f"{x[2]}-*.{end}"))
+    lock, held = threading.Lock(), {"total": sum(spent_on(of(x)) for _, x in plan()), "left": 0}
     todo = [x for g, x in plan() if g == args.group and not os.path.exists(os.path.join(T.TRIES, *map(str, x), "record.json"))]
     todo = [x for x in todo if len(json.load(open(os.path.join(T.TRIES, *map(str, x), "setup.json")))["did not run"]) < 2]
     print(len(todo), f"to run; ${held['total']:.2f} spent before", flush=True)
@@ -196,13 +209,13 @@ def launch(args):
             if held["total"] >= args.stop:
                 held["left"] += 1
                 return
-        before = spent_on(*of(x))
+        before = spent_on(of(x))
         try:
             T.run_one(args, *x)
         finally:
-            forget(*of(x))
+            forget(*of(x), *of(x, "asked"))
             with lock:
-                held["total"] += spent_on(*of(x)) - before
+                held["total"] += spent_on(of(x)) - before
     with concurrent.futures.ThreadPoolExecutor(args.at_once) as pool:
         list(pool.map(one, todo))
     print(f"spent in all ${held['total']:.2f}; {held['left']} not started, at the stop of ${args.stop:.2f}")
@@ -238,7 +251,7 @@ def practice(args):
     bad = 0
     for r in runs:
         error, came = did.get(r, (True, "was not run as it is written"))
-        same = came.replace("\r", "").split() == printed(r, os.path.join(box, "app")).replace("\r", "").split()
+        same = came.split() == printed(r, os.path.join(box, "app")).split()
         bad += error or not same
         if error or not same:
             print("BAD ", r, "\n     ", came[:200].replace("\n", " | ").replace(box, "BOX"))
@@ -364,6 +377,14 @@ def selfcheck(_):
     assert ran({"input": {"command": "cd app && " + run + " | head"}, "refused": False}, run)
     assert not ran({"input": {"command": "cat arc-rotate.js"}, "refused": False}, run)
     assert interval(range(1000)) == (5, 994)
+    with tempfile.TemporaryDirectory() as made:
+        raw, costs = os.path.join(made, "1-0.jsonl"), lambda c: json.dumps({"type": "result", "total_cost_usd": c}) + "\n"
+        T.write(raw, costs(0.02))
+        assert spent_on([raw]) == 0.02
+        T.write(raw[:-len(".jsonl")] + ".asked", costs(0.0212))  # a running total
+        assert round(question_cost(raw), 6) == 0.0012 and round(spent_on([raw]), 6) == 0.0212
+        T.write(raw[:-len(".jsonl")] + ".asked", "")
+        assert round(spent_on([raw]), 6) == 0.03
     print("selfcheck: ok")
 
 

@@ -125,3 +125,8 @@ None of these decides a pair.
 - "Cannot tell" no longer counts as "no".
 - The script counts all spending, stops by itself, and removes every session that it made.
 - The limit's sentence gained "to know". Three rows were reworded, and what was left open was settled.
+
+**2027-01-02, after the practice run, and before any attempt.** Every command was allowed. The script had two faults, and both are mended.
+
+- It called three right outputs wrong, over a line ending.
+- It counted most spending twice. A resumed session gives a running total, which holds the attempt's own cost.
