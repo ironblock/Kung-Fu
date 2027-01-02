@@ -67,6 +67,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2027-01-01-rely-on-notes`](babylon-lite/camera/2027-01-01-rely-on-notes) | Does telling a student to rely on its notes cut the hunt? |
 | [`2027-01-02-where-the-cost-goes`](babylon-lite/camera/2027-01-02-where-the-cost-goes) | Where does the cost of an attempt go? The last two trials' streams, taken apart |
 | [`2027-01-02-how-to-look`](babylon-lite/camera/2027-01-02-how-to-look) | Which form of a note cuts the hunt: a claim, a command, or its output? |
+| [`2027-01-02-target-note`](babylon-lite/camera/2027-01-02-target-note) | A camera note that could be read two ways |
 
 ## Babylon Lite, building a scene
 
