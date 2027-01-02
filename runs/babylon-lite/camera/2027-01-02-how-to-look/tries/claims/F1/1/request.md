@@ -1,6 +1,6 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need.
+These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need to know.
 
 1. attachFreeControl and attachConfigurableFreeControl turn on a drag of button 0, 1 or 2, no pointer lock (right drag turns right, down looks down): dx/angularSensitivity feeds a turn velocity, applied then times inertia each frame, until below camera.speed*0.001. Only turning frames clamp _pitch to +-(PI/2-0.01).
 

@@ -1,6 +1,6 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need.
+These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need to know.
 
 1. A rotate drag subtracts dx/angularSensibility from inertialAlphaOffset, dy/angularSensibility from inertialBetaOffset. Each frame attachControl adds both (alpha's negated in a right-handed build), subtracts inertialRadiusOffset from radius, multiplies the three by inertia: inertia 0 ends rotation and zoom in one frame.
 

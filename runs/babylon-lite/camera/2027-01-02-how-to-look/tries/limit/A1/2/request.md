@@ -1,6 +1,6 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-Look in the library only for what you still need.
+Look in the library only for what you still need to know.
 
 # Orbit around the picked part
 

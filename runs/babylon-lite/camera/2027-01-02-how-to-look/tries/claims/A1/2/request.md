@@ -1,8 +1,8 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need.
+These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need to know.
 
-1. Assigning a new object to ArcRotateCamera.target marks nothing dirty, nor do writes to it (attachControl pans and interpolateArcRotateCamera write camera.target in place): once worldMatrix was read after the last change (getViewMatrix, getCameraPosition), they show at the next changing alpha/beta/radius write.
+1. Assigning a new object to ArcRotateCamera.target does not mark the camera dirty, nor do writes to that new object. They show up at the next alpha/beta/radius write that changes the value (cam.radius = cam.radius does not). Write target.x/y/z in place.
 
 # Orbit around the picked part
 

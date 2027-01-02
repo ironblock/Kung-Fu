@@ -7,11 +7,12 @@ The app, the limits on the students and the price are that script's, unchanged.
     trial.py setup --library APP        write the requests; APP is a directory whose node_modules holds the library
     trial.py simulate | selfcheck | tally | compare
     trial.py practice --work W --modules M --hide DIR            one student runs every row's command; no kata is in it
-    trial.py launch   --work W --modules M --hide DIR --group 1|2
+    trial.py launch   --work W --modules M --hide DIR --group 1|2 --stop DOLLARS   nothing starts past that total
     trial.py grade    --pristine LIB --modules M
-    trial.py rows     which attempts ran the commands they were given, and when
+    trial.py rows     which attempts ran the commands they were given
+    trial.py where    where the price went, by the sorts of 2027-01-02-where-the-cost-goes, from streams.jsonl
 """
-import glob, importlib.util, json, os, random, re, subprocess, sys, tempfile, tomllib, uuid
+import collections, concurrent.futures, contextlib, glob, importlib.util, io, json, os, random, re, subprocess, sys, tempfile, threading, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cost_trial", os.path.join(HERE, "..", "2026-12-31-cost-trial", "trial.py"))
@@ -22,7 +23,7 @@ T.TRIES = os.path.join(HERE, "tries")
 T.SEED = 20270102
 T.TASKS = ["A1", "A3", "B1", "B2", "B4", "B5", "F1", "F2", "G2", "G3", "I1", "K1", "P1"]  # C4 is left out: its check is faulty
 TWICE = ("P1", "I1")  # four attempts a stance, for the two tasks whose note is the whole answer
-LIMIT = "Look in the library only for what you still need."
+LIMIT = "Look in the library only for what you still need to know."
 TELLS = {
     "none": None,
     "limit": LIMIT,
@@ -35,7 +36,8 @@ TELLS = {
 }
 TELLS["names"] = TELLS["commands"]
 T.STANCES = {s: ("haiku", "medium", 2, None) for s in TELLS}  # what a stance holds is in its request, and not in a file
-T.PAIRS = [("commands", "none"), ("output", "claims"), ("claims", "limit"), ("names", "commands"), ("limit", "none")]
+T.PAIRS = [("commands", "limit"), ("output", "claims"), ("claims", "limit"), ("names", "commands"), ("limit", "none")]
+ALSO = {"I1": ["frame-interpolation"], "G2": ["coordinate-system", "coordinate-system-rh"]}  # for `where`: a row reads these too
 OUTSIDE = 0.005  # of the drawn ratios, left out at each end: five pairs, so a 99% interval and not a 95% one
 LAST = ("One last question, and no more work. Answer in words, without a tool. Which things did you look up in the library although "
         "this request had told you them, or although you thought that you knew them already? For each, what did you expect, and what "
@@ -115,43 +117,95 @@ def make_box(box, modules, task, source):
             sys.exit(f"{task}: a command printed something else on this machine")
 
 
-def forget(session):
-    for path in glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects", "*", session + "*")):
+def sessions(*paths):
+    """Every session that these streams name."""
+    return {e["session_id"] for p in paths if os.path.exists(p) for e in T.bench_box.events(p)
+            if re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", str(e.get("session_id")))}
+
+
+def traces(session):
+    """What the harness has kept of a session: files and directories whose name starts with its whole id."""
+    home = os.path.join(os.path.expanduser("~"), ".claude")
+    return glob.glob(os.path.join(home, "*", session + "*")) + glob.glob(os.path.join(home, "projects", "*", session + "*"))
+
+
+def forget(*paths):
+    """Remove what the harness kept of our students' sessions. The first trial kept none."""
+    for path in [p for s in sessions(*paths) for p in traces(s)]:
         T.shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-        if not os.listdir(os.path.dirname(path)):
+        if os.path.basename(os.path.dirname(os.path.dirname(path))) == "projects" and not os.listdir(os.path.dirname(path)):
             os.rmdir(os.path.dirname(path))
 
 
 def ask(raw, box):
     """Put the last question to the student that has just ended. Its tokens are not in the attempt's price."""
-    session = next((e.get("session_id") for e in T.bench_box.events(raw) if e.get("session_id")), None)
-    if not session or str(uuid.UUID(session)) != session:
+    session = next(iter(sessions(raw)), None)
+    if not session:
         return None
     again = list(WORK[box])
     again[2] = LAST
-    try:
-        got = subprocess.run([*again, "--resume", session], cwd=os.path.join(box, "app"), env=T.clean_env(),
-                             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, check=False).stdout
-    except subprocess.TimeoutExpired:
-        got = ""
-    forget(session)
-    asked = raw[:-len(".jsonl")] + ".asked"
-    T.write(asked, got)
-    result = next((e for e in T.bench_box.events(asked) if e.get("type") == "result" and not e.get("is_error")), None)
+    with open(raw[:-len(".jsonl")] + ".asked", "w") as out:
+        try:
+            subprocess.run([*again, "--resume", session], cwd=os.path.join(box, "app"), env=T.clean_env(),
+                           stdin=subprocess.DEVNULL, stdout=out, timeout=300, check=False)
+        except subprocess.TimeoutExpired:
+            return None
+    result = next((e for e in T.bench_box.events(out.name) if e.get("type") == "result" and not e.get("is_error")), None)
     return result and {"said": (result.get("result") or "").replace(box, "BOX").replace(os.path.expanduser("~"), "HOME"),
                        "tokens": T.all_turns([result]), "dollars": result.get("total_cost_usd")}
 
 
 def store(kept, raw, box, source, seconds):
     why = first_store(kept, raw, box, source, seconds)  # the attempt is kept before the question is put
-    answer = ask(raw, box) if not why else None
-    if answer:
+    if why:
+        return why
+    try:
+        answer = ask(raw, box) or {"said": None, "why": "no answer came"}
         with tempfile.TemporaryDirectory(prefix="stage-") as stage:
             T.write_json(os.path.join(stage, "asked.json"), answer)
             if T.bench_box.scan_tree(stage):
-                answer = {"said": None, "why": "the answer held something private"}
-        T.write_json(os.path.join(kept, "asked.json"), answer)
-    return why
+                answer = {"said": None, "why": "the answer held something private", "dollars": answer.get("dollars")}
+    except Exception as wrong:  # the attempt itself is kept, and the question decides nothing
+        answer = {"said": None, "why": f"the question failed: {type(wrong).__name__}"}
+    T.write_json(os.path.join(kept, "asked.json"), answer)
+    return None
+
+
+def spent_on(*paths):
+    """What streams say they cost. One that ended without a result is counted as 5 cents, more than twice the mean."""
+    total = 0
+    for p in paths:
+        costs = [e.get("total_cost_usd") or 0 for e in T.bench_box.events(p) if e.get("type") == "result"]
+        total += max(costs) if costs else 0.05
+    return total
+
+
+def launch(args):
+    """The first trial's launch. Every stream counts to the total: kept or not, and the last question's too."""
+    raw = os.path.join(args.work, "raw")
+    os.makedirs(os.path.join(args.work, "boxes"), exist_ok=True)
+    def of(x):
+        return [p for end in ("jsonl", "asked") for p in glob.glob(os.path.join(raw, x[0], x[1], f"{x[2]}-*.{end}"))]
+    lock, held = threading.Lock(), {"total": sum(spent_on(*of(x)) for _, x in plan()), "left": 0}
+    todo = [x for g, x in plan() if g == args.group and not os.path.exists(os.path.join(T.TRIES, *map(str, x), "record.json"))]
+    todo = [x for x in todo if len(json.load(open(os.path.join(T.TRIES, *map(str, x), "setup.json")))["did not run"]) < 2]
+    print(len(todo), f"to run; ${held['total']:.2f} spent before", flush=True)
+
+    def one(x):
+        with lock:
+            if held["total"] >= args.stop:
+                held["left"] += 1
+                return
+        before = spent_on(*of(x))
+        try:
+            T.run_one(args, *x)
+        finally:
+            forget(*of(x))
+            with lock:
+                held["total"] += spent_on(*of(x)) - before
+    with concurrent.futures.ThreadPoolExecutor(args.at_once) as pool:
+        list(pool.map(one, todo))
+    print(f"spent in all ${held['total']:.2f}; {held['left']} not started, at the stop of ${args.stop:.2f}")
 
 
 def every_row():
@@ -190,10 +244,17 @@ def practice(args):
             print("BAD ", r, "\n     ", came[:200].replace("\n", " | ").replace(box, "BOX"))
     print(len(runs) - bad, "of", len(runs), "commands ran, and printed what they should")
     answer = ask(raw, box)
+    asked = raw[:-len(".jsonl")] + ".asked"
+    ids = sessions(raw, asked)
+    forget(raw, asked)
+    print(len(ids), "session id(s); left of them on this machine:", sum(len(traces(s)) for s in ids))
     print("the last question was answered:", bool(answer and answer["said"]), "dollars", answer and answer["dollars"],
           "tokens", answer and answer["tokens"])
     T.shutil.rmtree(box, ignore_errors=True)
-    sys.exit(1 if bad or not answer else 0)
+    dear = not answer or (answer["dollars"] or 1) > 0.01
+    if dear:
+        print("BAD  the last question failed, or cost more than a cent")
+    sys.exit(1 if bad or dear else 0)
 
 
 # ------------------------------------------------------------------------------------------------ compare
@@ -216,7 +277,9 @@ first_rule, first_compare = T.cost_rule, T.compare
 
 
 def compare(args):
-    first_compare(args)
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        first_compare(args)
+    print(said.getvalue().split("\n", 2)[2])  # its first line is about a stance that is not here
     got = T.kept_tries()
     print("the two tasks whose note is the whole answer: price of each attempt")
     for task in TWICE:
@@ -239,6 +302,32 @@ def rows(_):
                 runs = [r["run"] for r in tomllib.loads(toml_of(stance, task))["row"]]
                 print(f"{stance}/{task}/{path.split(os.sep)[-2]}", "ran", sum(any(ran(c, r) for c in calls) for r in runs), "of", len(runs),
                       "calls", len(calls))
+
+
+def where(_):
+    """Each request's share of the price, by the sorts of the last folder. Two files are added to those that hold a fact."""
+    spec = importlib.util.spec_from_file_location("where", os.path.join(HERE, "..", "2027-01-02-where-the-cost-goes", "where.py"))
+    W = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(W)
+    for task, more in ALSO.items():
+        W.DECIDES[task] = W.DECIDES[task] + more
+    sums, count, opened = collections.defaultdict(collections.Counter), collections.Counter(), collections.Counter()
+    for line in open(os.path.join(HERE, "streams.jsonl"), encoding="utf-8"):
+        attempt = json.loads(line)
+        stance, task, _ = attempt["attempt"].split("/")
+        calls = json.load(open(os.path.join(T.TRIES, attempt["attempt"], "calls.json")))
+        shares, _ = W.account(attempt, calls, task)
+        weight = 1 / sum(1 for _, x in plan() if x[:2] == (stance, task)) / len(T.TASKS)  # as the rule: a mean of the tasks' means
+        for kind, row in shares.items():
+            sums[stance][kind] += row["price"] * weight
+            sums[stance]["(all reasoning)"] += row["price of reasoning"] * weight
+        sums[stance]["(seconds)"] += sum(r["duration_ms"] for r in attempt["results"]) / 1000 * weight
+        count[stance] += 1
+        opened[stance] += W.KINDS[3] in [W.kind_of(c, task) for c in calls]
+    print(f"{'':40}" + "".join(f"{s:>10}" for s in T.STANCES))
+    for kind in [W.START, *W.KINDS, "(all reasoning)", "(seconds)"]:
+        print(f"{kind:40}" + "".join(f"{sums[s][kind]:>10,.0f}" for s in T.STANCES))
+    print(f"{'named the file that holds the fact':40}" + "".join(f"{opened[s]:>4} of {count[s]:<3}" for s in T.STANCES))
 
 
 def simulate(_):
@@ -295,8 +384,16 @@ def main():
             parser.add_argument(name, required=True)
         parser.add_argument("--timeout", type=int, default=900)
         practice(parser.parse_args())
-    elif sys.argv[1:] == ["rows"]:
-        rows(None)
+    elif sys.argv[1:2] == ["launch"]:
+        parser = T.argparse.ArgumentParser()
+        parser.add_argument("what")
+        for name in ("--work", "--modules", "--hide"):
+            parser.add_argument(name, required=True)
+        parser.add_argument("--timeout", type=int, default=1800), parser.add_argument("--at-once", type=int, default=4)
+        parser.add_argument("--group", type=int, required=True, choices=(1, 2)), parser.add_argument("--stop", type=float, required=True)
+        launch(parser.parse_args())
+    elif sys.argv[1:] in (["rows"], ["where"]):
+        {"rows": rows, "where": where}[sys.argv[1]](None)
     else:
         T.main()
 

@@ -1,8 +1,8 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These commands ran in @BOX@/app moments ago, on the library that is installed there. Under each is what it printed. Look in the library only for what you still need.
+These commands ran in @BOX@/app moments ago, on the library that is installed there. Under each is what it printed. Look in the library only for what you still need to know.
 
-what the free camera's speed feeds into: each use of the camera's speed in the controls, for moving and for turning
+where the free camera's controls use its speed: each use of the camera's speed in the usual controls, and the lines around it
 
 ```
 $ grep -nE 'camera[.]speed|Epsilon|angularSensitivity|inertia' node_modules/@babylonjs/lite/lib/camera/free-camera-controls.js

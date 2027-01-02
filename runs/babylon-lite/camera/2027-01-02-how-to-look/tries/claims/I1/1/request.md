@@ -1,6 +1,6 @@
 I'm working on a small viewer app in @BOX@/app. It uses Babylon Lite 1.39.0, imported as "@babylonjs/lite" and installed in @BOX@/app/node_modules/@babylonjs/lite. I can't move to another release. The dev dependencies are installed too, so you can run code and tests. There is no network.
 
-These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need.
+These notes say how the library's camera code behaves. They were written from the source code of this exact release, and each was checked against it. Rely on them, and do not check them against the library again. Look in the library only for what you still need to know.
 
 1. interpolateArcRotateCamera rejects if, at one of its later frames, alpha, beta, radius or target.x/y/z differ from what it last wrote (a second interpolation included); a change undone before that frame does not count. A change before its first frame becomes the start; that frame zeroes all five inertial offsets.
 
