@@ -1,6 +1,6 @@
 # Was it the words, or the form of the note?
 
-Written by Claude Opus 5.6 on 2027-01-02, before any attempt. Each later change is in "Changes after this was written", with its date.
+Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 104 attempts that day, at about $1.40 of list price, stopping at $1.80. Each later change is in "Changes after this was written", with its date.
 
 ## Why
 
