@@ -95,6 +95,7 @@ def make_box(box, modules, task, source):
     shutil.copytree(os.path.join(T.SET, "app"), app)
     os.makedirs(os.path.join(app, "src"))
     os.makedirs(os.path.join(box, "tmp"))
+    T.write(os.path.join(box, "env.sh"), f"export TMPDIR='{box}/tmp'\n")
     shutil.copytree(modules, os.path.join(app, "node_modules"), symlinks=True)
     if task:
         scene(app, task)
@@ -106,8 +107,9 @@ goal_command = T.command
 
 def command(words, model, effort, box, hide):
     """The last trial's command, with a temporary folder in the student's own box. All students shared one before."""
-    own = os.path.join(box, "tmp")  # the first name is for the harness, and the second for its sandboxed shell
-    return ["env", "CLAUDE_CODE_TMPDIR=" + own, "CLAUDE_TMPDIR=" + own, *goal_command(words, model, effort, box, hide)]
+    # The harness takes its folder from the first name. Its shell did not, so the file named second is read before each command.
+    return ["env", "-u", "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS", "CLAUDE_CODE_TMPDIR=" + os.path.join(box, "tmp"),
+            "CLAUDE_ENV_FILE=" + os.path.join(box, "env.sh"), *goal_command(words, model, effort, box, hide)]
 
 
 T.command = G.command = command
@@ -265,7 +267,7 @@ def selfcheck(_):
     same = {t: [100, 110, 105] for t in T.TASKS}
     assert rule(same, same, rng)[3].startswith("no saving") and rule({t: [50, 55, 52] for t in T.TASKS}, same, rng)[3].startswith("shown: costs less")
     assert first_try("RFREoP") and not first_try("REFEP") and first_try("RRE") is None
-    assert command("x", "haiku", "medium", "/b", "/h")[3] == "claude"
+    assert command("x", "haiku", "medium", "/b", "/h")[5] == "claude"
     print("selfcheck: ok")
 
 

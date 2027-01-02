@@ -127,4 +127,4 @@ Not run yet.
 
 ## Changes after this was written
 
-**2027-01-02, before any attempt.** In `practice`, the shell still had the shared temporary folder. The script now sets a second variable for it, and `practice` runs again before group 1.
+**2027-01-02, before any attempt.** In `practice`, the shell still had the shared temporary folder. The script now hands the shell a file that sets it, and `practice` runs again before group 1. If the folder is still shared, the trial runs all the same. Each student's calls are then searched for that folder.
