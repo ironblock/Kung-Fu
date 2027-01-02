@@ -1,0 +1,362 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List project files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls node_modules/@babylonjs/lite/lib && wc -l node_modules/@babylonjs/lite/index.d.ts && ls node_modules/@babylonjs/lite/README.md && grep -n -i \"render.*target\\|RenderTarget\\|onBeforeRender\\|customRender\\|ShaderMaterial\" node_modules/@babylonjs/lite/index.d.ts | head -150",
+"description": "Inspect src, config, and Babylon Lite type declarations"
+},
+"came back": 14780,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 150,260p index.d.ts",
+"description": "Read render pass API declarations"
+},
+"came back": 6478,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function \\(setShaderTexture\\|setRenderPass\\|addRenderPass\\|registerScene\\|createSurfaceRenderTargetTexture\\|createRenderTargetTexture\\|createSurface\\|onBeforeRender\\|onAfterRender\\|setRenderPassCamera\\|setRenderPassMeshes\\|setRenderPassRenderTarget\\|setRenderPass\\|createRenderPass\\|getRenderPass\\|createFrameGraph\\|addRenderPassMesh\\|setShader\\|createDepth\\|disposeRenderTargetTexture\\|setSceneRenderTarget\\)\\|export declare function .*[Ss]urface\" index.d.ts",
+"description": "Search for key render and scene function declarations"
+},
+"came back": 4874,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=index.d.ts; sed -n 4220,4240p $F; echo ----; sed -n 3915,3935p $F; echo ----; sed -n 10915,10930p $F; echo ----; sed -n 13135,13155p $F; echo ----; sed -n 13420,13430p $F; echo ----; sed -n 15240,15280p $F",
+"description": "Read declarations for render targets, render tasks, scene registration"
+},
+"came back": 8040,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=index.d.ts; grep -n \"export declare \\(interface\\|type\\|class\\) \\(RenderTask\\|RenderTargetTextureResult\\|RenderTargetSurfaceSize\\|SceneContext\\|RenderTargetDescriptor\\|Task\\|RenderCanvas\\|SurfaceContext\\|RenderTargetDepthSampler\\)\\b\" $F",
+"description": "Locate key type declarations"
+},
+"came back": 586,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=index.d.ts; sed -n 13495,13600p $F; echo ----; grep -n \"export declare interface RenderTaskConfig\" $F",
+"description": "Read render target descriptor and render task interfaces"
+},
+"came back": 6761,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=index.d.ts; sed -n 13600,13640p $F; echo ----; grep -n \"export declare interface Task\\b\" -A 30 $F | head -60; echo ----; grep -n \"export declare function \\(addTask\\|removeTask\\|disposeTask\\|removeTaskFrom\\|addMeshToTask\\|removeMeshFromTask\\|setRenderTaskEnabled\\|removeMesh\\w*Task\\|removeTask\\w*\\)\" $F",
+"description": "Read rest of RenderTaskConfig and Task interface"
+},
+"came back": 5243,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -l \"function createSurfaceRenderTargetTexture\" -r . ; grep -l \"function createRenderTask\\b\" -r . ; grep -l \"function setShaderTexture\" -r .",
+"description": "Locate implementation files for key functions"
+},
+"came back": 193,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat texture/rtt-surface.js; echo ----SHADER; grep -n \"function setShaderTexture\" -A 40 material/shader/shader-material.js",
+"description": "Read surface render target and setShaderTexture implementations"
+},
+"came back": 8683,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "wc -l frame-graph/render-task.js && sed -n 1,200p frame-graph/render-task.js",
+"description": "Read render task implementation"
+},
+"came back": 4020,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "wc -l frame-graph/render-task-base.js && grep -n \"function _createAutomaticRenderTask\" -A 60 frame-graph/render-task-base.js | head -90; echo ----; grep -rn \"addTaskAtStart\\|addTaskBefore\\|createRenderTask(\" --include=*.js . | grep -v \"\\.map\" | head -30",
+"description": "Read render task base and where default tasks are added"
+},
+"came back": 2212,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"addTaskAtStart\\|addTaskBefore\\|createRenderTask(\" --include=*.js . | grep -v \"\\.map$\"; echo ----; grep -rn \"addTaskAtStart(\\|addTaskBefore(\\|addTask(\" --include=*.js . | grep -v \"\\.map:\" | head -20",
+"description": "Find where tasks are added to the scene frame graph"
+},
+"came back": 508,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat frame-graph/frame-graph-actions.js | head -80; echo ----; grep -n \"createRenderTask(\\|addTask\" index.js | head; echo; grep -n \"createRenderTask(\" -B3 -A25 _chunks/esm-directional-shadow-generator-DQyJ-pq5.js | head -80",
+"description": "Read frame-graph task insertion and example task creation"
+},
+"came back": 2238,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"createRenderTask\\b\" --include=*.js . | grep -v \"\\.map:\" | grep -v \"^./frame-graph/render-task\" | head -20; echo ----; grep -rln \"_tasks\" --include=*.js . | grep -v \"\\.map$\" | head -30",
+"description": "Find default scene render task creation and frame graph task storage"
+},
+"came back": 1521,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"\\\"scene\\\"\" --include=*.js . | grep -v \"\\.map:\" | head -20; echo ----; grep -rn \"depthCompare\" --include=*.js . | grep -v \"\\.map:\" | grep -v \"shadow\\|shader\" | head -20",
+"description": "Find scene default task name and depth compare defaults"
+},
+"came back": 2941,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,200p scene/scene-core.js | grep -n \"\" | sed -n 1,200p | head -220",
+"description": "Read scene core to see default render task setup"
+},
+"came back": 8425,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"_syncEager\" --include=*.js . | grep -v \"\\.map:\" ; echo ----; grep -n \"function executePass\" -A 60 frame-graph/render-task-base.js | head -120",
+"description": "Find who syncs surface-sized targets and read executePass"
+},
+"came back": 3902,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 40,60p engine/render-target.js; echo ----; grep -n \"function prepareRenderTaskPass\" -A 30 frame-graph/render-task-base.js; echo ----; grep -rn \"_resize()\\|\\._resize(\" --include=*.js . | grep -v \"\\.map:\" | head",
+"description": "Check resize sync path for surface-sized targets"
+},
+"came back": 2330,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"buildRenderTarget(\" --include=*.js . | grep -v \"\\.map:\" | head -30; echo ----; grep -n \"function build\\b\\|build()\" -A 25 frame-graph/frame-graph.js | head -60",
+"description": "Trace where render targets get rebuilt on resize"
+},
+"came back": 4051,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 180,200p frame-graph/render-task-base.js; echo ----; grep -n \"function recordTask\" -A 15 frame-graph/frame-graph.js",
+"description": "Read render-task target build on record and recordTask"
+},
+"came back": 1478,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"function resizeSurface\" -A 25 --include=*.js . | grep -v \"\\.map\" | head -50; echo ----; grep -rn \"function registerScene\\b\" -A 30 --include=*.js . | grep -v \"\\.map\" | head -50",
+"description": "Read resize and register scene implementations"
+},
+"came back": 3906,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat texture/texture-backing.js | head -120; echo ----; grep -rn \"\\._view\\b\" --include=*.js material/shader/ | grep -v \"\\.map:\" | head -20",
+"description": "Read texture backing replacement and shader slot view usage"
+},
+"came back": 1677,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"_textureSlots\" --include=*.js . | grep -v \"\\.map$\"; echo ----; grep -rn \"_textureSlots\\|slot\\.current\\|\\.current\\.view\\|slot\\._view\\|slot\\._sampler\" --include=*.js . | grep -v \"\\.map:\" | head -40",
+"description": "Find every consumer of shader texture slots"
+},
+"came back": 1995,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 340,400p material/shader/shader-renderable.js",
+"description": "Read how shader renderable resolves bound textures per frame"
+},
+"came back": 1966,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"_resourceVersion\\|createShaderBindGroup(\" --include=*.js . | grep -v \"\\.map:\" | head -30",
+"description": "Find where shader bind groups are cached and invalidated"
+},
+"came back": 982,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 225,275p material/shader/shader-renderable.js; echo ----; sed -n 100,140p material/shader/shader-renderable.js",
+"description": "Read bind group rebuild conditions in shader renderable"
+},
+"came back": 4753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && F=index.d.ts; grep -n \"onRenderTargetTextureResize\\|defaultRenderTask\\|export declare function isShaderMaterial\\|export declare function addMeshesToTask\\|export declare function addTaskBefore\\|export declare function setShaderTexture\" $F; echo ----; grep -n \"export declare interface SurfaceContext\" -A 40 $F | grep -n \"format\\|msaaSamples\\|scRT\\|canvas\" ; echo ----; grep -n \"export declare interface SceneContext\" -A 60 $F | grep -n \"defaultRenderTask\\|surface\\|camera\\|clearColor\"; echo ----; grep -n \"export declare interface Mesh\\b\" -A 30 $F | grep -n \"material\"",
+"description": "Confirm exports and property names used in design"
+},
+"came back": 3040,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && sed -n 1,60p engine/recovery-rebuild.js",
+"description": "Read device-recovery rebuild path for scene frame graphs"
+},
+"came back": 3303,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"_frameGraph\\|frameGraph\\|\\.build()\\|_resize\" engine/recovery-rebuild.js | head; ls BOX/app/node_modules/.bin | grep -i \"vitest\\|tsc\"",
+"description": "Check whether device recovery rebuilds the frame graph; confirm test tools"
+},
+"came back": 253,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/feed.ts",
+"content": "import {\n    addMeshesToTask,\n    addTaskAtStart,\n    addTaskBefore,\n    createRenderTask,\n    createSurfaceRenderTargetTexture,\n    isShaderMaterial,\n    onRenderTargetTextureResize,\n    setShaderTexture,\n} from \"@babylonjs/lite\";\nimport type {\n    EngineContext,\n    Mesh,\n    RenderTargetTextureResult,\n    SceneContext,\n    ShaderMaterial,\n} from \"@babylonjs/lite\";\n\nexport interface Feed {\n    showOn(screen: Mesh): void;\n}\n\n/** Sampler name that a screen's ShaderMaterial must declare to show the feed. */\nconst FEED_SAMPLER = \"feed\";\n\n/**\n * Create a live, canvas-sized picture of `subjects` as seen through the scene camera.\n *\n * Each frame the picture is drawn just before the scene's default render task, so\n * screens that sample it show the current frame. Only `subjects` are drawn into the\n * picture; other meshes in the scene are not.\n *\n * Safe to call before `registerScene`, and `showOn` may be called at any time.\n */\nexport function makeFeed(engine: EngineContext, scene: SceneContext, subjects: Mesh[]): Feed {\n    // Same format, depth format and depth convention as the scene's default render task,\n    // so the subjects' pipelines match this target. The target follows canvas resizes.\n    const target: RenderTargetTextureResult = createSurfaceRenderTargetTexture(engine, {\n        lbl: \"feed\",\n        format: scene.surface.format,\n        dFormat: \"depth24plus-stencil8\",\n        samples: 1,\n        size: scene.surface,\n    });\n\n    // autoMirror: false, so only meshes a [cut]"
+},
+"came back": 148,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ./node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1 | head -40; echo \"exit=$?\"",
+"description": "Type-check the project with TypeScript"
+},
+"came back": 6,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc --noEmit -p tsconfig.json > \"$TMPDIR/tsc.out\" 2>&1; echo \"exit=$?\"; cat \"$TMPDIR/tsc.out\" | head -30",
+"description": "Run TypeScript check and capture real exit code"
+},
+"came back": 6,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/feed.tmp.test.ts",
+"content": "import { describe, expect, it, vi, beforeEach } from \"vitest\";\n\nconst lib = vi.hoisted(() => ({\n    createSurfaceRenderTargetTexture: vi.fn(),\n    createRenderTask: vi.fn(),\n    addMeshesToTask: vi.fn(),\n    addTaskBefore: vi.fn(),\n    addTaskAtStart: vi.fn(),\n    onRenderTargetTextureResize: vi.fn(),\n    setShaderTexture: vi.fn(),\n    isShaderMaterial: vi.fn(),\n}));\n\nvi.mock(\"@babylonjs/lite\", () => lib);\n\nimport { makeFeed } from \"./feed\";\n\ntype Obj = Record<string, unknown>;\n\nfunction mkMaterial(): Obj {\n    return { kind: \"shader\" + Math.random() };\n}\n\ndescribe(\"makeFeed\", () => {\n    let texture: Obj;\n    let result: { rt: Obj; texture: Obj };\n    let task: Obj;\n    let engine: Obj;\n    let scene: Obj;\n    let subjects: Obj[];\n    let resizeCb: () => void;\n\n    beforeEach(() => {\n        vi.clearAllMocks();\n        texture = { name: \"tex\" };\n        result = { rt: { name: \"rt\" }, texture };\n        task = { name: \"feed-task\" };\n        engine = { name: \"engine\" };\n        scene = {\n            surface: { format: \"bgra8unorm\", msaaSamples: 1 },\n            defaultRenderTask: { name: \"scene\" },\n        };\n        subjects = [{ name: \"subjectA\" }, { name: \"subjectB\" }];\n        lib.createSurfaceRenderTargetTexture.mockReturnValue(result);\n        lib.createRenderTask.mockReturnValue(task);\n        lib.isShaderMaterial.mockImplementation((m: Obj) => !!m && (m as Obj).kind?.toString().startsWith(\"shader\"));\n        lib.onRenderTargetTextureResize.mockImplementation((_r: unkno [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run > \"$TMPDIR/vitest.out\" 2>&1; echo \"exit=$?\"; tail -40 \"$TMPDIR/vitest.out\"",
+"description": "Run temporary vitest wiring tests for feed module"
+},
+"came back": 206,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm -f src/feed.tmp.test.ts && ls -la src && git status >/dev/null 2>&1; echo done",
+"description": "Remove temporary test file and list src directory"
+},
+"came back": 163,
+"error": false,
+"refused": false
+}
+]

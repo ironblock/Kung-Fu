@@ -1,0 +1,8 @@
+I wrote `src/measure.ts`, but the direct-versus-indirect comparison you asked for can't be completed on Babylon Lite 1.48.0. The library switches a mesh from direct to indirect draws the first time its thin-instance count changes, and it never switches back. I checked this against the real library code with a fake device: a direct draw with a changing count draws indirect from the second frame on. So `measureCrowd(..., "direct", ...)` throws a clear error rather than report an indirect timing as direct. `"indirect"` works as intended: it opts in before registration and draws with a changing count on the GPU.
+
+The function sweeps the crowd size smoothly from 1 up to everybody and back, discards 30 warm-up frames, and averages 300 timed frames. The type check passes. I verified the control flow with a temporary test against the real thin-instance code, then deleted that test. I have not measured any real frame times, so I can't say which is faster.
+
+Things I'm not sure of:
+- Direct can only be measured with a fixed crowd size, which doesn't match your use case. If you want a direct number, you'd have to choose a different test design.
+- The direct-mode guard reads the internal `_drawArgsBuffer` field, since the public API has no way to report the draw mode for thin instances.
+- The `engine` parameter is unused, because registration only needs the scene.

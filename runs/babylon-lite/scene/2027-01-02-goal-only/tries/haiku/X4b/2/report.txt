@@ -1,0 +1,9 @@
+I wrote `src/costs.js`. For each mesh it hides only that mesh's own flag, times one frame, and reports the difference from the full-scene frame. Every flag is restored afterwards, even if `time()` throws. I only tested it against a fake scene and fake timer, since there is no GPU here.
+
+Things I'm not sure of:
+
+- **Re-record cost.** Hiding a mesh forces the opaque render bundle to re-record on the next frame. I call `invalidateRenderBundles` before every timed frame, including the baseline, so each frame pays the same cost and it cancels out. That only holds if the re-record cost is roughly constant across frames.
+- **Internal field.** To hide a mesh without hiding its children, I set `visible` directly and bump `_visVersion`, which mirrors what `setMeshVisible` does. That depends on 1.48.0 internals.
+- **Hierarchy.** A child mesh's cost is measured on its own, not folded into its parent.
+- **Showroom state.** The first real frame after `costOfEach` re-records the bundles once.
+- **No showroom code.** `src/` was empty, so I didn't wire this into any showroom code.

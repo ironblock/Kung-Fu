@@ -1,0 +1,8 @@
+I wrote `src/costs.js`, which makes one `time()` call for the full scene and one per visible mesh, and returns each mesh's own cost as `all − without`. I could only test it with a fake `time()` on an invented scene, since there's no GPU and `src/` was empty, so please run it on the real showroom before trusting the numbers.
+
+Things I wasn't sure of or decided myself:
+- **Render bundles:** hiding a mesh forces the next frame to re-record the draw bundle, which would skew the result. To cancel that out, the baseline frame also calls `invalidateRenderBundles` first, so both frames pay the same re-record cost.
+- **Child meshes:** hiding a mesh also hides its children, so I hide only the mesh itself and put each child's flag back. Each mesh's number is therefore its own cost, not its subtree's. If you want subtree costs, say so.
+- **Visibility restore:** meshes that were `undefined` come back as `true`, which means the same thing. Meshes that were already hidden are reported as 0 without a frame.
+- **Side effects:** the values aren't clamped, so noise can give a small negative number. The first frame after the function returns re-records the bundle once.
+- **Cache:** running vitest may have left a cache folder under `node_modules`.

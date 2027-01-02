@@ -1,0 +1,7 @@
+I wrote `src/booth.ts`, which exports `makeBooth` and the `Booth` interface as specified. Each `photograph` call adds the product to the scene, makes it a shadow caster with the set, waits for the shadow map and the scene builds, draws one frame with `renderFrame(engine, 0)`, and resolves with no await after the draw. It type-checks. Six mocked tests covering the call order, readiness gating, serialization, and error handling pass; I removed the test file afterward. Nothing was run against a real GPU, so the rendered output and the saved canvas image are unverified.
+
+Things I wasn't sure of:
+- **Products accumulate.** I read "the product stays there for the later pictures" as meaning earlier products remain in the scene and keep casting. If each picture should show only its own product, that's a small change.
+- **Calls are serialized.** Overlapping `photograph` calls run one after another, so one picture can't pick up another product mid-build.
+- **Registration.** The shadow caster preloading only exists if the scene was registered with `registerSceneWithShadowSupport`. With plain `registerScene` there is no shadow task, and the shadows would not render at all.
+- **Canvas timing.** The saved image depends on the WebGPU canvas still holding the frame when your save runs. That holds only because nothing in the code yields between the draw and the resolve; your save must also run in that same task.

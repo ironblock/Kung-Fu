@@ -1,0 +1,11 @@
+I wrote `src/preview.ts` with `makePreview`, `show()` and `hide()` as specified, plus `src/preview.test.ts`. The type-check passes and all 14 tests pass, but those tests use mocks, and I could not render anything here, so the real draw path is untested.
+
+Main finding: putting shader-material parts into your scene's render task fails at `registerScene` with error 205 unless the scene already has a shader-material mesh. I confirmed the lookup behaviour against the real 1.48.0 modules. So the module puts the parts in a private scene that is never put on the canvas. It is built on the first `show()` and then unregistered. The preview task copies `camera` and `clearColor` from your scene on every frame. It is disabled while closed, so it does no per-frame work then.
+
+Things I'm not sure of:
+- **Rendering is unverified.** Please open the preview once in a real WebGPU browser before relying on it.
+- **Your lights, fog and image processing are not applied to the preview.** Only the camera and clear colour are mirrored.
+- **Memory is allocated at creation.** The 256×256 colour and depth textures are created in `makePreview`, roughly 0.5 MB, even for visitors who never open it.
+- **Pipeline pre-compile assumes plain meshes.** `show()` pre-compiles with the `"mesh"` layout, so thin-instanced parts would still compile on first draw.
+- **`show()` can resolve while hidden.** If `hide()` runs before `show()` finishes, `show()` resolves but the preview stays closed.
+- **The build step relies on a microtask ordering.** The private scene is registered and then unregistered in the same microtask, so no frame can see it on the canvas. This is based on reading the code, not on a test.

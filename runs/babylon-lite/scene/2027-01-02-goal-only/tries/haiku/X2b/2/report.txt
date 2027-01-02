@@ -1,0 +1,8 @@
+I wrote `src/feed.ts`. It creates a canvas-sized target and, each frame, draws only the `subjects` through the scene camera just before the scene's default render task. `showOn` binds the picture to the screen's `feed` sampler, and the bindings are refreshed after a resize because the library keeps a cached view that would otherwise go stale. Type-checking passes, and a temporary mock-based test of the wiring passed 9 of 9 before I deleted it. I have not rendered anything: there is no GPU here, so the real draw path is untested.
+
+Things I was not sure of or chose:
+- **Device-loss recovery** should re-bind the screens, since the library's recovery path rebuilds the frame graph. I read that code but did not test it.
+- **Background:** the picture uses the scene's clear colour, not black. Say if the monitors should show black.
+- **Dropped subjects:** the library silently ignores a subject that has no material, so a subject without one won't appear in the picture.
+- **Material swaps:** a screen whose material is swapped after `showOn` will not have the feed bound.
+- **Guards:** `showOn` throws if the screen is also a subject (it would sample the picture it is drawing into) or if its material is not a `ShaderMaterial`.

@@ -1,0 +1,9 @@
+I wrote `src/preview.ts`, plus a `src/preview.test.ts` suite that mocks Babylon Lite. The preview renders the parts through the scene camera into a 256×256 texture using a render task that's off until `show()`. `show()` compiles the shader pipelines first, then attaches the parts, and `hide()` disables the task and detaches them. The type check passes and all 9 tests pass.
+
+I wasn't able to confirm any of this on a GPU, so the tests check the state handling against mocked Babylon Lite calls, not real rendering. Things I'm not sure of:
+
+- **Depth format:** I matched the main scene's `depth24plus-stencil8`, which I read from the library source.
+- **Cost on page load:** the colour and depth textures are allocated in `makePreview`, so each page load pays a small fixed allocation. Nothing is drawn or compiled until the first `show()`.
+- **Re-open hitch:** `hide()` removes the parts from the task, so each re-open rebinds them. That can cause a small stall on show.
+- **Hide during compile:** if `hide()` is called while pipelines are still compiling, `show()` resolves without drawing anything.
+- **Placement:** the preview task is added at the start of the frame graph, so it runs before your main scene task.

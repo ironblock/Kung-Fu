@@ -1,0 +1,8 @@
+I wrote `src/feed.ts`, which is the only file I changed. It type-checks, and a throwaway vitest file that mocked the Babylon calls passed; I then deleted that test. I could not render on a GPU here, so the picture itself is unverified.
+
+The feed is a canvas-sized render target with its own render task, placed at the start of the frame. It draws only `subjects`, through `scene.camera`. Each `showOn` binds the texture to the screen's `feed` sampler, and a resize rebinds every live screen.
+
+Things I'm not sure of:
+- **Subjects are read once, at `makeFeed`.** Meshes you add to the list later won't appear in the feed.
+- **`showOn` throws** if the screen is one of the subjects or shares their material, because the feed would sample the texture it is writing. If you have a case that needs that, tell me.
+- **Resize and the real GPU path are untested.** I followed the library's resize-callback code, but I never ran a real render.

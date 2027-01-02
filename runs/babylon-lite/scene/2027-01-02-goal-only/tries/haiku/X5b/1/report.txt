@@ -1,0 +1,7 @@
+I wrote `src/booth.ts`. `photograph` adds the product to the scene once, re-supplies the shadow caster list as the set plus all products photographed so far, waits for the scene builds and the shadow map, then draws one frame with `renderFrame(engine, 0)` and resolves. Calls run one at a time. The type-check passes, and a temporary mocked test of the call order and the duplicate-add guard passed; I deleted that test afterwards. I could not render anything here, since there is no GPU.
+
+Things I was not sure of:
+- I kept earlier products as shadow casters, reading "throws a shadow like the rest" as meaning they stay in the scene and keep casting. If the previous products should stop casting, the caster list needs to change.
+- I did not set `receiveShadows` on the product. The caster list is replaced with set plus products, so anything that was in it before is now overwritten.
+- I assumed the sun's shadow generator is already in `scene.lights`, because the shadow task only works through lights.
+- Saving the canvas works only if you read it in the same task as the promise resolution. The promise resolves right after the draw, so a `canvas.toDataURL()` in the `.then` should see the new frame, but I could not confirm that in a browser.
