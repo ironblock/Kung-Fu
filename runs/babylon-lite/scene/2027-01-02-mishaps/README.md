@@ -104,6 +104,8 @@ python3 trial.py tally --strict
 
 The kept attempts cost $9.06. Haiku cost $0.09 an attempt, and Opus $1.45. Each attempt that ran was kept.
 
+My guess of the cost rested on the cost trial's Opus students. Those were Opus 5.5, as their streams show, and these are Opus 5.6.
+
 **No pass was luck.** I read all 25 answers. In each pass, the code or the report shows that the student knew the fact that the test turns on.
 
 **One failure, and it is the student's.** In `haiku/X3/1`, the student compiled both shaders in the background. Then it registered a second scene with the parts in it. A scene with two or more shader materials gives them a new, shared cache when it is registered. So the library compiled both again in the foreground.
