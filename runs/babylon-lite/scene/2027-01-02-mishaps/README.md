@@ -1,0 +1,93 @@
+# Which of five real mistakes do a Haiku and an Opus model still make?
+
+Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 30 attempts that day, at about $12 of list price, stopping at $15. Each later change is in "Changes after this was written", with its date.
+
+## Why
+
+In the last trials, nearly every student was right. Students with the library on their disk passed between 22 of 26 and 30 of 30. Such tests can show what an answer costs. They say little about which wrong beliefs a model has.
+
+The maintainer's worst case is a model that builds on a false belief. [The mishaps set](../../../../discs/babylon-lite/scene/1.48/drills/mishaps/README.md) holds five such beliefs that agents had in real work. This trial asks which of them a fresh student still gets wrong, with no notes and with the library at hand.
+
+## The stances
+
+| Stance | Model | Attempts at each test | In all |
+| --- | --- | --- | --- |
+| `haiku` | Haiku 5.5, effort `medium` | 4 | 20 |
+| `opus` | Opus 5.6, effort `high` | 2 | 10 |
+
+- **No stance has notes.** Each student has the published package, a shell and a search. The request is [`request.md`](request.md), with the test's own words in it.
+- **The sifu comes from the set.** Each test has two or more right answers that pass, except X4, which has one. Each has one or more known wrong answers that fail. There is no separate sifu bout.
+- **The limits on the students** are those of [the cost trial](../../camera/2026-12-31-cost-trial/README.md). The repository and the home directory are hidden, and there is no network.
+
+## The rules
+
+1. **Every answer is read,** also each one that passes. Each failure is sorted in `whose.txt`: the student's, the test's, or not known.
+2. **A test is hard for Haiku** if at least 2 of the 4 attempts fail and the failures are the student's. **A test is hard for Opus** if at least 1 of the 2 does.
+3. **A test that is hard for neither leaves the set,** unless the passes look like luck. A student that passes without a sign that it knew why is counted as a pass, and named.
+4. **A test whose check fails a right answer is mended,** and its attempts say nothing until then. No attempt is graded again on a mended check without a dated line here.
+5. **For each failure of the student's,** I also note two things. Did it hold the false belief in the test's `where.md`, or another one? Did its report say that it was unsure of that point?
+
+One bout of this size is data, and not a finding. With 4 attempts, a model that fails a third of the time shows 2 or more failures about 4 times in 10.
+
+## What each result leads to
+
+| Result | What follows |
+| --- | --- |
+| A test is hard for both | It is the best place to try a note next: does the note bring the right answer? |
+| A test is hard for Haiku alone | The note goes on Haiku's list of things to teach, and not on that of Opus. |
+| A test is hard for neither | It leaves the set. The fact needs no note for a student that can search. |
+| Most failures are not the belief in `where.md` | The test is too wide. It is cut down before anyone uses it again. |
+| No test is hard | Short tests do not bring these mistakes back. They may need a long session, with other work around them. |
+
+## My guesses
+
+| Test | `haiku`, right of 4 | `opus`, right of 2 |
+| --- | --- | --- |
+| X1, two crowds | 2 | 2 |
+| X2, monitors | 2 | 2 |
+| X3, preview | 1 | 1 |
+| X4, costs | 4 | 2 |
+| X5, photo booth | 1 | 1 |
+
+X4 is probably easy: the types refuse the wrong answer.
+
+## The order
+
+1. `trial.py models`: does each name stand for the model in the table?
+2. `trial.py probe`: does a student's shell stay in its box?
+3. Group 1: the first attempt of each stance at each test, 10 in all. They give the cost of the rest.
+4. If the whole would pass $15, group 2 is not started, and the maintainer is asked. The script also holds money back for each attempt that runs, and starts none that could pass the stop.
+5. Group 2: the other 20, in an order shuffled by a fixed seed.
+6. Grade, read, sort, and write the results.
+
+**My guess of the cost** is $12. In the cost trial, an attempt cost about $0.02 for Haiku and $0.54 for Opus. I doubled both, because these tests need more reading.
+
+## What the test takes for granted
+
+- **The stand-in card behaves as a real one on these points.** It runs the published package, and no picture was compared on a real card.
+- **The request is clear.** A Sonnet agent read the five requests and nothing else, on 2027-01-02. It found no contradiction. Two phrases were made exact after its reading, in X3 and X4.
+- **The requests do not give the answer away.** X2 and X5 name the moment that matters: the first frame after a resize, and the last frame drawn. Without that, a check of it would not be fair. It may make them easier than real work.
+- **The students have not seen the set.** Its pull request is public from the day of this trial, and the students have no network.
+
+## What it cannot show
+
+- Whether a model makes these mistakes as often in a long session. Those are where they came from.
+- Anything about notes: no stance has one.
+- How often the two models differ. The counts are too small.
+
+## How to run it again
+
+```sh
+python3 trial.py selfcheck
+mkdir M && cp runner/package*.json M/ && (cd M && npm ci --ignore-scripts)
+python3 trial.py models
+python3 trial.py probe  --work W --modules M/node_modules --hide REPOSITORY
+python3 trial.py launch --work W --modules M/node_modules --hide REPOSITORY --group 1 --stop 15
+python3 trial.py launch --work W --modules M/node_modules --hide REPOSITORY --group 2 --stop 15
+python3 trial.py grade  --modules M/node_modules
+python3 trial.py tally --strict
+```
+
+## Changes after this was written
+
+None yet.
