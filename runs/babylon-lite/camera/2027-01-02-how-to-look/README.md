@@ -253,4 +253,4 @@ None of the 12 is the wrong answer from memory that its task expects.
 
 **2027-01-02, from the raw streams.** The Haiku model was Haiku 5.5 in all 180 attempts, and Claude Code was at 2.1.345.
 
-**2027-01-02, after [the next trial](../2027-01-02-rely-on-output/README.md).** It gave `output` the words on relying, and then output cost 1.05 of claims. It also ran the same claims again, and they cost 1.20 of what they cost here. Both runs of the claims together cost 0.67 (0.58 to 0.76) of `limit`, and not 0.59.
+**2027-01-02, after [the next trial](../2027-01-02-rely-on-output/README.md).** It gave `output` the words on relying, and then output cost 1.05 of claims. It also ran the same claims again, and they cost 1.20 of what they cost here. Both runs of the claims together cost 0.67 (0.58 to 0.76) of `limit`. Only the 0.59 above was run side by side.

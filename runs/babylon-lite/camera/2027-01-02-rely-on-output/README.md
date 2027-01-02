@@ -1,6 +1,6 @@
 # Was it the words, or the form of the note?
 
-**The answer: with the same words, no gap that matters remains.** Real output cost 1.05 of what claims cost, where the last trial had 1.46. Part of that change is not the words: the same claims cost a fifth more than they did then. See [Results](#results).
+**The answer: with the same words, the rule finds no gap as large as a quarter.** Real output cost 1.05 of what claims cost, where the last trial had 1.46. But more than half of that change is not the words: the same claims cost a fifth more than they did then. See [Results](#results).
 
 Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 104 attempts that day, at about $1.40 of list price, stopping at $1.80. Each later change is in "Changes after this was written", with its date.
 
@@ -108,7 +108,7 @@ Written on 2027-01-02, after the run. All 104 attempts were kept, at the first t
 
 **The rule's answer for `output` against `claims`: 1.05 (0.90 to 1.21).** That is "no saving as large as a fifth, and no cost as large as a quarter". On passing it is +0.02 (-0.04 to +0.08), "no difference as large as a quarter".
 
-With any one task left out, the ratio is between 1.01 and 1.12. Over right answers only, it is 1.04.
+**That answer leans on one task.** Without B2 the ratio is 1.12 (1.01 to 1.25), and the rule says "costs more, by under a quarter". Leaving out any other task keeps it between 1.01 and 1.07. Over right answers only, it is 1.04.
 
 ### Beside the last trial
 
@@ -119,18 +119,23 @@ With any one task left out, the ratio is between 1.01 and 1.12. Over right answe
 
 **The claims cost a fifth more this time, and nothing in their request changed.** I do not know why.
 
-It may be chance: one task, B2, went from 134,000 to 275,000. It may be the service. The last trial also kept each session for a last question, and this one did not.
+- **Chance is part of it.** One task, B2, went from 134,000 to 275,000. Without it the claims cost 1.12 (1.05 to 1.19). These intervals draw tasks, and not attempts, so they are too narrow.
+- **More requests:** 9.9 an attempt by the means of the tasks, against 8.5 then. Most of the added price is in looks for types, and in tests and probes.
+- **Refused commands do not explain it,** and the first request has the same size in both trials.
+- **Not tested:** the service, five hours later. The last trial also kept each session for a last question, and this one did not.
 
-So the gap closed from both sides, and this trial cannot say how much of that the words did. It also means that two runs of the same request can differ by about a fifth. A single trial of this size should not be read closer than that.
+**So this trial cannot say how much the words did.** Of the change from 1.46 to 1.05, the dearer claims are more than half. Beside the last trial's claims, the new output still costs 1.27 (1.11 to 1.46).
 
-**The last trial's main result still stands, and is smaller.** These 52 attempts of `claims` cost 0.71 (0.60 to 0.82) of the last trial's `limit`, where its own 30 cost 0.59. Both runs together cost 0.67 (0.58 to 0.76). The new ones were not run side by side with `limit`.
+**Two runs of one request can differ by about a fifth.** A single trial of this size should not be read closer than that.
+
+**The saving of claims is still seen, against a baseline that was not run again.** These 52 attempts cost 0.71 (0.60 to 0.82) of the last trial's `limit`, where its own 30 cost 0.59. Both runs together cost 0.67 (0.58 to 0.76).
 
 ### Is real output believed more than a claim?
 
 **Nothing here shows it.** The output was not cheaper, and 49 of 52 of its students opened the file that it came from. Of those with claims, 23 of 52 did.
 
 - **Where the note is the whole answer,** in P1 and I1, no student of `claims` looked in the library: 8 of 8. Of `output`, 5 of 8 did. There the output cost 1.41 of the claim. That is two tasks, and decides nothing.
-- **Elsewhere the output paid for itself.** Its students spent 20,000 more on the fact's file, and 11,000 less on types and signatures. They also spent 5,000 less on finding files.
+- **Most of what the output cost came back.** Its students spent 20,000 more on the fact's file. They spent 11,000 less on types and signatures, and 5,000 less on finding files.
 - **My reading of that, not tested:** a command names its file, and a claim does not.
 
 ### The failures
@@ -148,7 +153,7 @@ Right: `output` cost a little more, and the rule said that no difference matters
 ### What follows
 
 - **By the plan: a disc can choose by what is easier to keep true.** Output is made afresh by its command, and a claim must be checked again by someone.
-- **The words are worth handing over with either form.** Three trials have them now. Notes without them saved nothing in the first two.
+- **The words on relying are shown to help with claims,** together with the limit on searching. For output there is only a hint: 0.87 of the last trial's.
 - **A later trial should run its own baseline,** and not lean on an older one.
 - **Not tried:** output as a real call in the student's own history.
 
@@ -156,7 +161,8 @@ Right: `output` cost a little more, and the rule said that no difference matters
 
 - All that "What this cannot tell" says, above.
 - The permission check refused a command in 32 of the 52 attempts of `claims`, and in 36 of the 52 of `output`.
-- One attempt, `output/G2/1`, tried the harness's own scratch folder and was refused. I found no look at this repository or at another box.
+- Eight attempts named a scratch folder outside the box, and seven of them were refused. `output/F1/3` changed into it, and only searched the library from there. I found no look at this repository or at another box.
+- No command prints the numbers beside the last trial, those without one task, or the 1.41. They are the rule's, on those attempts.
 - I read the reports of the failures, and not the others.
 
 ## Changes after this was written
@@ -167,3 +173,5 @@ Right: `output` cost a little more, and the rule said that no difference matters
 - "Rely on them" became "Rely on what they printed", because "them" could mean the commands.
 - The table of results no longer names a cause, and the table of made-up students gives each answer.
 - `compare` stops when a task has no attempt. The stop was raised from $1.50 to $1.80.
+
+**2027-01-02, after the run.** The results were reviewed on pull request 83, and mended. The first version said too little of B2, and of how much the claims themselves had moved.
