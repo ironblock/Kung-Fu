@@ -1,0 +1,12 @@
+I wrote `src/booth.ts`, but I have not compiled or tested it. The sandbox denied the Bash call I made to run `tsc`, so I stopped there and did not try another route around the block.
+
+The module exports `Booth` and `makeBooth` with the signatures you gave. Each `photograph` call adds the product to the scene if it isn't there yet, then re-supplies the full caster list (`set` plus every product photographed so far) with `setShadowTaskCasterMeshes`. It then waits on `whenShadowGeneratorReady` and `whenSceneBuildsComplete`, loops until the shadow generator reports ready, and only then calls `renderFrame(engine, 0)`. Calls are queued, so overlapping photographs run one after another.
+
+I checked the API types and the library source by reading them, and the calls match the declared signatures. I did not touch the camera, the sun, or anything else in the project.
+
+Things I'm not sure of:
+- **Not type-checked or run.** I have no compile or test output, and I have no graphics card to check the picture itself.
+- **Shadow task assumed.** The sun's shadows only work if the scene was registered with `registerSceneWithShadowSupport`. I assumed that, since the set already casts shadows.
+- **`set` assumed to be the current caster list.** I rebuild the list from `set` plus the products, so any other caster the scene was using would be dropped.
+
+To finish checking, run `./node_modules/.bin/tsc -p tsconfig.json` in the app folder, and then do a real render on a machine with a GPU.

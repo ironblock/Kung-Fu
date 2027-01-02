@@ -1,0 +1,6 @@
+I wrote `src/preview.ts`: the parts live in a small scene of their own, which is built on the first `show()`, compiles its shaders asynchronously, and joins your frames only while the preview is open. I also added `src/preview.test.ts`. Its tests and the type check pass, but they run against a fake WebGPU device, so I have not seen real pixels or timed a real opening.
+
+Things I was not sure of:
+- **Timing:** the preview is normally drawn after your main scene. If the main scene itself shows `texture`, it will be one frame behind.
+- **Look:** I chose no anti-aliasing and your scene's background colour. The preview follows the scene's camera and image processing, but not its fog, clip plane or environment lighting, which matters only if the parts' shaders read those.
+- **Broken shaders:** if a part's shader fails to compile, Babylon Lite only logs the error and tries again synchronously. `show()` would still resolve in that case.

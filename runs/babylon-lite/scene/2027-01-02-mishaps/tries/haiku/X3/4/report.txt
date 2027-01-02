@@ -1,0 +1,10 @@
+I wrote `src/preview.ts`, but I could not compile or test it. Bash was denied partway through this session, so no type check or test run happened. The design relies on the Babylon Lite 1.48.0 type definitions and source, which I read.
+
+The preview is a 256×256 render target with its own render task, created with `autoMirror: false` and disabled. `makePreview` only creates the target, the task, and adds the task to the scene, so nothing compiles for visitors who never open it. `show()` first awaits `prepareShaderMaterialPipelineForTask` for each part, then adds the parts to the task and enables it. `hide()` disables the task.
+
+Things I'm not sure of:
+- **Untested:** the whole file is unverified. Please run `tsc` and a real WebGPU check first. The null engine can't render, so the tests would need mocks.
+- **Hide during show:** if `hide()` runs while `show()` is still compiling, `show()` resolves but the preview stays closed. Calling `show()` again reopens it.
+- **Layout guess:** each part's pipeline layout is picked from its thin instances (none → `mesh`, colors → `thin-instances-color`, otherwise `thin-instances`). I inferred this from the library's source, and a wrong guess would compile a shader during a frame.
+- **Format:** the texture uses `engine.format` and `depth24plus-stencil8`, matching the scene's default target.
+- **Non-ShaderMaterial parts:** `makePreview` throws for them, since they would compile during a frame.

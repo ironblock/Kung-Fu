@@ -1,0 +1,10 @@
+I wrote `src/costs.ts`, but I have not run it. Partway through my session the shell was denied, so I could not run the vitest suite or `tsc`. I checked by reading the library instead: `setMeshVisible` is exported from the runtime entry point.
+
+**What it does:** It makes every thing drawn and takes one `time()` frame as the baseline. Then, for each thing, it hides that thing, takes one frame, and shows it again. The cost is the baseline minus that frame. Visibility is set only through `setMeshVisible`, and each thing's whole subtree is snapshotted and restored in a `finally`, so the showroom is left as it was even if `time()` throws. I also added `src/costs.test.ts`, which tests against hand-built stand-in nodes with a fake `time()`.
+
+**Things I'm not sure of:**
+- **Baseline:** I made every thing drawn for the baseline, so a thing that starts hidden still gets a cost. If you want the cost of things as they are now, the measurement would need to change.
+- **Nesting:** `setMeshVisible` cascades to descendants, so a thing nested under another thing is measured along with its parent's subtree.
+- **Timing bias:** The first frame after a visibility change re-records cached render bundles. I call `time()` exactly once per measurement as you asked, with no warm-up frame, so those numbers may include that one-off cost. A discarded warm-up frame after each change would fix it, but it adds calls.
+- **Restore detail:** Restoring a thing that started with `visible` unset leaves it as `true`. Both mean drawn, and the library's checks only test for `=== false`.
+- **Names:** Results are keyed by `name`, so two things with the same name overwrite each other.

@@ -1,0 +1,11 @@
+I wrote `src/costs.ts`, but I could not compile or test it. Bash was denied partway through the session, so `tsc` and vitest never ran. What I did verify is that `setMeshVisible` is exported at runtime, and I read its implementation.
+
+The function sets every thing visible, measures one frame, then hides each thing in turn and measures again. Each cost is the full frame minus the frame without that thing. Every node's original `visible` value is restored in a `finally`, so a throwing `time()` still leaves the scene as it was.
+
+Things I was not sure of:
+- **Originally hidden things:** I force them visible during measurement, to match "with all the others drawn too". Their cost is therefore the cost of drawing them, not zero. Say if you want them skipped.
+- **Child nodes:** hiding a thing also hides its child nodes, so each thing is measured as its whole subtree. Nodes that were hidden before stay hidden.
+- **Restoring `undefined`:** `visible` can be `undefined`, which means visible. I restore it exactly by passing `undefined` to `setMeshVisible` with a cast to `boolean`. That relies on the current implementation, which assigns the value unchanged.
+- **Duplicate names:** the function throws before changing anything, because the result map cannot hold two entries with the same name.
+- **Unused parameters:** `engine` and `scene` are not needed for visibility changes, so they are unused.
+- **Noise:** there is one `time()` call per measurement, as you said, so a cost can come out negative if a frame is noisy.

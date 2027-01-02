@@ -1,0 +1,13 @@
+I wrote `src/costs.ts` at `BOX/app/src/costs.ts`, but I have not compiled or run it. Bash was denied partway through, so I could not run `tsc` or vitest, and I did not try to get around the denial.
+
+What it does: for each thing it hides only that mesh's own `visible` flag and times one frame. It then puts the mesh's children back to their own original flags, because `setMeshVisible` would otherwise hide them too. The cost is the full-scene frame time minus that frame time. Every flag is restored in a `finally` block, so the showroom is left as it was. Each timed frame is preceded by one discarded `time()` call, because the visibility change forces a render-bundle re-record on the next frame.
+
+Things I'm not sure of:
+- **Untested.** I only read the Babylon Lite sources to confirm the behaviour; nothing has been run.
+- **Extra `time()` calls.** Each measurement calls `time()` twice, which goes against your "one call is enough" note. I did it so the re-record cost doesn't get charged to the thing.
+- **`visible` values.** A flag that was `undefined` comes back as `true`. That means the same thing to the renderer, but it is not the identical field value.
+- **Things hidden to begin with** are reported as 0 without being measured. The baseline is the scene as it currently stands, so if some other thing is hidden, "all the others drawn" does not hold for that case.
+- **Parent/child nesting** depends on the renderer checking only each mesh's own flag, which I read in the source but did not test.
+- **Duplicate `name`s** overwrite each other in the returned Map.
+- **`engine` and `scene`** are accepted to match your signature but not used.
+- **Showroom cost.** The first frame after the function returns will re-record the render bundles once.

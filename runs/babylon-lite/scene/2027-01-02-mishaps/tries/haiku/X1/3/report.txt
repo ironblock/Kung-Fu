@@ -1,0 +1,11 @@
+I wrote `src/crowd.ts` and a test file, `src/crowd.test.ts`, but I have not run either one. The Bash tool was denied in this session, so I couldn't run `vitest` or `tsc`, and I didn't try to get around that.
+
+**What the code does:** Both modes keep the thin-instance count at everybody. People beyond `n` get a zero matrix, which draws nothing. "Indirect" also calls `enableThinInstanceDynamicDrawCount`, so it draws through the stable indirect-args buffer. I left that out of "direct" so it stays direct. I chose this because in Lite 1.48.0 changing a thin-instanced mesh's count silently switches a direct draw to indirect for good, and `setMeshIndexedIndirect` rejects thin-instanced meshes. GPU culling is also out, since it compacts the visible set and doesn't guarantee "the first n".
+
+**Things you should know:**
+- **The benchmark is not what you might expect.** Both crowds do the same vertex work every frame, whatever `n` is, so the only difference measured is the draw call. If you want indirect to save work on a smaller `n`, that isn't possible with a direct draw in this release.
+- **Lite's own indirect path stays out of the way.** The indirect crowd's args are written only on the CPU, and the GPU never chooses the count.
+- **Matrix edits are copied.** `people` is copied at creation. `setCount` reads a person's matrix from `people` when it reveals them, but later in-place edits to visible people are not uploaded.
+- **Untested assumptions.** The test imports an internal module (`lib/mesh/thin-instance-gpu.js`) to run the per-frame sync against a fake device. That is the only way to check which draw path is chosen without a GPU. I also added an `as unknown as Mat4` cast because `Float32Array.length` doesn't satisfy `Mat4`'s `length: 16`. I reviewed that by hand; the compiler hasn't checked it.
+
+To verify, run `npx vitest run` and `npx tsc --noEmit` in `BOX/app`, or allow Bash for this session and I'll run them.
