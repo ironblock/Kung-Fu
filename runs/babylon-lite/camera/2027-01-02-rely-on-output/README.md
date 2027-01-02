@@ -1,5 +1,7 @@
 # Was it the words, or the form of the note?
 
+**The answer: with the same words, no gap that matters remains.** Real output cost 1.05 of what claims cost, where the last trial had 1.46. Part of that change is not the words: the same claims cost a fifth more than they did then. See [Results](#results).
+
 Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 104 attempts that day, at about $1.40 of list price, stopping at $1.80. Each later change is in "Changes after this was written", with its date.
 
 ## Why
@@ -94,6 +96,65 @@ python3 trial.py where
 ```
 
 `where` needs `streams.jsonl`. `where.py extract` of [the cost's folder](../2027-01-02-where-the-cost-goes/README.md) makes it from `W/raw`.
+
+## Results
+
+Written on 2027-01-02, after the run. All 104 attempts were kept, at the first try, for $1.38. The raw streams name Haiku 5.5 in each, and Claude Code 2.1.345.
+
+| Stance | Right | Mean price | Reasoning tokens | Requests | Seconds | Opened the fact's file |
+| --- | --- | --- | --- | --- | --- | --- |
+| `claims` | 49 of 52 | 138,556 | 6,145 | 9.9 | 54 | 23 of 52 |
+| `output` | 50 of 52 | 145,632 | 7,493 | 8.8 | 58 | 49 of 52 |
+
+**The rule's answer for `output` against `claims`: 1.05 (0.90 to 1.21).** That is "no saving as large as a fifth, and no cost as large as a quarter". On passing it is +0.02 (-0.04 to +0.08), "no difference as large as a quarter".
+
+With any one task left out, the ratio is between 1.01 and 1.12. Over right answers only, it is 1.04.
+
+### Beside the last trial
+
+| Stance | This trial against the last | Its request |
+| --- | --- | --- |
+| `claims` | 1.20 (1.07 to 1.40) | the same, byte for byte |
+| `output` | 0.87 (0.79 to 0.93) | gained the words on relying |
+
+**The claims cost a fifth more this time, and nothing in their request changed.** I do not know why. It may be chance: one task, B2, went from 134,000 to 275,000. It may be the service. The last trial also kept each session for a last question, and this one did not.
+
+So the gap closed from both sides, and this trial cannot say how much of that the words did. It also means that two runs of the same request can differ by about a fifth. A single trial of this size should not be read closer than that.
+
+**The last trial's main result still stands, and is smaller.** These 52 attempts of `claims` cost 0.71 (0.60 to 0.82) of the last trial's `limit`, where its own 30 cost 0.59. The two were not run side by side.
+
+### Is real output believed more than a claim?
+
+**Nothing here shows it.** The output was not cheaper, and 49 of 52 of its students opened the file that it came from. Of those with claims, 23 of 52 did.
+
+- **Where the note is the whole answer,** in P1 and I1, no student of `claims` looked in the library: 8 of 8. Of `output`, 5 of 8 did. There the output cost 1.41 of the claim. That is two tasks, and decides nothing.
+- **Elsewhere the output paid for itself.** Its students spent 20,000 more on the fact's file, and 11,000 less on types and signatures. They also spent 5,000 less on finding files. A command names its file, and a claim does not. That is my reading, and the trial did not test it.
+
+### The failures
+
+5 of the 104 failed, and I sorted all five as the student's. None is the wrong answer from memory that its task expects.
+
+- **F2, three:** two of `output` and one of `claims`. A jump made while the camera glides slides on. All three reports say that this may happen.
+- **G2, one of `claims`.** It took the default build's east, and its claim names both builds.
+- **B5, one of `claims`.** It hides a point that is nearer than the near plane, which the request does not ask.
+
+### My guess, beside what came
+
+Right: `output` cost a little more, and the rule said that no difference matters. Right, and only just: 49 of 52 opened the file, and not all. I did not guess that the claims would move.
+
+### What follows
+
+- **By the plan: a disc can choose by what is easier to keep true.** Output is made afresh by its command, and a claim must be checked again by someone.
+- **The words are worth handing over with either form.** Three trials have them now. Notes without them saved nothing in the first two.
+- **A later trial should run its own baseline,** and not lean on an older one.
+- **Not tried:** output as a real call in the student's own history.
+
+### What to hold against these results
+
+- All that "What this cannot tell" says, above.
+- The permission check refused a command in 32 of the 52 attempts of `claims`, and in 36 of the 52 of `output`.
+- One attempt, `output/G2/1`, tried the harness's own scratch folder and was refused. I found no look at this repository or at another box.
+- I read the reports of the failures, and not the others.
 
 ## Changes after this was written
 
