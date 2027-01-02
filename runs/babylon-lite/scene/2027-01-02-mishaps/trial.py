@@ -6,7 +6,7 @@ It runs the script of camera/2026-12-31-cost-trial on another set. The limits on
     trial.py setup                                      write tries/<stance>/<task>/<n>/{request.md,setup.json}
     trial.py models                                     ask each model one word, and print which model answered
     trial.py probe  --work W --modules M --hide DIR     one Haiku student tries the limits; no kata is in it
-    trial.py launch --work W --modules M --hide DIR --group 1|2 --stop DOLLARS
+    trial.py launch --work W --modules M --hide DIR --group 1|2 --stop DOLLARS [--stance haiku|opus]
     trial.py grade  --modules M
     trial.py tally [--strict] | selfcheck
 
@@ -72,7 +72,7 @@ def launch(args):
     def raws(x):
         return set(glob.glob(os.path.join(args.work, "raw", x[0], x[1], f"{x[2]}-*.jsonl")))
     purse = Purse(args.stop, sum(cost_of(r, HOLD[x[0]]) for _, x in plan() for r in raws(x)))
-    todo = [x for g, x in plan() if g == args.group and not os.path.exists(os.path.join(T.TRIES, *map(str, x), "record.json"))]
+    todo = [x for g, x in plan() if g == args.group and args.stance in (None, x[0]) and not os.path.exists(os.path.join(T.TRIES, *map(str, x), "record.json"))]
     print(len(todo), f"to run; ${purse.spent:.2f} spent before", flush=True)
 
     def one(x):
@@ -166,7 +166,7 @@ def main():
         one.add_argument("--timeout", type=int, default=1800)
         if f is launch:
             one.add_argument("--group", type=int, required=True, choices=(1, 2)), one.add_argument("--stop", type=float, required=True)
-            one.add_argument("--at-once", type=int, default=4)
+            one.add_argument("--at-once", type=int, default=4), one.add_argument("--stance", choices=tuple(T.STANCES))
         one.set_defaults(run=f)
     one = subs.add_parser("grade")
     one.add_argument("--modules", required=True), one.add_argument("--again", action="store_true"), one.set_defaults(run=grade)

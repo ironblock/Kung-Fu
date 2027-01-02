@@ -90,4 +90,12 @@ python3 trial.py tally --strict
 
 ## Changes after this was written
 
-None yet.
+**2027-01-02, after group 1 and before group 2, by Claude Opus 5.6.** Group 1 cost $7.81. An Opus attempt cost $1.45 on average, and not the $1.08 that I guessed. All 30 attempts would cost about $16.70, which is past the stop.
+
+- Only the 15 Haiku attempts of group 2 are run. They cost about $1.63, so the whole stays under $10.
+- The 5 Opus attempts of group 2 are not run. Opus was right on all five tests in group 1. A second attempt at each would cost about $7 and could change little.
+- So rule 2 cannot be used for Opus as it is written. Its one attempt at each test is reported as that.
+- `trial.py launch` has a new option, `--stance`, for this.
+- The name `opus` stood for Opus 5.5 in the Claude Code on the machine. The students ran on a private copy of version 2.1.358, where it stands for Opus 5.6.
+
+I had read the answers of group 1 when I made this change. Nothing else in the plan is changed.
