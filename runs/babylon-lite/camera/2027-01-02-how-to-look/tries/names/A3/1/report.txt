@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` in the app folder, but I have not compiled or run it. Bash was denied in this session, so I could only read and write files.
+
+The module copies the camera's view and view-projection matrices at each mark, because the library's getters return internal arrays that get overwritten in place. `shift(point)` projects the point through the marked state and through the camera's current state, then returns the CSS-pixel difference (`dx` right, `dy` down). Both projections use the canvas's current backing and CSS sizes.
+
+Things I'm not sure of:
+- **Not verified:** the file has not been type-checked or tested, so a compile or type error is possible.
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag to decide whether to pass a `worldOrigin`. If that flag is not set, the module treats matrices as absolute.
+- **Canvas resize:** if the canvas changes size between mark and shift, the result includes that rescaling, since each position is measured in CSS pixels at its own canvas size.
+- **Stale matrices:** if the app moves the camera and the world matrix only updates later during the scene update, `shift()` will see the older camera until then.

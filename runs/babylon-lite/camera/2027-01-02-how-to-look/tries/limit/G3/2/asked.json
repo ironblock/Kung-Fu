@@ -1,0 +1,11 @@
+{
+ "said": "I looked up several things that the request did not call for, or that I thought I already knew.\n\n- **Fly-to semantics (`geospatial-camera-fly.js`, the typings).** I expected a promise that resolves on completion and maybe rejects on interruption. The typings say it resolves early on interruption and never rejects, and the code confirms it. Both paths call the same `finish()`, so the promise alone can't tell arrival from interruption. That is why the module compares the final pose.\n- **Pose clamping (`geospatial-camera.js`, `geospatial-limits.js`).** I expected that a place inside the static limits would be reached as given. I found that pitch is clamped by `getEffectivePitchMax` using the raw radius, so a place can be inside `pitchMax` and still be clamped lower. I also found yaw and pitch are normalized, so I had to compare angles with wrapping.\n- **Cancel paths (`geospatial-camera-controls.js`).** I needed to know what can interrupt a flight. I found that user input only cancels when the input accumulator is nonzero, and that the controls' hook runs before the driver in a frame.\n- **`onBeforeRender` and the frame loop (`scene-core.js`).** I looked at these hoping for a public per-frame hook to record arrival at the exact moment. `onBeforeRender` uses `unshift`, has no removal function, and would leak one hook per flight, so I did not use it. The loop is a live `for...of`, so a driver that finishes mid-frame can't be observed synchronously from outside. This left the check to run after the promise settles, with one edge case noted in my summary.\n- **App tooling.** I read the app's TypeScript version (6.0.3) to confirm inline `type` import modifiers are valid. I did not need to look this up, but I did not know the version beforehand.\n\nThe library searches were broader than they needed to be. I grepped the whole 17k-line typings file and read more of the controls than I needed. Most of it was still needed to decide the design.",
+ "tokens": {
+  "input": 2,
+  "cache write": 3983,
+  "cache read": 60552,
+  "output": 1552,
+  "of the output, thinking": 897
+ },
+ "dollars": 0.002178320000000001
+}

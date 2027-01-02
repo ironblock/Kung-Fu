@@ -1,0 +1,10 @@
+I wrote `src/screen-shift.ts`, but I have not run or typechecked it. The shell command that would run the tests and `tsc` was denied by the session's permission mode, and I did not try another way to run code. No other files were changed, and the scratch test I had drafted was never written.
+
+The module works like this: `mark()` and the initial mark in `trackScreenShift` store a copy of the camera's view-projection matrix from `getViewProjectionMatrix`. `shift(point)` projects the point through the stored matrix and through the camera's current matrix, then returns the difference as CSS pixels, with `dx` right and `dy` down. Matrices are copied because the library reuses its cache buffers.
+
+Things I'm not sure of:
+- **Untested:** the whole module, including the sign convention and the floating-origin path. Running `npx vitest run` and `npx tsc --noEmit -p .` in the app folder will check it.
+- **Floating-origin flag:** in floating-origin mode the library zeroes the view translation, so I rebase the point to the camera position. That relies on the internal `_useFloatingOrigin` flag, which is not in the public `Camera` type.
+- **Canvas resize between marks:** both positions are converted with the current CSS size, and the aspect ratio is taken from the canvas backing size at each call. A resize between marks will therefore mix old and new aspect values.
+- **Points behind the camera:** `shift` returns values for them without flagging the problem.
+- **`camera.viewport`:** ignored, because you said the camera renders to the whole canvas.

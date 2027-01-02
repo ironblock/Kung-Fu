@@ -1,0 +1,114 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && grep -rn \"angularSensibility\\|attachControl\\|detachControl\\|inertia\\b\\|inertia:\" node_modules/@babylonjs/lite --include=*.d.ts | head -60",
+"description": "Inspect project layout and camera type names"
+},
+"came back": 3782,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 600,660p index.d.ts && echo ---- && sed -n 810,940p index.d.ts && echo ---- && cat BOX/app/tsconfig.json BOX/app/vitest.config.ts && ls BOX/app/src BOX/app/.claude",
+"description": "Read ArcRotateCamera and attachControl declarations"
+},
+"came back": 10579,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.ts",
+"content": "import { attachControl } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\n\n/**\n * Attaches the library's standard orbit controls to `camera`, but with drags\n * turning the camera twice as far for the same mouse/touch movement.\n *\n * The library computes each drag step as `dx / angularSensibility` (higher\n * sensibility = slower), and the glide after release is built from the same\n * offsets. Halving `angularSensibility` therefore doubles both the drag and the\n * glide. Wheel zoom uses `wheelPrecision` and is left untouched.\n *\n * The sensitivity is read at attach time as the baseline and restored by the\n * returned cleanup function, which also detaches all canvas listeners and the\n * library's per-frame inertia hook. This module registers nothing per frame.\n */\nexport function attachFastOrbit(camera: ArcRotateCamera, canvas: HTMLCanvasElement, scene: SceneContext): () => void {\n    const baseSensibility = camera.angularSensibility;\n    camera.angularSensibility = baseSensibility / 2;\n\n    const detach = attachControl(camera, canvas, scene);\n\n    let attached = true;\n    return () => {\n        if (!attached) return;\n        attached = false;\n        detach();\n        camera.angularSensibility = baseSensibility;\n    };\n}\n"
+},
+"came back": 163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(tsc|vitest)$\" && npx tsc --noEmit -p tsconfig.json 2>&1 | head -30; echo \"tsc exit: $?\"",
+"description": "Type-check the project with tsc"
+},
+"came back": 142,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc --noEmit -p tsconfig.json; echo \"tsc exit: $?\"",
+"description": "Type-check with local tsc binary"
+},
+"came back": 11,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"_beforeRender\" index.d.ts | head; grep -n \"export declare interface SceneContext\" -A3 index.d.ts | head; grep -n \"export declare function createArcRotateCamera\\|export declare function createScene\\|export declare function createSceneContext\" index.d.ts | head",
+"description": "Find scene before-render hook and factory names"
+},
+"came back": 1407,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"content": "import { describe, it, expect } from \"vitest\";\nimport { attachControl, createArcRotateCamera } from \"@babylonjs/lite\";\nimport type { SceneContext } from \"@babylonjs/lite\";\nimport { attachFastOrbit } from \"./fast-orbit\";\n\n// Minimal DOM-ish canvas: an EventTarget with the pointer-capture stubs the controls may call.\nclass FakeCanvas extends EventTarget {\n    width = 800;\n    height = 600;\n    clientWidth = 800;\n    clientHeight = 600;\n    style = {};\n    setPointerCapture() {}\n    releasePointerCapture() {}\n    hasPointerCapture() { return false; }\n    getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600, x: 0, y: 0, toJSON() {} }; }\n}\n\nfunction makeScene() {\n    const hooks: Array<() => void> = [];\n    const scene = {\n        _beforeRender: undefined as unknown,\n        __hooks: hooks,\n    };\n    return scene;\n}\n\nfunction pointer(canvas: FakeCanvas, type: string, x: number, y: number) {\n    const ev = new Event(type) as Event & Record<string, unknown>;\n    Object.assign(ev, { clientX: x, clientY: y, offsetX: x, offsetY: y, button: 0, buttons: type === \"pointerup\" ? 0 : 1, pointerId: 1, pointerType: \"mouse\", preventDefault() {}, stopPropagation() {} });\n    canvas.dispatchEvent(ev);\n}\n\nfunction drag(canvas: FakeCanvas, dx: number, dy: number) {\n    pointer(canvas, \"pointerdown\", 100, 100);\n    pointer(canvas, \"pointermove\", 100 + dx, 100 + dy);\n    pointer(canvas, \"pointerup\", 100 + dx, 100 + dy);\n}\n\ndescribe(\"attachFastOrbit\", ( [cut]"
+},
+"came back": 168,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ./node_modules/.bin/vitest run 2>&1 | tail -60",
+"description": "Run the vitest suite for fast-orbit"
+},
+"came back": 1604,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"old_string": "    const hooks: Array<() => void> = [];\n    const scene = {\n        _beforeRender: undefined as unknown,\n        __hooks: hooks,\n    };\n    return scene;",
+"new_string": "    return { _beforeRender: [] as Array<() => void> };"
+},
+"came back": 178,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run 2>&1 | tail -60",
+"description": "Rerun vitest suite after fixing the scene stub"
+},
+"came back": 205,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "python3 - <<'EOF'\nimport re\np=\"src/fast-orbit.test.ts\"\ns=open(p).read()\ns=s.replace(\"\"\"        const detach = attachFastOrbit(cam, canvas as unknown as HTMLCanvasElement, makeScene() as unknown as SceneContext);\n        expect(cam.angularSensibility).toBeCloseTo(before / 2, 9);\n        detach();\n        detach(); // idempotent\n        expect(cam.angularSensibility).toBe(before);\"\"\",\"\"\"        const scene = makeScene();\n        const detach = attachFastOrbit(cam, canvas as unknown as HTMLCanvasElement, scene as unknown as SceneContext);\n        expect(cam.angularSensibility).toBeCloseTo(before / 2, 9);\n        expect(scene._beforeRender.length).toBe(1);\n        detach();\n        detach(); // idempotent\n        expect(cam.angularSensibility).toBe(before);\n        expect(scene._beforeRender.length).toBe(0);\"\"\")\nopen(p,\"w\").write(s)\nEOF\n./node_modules/.bin/vitest run 2>&1 | tail -8; ./node_modules/.bin/tsc --noEmit -p tsconfig.json; echo \"tsc exit: $?\"",
+"description": "Add hook-removal assertion and rerun tests and tsc"
+},
+"came back": 218,
+"error": false,
+"refused": false
+}
+]

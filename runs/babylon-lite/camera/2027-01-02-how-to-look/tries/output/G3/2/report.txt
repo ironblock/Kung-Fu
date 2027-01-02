@@ -1,0 +1,10 @@
+I've written `src/fly-to-place.ts` and a test file, `src/fly-to-place.test.ts`. The three tests pass, but I have not type-checked the code. My last type-check attempt was blocked by a permission denial, so I stopped there.
+
+The library's promise resolves the same way whether the flight arrives or is interrupted, so `flyToPlace` decides afterward by comparing the camera's yaw, pitch, radius and centre with the target. It returns `true` only when they match within a small tolerance.
+
+Things I'm not sure of:
+- **Type-check:** `tsc` was not run. The code imports `flyGeospatialCameraToAsync`, which the library's typings do declare.
+- **Tolerance:** the centre check allows about 0.6 m at Earth-radius scale. I chose that because the library's slerp loses precision for very close centres.
+- **Limits:** the comparison assumes the target is within the camera's limits, as you said. If a limit clamps it, `flyToPlace` returns `false`.
+- **Same-frame changes:** if another render hook moves the camera in the same frame after the flight finishes, the check can return `false`. Inertia cancels flights before that can happen, so this should be rare.
+- **Sync throws:** the function does not catch synchronous throws from the library call. I don't expect them for valid inputs.

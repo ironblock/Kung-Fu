@@ -1,0 +1,9 @@
+I wrote `src/label-position.ts` and it uses the library's own projection helpers, but I have not compiled or run it. Bash was denied in this session, so I could not run `tsc` or the tests.
+
+The function calls `getViewMatrix`, `getViewProjectionMatrix`, and `projectWorldToScreenToRef` with the full canvas as the viewport. It takes `behindCamera` from the library and decides "inside the picture" against the canvas's CSS size. I did not use the library's `clipped` or `offscreen` flags, because `clipped` is also set past the far plane.
+
+Things I was not sure about:
+- **Near plane:** a point between the camera and `nearPlane` counts as visible under your rule as written. The renderer would not draw it there. Say if you want a near-plane cutoff added.
+- **Camera viewport:** I ignore `camera.viewport` because you said the camera renders to the whole canvas. If a camera does set a viewport, the result will be off.
+- **Unlaid-out canvas:** if the canvas has zero width or height, the function returns `{ x: NaN, y: NaN, visible: false }` rather than throwing.
+- **Border:** `clientWidth`/`clientHeight` exclude any CSS border on the canvas, so a bordered canvas would be slightly off.

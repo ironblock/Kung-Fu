@@ -1,0 +1,81 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -30 && grep -rl \"attachControl\" node_modules/@babylonjs/lite --include=*.js --include=*.d.ts | head -30",
+"description": "List Babylon Lite package and find attachControl usages"
+},
+"came back": 1156,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls notes 2>/dev/null; grep -rn \"createArcRotateCamera\\|attachControl\" --include=*.ts --include=*.js --include=*.tsx --include=*.html . --exclude-dir=node_modules | head -40",
+"description": "Find app usages of camera creation and attachControl"
+},
+"came back": 31,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js"
+},
+"came back": 14190,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"attachControl\" -A30 node_modules/@babylonjs/lite/lib/index.js | head -5; grep -rn \"export function attachControl\\|attachControl(\" node_modules/@babylonjs/lite/lib --include=*.js | head; ls node_modules/@babylonjs/lite/lib/camera/",
+"description": "Locate attachControl definitions and camera files"
+},
+"came back": 1830,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"function createArcRotateCamera\" -A25 node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -60; grep -n \"set radius\\|set alpha\\|set beta\" -A6 node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -40",
+"description": "Inspect createArcRotateCamera and radius/alpha/beta setters"
+},
+"came back": 785,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 35,200p node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | grep -n \"radius\\|alpha\\|beta\\|scene\\|_clampToLimits\" | head -60",
+"description": "Search camera file for radius, alpha, beta and scene handling"
+},
+"came back": 148,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > \"$TMPDIR/probe.mjs\" <<'EOF'\nimport { createArcRotateCamera, attachControl } from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nconst handlers = {};\nconst canvas = {\n  addEventListener(t, h) { (handlers[t] ||= []).push(h); },\n  removeEventListener() {},\n  setPointerCapture() {}, releasePointerCapture() {},\n};\nconst fire = (t, e) => (handlers[t] || []).forEach(h => h({ preventDefault() {}, ...e }));\nconst cam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\nattachControl(cam, canvas);\nconst snap = () => ({ alpha: cam.alpha, beta: cam.beta, radius: cam.radius });\nconst s0 = snap();\nfire(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 0, clientY: 0 });\nfire(\"pointermove\", { pointerId: 1, clientX: 50, clientY: 30 });\nfire(\"pointerup\", { pointerId: 1, clientX: 50, clientY: 30 });\nconst s1 = snap();\nfire(\"wheel\", { deltaY: 100 });\nconst s2 = snap();\nconst touch = (id, x, y) => ({ identifier: id, clientX: x, clientY: y });\nfire(\"touchstart\", { changedTouches: [touch(1, 0, 0)] });\nfire(\"touchstart\", { changedTouches: [touch(2, 100, 0)] });\nfire(\"touchmove\", { changedTouches: [touch(2, 200, 0)] });\nconst s3 = snap();\nconsole.log(JSON.stringify({ s0, afterDrag: s1, afterWheel: s2, afterPinch: s3 }, null, 1));\nconsole.log(\"pending offsets:\", cam.inertialAlphaOffset, cam.inertialBetaOffset, cam.inertialRadiusOffset);\nEOF\nnode \"$TMPDIR/probe.mjs\"",
+"description": "Run scratch probe of drag, wheel, and pinch on camera"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/preview-controls.json",
+"content": "{ \"drag\": false, \"wheel\": false, \"pinch\": true }\n"
+},
+"came back": 173,
+"error": false,
+"refused": false
+}
+]

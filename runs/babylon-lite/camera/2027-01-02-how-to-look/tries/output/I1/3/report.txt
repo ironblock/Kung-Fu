@@ -1,0 +1,13 @@
+I wrote `notes/go-home.json` with `{ "a": "resolves", "b": "rejects", "c": "rejects" }`. I also checked all three cases against the installed library with a fake canvas and scene, and the results matched.
+
+- **(a) resolves.** The interpolation's first frame zeroes the leftover inertia, so the coast does not interfere with the transition. Nothing changes the pose after that, so the check passes and the promise resolves.
+- **(b) rejects.** The drag adds to the camera's inertia offsets. On the next frame the controls apply those offsets before the transition's check runs, the pose no longer matches what the transition last wrote, and it throws "ArcRotate camera interpolation was interrupted." The rejection arrives on the frame after the drag, not when the pointer event fires.
+- **(c) the first call rejects.** The second call's first frame also moves the camera, so the first call sees a pose it did not write and throws about one frame later. The second call keeps running and resolves normally.
+
+For the try/catch: a rejected `await` in `goHome()` throws from that call, and if nothing awaits or catches the promise, you get an unhandled rejection. Catching the "interrupted" error in the first caller is enough for (b) and (c). The second call is unaffected in (c).
+
+Things I am not fully sure of:
+- The simulation used a fake canvas and scene, not a real browser or render loop. It assumes `attachControl` ran before `goHome()`, as in your app. If it ran later, the per-frame ordering changes.
+- A drag that leaves the pose unchanged will not interrupt the transition. That can happen with a zero-delta move, or when beta is already pinned at its limit.
+
+I created a `notes/` folder in the app for the file and made no other changes. The test ran inline, so it wrote no files.

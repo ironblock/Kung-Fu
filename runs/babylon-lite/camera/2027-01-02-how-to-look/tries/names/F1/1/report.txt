@@ -1,0 +1,6 @@
+I added `src/big-world-fly.ts`, which wraps the library's `attachConfigurableFreeControl` with every movement key set as a "fast" key at a 20× multiplier. It leaves mouse look and the cleanup path untouched. I also added `src/big-world-fly.test.ts`; all 15 tests pass and `tsc --noEmit` is clean.
+
+Things I'm not fully sure of:
+- **Post-release tail:** While a key is held, movement is exactly 20× the default. After release, the inertia tail differs by about 0.06%. The library's rest threshold is an absolute `speed * 0.001`, and I can't scale that without also changing the mouse-look stop threshold. Matching the tail exactly would mean reimplementing the controls.
+- **Canvas `tabIndex`:** The library sets `canvas.tabIndex = 0` if the canvas has no `tabindex` attribute. The returned cleanup does not undo that, because it is not a listener.
+- **Testing:** The tests use a fake canvas and camera, not a real browser, so the key and pointer handling has not been exercised in a real browser.

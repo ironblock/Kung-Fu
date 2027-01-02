@@ -1,0 +1,12 @@
+I've added the limited orbit module and its tests in `src/`. The 5 tests pass, but I could not run the TypeScript type-check.
+
+**What I did**
+- `src/limited-orbit.ts` exports `attachLimitedOrbit`. It sets `lowerRadiusLimit` and `upperRadiusLimit` with the library's `setCameraLimits`, then attaches the library's `attachControl` with the scene. The library clamps the radius in its setter, so wheel and pinch input can't leave the range on any frame. An out-of-range camera is moved inside as soon as the function is called.
+- The returned function removes the canvas listeners and the per-frame inertia hook, and clears the limit hook and the two limit fields. Calling it more than once is safe.
+- `src/limited-orbit.test.ts` drives the real library code with a fake canvas and scene. It covers the initial clamp, heavy wheel input, a pinch, cleanup, and invalid ranges.
+
+**What I'm not sure of**
+- I did not run the TypeScript type-check. My attempt to run the project's TypeScript directly was denied by the sandbox permission settings, so please run `tsc -p tsconfig.json` yourself.
+- The cleanup also clears `lowerRadiusLimit` and `upperRadiusLimit` on the camera. If anything else set those fields, cleanup will remove them too.
+- Calling `setCameraLimits` elsewhere on the same camera replaces the library's single limit hook, which would stop this enforcement. I did not guard against that.
+- Passing `maxDistance = Infinity` is allowed, because the check only rejects `maxDistance < minDistance`.

@@ -1,0 +1,7 @@
+I wrote `src/fly-to-place.ts`, but I have not compiled or tested it. The sandbox denied the Bash call that would have run `tsc` and a temporary vitest file, so nothing ran and no other files were touched.
+
+The function awaits `flyGeospatialCameraToAsync`, then returns `true` only if the camera's final `center`, `radius`, `pitch` and `yaw` match the target. The library resolves the promise both on arrival and on interruption, so the comparison is what separates them. Yaw is compared by shortest angular distance. The position tolerance is `1e-6` of the planet radius, and the angle tolerances are `1e-6` radians. The target values are copied before the flight starts.
+
+Two things I'm not sure of:
+- Since I couldn't run anything, the first thing to check is that `tsc` passes and that a flight ending on target returns `true`. The check relies on the final frame landing on the target within that tolerance.
+- If `disposeScene` happens mid-flight, the library's promise stays pending, so `flyToPlace` never settles. That is a library behaviour I can't fix from here. A timeout would be a guess, so I left it out.

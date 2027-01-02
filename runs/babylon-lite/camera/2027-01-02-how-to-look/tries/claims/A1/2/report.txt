@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not run any check on it. The Bash tool was denied in this session, so I couldn't run the vitest suite or my own check script.
+
+The function writes `x`, `y` and `z` into the existing `camera.target` in place, leaving alpha, beta and radius alone. That moves the eye by the same offset and keeps it looking at `point`. The library recomputes the world matrix lazily on read and bumps `worldMatrixVersion` on each write, so the label code should see the new pose in the same frame, and later angle or distance changes keep orbiting `point`.
+
+Things I'm not sure of:
+- Nothing is tested. The same-frame and offset claims rest on reading the library's world-matrix and observable-vector code, not on running it.
+- If `attachControl`'s pan inertia (`inertialPanningX`/`Y`) is still pending when you focus, the camera may keep drifting off `point`. I didn't clear those fields, since you didn't ask for that.
+- If anything in your app assigns a new object to `camera.target`, that will break the in-place link. The library itself never does this, and I changed nothing else in the project.

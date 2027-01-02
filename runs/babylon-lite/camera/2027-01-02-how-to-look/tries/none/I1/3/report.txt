@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` with a: resolves, b: rejects, c: rejects. I worked these out by reading the 1.39.0 source (`lib/camera/arc-rotate-interpolate.js`, `lib/animation/frame-interpolation.js`, `lib/camera/arc-rotate-controls.js`), but I could not run them: the Bash tool was denied, so I have no test output to back them up.
+
+- **(a) resolves.** `attachControl` registers the inertia step in `_beforeRender` before the interpolation driver is pushed. On the driver's first frame it zeroes the inertial offsets and skips the "was the camera moved?" check, so the coasting pose doesn't count as an interruption. After that the offsets are zero and nothing else writes the pose.
+- **(b) rejects.** A real drag changes the pose (rotate changes alpha/beta, pan changes target), and the driver throws on the next frame. The rejection is an `Error` with the message "ArcRotate camera interpolation was interrupted."
+- **(c) rejects.** The second call doesn't cancel the first. The second driver's first frame moves the camera, so the first driver sees the pose change on its next frame and rejects with the same error. The second call resolves normally.
+
+Uncertain: I haven't run any of this. One edge I didn't check is (c) when the second goal is exactly the pose the first call had just written, since the pose then doesn't change and the first call may not reject. For the try/catch, catching that specific error message in `goHome()` covers both (b) and (c).

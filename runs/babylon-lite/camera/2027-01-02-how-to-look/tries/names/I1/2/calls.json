@@ -1,0 +1,42 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'first|inertial|throw|!== last' node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ---; grep -nE 'step[(]|catch|reject|resolve' node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js; echo ---; grep -nE 'declare function (interpolateArcRotateCamera|attachControl)[(]' node_modules/@babylonjs/lite/index.d.ts",
+"description": "Run the three library lookup greps"
+},
+"came back": 1558,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ----; cat -n node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js",
+"description": "Read the transition and frame-interpolation sources"
+},
+"came back": 9526,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p \"$TMPDIR/gohome\" && cat > \"$TMPDIR/gohome/check.mjs\" <<'EOF'\nconst LIB = \"BOX/app/node_modules/@babylonjs/lite/lib\";\nconst { interpolateArcRotateCamera } = await import(LIB + \"/camera/arc-rotate-interpolate.js\");\n\nfunction makeCamera() {\n  return { alpha: 2, beta: 1.2, radius: 10, target: { x: 1, y: 0, z: 0 },\n    inertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0,\n    inertialPanningX: 0, inertialPanningY: 0 };\n}\n// Frame loop like the scene: runs beforeRender callbacks in order, live array.\nfunction frame(scene) { const l = scene._beforeRender; for (let i = 0; i < l.length; i++) l[i](16); }\n// Stand-in for the controls' inertia: applies leftover offsets to the pose each frame.\nfunction addControls(scene, cam) {\n  scene._beforeRender.push(() => {\n    if (cam.inertialAlphaOffset !== 0) { cam.alpha += cam.inertialAlphaOffset; cam.inertialAlphaOffset *= 0.9; }\n  });\n}\nfunction track(p) { const r = { state: \"pending\" }; p.then(() => (r.state = \"resolves\"), (e) => (r.state = \"rejects: \" + e.message)); return r; }\nconst flush = () => new Promise((r) => setTimeout(r, 0));\n\n// (a) coasting at call time, no input afterwards\n{\n  const scene = { _beforeRender: [] }; const cam = makeCamera(); addControls(scene, cam);\n  cam.inertialAlphaOffset = 0.05;\n  const r = track(interpolateArcRotateCamera(cam, scene, { alpha: 0, radius: 4 }));\n  for (let i = 0; i < 600; i++) frame(scene);\n  await flush(); console.log(\"(a)\", r.s [cut]",
+"description": "Run a mock harness for the three scenarios outside the app"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The first frame of the transition zeroes camera.inertialAlphaOffset/BetaOffset/RadiusOffset/PanningX/PanningY, so the coasting stops. That first frame does not check the pose. After that, nothing moves the camera except the transition, so no later frame sees a changed pose and the promise resolves when the camera reaches the goal.\",\n  \"b\": \"rejects. On the frame after the drag, the transition's check finds alpha/beta/radius/target different from the values it wrote last frame, and throws Error('ArcRotate camera interpolation was interrupted.'). The promise rejects with that error. A press with no movement leaves the pose unchanged, so it would not reject.\",\n  \"c\": \"rejects. The first call's driver stays registered on scene._beforeRender, and the second call pushes a new driver after it. In a frame, the first driver moves the camera and then the second driver's first step moves it again. On the next frame the first driver sees a pose it did not write and throws, so the first call's await rejects. The second call's promise resolves normally. Neither call passes an AbortSignal, so nothing else cancels the first.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+}
+]

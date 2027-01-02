@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`. `createWalkthrough` builds the camera with the library's `createFreeCamera`, sets it as `scene.camera`, and attaches the library's `attachFreeControl`. `jumpTo` sets the position and target, then recomputes the camera's yaw and pitch from them, because the controls rebuild the target from those values on every move or turn. `dispose` calls the controls' cleanup, which removes the canvas listeners and the per-frame hook. `tsc` passes, and a throwaway vitest run driving the real controls confirmed that W flies along the new heading, a small drag turns only slightly from there, and dispose removes everything. I then deleted that test, so the project only has the new file.
+
+Things I'm not sure of:
+- Any momentum from before the jump (movement or drag inertia) keeps carrying for a few frames in the new view. The library keeps that state inside its controls closure, and I couldn't reach it without reimplementing the controls.
+- `attachFreeControl` sets `tabIndex = 0` on the canvas if it has none, and `dispose` doesn't undo that.
+- Near straight up or down, I clamp pitch the same way the controls do, so the view can differ slightly from the exact target you passed.
+
+I also had one Bash call denied during the lookup, so I read the library source with the Read and Grep tools instead.

@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`. It exports `trackScreenShift` and the `ShiftTracker` interface with the signatures you asked for. It is built on the library's public `getViewMatrix`, `getViewProjectionMatrix` and `projectWorldToScreen` helpers, so it does not re-derive the matrix math. `mark()` copies the view and view-projection matrices at that moment. `shift(point)` projects the point through the marked matrices and through the current ones, and returns the CSS-pixel difference (`dx` right, `dy` down).
+
+I could not compile or run anything. Bash was denied partway through the session, so the file is untested and unchecked by `tsc`.
+
+Things I was not sure of:
+- **Floating origin:** if the camera has `_useFloatingOrigin` set, the library zeroes the view translation. In that case I pass the camera position as `worldOrigin`. I read that flag through a cast, since it is not in the public `Camera` type.
+- **Handedness:** I assumed the default left-handed build. I did not check how your bundler resolves the library's `#coordinate-system` import.
+- **Resize between marks:** each snapshot keeps its own canvas size, so a resize counts as movement on the canvas. If you want resizes ignored, that needs a small change.
+- **Points behind the camera:** the result is not meaningful for them. You said the points are in front, so I left that alone.

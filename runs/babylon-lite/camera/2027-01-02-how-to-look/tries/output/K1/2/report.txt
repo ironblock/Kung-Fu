@@ -1,0 +1,18 @@
+I wrote `src/orbit-camera.ts`, but I could not type-check or run it. The shell command to run `tsc` was denied in this session, and I did not try to get around that.
+
+The file exports `createOrbitCamera(canvas, scene)`. It creates an `ArcRotateCamera` at radius 10 looking at the origin, then:
+- **Arrow keys:** calls `enableArcRotateKeyboardControls()` before `attachControl(camera, canvas, scene, { keyboard: true })`. The library reads its keyboard factory at the moment `attachControl` runs, so the order matters.
+- **Mouse and touch:** these come from the same `attachControl` call.
+- **Cleanup:** the detach function is registered with `onSceneDispose`.
+
+I also made a few choices you did not ask for:
+- **Active camera:** the camera is added with `addToScene`, which makes it the scene's active camera. Without that it would not render.
+- **Starting pose:** alpha is −π/2 and beta is π/2, the same as the library's default camera.
+- **Return value:** the function returns only the camera, as you specified. The detach function is not exposed.
+
+Things I could not confirm:
+- **Types:** I checked the imports against the library's `index.d.ts`, but `tsc` did not run.
+- **Arrow keys:** I did not confirm the default key mappings include the arrow keys. I did not test any key input.
+- **Unit test:** I did not write one, because you said rendering was not needed.
+
+To check it yourself, run `./node_modules/.bin/tsc -p tsconfig.json --noEmit` in the app directory.

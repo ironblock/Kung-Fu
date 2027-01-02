@@ -1,0 +1,11 @@
+I wrote `src/fly-to-place.ts` and a vitest file, `src/fly-to-place.test.ts`, but I have not run either. The Bash tool was denied in this session, so the tests and the type check are unverified.
+
+`flyToPlace` awaits `flyGeospatialCameraToAsync`, which resolves on interruption as well as completion. It then compares the camera's yaw, pitch, radius and centre with the place, after applying the camera's own clamps, and returns `true` only if they match within about 1e-6. The test file covers completion, interruption by another fly-to, interruption by user input, a pitch above the radius-dependent limit, and the never-rejects case.
+
+Things I'm not sure of:
+- **Unverified code:** the tests and `tsc` have not run. I checked the TypeScript version (6.0.3) by reading its package file.
+- **Same-frame move:** if some other hook starts a fly-to in the same frame, after this flight finishes but before the check runs, the camera can move and the result will be a false `false`. Chaining with `.then` is fine.
+- **Already at the place:** if the camera is already at the place and is interrupted before its first frame, the result is `true`.
+- **Other cameras:** a flight on a different camera object does not count as interrupting this one, because the library tracks flights per camera.
+- **Poles:** the centre clamp near the poles is mirrored, but I did not test it.
+- **Test file:** I added `src/fly-to-place.test.ts`, which you didn't ask for. Delete it if you don't want it.

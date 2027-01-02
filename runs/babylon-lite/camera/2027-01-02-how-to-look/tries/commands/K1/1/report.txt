@@ -1,0 +1,11 @@
+I added `src/orbit-camera.ts`. It type-checks, but I could not run the runtime test because the sandbox denied Bash access partway through. Nothing else in the app was changed.
+
+**What it does:** `createOrbitCamera(canvas, scene)` creates an `ArcRotateCamera` with the origin as its target and a radius of 10. It calls `enableArcRotateKeyboardControls()` and then `attachControl(camera, canvas, scene, { keyboard: true })`, which covers the mouse and touch controls plus arrow keys. It returns the camera.
+
+**What the lookup showed:** `attachControl` reads the keyboard factory when it is called. That factory is only installed by `enableArcRotateKeyboardControls()`, so the enable call has to come before `attachControl`. It is process-global and idempotent, so calling it once is enough.
+
+**Things you should know:**
+- `attachControl` returns a detach function, and your signature returns only the camera. I passed that detach function to `onSceneDispose(scene, …)`, so the canvas listeners are removed when the scene is disposed. If you want to detach them yourself, that isn't possible with this signature.
+- I chose the starting angles: alpha 0 and beta π/3. You didn't specify these, so change them if you want a different view.
+- I did not set the camera as the scene's active camera, since you didn't ask for it. You may need to do that yourself.
+- I could not run the behavioural check. A temporary test would have confirmed that the keydown handler is registered on the canvas, that ArrowLeft changes alpha, and that disposal removes the inertia hook. The Bash tool was denied, so that check has not been run. `tsc -p .` exits 0.

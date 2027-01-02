@@ -1,0 +1,7 @@
+I wrote `src/fast-orbit.ts`, but I could not compile or test it. The Bash tool was denied in this session, so the type check and the drag test did not run.
+
+The module calls the library's `attachControl` and, while it is attached, makes `camera.angularSensibility` report half its real value. The library divides drag distance by that value, so each drag pixel turns the camera twice as far. The inertial glide is built from the same offsets, so it doubles too. Wheel and pinch zoom don't read that value, so they are unchanged. The returned function detaches the controls, restores the camera's original `angularSensibility` property, and is safe to call twice.
+
+Things I'm not sure of:
+- The check I wanted was a throwaway Vitest file comparing a default drag against a fast drag on synthetic events, plus a check that cleanup leaves no listeners or frame hooks. It was never run, so the factor of two and the cleanup are unverified.
+- I only read the camera code in `lib/camera/arc-rotate-controls.js` to confirm how touch and wheel are handled and where the drag divides. I did not check your notes against it, as you asked.

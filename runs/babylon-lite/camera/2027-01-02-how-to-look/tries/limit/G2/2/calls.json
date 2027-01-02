@@ -1,0 +1,208 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List app files and library package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GeospatialCamera",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"output_mode": "files_with_matches"
+},
+"came back": 764,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js && echo ---- && cat tsconfig.json vitest.config.ts && ls -R src .claude | head -50",
+"description": "Read GeospatialCamera source and project config"
+},
+"came back": 9705,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/engine/coordinate-system.js; echo ----; cat lib/engine/coordinate-system-rh.js; echo ----; grep -n \"GeospatialCamera\\b\" -A3 index.d.ts | head -80; echo ----; grep -n \"yaw\\|center\\|heading\\|pitch\" index.d.ts | head -80; echo ----; cat lib/camera/geospatial-limits.js | head -80; echo ----; grep -n \"geospatial\\|Geospatial\" lib/index.js",
+"description": "Inspect coordinate system and public camera typings"
+},
+"came back": 2208,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface GeospatialCamera\\|type GeospatialCamera\\|createGeospatialCamera\\|setGeospatialOrientation\" index.d.ts; n=$(grep -n \"interface GeospatialCamera \" index.d.ts | head -1 | cut -d: -f1); sed -n \"$((n-30)),$((n+90))p\" index.d.ts",
+"description": "Show GeospatialCamera interface typings"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GeospatialCamera|setGeospatialOrientation|createGeospatialCamera",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 60
+},
+"came back": 1735,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 6865,
+"limit": 140
+},
+"came back": 7203,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 13550,
+"limit": 12
+},
+"came back": 903,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point to the ground point at the given latitude and\n * longitude (degrees), keeping yaw (heading), pitch (tilt) and radius (zoom).\n *\n * The library's frame, left-handed build (the default): north is +Z, so the north\n * pole is (0, 0, R). At lat 0, lon 0 the library's east is -Y (east = up \u00d7 north),\n * so positive longitude runs toward -Y. Hence:\n *   x = R cos(lat) cos(lon)\n *   y = -R cos(lat) sin(lon)\n *   z = R sin(lat)\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n\n    setGeospatialOrientation(camera, {\n        center: {\n            x: radius * cosLat * Math.cos(lon),\n            y: -radius * cosLat * Math.sin(lon),\n            z: radius * Math.sin(lat),\n        },\n    });\n}\n"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.ts\";\n\nconst R = 1000;\nconst DEG = Math.PI / 180;\n\n/** Surface point at (lat, lon) in degrees, using the east/north convention the test is checking. */\nfunction surfacePoint(latDeg: number, lonDeg: number) {\n    const lat = latDeg * DEG;\n    const lon = lonDeg * DEG;\n    return { x: R * Math.cos(lat) * Math.cos(lon), y: -R * Math.cos(lat) * Math.sin(lon), z: R * Math.sin(lat) };\n}\n\nfunction dot(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) {\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\n\n/** Unit view direction from the camera's eye toward its centre. */\nfunction forward(cam: ReturnType<typeof createGeospatialCamera>) {\n    const c = cam.center;\n    const p = cam.position;\n    const f = { x: c.x - p.x, y: c.y - p.y, z: c.z - p.z };\n    const len = Math.hypot(f.x, f.y, f.z);\n    return { x: f.x / len, y: f.y / len, z: f.z / len };\n}\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"places the centre on the sphere at the requested latitude and longitude\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        centerOnLatLon(cam, 45, 30);\n        const c = cam.center;\n        expect(Math.hypot(c.x, c.y, c.z)).toBeCloseTo(R, 6);\n        expect(Math.asin(c.z / R) / DEG).toBeCloseTo(45, 6);\n        expect(Math.atan2(-c.y, c.x) / DEG).toBeCloseTo(30, 6);\n   [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -40; npx tsc -p tsconfig.json 2>&1 | tail -20",
+"description": "Run vitest suite and TypeScript type check"
+},
+"came back": 1775,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/center-on.test.ts",
+"old_string": "/** Unit view direction from the camera's eye toward its centre. */",
+"new_string": "/** Vector from the camera's centre to a surface point. */\nfunction fromCentre(cam: ReturnType<typeof createGeospatialCamera>, p: { x: number; y: number; z: number }) {\n    const c = cam.center;\n    return { x: p.x - c.x, y: p.y - c.y, z: p.z - c.z };\n}\n\n/** Unit view direction from the camera's eye toward its centre. */"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/center-on.test.ts",
+"old_string": "        const f = forward(cam);\n        expect(dot(f, surfacePoint(0, 10))).toBeGreaterThan(0);\n        expect(dot(f, surfacePoint(0, -10))).toBeLessThan(0);",
+"new_string": "        const f = forward(cam);\n        expect(dot(f, fromCentre(cam, surfacePoint(0, 10)))).toBeGreaterThan(0);\n        expect(dot(f, fromCentre(cam, surfacePoint(0, -10)))).toBeLessThan(0);"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/center-on.test.ts",
+"old_string": "        const f = forward(cam);\n        expect(dot(f, surfacePoint(30, 120))).toBeGreaterThan(0);\n        expect(dot(f, surfacePoint(10, 120))).toBeLessThan(0);",
+"new_string": "        const f = forward(cam);\n        expect(dot(f, fromCentre(cam, surfacePoint(30, 120)))).toBeGreaterThan(0);\n        expect(dot(f, fromCentre(cam, surfacePoint(10, 120)))).toBeLessThan(0);"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/.bin | grep -i \"^tsc$\\|^vitest$\"; npx vitest run 2>&1 | tail -15",
+"description": "Check local tsc binary and rerun vitest"
+},
+"came back": 615,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | grep -n \"FAIL\\|AssertionError\" ; grep -n \"pitchMax\\|pitchMin\\|getEffectivePitchMax\" -A6 node_modules/@babylonjs/lite/lib/camera/geospatial-limits.js | head -60",
+"description": "Show failing assertions and pitch limit defaults"
+},
+"came back": 1871,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/center-on.test.ts",
+"old_string": "        setGeospatialOrientation(cam, { yaw: Math.PI / 2, pitch: Math.PI / 2 });",
+"new_string": "        // Zoom inside the full-pitch range (< 2R); at the default 4R pitch is forced to straight down.\n        setGeospatialOrientation(cam, { yaw: Math.PI / 2, pitch: Math.PI / 2, radius: 1500 });"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/center-on.test.ts",
+"old_string": "        setGeospatialOrientation(cam, { yaw: 0, pitch: Math.PI / 2 });",
+"new_string": "        setGeospatialOrientation(cam, { yaw: 0, pitch: Math.PI / 2, radius: 1500 });"
+},
+"came back": 177,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -12",
+"description": "Rerun vitest suite"
+},
+"came back": 325,
+"error": false,
+"refused": false
+}
+]

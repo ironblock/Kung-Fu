@@ -1,0 +1,92 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && grep -rn \"createArcRotateCamera\\|attachControl\" --include=*.ts --include=*.js --include=*.tsx --include=*.html . --exclude-dir=node_modules | head -50",
+"description": "List app files and find camera usage"
+},
+"came back": 246,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && ls && cat package.json | head -40 && grep -rln \"attachControl\" . | head -30",
+"description": "Inspect Babylon Lite package and find attachControl"
+},
+"came back": 1388,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && find src -type f | head -50 && grep -rn \"ArcRotate\\|attachControl\\|preview\" src | head -40",
+"description": "List source files and search for camera usage"
+},
+"came back": 31,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js",
+"description": "Read arc-rotate controls implementation"
+},
+"came back": 12978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat arc-rotate.js | head -250; echo ----; grep -n \"attachControl\\|createArcRotateCamera\" ../index.js | head; echo ----; grep -n \"attachControl\" -A12 ../index.d.ts ../../index.d.ts 2>/dev/null | head -60",
+"description": "Read ArcRotateCamera class and public attachControl exports"
+},
+"came back": 2255,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la src notes 2>&1; find src -print 2>/dev/null | head; grep -rn \"wheelPrecision\\|inertia\\|_beforeRender\" node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -40",
+"description": "Check app src folder and camera inertia handling"
+},
+"came back": 707,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -rln \"inertialRadiusOffset\\|inertialAlphaOffset\" . | grep -v \"\\.map$\"; echo ----; sed -n 40,140p camera/arc-rotate.js",
+"description": "Find all consumers of inertia offsets and read camera setters"
+},
+"came back": 1293,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node --input-type=module -e '\nconst lib = await import(\"BOX/app/node_modules/@babylonjs/lite/lib/index.js\");\nconst { createArcRotateCamera, attachControl } = lib;\nconst handlers = {};\nconst canvas = {\n  addEventListener(ev, h) { (handlers[ev] ??= []).push(h); },\n  removeEventListener() {},\n  setPointerCapture() {}, releasePointerCapture() {},\n};\nconst fire = (ev, e) => { for (const h of handlers[ev] ?? []) h({ preventDefault() {}, ...e }); };\nconst snap = (c) => ({ alpha: +c.alpha.toFixed(4), beta: +c.beta.toFixed(4), radius: +c.radius.toFixed(4) });\n\nconst cam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\nattachControl(cam, canvas);            // no scene, as in the preview page\nconst start = snap(cam);\n\n// drag (mouse, primary button)\nfire(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 100, clientY: 100 });\nfire(\"pointermove\", { pointerId: 1, clientX: 180, clientY: 140 });\nfire(\"pointerup\", { pointerId: 1 });\nconst afterDrag = snap(cam);\nconsole.log(\"drag  :\", JSON.stringify(start), \"->\", JSON.stringify(afterDrag), \"offsets\", cam.inertialAlphaOffset.toFixed(3), cam.inertialBetaOffset.toFixed(3));\n\n// wheel\nfire(\"wheel\", { deltaY: 120 });\nconst afterWheel = snap(cam);\nconsole.log(\"wheel :\", JSON.stringify(afterDrag), \"->\", JSON.stringify(afterWheel), \"offset\", cam.inertialRadiusOffset.toFixed(3));\n\n// pinch (two fingers, spread apart then tog [cut]",
+"description": "Simulate drag, wheel and pinch on camera with no scene"
+},
+"came back": 265,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"drag\": false, \"wheel\": false, \"pinch\": true }' > notes/preview-controls.json && cat notes/preview-controls.json && node -e 'JSON.parse(require(\"fs\").readFileSync(\"notes/preview-controls.json\",\"utf8\")); console.log(\"valid JSON\")'",
+"description": "Write answer file and validate its JSON"
+},
+"came back": 59,
+"error": false,
+"refused": false
+}
+]

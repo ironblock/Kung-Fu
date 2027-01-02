@@ -1,0 +1,8 @@
+I wrote `src/globe-tilt.ts`, but I could not run it. Bash was denied in this session, so the tests and type-check have not run. The code is based on reading the library's source.
+
+The change: the library clamps pitch against `limits.pitchDisabledRadiusScale`, which forces pitch down to about 0 as the camera zooms out. A new camera starts fully zoomed out, so a plain pitch set would be silently clamped. `tiltGlobeCamera` sets that field to `null` on the camera's own limits, which removes the zoom-dependent clamp for good, then applies the pitch with `setGeospatialOrientation`. Radius, yaw and centre are left as they were.
+
+Things I'm not sure of:
+- **Permanent limit change:** the `null` setting stays on the camera, so zoom-dependent pitch limiting is gone for that camera. That is what keeps the tilt when you zoom later, but it also changes the camera's behaviour for any other code that relies on that limit.
+- **Unverified:** I have not confirmed that the pitch holds after zooming, or that the centre and heading are unchanged. I wrote a check for this but could not run it. I also did not run `tsc`.
+- **Edge cases:** if the centre is near a pole, the library moves the centre slightly. Any yaw limits you've set would also clamp the heading.

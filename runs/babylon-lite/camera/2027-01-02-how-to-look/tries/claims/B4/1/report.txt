@@ -1,0 +1,6 @@
+I added `src/globe-tilt.ts` exporting `tiltGlobeCamera`. It turns the camera's pitch limit off, then sets the pitch in one `setGeospatialOrientation` call, so zoom, heading and centre are left alone. I also added `src/globe-tilt.test.ts`, which checks the real view direction at the starting zoom and after several zoom changes. All six tests pass.
+
+Things to know:
+- **Limits changed:** the function sets `camera.limits.pitchDisabledRadiusScale` to `null` on the camera you pass in. Without that, the default limits force pitch down as you zoom out, so the tilt would not survive later moves. Anything else in your app that relies on that zoom-out behaviour will see it gone.
+- **Throws:** it throws if the pitch is not finite, or if the camera's `pitchMax` is below the requested pitch. The library would otherwise clamp silently. The default `pitchMax` is about 1.56, so your 0.1–1.2 range is fine unless you've changed the limits.
+- **Not checked:** I did not run the TypeScript type-check. The permission system denied my `tsc` call, so only Vitest ran, which transpiles without checking types. Also, if the camera's radius is already outside the limits you've since set, the next write will clamp it and change the zoom.

@@ -1,0 +1,6 @@
+I added `src/fast-orbit.ts`, which exports `attachFastOrbit`. It halves the camera's `angularSensibility` and then calls the library's `attachControl` with the scene. The library's `dx / angularSensibility` drag step, and the glide built from it, both double. Wheel zoom uses `wheelPrecision`, so it is unchanged. The returned cleanup detaches the controls, restores the original sensitivity, and leaves no per-frame hook. I also added `src/fast-orbit.test.ts`; both tests pass and `tsc` is clean.
+
+I was not fully sure of three things:
+- **Baseline:** "default" means the camera's `angularSensibility` at the moment of attach. If you set a custom sensitivity before attaching, the drag is 2× that value, not 2× the library's stock 1000.
+- **Concurrent changes:** if other code changes `angularSensibility` while the fast orbit is attached, the cleanup will overwrite it with the original value.
+- **Glide:** I checked the 2× ratio on the drag offsets only, not frame by frame. The glide decays those offsets, so it should scale the same way.

@@ -1,0 +1,14 @@
+I wrote `notes/go-home.json` with `a` resolving, `b` rejecting, and `c` rejecting. I worked this out by reading the library source (`arc-rotate-interpolate.js`, `frame-interpolation.js`, and the inertia hook in `arc-rotate-controls.js`), not by running a test.
+
+```json
+{ "a": "resolves", "b": "rejects", "c": "rejects" }
+```
+
+- **(a)** The controls' per-frame inertia hook runs before the transition's first frame, and that first frame zeroes the inertia offsets without checking the pose. The camera then stops, and the later checks pass.
+- **(b)** A drag changes the inertia offsets, which moves the pose before the next check. The check sees a changed pose, throws, and the promise rejects with "ArcRotate camera interpolation was interrupted."
+- **(c)** The first call's transition keeps running for a frame after the second call starts. Then the second call's first frame moves the camera, and the first call's next check sees that change and rejects. The rejection arrives a frame or two after the second call, not at the moment of the call. The second call's `await` resolves.
+
+Things I'm not certain of:
+- I didn't run these three cases, so the answers rest on reading the code.
+- In (a), I assumed no key is held down. The keyboard controls also apply movement each frame, so a held key would interrupt the transition.
+- The `goHome()` in (b) and (c) needs a drag or a second call that actually changes the pose. A zero-movement drag would not interrupt it.

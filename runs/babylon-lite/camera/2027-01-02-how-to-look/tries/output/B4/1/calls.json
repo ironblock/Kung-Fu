@@ -1,0 +1,72 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls src 2>/dev/null; wc -l node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js && sed -n 130,320p node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"description": "List project files and read the geospatial camera source"
+},
+"came back": 5008,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src && cat tsconfig.json vitest.config.ts; L=node_modules/@babylonjs/lite/lib; grep -rn \"computeLookAtFromYawPitch\" $L --include=*.js | head; sed -n 1,25p $L/camera/geospatial-limits.js; grep -rln \"GeospatialCamera\\|geospatial-limits\" $L/index.d.ts $L/*.d.ts $L/camera/*.d.ts 2>/dev/null | head; grep -rn \"geospatial\" $L/index.js $L/index.d.ts 2>/dev/null | head -20",
+"description": "Inspect project src, tsconfig, and library exports for geospatial camera"
+},
+"came back": 2197,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && ls; cat package.json | head -40; grep -n \"GeospatialCamera\\b\\|GeospatialLimits\\|setGeospatialOrientation\\|computeLookAtFromYawPitch\" lib/index.js | head; find . -name \"*.d.ts\" | head -5; grep -n -A 25 \"^function computeLookAtFromYawPitch\" lib/camera/geospatial-camera.js; grep -n -B2 -A12 \"^function clampZoomDistance\" lib/camera/geospatial-limits.js",
+"description": "Read package metadata, type files, and look-at math"
+},
+"came back": 1696,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"GeospatialCamera\\|GeospatialLimits\\|pitchDisabledRadiusScale\\|setGeospatialOrientation\" index.d.ts | head -40; grep -n -A 22 \"^function computeLookAtFromYawPitch\" lib/camera/geospatial-camera.js",
+"description": "Find geospatial types in index.d.ts and look-at function"
+},
+"came back": 2930,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6940,6990p index.d.ts; sed -n 72,80p lib/camera/geospatial-camera.js; grep -n -B3 -A8 \"pitch:\" index.d.ts | sed -n 1,60p | grep -i -A6 \"geospatialorientation\\|pitch\" | head -40",
+"description": "Read GeospatialLimits type and look-at completion"
+},
+"came back": 3916,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.ts",
+"content": "import type { GeospatialCamera } from \"@babylonjs/lite\";\n\n/**\n * Tilts a globe camera to `pitch` radians, measured from looking straight down\n * at its centre point (0) toward the horizon. Zoom (radius), heading (yaw) and\n * centre point are left as they are.\n *\n * The library lowers the maximum pitch as the camera zooms out (see\n * `limits.pitchDisabledRadiusScale`), and a fully zoomed-out camera is forced\n * to look straight down. Without changing that, a pitch of 0.1\u20131.2 would be\n * clamped away at the default zoom. Setting the scale to `null` turns that rule\n * off for this camera, so the tilt holds at every zoom, including after the\n * app moves the camera nearer to or farther from the globe.\n */\nexport function tiltGlobeCamera(camera: GeospatialCamera, pitch: number): void {\n\tcamera.limits.pitchDisabledRadiusScale = null;\n\tcamera.pitch = pitch;\n}\n"
+},
+"came back": 163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > src/tmp-globe-tilt.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { createGeospatialCamera, computeLookAtFromYawPitch } from \"@babylonjs/lite\";\nimport { tiltGlobeCamera } from \"./globe-tilt.ts\";\n\nconst R = 6371000;\ndescribe(\"tiltGlobeCamera\", () => {\n\tit(\"tilts a fresh fully-zoomed-out camera without changing zoom/heading/centre\", () => {\n\t\tconst cam = createGeospatialCamera({ planetRadius: R } as any);\n\t\tconst r0 = cam.radius, y0 = cam.yaw, c0 = { ...cam.center };\n\t\ttiltGlobeCamera(cam, 0.7);\n\t\texpect(cam.pitch).toBeCloseTo(0.7, 9);\n\t\texpect(cam.radius).toBe(r0);\n\t\texpect(cam.yaw).toBeCloseTo(y0, 12);\n\t\texpect(cam.center).toEqual(c0);\n\t\t// lookAt points from eye to centre at the requested tilt\n\t\tconst la = { x: 0, y: 0, z: 0 };\n\t\tcomputeLookAtFromYawPitch(cam.yaw, 0.7, cam.center, la);\n\t\texpect(cam.position.x + la.x * cam.radius).toBeCloseTo(cam.center.x, 0);\n\t\texpect(cam.position.y + la.y * cam.radius).toBeCloseTo(cam.center.y, 0);\n\t\texpect(cam.position.z + la.z * cam.radius).toBeCloseTo(cam.center.z, 0);\n\t});\n\tit(\"holds the tilt across zoom changes\", () => {\n\t\tconst cam = createGeospatialCamera({ planetRadius: R } as any);\n\t\ttiltGlobeCamera(cam, 1.2);\n\t\tfor (const f of [0.1, 0.5, 1, 2, 3, 4]) {\n\t\t\tcam.radius = R * f;\n\t\t\texpect(cam.pitch).toBeCloseTo(1.2, 9);\n\t\t}\n\t\tcam.radius = 100;\n\t\texpect(cam.pitch).toBeCloseTo(1.2, 9);\n\t});\n\tit(\"works for pitch 0.1 and with a non-default starting tilt\", [cut]",
+"description": "Run temporary checks, remove the test file, and type-check"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

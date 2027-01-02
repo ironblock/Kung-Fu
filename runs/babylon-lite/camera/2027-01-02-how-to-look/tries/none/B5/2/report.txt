@@ -1,0 +1,9 @@
+I wrote `src/label-position.ts`, plus a vitest file at `src/label-position.test.ts`, but I haven't run them. The Bash tool was denied in this session, so I couldn't run the tests or `tsc`.
+
+The function uses the library's own `getViewMatrix`, `getViewProjectionMatrix` and `projectWorldToScreenToRef`, so it matches how the renderer projects. It returns CSS-pixel coordinates from the canvas top-left, and it ignores the far plane, which is why distant points count as visible.
+
+Things I'm not sure of:
+- **Not verified:** The code and tests have only been read through, never executed. Please run `npx vitest run` and `npx tsc -p tsconfig.json` in the app folder.
+- **Points between the camera and the near plane** count as visible if they fall inside the picture. Your spec only excludes points behind the camera, so I followed that.
+- **Behind-camera `x`/`y`** are the mirrored projection, so they don't point toward the real direction for an arrow. Only `visible: false` is reliable there.
+- **`camera.viewport` is ignored**, as you described the camera rendering to the full canvas. Floating-origin mode is detected through the internal `_useFloatingOrigin` field, which could change in a future release.

@@ -1,0 +1,236 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls src 2>/dev/null; sed -n 1,130p node_modules/@babylonjs/lite/lib/camera/camera.js",
+"description": "List app files and read camera.js source"
+},
+"came back": 6356,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat package.json | head -30; ls lib | head -50; echo ---; cat lib/math/multiply-mat4-into-buffer.js; echo ---; cat lib/math/write-perspective-mat4-lh-into-buffer.js; echo ---; grep -rn \"_rightHanded\" lib --include=*.js | grep -v \"^lib/camera/camera.js\" | head -20; echo ---; grep -rn \"getEffectiveAspectRatio\\|getViewProjectionMatrix\" lib --include=*.js | head -30",
+"description": "Inspect matrix math, projection writer, and aspect usage"
+},
+"came back": 12112,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/world-to-screen.js; echo ---; cat lib/engine/coordinate-system.js; echo ---; cat lib/engine/coordinate-system-rh.js; echo ---; grep -n \"viewport\\|fov\\|worldMatrixVersion\\|interface Camera\\|type Camera\" index.d.ts | head -40",
+"description": "Read world-to-screen helper and coordinate-system files"
+},
+"came back": 9892,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 11860,11990p index.d.ts; echo ---; grep -rln \"resolveCameraViewport\\|projectWorldToScreen\" lib --include=*.js | head; echo ---; grep -n \"_useFloatingOrigin\" index.d.ts | head -5",
+"description": "Read public declarations for projection helpers"
+},
+"came back": 6176,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/viewport.js; echo ---; grep -n \"ScreenProjectionOptions\\b\" -A 22 index.d.ts | sed -n 1,60p; echo ---; grep -n \"resolveCameraViewport\\|PixelViewport\\b\" index.d.ts | head; echo ---; grep -n \"projectWorldToScreen\\|resolveCameraViewport\" lib/index.js lib/picking/gpu-picker.js lib/gizmo/pointer-drag.js | head",
+"description": "Read viewport resolver and projection option types"
+},
+"came back": 2203,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface ScreenProjectionOptions\\|type ScreenProjectionOptions\" -A 25 index.d.ts | head -60; echo ---; grep -n \"export\" lib/camera/viewport.js lib/camera/world-to-screen.js; echo ---; grep -n \"getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|projectWorldToScreen\\|resolveCameraViewport\\|getProjectionMatrix\" lib/index.js | head; echo ---; grep -rn \"backingWidth\\|cssWidth\" lib/gizmo/pointer-drag.js lib/picking/gpu-picker.js | head -10",
+"description": "Read ScreenProjectionOptions type and exports"
+},
+"came back": 2153,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1600,1625p index.d.ts; echo ---; grep -rln \"worldMatrixVersion\" lib --include=*.js | grep -i \"camera\\|world\" | head -20; echo ---; grep -rn \"_useFloatingOrigin\\s*=\" lib --include=*.js | head -5; echo ---; grep -rn \"function.*[Cc]omputeWorldMatrix\\|function updateCameraWorld\\|function .*[Ww]orldMatrixState\" lib --include=*.js | head -10",
+"description": "Check camera type and world matrix refresh path"
+},
+"came back": 1815,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,120p lib/scene/world-matrix-state.js; echo ---; sed -n 15,40p lib/scene/scene-core.js; echo ---; grep -n \"worldMatrix\\|worldMatrixVersion\" lib/camera/arc-rotate.js | head -20",
+"description": "Read world-matrix state and camera update hooks"
+},
+"came back": 5453,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la src; cat tsconfig.json vitest.config.ts; echo ---; cd node_modules/@babylonjs/lite && for s in getViewMatrix getViewProjectionMatrix getEffectiveAspectRatio getCameraPosition resolveCameraViewport projectWorldToScreenToRef; do printf \"%s: \" $s; grep -c \"export declare function $s\\b\" index.d.ts; done; grep -n \"export declare type Mat4\\b\\|export type Mat4\\b\\|type Mat4 \" index.d.ts | head -3; grep -n \"export declare type PixelViewport\\|interface PixelViewport\" -A4 index.d.ts | head -8; grep -n \"interface Vec3\\b\" -A4 index.d.ts | head -6; grep -n \"^export {\" lib/index.js | head -2; grep -c \"resolveCameraViewport\" lib/index.js",
+"description": "Check project setup and library export surface"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/tsconfig.json"
+},
+"came back": 344,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/**",
+"path": "BOX/app"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (getViewMatrix|getViewProjectionMatrix|getEffectiveAspectRatio|getCameraPosition|resolveCameraViewport|projectWorldToScreenToRef)\\b|export declare type (Mat4|PixelViewport)\\b|export declare interface PixelViewport",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 751,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(type|interface) (Mat4|Vec3)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 3
+},
+"came back": 221,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n    getCameraPosition,\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreenToRef,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, PixelViewport, ScreenProjectionResult, Vec3 } from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\n/** Floating-origin (LWR) cameras are flagged by the scene with this private field. It is not in the public `Camera` type. */\ntype FloatingOriginCamera = Camera & { _useFloatingOrigin?: boolean };\n\n/** A copy of everything needed to project a point the way the renderer did at one moment. */\ninterface ViewSnapshot {\n    /** Copy of the view matrix. The library returns its cached array, which is overwritten on the next change. */\n    view: Float64Array;\n    /** Copy of the view-projection matrix, built with the same aspect ratio the renderer uses. */\n    viewProjection: Float64Array;\n    viewport: PixelViewport;\n    backingWidth: number;\n    backingHeight: number;\n    cssWidth: number;\n    cssHeight: number;\n    /** Set only for floating-origin cameras, whose matrices are relative to the camera position. */\n    origin: Vec3 | undefined;\n}\n\nfunction createSnapshot(): ViewSnapshot {\n    return {\n        view: new Float64Array(16),\n        viewProjection: new Float64Array(16),\n        viewport: { x: 0, y: 0, width: 0, height: 0 },\n        backingWidt [cut]"
+},
+"came back": 165,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 11363,
+"limit": 8
+},
+"came back": 273,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 13057,
+"limit": 16
+},
+"came back": 699,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 8636,
+"limit": 10
+},
+"came back": 492,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (clone|copy|create)\\w*Mat4\\w*\\(|export declare function invertMat4\\w*|export declare interface Mat4Storage|export declare type Mat4Storage",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 687,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/screen-shift.ts",
+"old_string": "import type { Camera, PixelViewport, ScreenProjectionResult, Vec3 } from \"@babylonjs/lite\";",
+"new_string": "import type { Camera, Mat4, PixelViewport, ScreenProjectionResult, Vec3 } from \"@babylonjs/lite\";"
+},
+"came back": 175,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/screen-shift.ts",
+"old_string": "function copyMat4(dst: Float64Array, src: ArrayLike<number>): void {\n    for (let i = 0; i < 16; i++) dst[i] = src[i];\n}",
+"new_string": "function copyMat4(dst: Float64Array, src: ArrayLike<number>): void {\n    for (let i = 0; i < 16; i++) dst[i] = src[i];\n}\n\n/**\n * The library's `Mat4` type is opaque and read-only, but its projection helpers only read elements by index.\n * Our private copies are plain Float64Arrays, so they are passed through this cast.\n */\nfunction asMat4(a: Float64Array): Mat4 {\n    return a as unknown as Mat4;\n}"
+},
+"came back": 175,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/screen-shift.ts",
+"old_string": "        snap.view,\n        snap.viewProjection,",
+"new_string": "        asMat4(snap.view),\n        asMat4(snap.viewProjection),"
+},
+"came back": 175,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts"
+},
+"came back": 5313,
+"error": false,
+"refused": false
+}
+]

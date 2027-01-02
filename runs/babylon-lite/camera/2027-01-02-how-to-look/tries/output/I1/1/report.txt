@@ -1,0 +1,9 @@
+I wrote `notes/go-home.json` in the app with `a: "resolves"`, `b: "rejects"`, `c: "rejects"`. I worked this out from the library source and did not run a test to confirm it.
+
+- **(a) resolves.** `attachControl` registers its inertia hook before any transition driver, so each frame the hook runs first. The transition's first frame zeroes all the inertial offsets, and nothing moves the camera afterwards, so the pose check passes.
+- **(b) rejects.** A drag adds to `inertialAlphaOffset` or a similar offset. On the next frame the inertia hook applies it to `alpha`, and the transition's check sees the pose changed and throws. A drag that moves nothing does not interrupt the transition.
+- **(c) rejects.** The second call starts a new driver. In the next frame the first driver still sees its pose unchanged and moves the camera. The second driver then zeroes the offsets and moves the camera in the same frame, so the first driver's check fails on the frame after that and its `await` rejects with `ArcRotate camera interpolation was interrupted.` The second call's `await` resolves normally.
+
+For the try/catch: (b) and (c) reject with the same error, so one `catch` can cover both. Case (c) rejects one frame after the second call, not immediately.
+
+I was not sure of two things. The per-frame ordering depends on `attachControl` running before `goHome`, which is the case you described. I also did not check that the `goHome()` in your app matches the call you quoted.

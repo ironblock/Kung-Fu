@@ -1,0 +1,72 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && ls && grep -rl \"interpolateArcRotateCamera\" --include=*.js --include=*.d.ts . | head -20",
+"description": "Locate interpolateArcRotateCamera in the library"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/arc-rotate-interpolate.js",
+"description": "Read the interpolation source file"
+},
+"came back": 5538,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/animation/frame-interpolation.js; echo ----; ls lib/camera; echo ----; grep -n \"inertia\\|attachControl\\|function \\|addObserver\\|onBeforeRender\\|onAfterRender\\|clampCameraToLimits\" lib/camera/arc-rotate-controls.js | head -120",
+"description": "Read frame loop and list arc-rotate control logic"
+},
+"came back": 7204,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 132,145p lib/camera/arc-rotate-controls.js; echo ...; sed -n 240,328p lib/camera/arc-rotate-controls.js",
+"description": "Read attachControl setup and per-frame inertia hook"
+},
+"came back": 3465,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 145,182p lib/camera/arc-rotate-controls.js; echo ----; cat lib/camera/arc-rotate.js | head -80 | grep -n \"alpha\\|beta\\|radius\\|target\\|inertia\" | head -30; echo ----; grep -n \"interpolateArcRotateCamera\" -A3 index.d.ts | head -30; grep -n \"interpolate\\|rejects\\|Promise\" index.d.ts | head",
+"description": "Read pointer handlers and camera field definitions"
+},
+"came back": 4126,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > $TMPDIR/harness.mjs <<'EOF'\nconst L = \"BOX/app/node_modules/@babylonjs/lite/lib/camera/\";\nconst { interpolateArcRotateCamera } = await import(L + \"arc-rotate-interpolate.js\");\nconst { attachControl } = await import(L + \"arc-rotate-controls.js\");\n\nfunction makeRig(inertialAlpha = 0) {\n  const listeners = {};\n  const canvas = {\n    addEventListener(ev, h) { (listeners[ev] ??= []).push(h); },\n    removeEventListener() {},\n    setPointerCapture() {},\n  };\n  const camera = {\n    alpha: 2, beta: 1.2, radius: 10, target: { x: 0, y: 0, z: 0 },\n    inertia: 0.9, panningInertia: 0.9, angularSensibility: 1000, panningSensibility: 1000,\n    inertialAlphaOffset: inertialAlpha, inertialBetaOffset: 0, inertialRadiusOffset: 0,\n    inertialPanningX: 0, inertialPanningY: 0,\n  };\n  const scene = { _beforeRender: [] };\n  const detach = attachControl(camera, canvas, scene);\n  const fire = (ev, e) => (listeners[ev] ?? []).forEach(h => h(e));\n  const frame = () => { for (const cb of [...scene._beforeRender]) cb(16); };\n  return { camera, scene, fire, frame, detach };\n}\n\nfunction track(p) {\n  const s = { state: \"pending\", reason: null };\n  p.then(() => { s.state = \"resolved\"; }, e => { s.state = \"rejected\"; s.reason = String(e?.message ?? e); });\n  return s;\n}\nconst flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };\n\n// (a) coasting from a flick, no further input\n{\n  con [cut]",
+"description": "Run a harness against the library's interpolation and controls"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The camera's inertia hook runs before the interpolation's per-frame step, and the first step zeroes the inertial offsets and records the pose without checking it. After that the camera is stationary, so the check passes every frame until the goal is reached.\",\n  \"b\": \"rejects. A mouse drag adds to the inertial offsets on pointermove. On the next frame the inertia hook moves the camera before the interpolation step runs. The step sees the pose differs from what it last wrote and throws 'ArcRotate camera interpolation was interrupted.', which rejects the promise.\",\n  \"c\": \"The first call rejects with the same 'interrupted' error, and the second call resolves. The second call's first step moves the camera. On the next frame the first call sees a pose it did not write, and it throws. The first call's loop is then removed from the render loop. The second call runs to completion.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+}
+]

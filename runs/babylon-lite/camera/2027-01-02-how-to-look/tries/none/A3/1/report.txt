@@ -1,0 +1,7 @@
+I wrote `src/screen-shift.ts`, which projects the point through the stored camera view and the camera's current view using the library's own `getViewMatrix`, `getViewProjectionMatrix` and `projectWorldToScreenToRef`, then returns the CSS-pixel difference. It type-checks, and 11 temporary checks against real library cameras passed (translation, rotation, fov zoom, orthographic, device-pixel-ratio scaling, floating origin). I then deleted those checks, so the only file I added is `src/screen-shift.ts`.
+
+Things I'm not sure about:
+- **Canvas resizes:** a resize that changes the aspect ratio between `mark()` and `shift()` shows up as a shift, because the mark keeps the aspect it had. A uniform resize gives zero.
+- **Floating origin:** the branch reads the library's private `_useFloatingOrigin` flag. I only tested it with the flag set by hand, and I don't know whether your app uses floating origin.
+- **Sizing:** CSS size comes from `getBoundingClientRect()`, so a CSS transform on the canvas would be included. `shift()` throws if the canvas has no CSS size, such as when it is `display: none`.
+- **Behind the camera:** for points behind the camera, the library gives extrapolated values rather than NaN. Your points are in front, so I left that alone.

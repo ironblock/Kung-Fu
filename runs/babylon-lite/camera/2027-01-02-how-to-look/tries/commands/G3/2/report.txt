@@ -1,0 +1,7 @@
+I wrote `src/fly-to-place.ts` with `flyToPlace` as specified. It resolves `true` when the flight completes and `false` when another flight or user input stops it, and it never rejects. I checked it with five temporary vitest cases against the real `createGeospatialCamera`, and they all passed. I also type-checked the project cleanly, then deleted the temporary test.
+
+The library's fly promise resolves with no value both on completion and on interruption, so the module tells the two apart through two internals: `camera._cancelFly` and the flight's entry in `scene._beforeRender`. These are private, so they could change in a later release; you said you're pinned to 1.39.0, so this should hold for you.
+
+Things I'm not sure of:
+- **Hang if the scene is disposed mid-flight.** If something removes the driver from `scene._beforeRender` without the flight finishing, the promise never settles. I found no hook that reports this.
+- **Completion counts as arrival.** I did not compare the camera's final position to `place`. If a place were ever outside the camera's limits, the camera would be clamped and the flight would still resolve `true`.

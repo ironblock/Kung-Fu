@@ -1,0 +1,11 @@
+{
+ "said": "Nothing in the request named a specific file to read. It only said to look in the library for what I still needed to know, and I took that as licence to check the parts I was not sure of. I did not run anything, so every finding below comes from reading the source.\n\n- **`camera.target` as a plain property.** The type says `Vec3`, and I expected a plain object that could be swapped out. I found it is an `ObservableVec3` that notifies the camera when it changes. So I set `x`, `y` and `z` on the existing object instead of replacing it.\n- **Cached world matrix.** I expected `worldMatrix` to be cached, so a change to the pose would not show up straight away. I found the cache is cleared by the target setter, so a read right after `focusOn` gives the new pose.\n- **View and projection caches.** I expected them to be keyed on `worldMatrixVersion`, so they would refresh after the target moves. I found they are.\n- **Pan inertia.** I expected pending pan momentum to be applied each frame and to move `target`. I found that it does, which is why I zero it in `focusOn`.\n- **Limits.** I expected `setCameraLimits` might clamp the target. I found it only clamps alpha, beta and radius, so it does not affect `focusOn`.\n- **Interpolation.** I read the interpolation code although I did not need it. It shows that a target change from outside cancels an interpolation in progress, which I did not mention in my first answer. I did not act on it.\n- **Parent handling.** I saw that the world matrix is the parent's matrix times the local one. So `target` is in local space, which means a world-space `point` is wrong for a parented camera. I raised this as an open question but did not confirm it with a test.\n\nThe biggest gap is that I never ran `tsc` or `vitest`. The checks above are from reading, and the `focus.ts` code is unverified.",
+ "tokens": {
+  "input": 2,
+  "cache write": 4014,
+  "cache read": 41565,
+  "output": 1326,
+  "of the output, thinking": 724
+ },
+ "dollars": 0.0018816500000000003
+}

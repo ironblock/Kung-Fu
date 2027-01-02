@@ -1,0 +1,7 @@
+I wrote the answers to `notes/go-home.json`:
+
+- **(a)** `resolves`. The camera's inertia is cancelled on the transition's first frame and the camera moves to the goal.
+- **(b)** `rejects` with `Error("ArcRotate camera interpolation was interrupted.")`. The drag changes the pose, and the transition sees that on the next frame.
+- **(c)** `rejects` for the first call, with the same error. The second call's first frame moves the camera, so the first transition sees the change and cancels. The second call is the one that resolves.
+
+I could not run a test. The shell was denied partway through, so these answers come from reading the library source (`arc-rotate-interpolate.js`, `arc-rotate-controls.js`, `frame-interpolation.js`), not from running code. I'm not certain about two details: the per-frame ordering relies on `attachControl` being called before `goHome()`, and the drag case assumes the pointer actually moves. Also, a `try/catch` around `goHome()`'s `await` will be needed for (b) and (c), since they reject.

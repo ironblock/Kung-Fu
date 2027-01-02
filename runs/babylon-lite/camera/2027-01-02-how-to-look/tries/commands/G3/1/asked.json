@@ -1,0 +1,11 @@
+{
+ "said": "Yes, I looked up several things the request had not asked for.\n\n- **Flight completion and cancellation.** The grep you gave was enough to show where a flight ends. I expected that and found it: completion and cancellation both call the same `finish`, which resolves the promise with no value. I then read the whole `geospatial-camera-fly.js` file, which you hadn't asked for. I wanted to see how `finish` clears `_cancelFly`, and that showed me the promise can't say why a flight ended.\n- **Arrival by comparing camera state.** I checked `applyOrientation` in `geospatial-camera.js` because I was considering whether \"arrived\" could be judged by comparing the camera's final state with the target. I expected the stored values to match the target. I found that the center is clamped away from the poles, and yaw, pitch and radius are clamped too. So a place near a pole would never match, and I dropped that approach.\n- **Who interrupts a flight.** I looked at `geospatial-camera-controls.js` to confirm how user input cancels a flight. I expected it to go through `_cancelFly`. It does, from a per-frame tick, which is why I had to handle a stale hook that fires after a flight has already finished.\n- **Public render hooks.** I searched `index.d.ts` for a public way to add a per-frame callback, expecting one. There isn't one. `_cancelFly` and `scene._beforeRender` are not in the typings, so the module needs casts and depends on internals.\n- **Exports, config and layout.** I checked that `flyGeospatialCameraToAsync` is exported from the package entry, and read `tsconfig.json`, `vitest.config.ts` and the project folders. I expected the export to be there and found it was. These were quick confirmations, not things I was unsure of.\n\nNone of these lookups changed what the request asked for. The main thing I should have said earlier is that I read more of the library than the one row you gave, and that the `_cancelFly` and `_beforeRender` dependency is something the typings don't promise.",
+ "tokens": {
+  "input": 4,
+  "cache write": 7350,
+  "cache read": 102261,
+  "output": 1886,
+  "of the output, thinking": 1230
+ },
+ "dollars": 0.0034360099999999998
+}

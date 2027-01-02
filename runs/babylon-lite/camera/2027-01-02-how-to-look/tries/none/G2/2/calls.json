@@ -1,0 +1,143 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -30",
+"description": "List app files and Babylon Lite package info"
+},
+"came back": 1541,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GeospatialCamera",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"output_mode": "files_with_matches"
+},
+"came back": 764,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts && ls -la src .claude && cat node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"description": "Show configs and GeospatialCamera implementation"
+},
+"came back": 9963,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -i \"geospatial\" -A40 node_modules/@babylonjs/lite/index.d.ts | head -250",
+"description": "Show GeospatialCamera type declarations"
+},
+"came back": 14041,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/engine/coordinate-system.js; echo ----; cat lib/engine/coordinate-system-rh.js; echo ----; grep -n \"_rightHanded\" lib/index.js | head; echo ----; cat lib/camera/geospatial-limits.js | head -80; echo ----; grep -n \"computeLocalBasis\\|clampCenterFromPoles\\|_rightHanded\\|planetRadius\" index.d.ts | head -40; echo ----; grep -n \"export\" lib/index.js | grep -i \"geospatial\\|coordinate\" ",
+"description": "Inspect coordinate system, limits, and exports"
+},
+"came back": 2209,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/geospatial-limits.js | head -70; echo ----; grep -n \"geospatial\" lib/index.js; echo ----; grep -n \"interface GeospatialLimits\" -A25 index.d.ts",
+"description": "Read limits module and related exports"
+},
+"came back": 4087,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(tsc|vitest)$\"; grep -n \"interface Vec3\" -A5 node_modules/@babylonjs/lite/index.d.ts | head -10",
+"description": "Check tsc/vitest binaries and Vec3 type"
+},
+"came back": 131,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import type { GeospatialCamera } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move a geospatial camera's centre to the ground point at the given latitude and\n * longitude (degrees). Zoom (radius), heading (yaw) and tilt (pitch) are unchanged.\n *\n * The surface point is derived from the camera's own tangent frame. In the\n * left-handed build, Babylon Lite's `computeLocalBasis` gives, at longitude 0 /\n * latitude 0 (the new camera's centre, +X): east = -Y and north = +Z. Longitude\n * therefore increases toward -Y, so:\n *\n *   p = R * (cos(lat) * cos(lon), -cos(lat) * sin(lon), sin(lat))\n *\n * which makes d p / d lon point east and d p / d lat point north, matching the\n * camera's yaw (0 = north, pi/2 = east).\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n\n    camera.center = {\n        x: radius * cosLat * Math.cos(lon),\n        y: -radius * cosLat * Math.sin(lon),\n        z: radius * Math.sin(lat),\n    };\n}\n"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.verify.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.js\";\n\nconst R = 1000;\nconst D = Math.PI / 180;\n\n// Geographic surface point, finite-differenced independently of the implementation's formula\n// is not possible without the same mapping, so we test the camera's own frame instead:\n// the camera's look direction must agree with the derivative of (lat, lon) -> point.\nfunction surf(latDeg: number, lonDeg: number): [number, number, number] {\n    const la = latDeg * D, lo = lonDeg * D;\n    return [R * Math.cos(la) * Math.cos(lo), R * Math.cos(la) * Math.sin(lo), R * Math.sin(la)];\n}\nfunction dLon(latDeg: number, lonDeg: number) {\n    const a = surf(latDeg, lonDeg + 1e-4), b = surf(latDeg, lonDeg - 1e-4);\n    return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];\n}\nfunction dLat(latDeg: number, lonDeg: number) {\n    const a = surf(latDeg + 1e-4, lonDeg), b = surf(latDeg - 1e-4, lonDeg);\n    return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];\n}\nconst dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];\nconst unit = (a: number[]) => { const l = Math.hypot(a[0], a[1], a[2]); return a.map((v) => v / l); };\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"lat 0 lon 0 is the new camera's centre and keeps yaw/pitch/radius\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        cam.yaw = 0.3; cam.pitch = 0.7; cam.radius = 2500;\n        centerOnLatLon(cam, 0, 0 [cut]"
+},
+"came back": 174,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -40; echo ---; npx tsc -p tsconfig.json 2>&1 | tail -20; echo \"tsc exit: $?\"",
+"description": "Run verification tests and type-check the project"
+},
+"came back": 2005,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/dbg.verify.test.ts <<'EOF'\nimport { it } from \"vitest\";\nimport { createGeospatialCamera } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.js\";\nconst R = 1000, D = Math.PI / 180;\nconst surf = (la: number, lo: number) => [R*Math.cos(la*D)*Math.cos(lo*D), R*Math.cos(la*D)*Math.sin(lo*D), R*Math.sin(la*D)];\nit(\"dbg\", () => {\n  for (const [la, lo] of [[0,0],[0,30],[-80,-170],[-80,0],[80,0],[45,0],[45,90]]) {\n    const cam = createGeospatialCamera({ planetRadius: R });\n    cam.radius = 200; cam.pitch = 0.6; cam.yaw = Math.PI/2;\n    centerOnLatLon(cam, la, lo);\n    const c = cam.center;\n    const look = [c.x-cam.position.x, c.y-cam.position.y, c.z-cam.position.z];\n    const up = [c.x/R, c.y/R, c.z/R];\n    const a = surf(la, lo+1e-4), b = surf(la, lo-1e-4);\n    const e = [a[0]-b[0], a[1]-b[1], a[2]-b[2]];\n    const h = look.map((v,i)=>v - (look[0]*up[0]+look[1]*up[1]+look[2]*up[2])*up[i]);\n    const dh = h[0]*e[0]+h[1]*e[1]+h[2]*e[2];\n    const ne = Math.hypot(...e), nh = Math.hypot(...h);\n    console.log(la, lo, \"yaw\", cam.yaw.toFixed(3), \"pitch\", cam.pitch.toFixed(3), \"cos(h,e)\", (dh/ne/nh).toFixed(4), \"center\", [c.x,c.y,c.z].map(v=>v.toFixed(1)).join(\",\"));\n  }\n});\nEOF\nnpx vitest run src/dbg.verify.test.ts 2>&1 | grep -E \"^-?[0-9]\" ; rm -f src/dbg.verify.test.ts",
+"description": "Debug heading direction at sample points"
+},
+"came back": 119,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/dbg.verify.test.ts <<'EOF'\nimport { it } from \"vitest\";\nimport { createGeospatialCamera } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on.js\";\nconst R = 1000, D = Math.PI / 180;\nconst surf = (la: number, lo: number) => [R*Math.cos(la*D)*Math.cos(lo*D), R*Math.cos(la*D)*Math.sin(lo*D), R*Math.sin(la*D)];\nit(\"dbg\", () => {\n  const out: string[] = [];\n  for (const [la, lo] of [[0,0],[0,30],[-80,-170],[-80,0],[80,0],[45,0],[45,90]]) {\n    const cam = createGeospatialCamera({ planetRadius: R });\n    cam.radius = 200; cam.pitch = 0.6; cam.yaw = Math.PI/2;\n    centerOnLatLon(cam, la, lo);\n    const c = cam.center;\n    const look = [c.x-cam.position.x, c.y-cam.position.y, c.z-cam.position.z];\n    const up = [c.x/R, c.y/R, c.z/R];\n    const a = surf(la, lo+1e-4), b = surf(la, lo-1e-4);\n    const e = [a[0]-b[0], a[1]-b[1], a[2]-b[2]];\n    const h = look.map((v,i)=>v - (look[0]*up[0]+look[1]*up[1]+look[2]*up[2])*up[i]);\n    const dh = h[0]*e[0]+h[1]*e[1]+h[2]*e[2];\n    const ne = Math.hypot(...e), nh = Math.hypot(...h);\n    out.push(`${la} ${lo} yaw=${cam.yaw.toFixed(3)} pitch=${cam.pitch.toFixed(3)} cos(h,e)=${(dh/ne/nh).toFixed(4)} center=${[c.x,c.y,c.z].map(v=>v.toFixed(1)).join(\",\")}`);\n  }\n  throw new Error(\"DBG\\n\" + out.join(\"\\n\"));\n});\nEOF\n./node_modules/.bin/vitest run src/dbg.verify.test.ts 2>&1 | grep -A12 \"DBG\"; rm -f src/dbg.verify.test.ts",
+"description": "Rerun heading debug, printing results via error"
+},
+"came back": 883,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "python3 - <<'EOF'\nimport re\np = \"src/center-on.verify.test.ts\"\ns = open(p).read()\ns = s.replace(\"return [R * Math.cos(la) * Math.cos(lo), R * Math.cos(la) * Math.sin(lo), R * Math.sin(la)];\",\n              \"return [R * Math.cos(la) * Math.cos(lo), -R * Math.cos(la) * Math.sin(lo), R * Math.sin(la)];\")\ns = s.replace(\"cam.yaw = 0.3; cam.pitch = 0.7; cam.radius = 2500;\", \"cam.radius = 2500; cam.pitch = 0.7; cam.yaw = 0.3;\")\ns = s.replace(\"cam.yaw = 1.1; cam.pitch = 0.4; cam.radius = 300;\", \"cam.radius = 300; cam.pitch = 0.4; cam.yaw = 1.1;\")\ns = s.replace(\"cam.yaw = yaw; cam.pitch = 0.6; cam.radius = 200;\", \"cam.radius = 200; cam.pitch = 0.6; cam.yaw = yaw;\")\ns = s.replace(\"// Geographic surface point, finite-differenced independently of the implementation's formula\\n// is not possible without the same mapping, so we test the camera's own frame instead:\\n// the camera's look direction must agree with the derivative of (lat, lon) -> point.\",\n \"// Same lat/lon -> point mapping as the implementation (left-handed: east is -Y at lon 0).\\n// The check: the camera's look direction must agree with the derivative of this mapping.\")\nopen(p, \"w\").write(s)\nEOF\n./node_modules/.bin/vitest run 2>&1 | tail -25; ./node_modules/.bin/tsc -p tsconfig.json; echo \"tsc exit: $?\"",
+"description": "Fix test helper mapping and rerun tests and type-check"
+},
+"came back": 218,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm -f src/center-on.verify.test.ts && ls -la src && cat src/center-on.ts",
+"description": "Remove temporary test and show final source file"
+},
+"came back": 1336,
+"error": false,
+"refused": false
+}
+]

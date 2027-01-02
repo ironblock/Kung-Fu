@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`. `focusOn` sets `camera.target` to `point` one component at a time, which keeps the library's observable target and marks the cached pose dirty, so the new pose reads back in the same frame. It also zeroes pending pan inertia, because otherwise the next frame would move the target off `point`.
+
+I could not run anything: the permission mode denied my test command, so I have not type-checked or tested the file. I checked it against the 1.39.0 source only. A throwaway test (since removed) was meant to confirm the offset, the look-at, repeated calls and pan-inertia reset, and it has not run.
+
+Things I'm not sure of:
+- Calling `focusOn` while `interpolateArcRotateCamera` is running will make that transition throw, because the library treats any external change to the camera as an interruption.
+- I only zero pan inertia. Rotation and zoom inertia are left alone, so a fling can still change the angles or radius after the call, though the camera keeps orbiting `point`.
+- If the app ever replaces `camera.target` with a plain object, the dirty tracking breaks. `focusOn` can't guard against that.

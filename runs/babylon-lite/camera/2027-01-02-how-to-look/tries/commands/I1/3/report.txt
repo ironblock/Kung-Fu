@@ -1,0 +1,22 @@
+I wrote `notes/go-home.json` in the app: a and c are `"rejects"`... no, correction: a is `"resolves"`, b is `"rejects"`, and c is `"rejects"`.
+
+```json
+{
+  "a": "resolves",
+  "b": "rejects",
+  "c": "rejects"
+}
+```
+
+**Why:**
+- **(a) resolves.** The controls' `applyInertia` hook runs before the transition's driver each frame. The transition's first step zeroes the inertial offsets and skips the "interrupted" check, so the leftover coast is discarded without tripping it.
+- **(b) rejects.** A drag changes the camera's pose. On the next frame the driver sees the pose differs from what it last wrote and throws "ArcRotate camera interpolation was interrupted.", which rejects the promise.
+- **(c) rejects.** The second call starts a new driver, which moves the camera on its first frame. The first driver then sees the pose changed and rejects. The second call's promise carries on normally.
+
+**Where a try/catch belongs:** in (b) and (c) the rejection is expected, so catch it and treat it as "superseded or user took over", not as a failure. Checking the error message is the only way to tell that apart from a real error. In (a) nothing rejects.
+
+**Not sure of:**
+- I could not run anything. Bash was denied in this session, so the answers come from reading `arc-rotate-interpolate.js`, `frame-interpolation.js` and `arc-rotate-controls.js`, not from a test.
+- A drag that produces no pose change (for example a press with no movement) won't reject the transition.
+- If `goHome()` is called when the camera is already exactly at the goal pose, the first transition may not be detected as superseded.
+- I haven't checked whether the app installs other camera controls, such as keyboard controls, that could also write to the camera during (a).

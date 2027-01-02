@@ -1,0 +1,7 @@
+I added `src/big-world-fly.ts`, which exports `attachBigWorldFly`. It wraps the library's `attachConfigurableFreeControl` with the same movement keys, and sets `fastMultiplier` to 20 so only the movement step is scaled. The returned function removes the canvas listeners and the per-frame hook.
+
+A temporary vitest check confirmed that held movement is exactly 20x the default for several keys, that a mouse drag followed by rest ends at the same yaw and pitch as the default controls, and that the cleanup function removes the listeners and hook. I then deleted that test, and `tsc` passes.
+
+Things I'm not sure about:
+- **Coasting after release is not exactly 20x.** The library's inertia cutoff threshold still uses the unscaled speed, so the tail after releasing a key will be slightly different from 20x. I reasoned this from the code but did not measure it.
+- **I did not scale the cutoff threshold myself.** Doing that would mean re-implementing the library's update loop, which I avoided. Tell me if you need the coast to be exactly 20x too.

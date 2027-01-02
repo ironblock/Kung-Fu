@@ -1,0 +1,150 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/world-to-screen.js && ls src && cat package.json && cat tsconfig.json 2>/dev/null | head -40",
+"description": "Show world-to-screen source, project layout and config"
+},
+"came back": 6237,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src 2>&1; L=node_modules/@babylonjs/lite/lib; grep -rn \"projectWorldToScreen\\|getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|resolveCameraViewport\" $L --include=*.d.ts | head -40; echo ---; grep -n \"projectWorldToScreen\\|getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|resolveCameraViewport\\|Camera\\b\" $L/index.d.ts $L/camera/index.d.ts 2>/dev/null | head -40",
+"description": "Check src folder and find camera projection API declarations"
+},
+"came back": 151,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite; ls $L; ls $L/lib | head -50; grep -rln \"resolveCameraViewport\" $L | head; echo ---; grep -rn \"resolveCameraViewport\\|getEffectiveAspectRatio\\|getViewProjectionMatrix\\|getViewMatrix\" $L --include='*.d.ts' | head -40",
+"description": "Locate camera projection helpers in the installed library"
+},
+"came back": 2482,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite; I=$L/index.d.ts; sed -n '11880,11960p' $I; echo ----; grep -n \"ScreenProjectionOptions\\|PixelViewport\\|export declare function projectWorldToScreen\\|export declare function getViewProjectionMatrix\\|export declare function getViewMatrix\\|export declare function getEffectiveAspectRatio\\|export declare function resolveCameraViewport\\|export declare function projectWorldToScreenToRef\\|ScreenProjectionResult\\|export type Camera\\b\\|export declare class Camera\\b\\|export interface Camera\\b\" $I | head -40; echo ----; cat $L/lib/camera/viewport.js | head -150",
+"description": "Read projection option, viewport and matrix API declarations"
+},
+"came back": 6093,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "I=node_modules/@babylonjs/lite/index.d.ts; sed -n '7066,7074p;7505,7516p;11363,11372p;13030,13070p' $I; echo ----; grep -n \"worldOrigin\\|rebase\" $I | head -30",
+"description": "Read doc comments for matrix, aspect ratio and option types"
+},
+"came back": 3761,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "I=node_modules/@babylonjs/lite/index.d.ts; sed -n '7490,7512p' $I; echo ----; grep -n \"getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|LargeWorld\\|largeWorld\\|lwr\" node_modules/@babylonjs/lite/lib/camera/camera.js | head -30",
+"description": "Read full getViewMatrix doc and camera matrix implementation"
+},
+"came back": 1734,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "C=node_modules/@babylonjs/lite/lib/camera/camera.js; sed -n '1,143p' $C; echo ----; grep -rn \"_useFloatingOrigin\" node_modules/@babylonjs/lite/lib --include=*.js | head -20",
+"description": "Read camera matrix implementation and floating-origin flag usage"
+},
+"came back": 6853,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "I=node_modules/@babylonjs/lite/index.d.ts; grep -n \"getCameraPosition\\|_useFloatingOrigin\\|export declare interface Camera\\b\\|export declare type Camera\\b\\|export declare class Camera\\b\" $I | head; echo ---; L=$(grep -n \"export declare interface Camera \" $I | head -1 | cut -d: -f1); sed -n \"${L},$((L+40))p\" $I; echo ---; grep -n \"Vec3\\b\" $I | grep \"interface Vec3\\|type Vec3\" | head -3; ls node_modules/.bin | grep -i \"vitest\\|tsc\"",
+"description": "Check public Camera type and helper exports"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_useFloatingOrigin|export declare interface Camera\\b|export declare type Camera\\b|export declare function getCameraPosition|export interface Vec3|export declare interface Vec3",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 222,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 1600,
+"limit": 60
+},
+"came back": 3101,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "[Ff]loating[- ]origin|LWR|largeWorld|worldOrigin",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 40
+},
+"came back": 1855,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 7094,
+"limit": 12
+},
+"came back": 715,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 5824,
+"limit": 14
+},
+"came back": 696,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n  getCameraPosition,\n  getEffectiveAspectRatio,\n  getViewMatrix,\n  getViewProjectionMatrix,\n  projectWorldToScreenToRef,\n  resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, ScreenProjectionOptions, ScreenProjectionResult } from \"@babylonjs/lite\";\n\n// Reused across calls: projectWorldToScreenToRef performs no allocations.\nconst scratch: ScreenProjectionResult = {\n  x: 0,\n  y: 0,\n  z: 0,\n  cssX: 0,\n  cssY: 0,\n  clipW: 0,\n  behindCamera: false,\n  clipped: false,\n  offscreen: false,\n};\n\n/**\n * Where a world-space point appears on a canvas, in CSS pixels from the canvas's\n * top-left corner.\n *\n * `visible` is true when the point is in front of the camera and inside the picture,\n * regardless of distance (the far clipping plane is ignored). Points behind the camera\n * are never visible. For points outside the picture, `x` and `y` are still the\n * extrapolated position, so they can be used to place an edge arrow.\n */\nexport function labelPosition(\n  camera: Camera,\n  canvas: HTMLCanvasElement,\n  point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n  const backingWidth = canvas.width;\n  const backingHeight = canvas.height;\n  const cssWidth = canvas.clientWidth;\n  const cssHeight = canvas.clientHeight;\n\n  // The projection helpers throw on zero-sized dimensions (for example, a hidden or\n  // not-yet-laid-out canvas). Report the point as not visible instead of throwing.\n  if (!(backingWidth > 0) || !(backingHeight >  [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+}
+]

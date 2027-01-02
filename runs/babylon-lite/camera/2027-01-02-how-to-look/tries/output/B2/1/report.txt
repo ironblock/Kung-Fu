@@ -1,0 +1,8 @@
+I wrote `src/fast-orbit.ts`, but I have not run it. Bash was denied partway through, so I could not run the TypeScript compiler or the tests. The design should match the library's default exactly, but that rests on reading the code, not on a run.
+
+What it does: it calls the library's `attachControl` with the scene, so pointer, touch, wheel and pinch handling are the library's own. It also registers a per-frame hook ahead of the library's that takes each frame's drag input, applies it at 2×, and decays the glide with the threshold doubled as well. Every value is then exactly twice the library's, glide included. Wheel zoom and panning still come from the library, unchanged. The returned function removes both the library's listeners and our hook.
+
+Things I'm not sure of:
+- **Handedness sign:** the alpha direction is hardcoded to the default left-handed build (`alpha += offset`). The right-handed flag is internal and not exposed, so if you ever build with the `babylon-lite-rh` condition the drag direction will be reversed.
+- **Internal hook list:** I push onto `scene._beforeRender`, which is not in the public types. I cast to reach it, the same way the library does internally, so a library update could break this.
+- **Unrun code:** the comparison against the library's default behaviour (glide, limits, cleanup) needs a test. A vitest test under `src/` that runs the default and fast controls on two identical cameras and compares the deltas would cover it. I did not add one, since I could not run it.

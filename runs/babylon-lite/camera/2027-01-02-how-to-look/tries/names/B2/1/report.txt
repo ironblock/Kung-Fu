@@ -1,0 +1,11 @@
+I wrote `src/fast-orbit.ts`, but I could not finish verifying it. The Bash permission was denied partway through, so I could not rerun the tests or the type check after my last change.
+
+**What it does:** `attachFastOrbit` attaches the library's own `attachControl` to the canvas. It adds two per-frame hooks around the library's inertia step, one to record the camera's alpha and beta and one to add one more copy of the change the library just applied. Mouse and touch drags, and the glide after release, therefore turn twice as far, and wheel zoom and pinch are untouched. The returned function removes the library's listeners and both hooks, and is safe to call twice.
+
+**Verification:** Before the last change, all 8 tests in `src/fast-orbit.test.ts` passed. They compare against the library's own controls for drag on both axes, the glide (exactly 2×), a small flick, the beta wall, wheel zoom, and cleanup. The last change was a type annotation on a test helper to clear a `tsc` error. I have not re-run the tests or `tsc` since then. Please run `npx vitest run` and `npx tsc -p tsconfig.json` in the app folder.
+
+**Things I'm not sure of:**
+- I went with per-frame hooks rather than halving `angularSensibility`. Halving it gave a glide that was about 0.01 rad off from exactly 2× (the library's 0.001 cutoff), which is a large error on small flicks.
+- The hooks use the library's internal `scene._beforeRender` list, and the beta bounds (0.01 and π − 0.01) are copied from the library. Both are fine while the library is pinned to 1.39.0, but they would need a check on any upgrade.
+- Keyboard controls, if the app enables them, feed the same inertia and would also be doubled. I assumed the app doesn't use them.
+- Attaching twice to the same camera would double the turn twice.

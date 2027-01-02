@@ -1,0 +1,6 @@
+I added `src/center-on.ts`, which moves the camera's centre to the surface point for the given latitude and longitude and leaves yaw, pitch and radius alone. I also added `src/center-on.test.ts`, which checks the point, the kept settings, and that the 90° and 0° headings point toward increasing longitude and latitude; all 5 tests and the type check pass. Flipping the longitude sign makes the heading tests fail, so they catch a wrong convention.
+
+I wasn't sure of these:
+- **Longitude is mirrored compared with the usual Earth layout.** The spec's east-heading requirement forces this. At (0, 0) the library's east is −Y, so longitude 90°E lands at (0, −R, 0). If your planet texture or other data uses the standard layout (90°E at +Y), features will appear mirrored in longitude. Please check that against your texture.
+- **Only the default left-handed build is covered.** The `babylon-lite-rh` build uses a different basis, and this mapping would be wrong there. I haven't tested it.
+- **Longitudes outside ±180° aren't normalised.** The trig handles them correctly, but I throw on NaN or infinite input.

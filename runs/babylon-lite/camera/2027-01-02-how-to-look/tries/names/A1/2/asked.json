@@ -1,0 +1,11 @@
+{
+ "said": "I ran the two lookup commands you gave, and then read more of the library than they covered. The extra reads were for things I didn't know yet, not things I thought I already knew.\n\n- **`lib/math/observable-vec3.js`** (for whether writing `target.x` marks the camera dirty). I expected the setters to call the dirty hook when the value changes. They do, and `set()` calls it unconditionally.\n- **`lib/scene/world-matrix-state.js`** (for whether the matrix refreshes in the same frame). I expected a lazy cache cleared by a dirty mark. Found: `markLocalDirty` clears the cache and bumps the version, and the next `worldMatrix` read recomputes it.\n- **`lib/camera/camera.js`, top 40 lines** (for whether the view matrix is cached). I expected it keyed on the world-matrix version. Found: it is.\n- **`lib/camera/arc-rotate-controls.js`, lines 40\u2013100 and the pan code around lines 255\u2013276** (for what limits and inertia do). I expected clamping only in the setters. Found: `setCameraLimits` clamps there, and pan inertia writes into `target` every frame. That second finding is why `focusOn` zeroes the pan inertia.\n- **`index.d.ts`, the `Vec3` interface** (for whether `target.set` is typed). I expected a `set` method, as the runtime class has one. Found only `x`, `y` and `z`, so I wrote the fields one at a time.\n\nI also read `package.json`, `tsconfig.json` and `vitest.config.ts` from the project, plus the `src` listing. Those are project files, not library files, and I didn't expect anything surprising from them. `src` was empty.",
+ "tokens": {
+  "input": 2,
+  "cache write": 3638,
+  "cache read": 31570,
+  "output": 1333,
+  "of the output, thinking": 766
+ },
+ "dollars": 0.0017099999999999997
+}

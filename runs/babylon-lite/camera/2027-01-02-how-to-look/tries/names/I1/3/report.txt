@@ -1,0 +1,8 @@
+I wrote the answers to `notes/go-home.json` in the app: (a) resolves, (b) rejects, (c) the first call rejects and the second call resolves. I worked this out by reading the library source, not by running the camera in a browser, so it is untested. The file parses as valid JSON.
+
+I was not fully sure of three things:
+- **(a)** I checked that the controls only move the camera from the `inertial*` offsets, and that the transition's first frame zeroes them. I did not check the exact order of frames within one render.
+- **(b)** A drag that produces no pose change, for example one against a limit, would not interrupt the transition.
+- **(c)** The first call's rejection depends on the second call moving the camera. I did not check the case where its goal equals the current pose exactly.
+
+Because a rejection in (b) and (c) is an ordinary `Error` with the message "ArcRotate camera interpolation was interrupted.", a try/catch in `goHome()` should treat that message as the normal "superseded or user took over" case. It should not treat it as a failure.

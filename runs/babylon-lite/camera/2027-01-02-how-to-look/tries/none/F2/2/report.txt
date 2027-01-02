@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`, and it type-checks and passes a temporary 4-test suite. Some of the final checks didn't run: the sandbox blocked a Bash command, so I stopped there and didn't try to get around it.
+
+- **What I did:** `createWalkthrough` builds the camera with `createFreeCamera`, sets it as `scene.camera`, and attaches the library's `attachFreeControl`. `jumpTo` detaches the controls, sets the position and target, recomputes the yaw and pitch the library uses, and reattaches. The reattach clears the controls' leftover velocity and turn, so the camera doesn't drift after a jump. `dispose` removes all the listeners and the per-frame hook.
+- **Left to do:** I couldn't delete my temporary test file, `src/walkthrough.scratch.test.ts`. Please remove it. Also, the test that checks the camera doesn't drift right after a jump hasn't been run.
+
+I'm not sure of these things:
+- The yaw and pitch are written through the library's `_yaw`/`_pitch` fields. They are not in the public type, so I reach them with a cast. The 1.39.0 release pins this, but a future release could break it.
+- `jumpTo` drops any key that was held at the moment of the jump. W only works after the canvas has focus, so after clicking a jump button you may need to click the canvas first. I didn't force focus onto the canvas.

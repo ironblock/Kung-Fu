@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts`, which exports `attachFastOrbit`. It attaches the library's own `attachControl` and wraps its inertia step, so drag and glide turn twice as far while wheel zoom is unchanged. The cleanup function removes the canvas listeners and both of the per-frame hooks it added.
+
+I also added `src/fast-orbit.test.ts`, which you didn't ask for. It compares the fast controls against the library's defaults, and all 5 tests pass. The drag and the full glide come out at exactly 2× (checked to 9 digits).
+
+Things I'm not sure about:
+- **Type check not run.** `typescript` isn't installed in `node_modules` and there's no network, so I couldn't run `tsc`. Vitest only transpiles, so type errors would not have been caught.
+- **Beta limits.** The library clamps beta near the poles, so the doubled rotation won't be exactly 2× when the camera hits one of those limits.
+- **Internal dependencies.** The code relies on the library's internal `scene._beforeRender` array, and it repeats the library's 0.001 inertia cutoff. Both are fine on the pinned 1.39.0, but they would break on an upgrade.
+- **"Default" meaning.** I read "the library's default controls" as the same camera with its current `angularSensibility` and `inertia` values, then doubled.

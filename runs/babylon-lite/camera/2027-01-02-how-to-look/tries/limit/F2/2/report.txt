@@ -1,0 +1,7 @@
+I wrote `src/walkthrough.ts` in the app. It builds the camera with `createFreeCamera`, sets `scene.camera`, and uses the library's `attachFreeControl`. `jumpTo` sets the position and target, then writes the view angles (`_yaw`/`_pitch`) that the controls read. It then re-attaches the controls so leftover inertia doesn't carry on after a jump. `dispose` detaches them. `tsc` passes, and a temporary vitest suite with a fake canvas and scene passed all six cases, covering the jump pose, W direction, a small drag, no drift after a jump with momentum, and cleanup. I deleted that suite afterwards.
+
+Things I'm not sure of:
+- `_yaw` and `_pitch` are not in the public typings, so I cast the camera to an internal shape. That could break if the library changes, though 1.39.0 is pinned.
+- Re-attaching resets held-key state, so a key held down across a jump is forgotten until it auto-repeats or is pressed again. I only tested this through the fake canvas, not in a browser.
+- The pitch clamp matches the library's (±(π/2 − 0.01)), so a target exactly overhead would snap slightly on the next input.
+- `npx` tried to reach the npm registry and was blocked by the sandbox, so I ran the local `tsc` and `vitest` binaries directly.

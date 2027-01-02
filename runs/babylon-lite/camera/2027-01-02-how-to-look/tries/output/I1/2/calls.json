@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js && echo ---- && cat -n node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js",
+"description": "Print the two interpolation source files with line numbers"
+},
+"came back": 9526,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite/lib/camera/ | head -100 && echo ---- && grep -rn \"inertialAlphaOffset\\|inertialPanningX\\|_beforeRender\\|onBeforeRender\\|interpolat\" node_modules/@babylonjs/lite/lib --include=*.js | grep -v \"\\.map\" | head -80",
+"description": "List camera files and locate inertia and render-loop references"
+},
+"came back": 2203,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat -n arc-rotate-controls.js | head -400",
+"description": "Print arc-rotate controls source with line numbers"
+},
+"came back": 15288,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -n \"interpolateArcRotateCamera\\|attachControl\" node_modules/@babylonjs/lite/lib/index.js node_modules/@babylonjs/lite/package.json 2>/dev/null | head; grep -rn \"goHome\\|interpolateArcRotateCamera\\|attachControl\" --include=*.ts --include=*.tsx --include=*.js src 2>/dev/null | grep -v node_modules | head -20; grep -n '\"version\"' node_modules/@babylonjs/lite/package.json",
+"description": "Check package exports and app usage of the camera functions"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat <<'EOF' | node --input-type=module -\nimport { attachControl, interpolateArcRotateCamera } from \"@babylonjs/lite\";\n\nfunction makeRig() {\n  const listeners = {};\n  const canvas = {\n    addEventListener(ev, h) { (listeners[ev] ||= []).push(h); },\n    removeEventListener() {},\n    setPointerCapture() {},\n    releasePointerCapture() {},\n  };\n  const scene = { _beforeRender: [] };\n  const camera = {\n    alpha: 1, beta: 1, radius: 10, target: { x: 0, y: 0, z: 0 },\n    inertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0,\n    inertialPanningX: 0, inertialPanningY: 0,\n    inertia: 0.9, panningInertia: 0.9,\n    angularSensibility: 1000, panningSensibility: 1000, wheelPrecision: 3,\n  };\n  attachControl(camera, canvas, scene);\n  const fire = (ev, e) => (listeners[ev] || []).forEach((h) => h(e));\n  const frame = () => { for (const f of scene._beforeRender) f(1000 / 60); };\n  return { camera, scene, fire, frame };\n}\n\nfunction track(p) {\n  const s = { state: \"pending\" };\n  p.then(() => { s.state = \"resolves\"; }, (e) => { s.state = \"rejects: \" + e.message; });\n  return s;\n}\nasync function settle(frame, s, max = 5000) {\n  for (let i = 0; i < max && s.state === \"pending\"; i++) { frame(); await Promise.resolve(); }\n}\n\n// (a) flick just before call, no input afterwards\n{\n  const r = makeRig();\n  r.camera.inertialAlphaOffset = 0.05; r.camera.inertialRadiusOffset = 0.5;\n  for (let i = 0; i < 3; i++) r.frame();           // coasting for a few frames first\n  const s = track(int [cut]",
+"description": "Simulate the three goHome cases against the library without writing files"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{ \"a\": \"resolves\", \"b\": \"rejects\", \"c\": \"rejects\" }\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+}
+]

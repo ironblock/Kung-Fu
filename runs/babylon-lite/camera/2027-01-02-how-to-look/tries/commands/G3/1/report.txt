@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts` with `flyToPlace` as specified, but I have not run it. The Bash tool was denied in this session, so I couldn't run vitest or `tsc`, and I didn't try to get around that.
+
+The library's promise resolves on both completion and interruption, with no value, so `flyToPlace` checks whether its own flight was interrupted. It installs a small hook on the camera's cancel function (`_cancelFly`). The hook marks the flight as interrupted only if the flight's driver is still on the render loop. That keeps a stale call after a finished flight from turning `true` into `false`.
+
+Things you should know:
+- **Not run or type-checked.** I re-read the file, but the tests I had drafted (completion, another flight interrupting, user input, stale cancel, zero duration) have not been run. I can write them into `src/` and run them once Bash is allowed again.
+- **Relies on internals the typings don't expose.** It uses `camera._cancelFly` and `scene._beforeRender`. They're stable because you're pinned to 1.39.0, but a library upgrade could break them. If the driver can't be found, the code errs toward `false`.
+- **"Arrived" means the flight ran to its end**, not that the camera sits exactly on the place. The library clamps the center away from the poles, so a place very close to a pole lands slightly off target and still reports `true`.
+- **A synchronous throw returns `false`**, and a flight whose render loop has stopped never settles. Both are edge cases I chose to handle this way.

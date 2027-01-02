@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts` exporting `createWalkthrough` and the `Walkthrough` interface as specified. It type-checks with `tsc`, and a scratch vitest suite of six checks passed before I deleted it. The checks covered W flying toward the jumped-to target, a mouse drag turning the view, `dispose` removing listeners and the per-frame hook, and a straight-up target staying finite.
+
+Things I'm not sure of:
+- **Private fields:** `jumpTo` writes `_yaw` and `_pitch` through a cast, because the public `FreeCamera` type doesn't declare them. That depends on the 1.39.0 internals, which is fine since you can't upgrade, but it is not public API.
+- **Residual inertia:** the controls keep their drag and movement inertia in closure variables I can't reset, so a jump made mid-motion keeps drifting briefly.
+- **Pitch clamp:** a jump to a point nearly straight up or down clamps the pitch the same way the controls do, so the look point moves slightly from the one you asked for.
+- **Scene camera on dispose:** `dispose` only removes the controls. It leaves `scene.camera` pointing at the walkthrough camera.
+- **Not run in a browser:** the checks used a fake canvas and scene in Node, not a real WebGPU render.

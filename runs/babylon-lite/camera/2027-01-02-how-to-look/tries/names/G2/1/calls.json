@@ -1,0 +1,138 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n -E '/^var WORLD_NORTH/,/^}/p;/^function computeLocalBasis/,/^}/p' node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js; echo ---BUILD---; grep -nE '_rightHanded =' node_modules/@babylonjs/lite/lib/engine/coordinate-system.js node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js; echo ---SIGS---; grep -nE 'declare function (computeLocalBasis|createGeospatialCamera)[(]' node_modules/@babylonjs/lite/index.d.ts; echo ---FIELDS---; sed -n -E '/declare interface (GeospatialCamera|GeospatialLimits) /,/^[[:space:]]*$/p' node_modules/@babylonjs/lite/index.d.ts; echo ---LS---; ls src 2>/dev/null; cat package.json 2>/dev/null",
+"description": "Run the lookup commands for globe camera axes and types"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "WORLD_NORTH|function computeLocalBasis",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"output_mode": "content",
+"-n": true,
+"-A": 30
+},
+"came back": 2119,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_rightHanded =",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/engine",
+"output_mode": "content",
+"-n": true
+},
+"came back": 179,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "declare function (computeLocalBasis|createGeospatialCamera)\\(|declare interface (GeospatialCamera|GeospatialLimits) ",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 40
+},
+"came back": 9083,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "coordinate-system|_rightHanded|rightHanded",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"glob": "!**/*.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 60
+},
+"came back": 7741,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"offset": 70,
+"limit": 200
+},
+"came back": 6135,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "set center|get center|setGeospatialOrientation|export \\{[^}]*computeLocalBasis|computeLocalBasis,|\"imports\"|\"#coordinate-system\"|\"main\"|\"exports\"",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"glob": "*.{js,json,d.ts}",
+"output_mode": "content",
+"-n": true,
+"head_limit": 60
+},
+"came back": 6602,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/package.json"
+},
+"came back": 1357,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/*",
+"path": "BOX/app"
+},
+"came back": 3866,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"offset": 268,
+"limit": 12
+},
+"came back": 292,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/tsconfig.json"
+},
+"came back": 344,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera } from \"@babylonjs/lite\";\n\ntype Vec3 = GeospatialCamera[\"center\"];\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the globe camera's centre point to the surface point at the given latitude and longitude.\n *\n * Latitude is positive north and longitude positive east. Latitude 0, longitude 0 is the point a\n * newly created camera is centred on. The zoom (radius), heading (yaw) and tilt (pitch) are kept.\n *\n * East and north come from the library's own `computeLocalBasis` at that reference point, so the\n * result follows the library's east and north in whichever coordinate build is in use.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n\tconst radius = camera.limits.planetRadius;\n\n\t// The reference point a new camera is centred on: (planetRadius, 0, 0).\n\tconst reference: Vec3 = { x: radius, y: 0, z: 0 };\n\tconst up: Vec3 = { x: 0, y: 0, z: 0 };\n\tconst east: Vec3 = { x: 0, y: 0, z: 0 };\n\tconst north: Vec3 = { x: 0, y: 0, z: 0 };\n\tcomputeLocalBasis(reference, east, north, up);\n\n\tconst lat = latitudeDeg * DEG_TO_RAD;\n\tconst lon = longitudeDeg * DEG_TO_RAD;\n\tconst cosLat = Math.cos(lat);\n\tconst sinLat = Math.sin(lat);\n\tconst cosLon = Math.cos(lon);\n\tconst sinLon = Math.sin(lon);\n\n\t// Unit direction on the sphere: up at the reference, moved east by lon and north by lat.\n\tconst eastWeight = cosLat * sinLon;\n\tconst  [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+}
+]

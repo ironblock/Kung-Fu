@@ -1,0 +1,8 @@
+I wrote `src/globe-tilt.ts`, but I haven't run it. Bash was denied partway through, so I couldn't run the probe, the tests or the type checker.
+
+The function sets `camera.limits.pitchDisabledRadiusScale = null`, then calls `setGeospatialOrientation(camera, { pitch })`. Without the first step, the library forces pitch down to straight-down once the camera is zoomed out past 2× the planet radius, and a new camera starts at 4×. The change also disables that library behaviour for this camera in general, so the app's own zoom-out controls will no longer snap to straight down.
+
+Things I'm not sure of:
+- **Untested:** I read the library source to check the clamp and the order of operations. I did not run the code.
+- **Side effect:** Turning off the radius-based pitch reduction is the only way I found to keep a fixed tilt at every zoom. If you want the library's zoom-out behaviour back, this approach has to change.
+- **Input check:** The function throws on a non-finite pitch. Values outside the library's pitch range are clamped by the library, not rejected.

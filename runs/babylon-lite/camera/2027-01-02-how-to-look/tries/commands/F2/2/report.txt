@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts` with `createWalkthrough` and the `Walkthrough` interface as specified. It type-checks, and a temporary vitest file (since deleted) passed all six cases: the initial view, `jumpTo` placement, W flying toward the new target, a small drag from the new view, and `dispose` removing listeners and the per-frame hook.
+
+Things I wasn't sure of or that you should know:
+- **Internal heading properties:** The library's heading lives in `_yaw`/`_pitch`, which aren't in the public `FreeCamera` type. `jumpTo` sets them through a cast, which relies on internals of 1.39.0. That's fine since you're pinned, but a future upgrade could break it.
+- **Leftover motion:** `jumpTo` doesn't clear the controls' inertia or keys already held, so a drag or W press still in progress will carry on after the jump. The library doesn't expose a way to reset that.
+- **Pitch and target:** `jumpTo` sets `target` exactly as given and doesn't clamp pitch, so a straight-up or straight-down view is only clamped when the next drag happens, which is how the library already behaves.
+- **Tab index:** The library sets `tabindex` on the canvas when it has none and its cleanup doesn't undo that, so `dispose` removes it only if we were the ones who added it.
+- **Permissions:** One Bash call was denied in "don't ask" mode while I was looking through the library's type declarations, so I used the Grep and Read tools for that part instead.

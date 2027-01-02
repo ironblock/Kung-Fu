@@ -1,0 +1,159 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE '^function get(View|Projection|ViewProjection)Matrix|_(view|proj|vp)Cache|^[[:space:]]+return (v|p|vp);' node_modules/@babylonjs/lite/lib/camera/camera.js; echo ---; grep -nE 'declare function (getViewMatrix|getViewProjectionMatrix|getEffectiveAspectRatio|projectWorldToScreen)[(]' node_modules/@babylonjs/lite/index.d.ts; echo ---; sed -n -E '/declare interface (ScreenProjectionOptions|ScreenProjectionResult|Mat4) /,/^[[:space:]]*$/p' node_modules/@babylonjs/lite/index.d.ts; echo ---; ls src 2>/dev/null; cat package.json 2>/dev/null | head -40",
+"description": "Inspect camera matrix getters and projection API types"
+},
+"came back": 2579,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,130p node_modules/@babylonjs/lite/lib/camera/camera.js; echo ---; grep -n 'function getEffectiveAspectRatio' -A25 node_modules/@babylonjs/lite/lib/camera/camera.js node_modules/@babylonjs/lite/lib/*/*.js 2>/dev/null | head -60; echo ---; grep -rln 'function projectWorldToScreen' node_modules/@babylonjs/lite/lib node_modules/@babylonjs/lite/*.js 2>/dev/null",
+"description": "Read camera matrix code and locate projection implementation"
+},
+"came back": 9922,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln 'projectWorldToScreen' node_modules/@babylonjs/lite --include=*.js | head; echo ---; grep -n 'PixelViewport' -A8 node_modules/@babylonjs/lite/index.d.ts | head -30; echo ---; grep -rn '_useFloatingOrigin' node_modules/@babylonjs/lite --include=*.js | grep -v '^.*camera.js' | head -20",
+"description": "Find projection implementation and related types"
+},
+"came back": 1778,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/world-to-screen.js; echo ---; grep -rn '_useFloatingOrigin' node_modules/@babylonjs/lite/lib --include=*.js | head -10",
+"description": "Read world-to-screen projection source"
+},
+"came back": 6295,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n 'useFloatingOrigin\\|worldMatrixVersion\\|export declare interface Camera \\|export declare type Camera \\|fov: number' node_modules/@babylonjs/lite/index.d.ts | head -30; echo ---; grep -rn 'worldMatrixVersion' node_modules/@babylonjs/lite/lib --include=*.js | grep -v 'camera.js' | grep -E '\\+\\+|= *\\(|worldMatrixVersion *=' | head -10; echo ---; grep -rn 'floatingOrigin\\|FloatingOrigin' node_modules/@babylonjs/lite/index.d.ts | head -10; echo ---; ls; ls src 2>/dev/null; ls test* tests 2>/dev/null",
+"description": "Check public camera API and version bump sites"
+},
+"came back": 2467,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1600,1625p node_modules/@babylonjs/lite/index.d.ts; echo ---; sed -n 7090,7101p node_modules/@babylonjs/lite/index.d.ts; echo ---; sed -n 17270,17285p node_modules/@babylonjs/lite/index.d.ts; echo ---; ls -la src; cat tsconfig.json vitest.config.ts; echo ---; for f in src/*; do echo \"== $f\"; cat \"$f\"; done",
+"description": "Read Camera interface, floating-origin docs, and project sources"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 1600,
+"limit": 25
+},
+"came back": 1305,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 7088,
+"limit": 14
+},
+"came back": 874,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 17268,
+"limit": 18
+},
+"came back": 1280,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/**/*",
+"path": "BOX/app"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/tsconfig.json"
+},
+"came back": 344,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/vitest.config.ts"
+},
+"came back": 186,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "Mat4|getViewMatrix|getViewProjectionMatrix|getEffectiveAspectRatio",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 12
+},
+"came back": 978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (clone|copy|allocate)Mat4\\w*|export declare interface Vec3|export declare type Vec3|export declare interface NormalizedViewport",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 3
+},
+"came back": 367,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import { getViewMatrix, getViewProjectionMatrix, projectWorldToScreen } from \"@babylonjs/lite\";\nimport type { Camera, Mat4, ScreenProjectionOptions } from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\n/**\n * Everything needed to project a world point as the camera sees it at one moment.\n * The matrices are copies: the library's getters return shared cache buffers that\n * are overwritten in place when the camera changes.\n */\ninterface ViewSnapshot {\n    view: Float64Array;\n    viewProjection: Float64Array;\n    /** Absolute camera position when the camera uses floating origin, else undefined. */\n    origin: Vec | undefined;\n    backingWidth: number;\n    backingHeight: number;\n    cssWidth: number;\n    cssHeight: number;\n}\n\n/** `_useFloatingOrigin` is internal to the library; read it through this shape. */\ntype FloatingOriginCamera = Camera & { _useFloatingOrigin?: boolean };\n\nfunction copyMat4(m: Mat4): Float64Array {\n    const out = new Float64Array(16);\n    for (let i = 0; i < 16; i++) out[i] = m[i];\n    return out;\n}\n\nfunction capture(camera: Camera, canvas: HTMLCanvasElement): ViewSnapshot {\n    // The camera renders to the whole canvas, so the aspect ratio is the canvas's own.\n    const aspect = canvas.width / canvas.height;\n    const w = camera.worldMatrix;\n    const origin = (camera as FloatingOriginCamera)._useFloatingOrigin\n        ? { x: w[12] [cut]"
+},
+"came back": 165,
+"error": false,
+"refused": false
+}
+]

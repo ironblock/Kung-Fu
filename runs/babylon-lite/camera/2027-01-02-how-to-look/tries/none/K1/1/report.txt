@@ -1,0 +1,7 @@
+I added `src/orbit-camera.ts` to the app. It exports `createOrbitCamera(canvas, scene)`, which creates an `ArcRotateCamera` at radius 10 looking at the origin, attaches the library's mouse and touch controls with `keyboard: true`, and returns the camera. `tsc` passes, and a throwaway check with a fake canvas and scene confirmed that the arrow keys rotate the camera and that disposing the scene removes the listeners. That check is outside the project, so nothing else changed in the app.
+
+Things I was not sure of or decided on my own:
+- **The camera is not assigned to `scene.camera`.** You didn't say whether the function should make it active, so I left that to the caller. If you want it active, add `scene.camera = camera;` before the return.
+- **Arrow keys work only when the canvas has focus.** The library sets `tabIndex` on the canvas if it has none, but a click or tab is still needed to focus it.
+- **Controls are detached on scene disposal.** The signature has no way to return the detach function, so I registered it with `onSceneDispose`. This is the pattern the library docs recommend.
+- **I did not render anything.** The checks used a fake canvas and scene, so this is not verified in a real browser with WebGPU.

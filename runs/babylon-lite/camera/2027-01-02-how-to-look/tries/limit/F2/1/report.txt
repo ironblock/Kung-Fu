@@ -1,0 +1,10 @@
+I wrote `src/walkthrough.ts`, but I have not typechecked or run it. The shell tool was denied in this session, so I couldn't run `tsc` or any test.
+
+The file exports `createWalkthrough` and `Walkthrough` with the signatures you gave. `jumpTo` moves the camera and sets the library's hidden yaw and pitch so W and mouse-drag work from the new view. It also reattaches the library's `attachFreeControl` so old drag and inertia motion doesn't carry into the new view. `dispose` removes the controls and my key listeners, and I added no per-frame hook of my own.
+
+Please check these before relying on it:
+- **Unverified:** run `npx tsc --noEmit -p .` and try a jump in the browser.
+- **Fragile:** it sets `_yaw` and `_pitch` on the camera, which are not in the 1.39.0 public types. That is fine while you stay on 1.39.0, but a future upgrade could break it.
+- **Key re-announce:** keys held during a jump are re-sent as synthetic `keydown` events on the canvas.
+- **Pitch limit:** pitch is clamped to the library's limit, so a target straight above or below is approximate.
+- **After dispose:** `jumpTo` still moves the camera but attaches no controls.

@@ -1,0 +1,8 @@
+I wrote `src/limited-orbit.ts`, which exports `attachLimitedOrbit` with the signature you specified. It wires the library's `attachControl` to its `setCameraLimits` radius limits, so the clamp runs inside the radius setter on every write, and it returns a cleanup that removes the listeners, the per-frame hook, and the clamp. I also added `src/limited-orbit.test.ts`, which passes all 7 tests and `tsc` is clean.
+
+Some things to know:
+- **Not tested in a browser.** The tests use fake canvas and scene objects and fire wheel and pinch events directly. Drag-to-orbit isn't exercised, and nothing ran against a real WebGPU canvas.
+- **Limits end with the controls.** The cleanup also restores any radius limits the camera already had, so after cleanup nothing holds the camera in range.
+- **Input validation is mine.** The function throws a `RangeError` unless `0 < minDistance <= maxDistance` and both are finite.
+- **One possible conflict.** The library keeps a single clamp hook per camera, so if another caller also sets radius limits, one of them will replace the other's hook.
+- **Sandbox message.** Running `npx vitest` showed a blocked request to the npm registry; the tests ran fine without it.

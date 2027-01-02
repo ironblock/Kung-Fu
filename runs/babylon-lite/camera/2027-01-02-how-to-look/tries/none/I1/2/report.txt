@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` with `"a": "resolves"`, `"b": "rejects"`, `"c": "rejects"`, but I did not run anything. The sandbox denied Bash, so those answers come from reading the 1.39.0 source (`arc-rotate-interpolate.js`, `arc-rotate-controls.js`, `frame-interpolation.js`), not from a test.
+
+- **(a)** Resolves. The inertia hook runs before the interpolation's first step, which clears the leftover inertia and does not check the pose, so nothing looks like an interruption. The user's remaining momentum is discarded.
+- **(b)** Rejects with "ArcRotate camera interpolation was interrupted." The drag sets inertial offsets, the inertia hook moves alpha/beta before the interpolation step, and the step sees the pose differ from what it last wrote.
+- **(c)** The first call rejects with the same error. The second call's step moves the camera, and the first call's step then sees a pose it didn't write. The second call resolves.
+
+I'm least sure about (a) and (c), because they depend on the order of the `_beforeRender` hooks within a frame, which I read from the code but did not observe. A quick run of a harness that drives `scene._beforeRender` frame by frame would confirm all three.

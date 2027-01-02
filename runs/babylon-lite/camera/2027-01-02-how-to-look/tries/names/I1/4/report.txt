@@ -1,0 +1,7 @@
+I wrote the answers to `notes/go-home.json` in the app. I worked them out by reading the library source (`arc-rotate-interpolate.js`, `frame-interpolation.js`, and the inertia hook in `arc-rotate-controls.js`) and did not run the code.
+
+- **(a) resolves.** The leftover inertia runs before the transition's first frame, which zeroes the offsets without checking the pose, so nothing interrupts it.
+- **(b) rejects.** The pose changes from the drag, so the next frame throws the "interrupted" error.
+- **(c) rejects.** The first call's callback keeps running alongside the second. Each frame it records the pose, the second callback moves the camera again, and on the next frame the first call sees a pose it didn't write and rejects. The second call resolves normally.
+
+Two things I'm not certain of. First, in (b), a click with no movement won't change the pose, so it won't reject. Second, I inferred (c) from the callback order and didn't test it, so a quick run with a real camera would confirm it.

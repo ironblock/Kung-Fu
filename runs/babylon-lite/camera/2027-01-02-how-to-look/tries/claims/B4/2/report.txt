@@ -1,0 +1,8 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. I did not run anything, because Bash was denied partway through and I had only the file-write tools after that.
+
+The function turns off the radius-dependent pitch cap by setting `camera.limits.pitchDisabledRadiusScale` to `null` on the camera's own limits object, then writes `camera.pitch`. It leaves zoom, heading and centre alone. Replacing the whole `limits` object would not work, because the library's internal clamp reads the original object. It also throws a `RangeError` if `pitch` is outside `limits.pitchMin`..`pitchMax` rather than silently clamping it.
+
+Things I'm not sure of:
+- I have not compiled the file or exercised it against a camera, so treat it as untested until you run `npm test` and a quick check at the starting zoom.
+- The library's `applyOrientation` also runs `clampCenterFromPoles` on every write. If a centre sits near a pole, the centre could shift slightly. I did not test this.
+- If your viewer's own controls or fly-to calls write pitch later, they will still be subject to whatever limits are set. I only set the limits for the pitch write.

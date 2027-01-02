@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not run the tests or the type check. The shell tool was denied in this session, so I did not verify the code by running it.
+
+The change is in `src/focus.ts`. `focusOn` clears the camera's pending pan inertia, then writes `point` into the camera's existing target one component at a time. Because the target is an observable, the camera's world matrix is marked dirty, so the new eye position and view are visible on the next read. Angles and radius are untouched, so the eye moves by the same offset as the target and the camera keeps orbiting `point` after later changes.
+
+Things I'm not sure of:
+- **Clearing pan inertia:** I zero `inertialPanningX`/`Y` because a pending pan would otherwise move the target off `point` on the next frame. That is a behaviour choice you may not want.
+- **Assigning `camera.target` directly would break it:** I write the components rather than replacing the target object, since a plain object would skip the camera's dirty tracking. I read this from the library source; I did not exercise it.
+- **Untested:** I did not write or run a test. I also did not run `tsc`, so the type check is unconfirmed. Once you can run Bash, `npx tsc -p tsconfig.json` and a quick check of `worldMatrix` after `focusOn` would confirm it.

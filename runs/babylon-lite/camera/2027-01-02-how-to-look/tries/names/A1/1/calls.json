@@ -1,0 +1,92 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'target: new|const onDirty|onDirty[(][)]|defineProperty|^[[:space:]]+\"(alpha|beta|radius)\"' node_modules/@babylonjs/lite/lib/camera/arc-rotate.js; echo ---; sed -n -E '/declare interface (ArcRotateCamera) /,/^[[:space:]]*$/p' node_modules/@babylonjs/lite/index.d.ts; echo ---; ls src; cat package.json",
+"description": "Inspect ArcRotateCamera source, declaration, and project files"
+},
+"came back": 2224,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate.js",
+"description": "Read the full orbit camera source file"
+},
+"came back": 3245,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat -n math/observable-vec3.js; echo ---; cat -n scene/world-matrix-state.js",
+"description": "Read ObservableVec3 and world matrix state sources"
+},
+"came back": 6256,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -rn \"_viewCache\\|_vpCache\\|_clampToLimits\" lib --include=*.js | head -30; echo ---; grep -rln \"\\.target\\b\" lib --include=*.js | head -30; echo ---; grep -n \"interface Vec3\\b\" -A6 index.d.ts",
+"description": "Search library for camera caches and target usage"
+},
+"came back": 2473,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && sed -n 1,30p camera/camera.js; echo ---; sed -n 100,115p camera/camera.js; echo ---; grep -n \"target\" camera/arc-rotate-controls.js camera/arc-rotate-interpolate.js | head -40",
+"description": "Check view cache versioning and controls target usage"
+},
+"came back": 4649,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la; ls -la src 2>&1; grep -n \"createArcRotateCamera\" node_modules/@babylonjs/lite/index.d.ts | head -5; ls node_modules/.bin | grep -E \"^(vitest|tsc)$\"",
+"description": "List project files and check exports and tooling"
+},
+"came back": 701,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/focus.ts",
+"content": "import type { ArcRotateCamera } from \"@babylonjs/lite\";\n\n/**\n * Make the orbit camera orbit `point` instead of its current target.\n *\n * The camera's eye is derived from `target` plus alpha/beta/radius, so moving\n * the target moves the eye by the same offset and keeps the angles and distance.\n * Assigning the components of `target` (rather than replacing the object) goes\n * through the library's ObservableVec3 setters, which mark the world matrix\n * dirty, so the view is up to date as soon as this returns.\n */\nexport function focusOn(camera: ArcRotateCamera, point: { x: number; y: number; z: number }): void {\n  const target = camera.target;\n  target.x = point.x;\n  target.y = point.y;\n  target.z = point.z;\n}\n"
+},
+"came back": 158,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat vitest.config.ts && cat > src/focus.tmp.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { createArcRotateCamera } from \"@babylonjs/lite\";\nimport { focusOn } from \"./focus\";\n\nconst eye = (c: any) => { const w = c.worldMatrix; return [w[12], w[13], w[14]]; };\n\ndescribe(\"focusOn\", () => {\n  it(\"moves eye by same offset, keeps angles/radius, updates same frame\", () => {\n    const cam: any = createArcRotateCamera(0.7, 1.1, 5, { x: 1, y: 2, z: 3 });\n    const before = eye(cam);\n    const p = { x: 4, y: -2, z: 9 };\n    const oldT = { ...cam.target };\n    focusOn(cam, p);\n    const after = eye(cam);\n    for (let i = 0; i < 3; i++) expect(after[i] - before[i]).toBeCloseTo([p.x - oldT.x, p.y - oldT.y, p.z - oldT.z][i], 5);\n    expect(cam.alpha).toBe(0.7); expect(cam.beta).toBe(1.1); expect(cam.radius).toBe(5);\n    expect(cam.target.x).toBe(p.x); expect(cam.target.y).toBe(p.y); expect(cam.target.z).toBe(p.z);\n    // many calls\n    for (let k = 0; k < 50; k++) focusOn(cam, { x: k, y: 0, z: -k });\n    expect(eye(cam)[0]).toBeCloseTo(49 + (-5 * Math.cos(0.7) * Math.sin(1.1)) , 4);\n    // later angle change keeps orbiting point\n    cam.alpha = 2.0;\n    const e = eye(cam);\n    expect(Math.hypot(e[0] - 49, e[1] - 0, e[2] + 49)).toBeCloseTo(5, 4);\n  });\n  it(\"no-op when same point and version stable\", () => {\n    const cam: any = createArcRotateCamera(0, Math.PI / 2, 3, { x: 0, y: 0, z: 0 });\n    const v = cam.worldMatrixVersion;\n    focusOn(cam, { x: 0, y: 0, z: 0 }) [cut]",
+"description": "Run temporary tests and typecheck, then remove temp test"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/**",
+"path": "BOX/app"
+},
+"came back": 12,
+"error": false,
+"refused": false
+}
+]

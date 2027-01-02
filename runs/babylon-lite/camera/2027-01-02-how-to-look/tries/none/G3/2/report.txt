@@ -1,0 +1,7 @@
+I added `src/fly-to-place.ts` with `flyToPlace`, which wraps the library's `flyGeospatialCameraToAsync`. It reports `true` only if the camera's pose matches the place after the flight ends, since the library's promise resolves the same way on arrival and on cancel. I also added `src/fly-to-place.test.ts`, which is not in your spec. Its 9 tests pass, and `tsc` is clean.
+
+Things I'm not sure of:
+- **Place within about 0.04° of a pole:** the camera clamps its centre away from the poles, so that place never reads as reached and the function returns `false`.
+- **Scene disposal mid-flight:** disposing the scene clears the render callbacks, so the promise never settles. The library gives no hook to detect this.
+- **Library quirk, not patched:** when a flight finishes, it removes its own callback from the render loop while that loop is iterating, which skips the next callback for one frame. I left it alone since it's in the library, not your code.
+- **Tolerance:** I chose 1e-9 of the planet radius. In a 200-place randomized run, the real arrival error stayed below 1e-11.

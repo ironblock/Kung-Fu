@@ -1,0 +1,8 @@
+I wrote `src/globe-tilt.ts`. `tiltGlobeCamera` sets `camera.limits.pitchDisabledRadiusScale` to `null` and then sets `camera.pitch`. The library otherwise forces the pitch down to nearly 0 once the camera is zoomed out past about 4× the planet radius, which is where a new camera starts. With the change, a tilt of 0.5 on a fresh camera stays at 0.5, and the zoom, heading and centre don't move. Without it, the same tilt drops to about 0.001.
+
+I checked this with a temporary vitest file, which I then removed. It covered pitches of 0.1, 0.5 and 1.2, zooming in and out afterwards, and a non-zero heading. The local `tsc` run showed no errors.
+
+Things I'm not sure of:
+- Turning off `pitchDisabledRadiusScale` removes the library's zoom-dependent pitch limit for this camera. If the app later wants that limit back, it has to set it again.
+- I did not test the case where the centre is near a pole, where the library's pole clamp could move the centre.
+- I did not test it in a real render; the checks used the camera's maths only.

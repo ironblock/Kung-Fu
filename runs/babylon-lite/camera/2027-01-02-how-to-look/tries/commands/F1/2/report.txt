@@ -1,0 +1,8 @@
+I added `src/big-world-fly.ts`, which exports `attachBigWorldFly`. It wraps the library's own `attachFreeControl`, so mouse look and handedness are unchanged. After each frame it adds 19 more times the displacement the library just applied, which makes every movement key 20× as far. The returned function removes the library's listeners and both of my per-frame hooks. I also wrote `src/big-world-fly.test.ts`.
+
+**I have not run anything.** The Bash tool was denied partway through this session, so I could not run vitest or `tsc`. I checked the library source, the typings, and that `attachFreeControl` is exported at runtime, but the code and tests are unverified.
+
+Things I was not sure of:
+- **Coasting after release is also 20×.** The library keeps drifting after you let go of a key, and I scale that drift too, so the fly speed eases out smoothly. If you want only the frames where a key is held scaled, that needs key tracking on my side and gives a visible speed drop on release.
+- **I rely on `scene._beforeRender`,** which is not in the public typings. The library uses the same array internally, and it is correct for 1.39.0. It could break on an upgrade, though you said you are staying on this release.
+- **The library sets `canvas.tabIndex` when it is missing,** and cleanup does not reset it. That is the library's own behaviour.

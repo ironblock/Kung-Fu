@@ -1,0 +1,118 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n -E '/^var WORLD_NORTH/,/^}/p;/^function computeLocalBasis/,/^}/p' node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js; echo ---; grep -nE '_rightHanded =' node_modules/@babylonjs/lite/lib/engine/coordinate-system.js node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js; echo ---; ls -la; ls src 2>/dev/null; cat package.json",
+"description": "Run lookup rows and list project files"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "WORLD_NORTH|function computeLocalBasis|_rightHanded =",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"output_mode": "content",
+"-n": true
+},
+"came back": 908,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/*",
+"path": "BOX/app/src"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/package.json"
+},
+"came back": 213,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js"
+},
+"came back": 10391,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/coordinate-system.js"
+},
+"came back": 1383,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/package.json"
+},
+"came back": 1357,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "planetRadius|GeospatialCamera\\b|computeLocalBasis|createGeospatialLimits",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"glob": "!**/*.map",
+"output_mode": "content",
+"-n": true,
+"head_limit": 80
+},
+"came back": 7283,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 6865,
+"limit": 40
+},
+"came back": 2034,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare (interface|type) (Vec3|GeospatialLimits)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 8
+},
+"came back": 774,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, type GeospatialCamera, type Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point to the ground point at `latitudeDeg` / `longitudeDeg`\n * on the planet's surface (a sphere of `camera.limits.planetRadius` centred at the origin).\n *\n * The camera's own east and north are used, so positive longitude is the camera's east and\n * positive latitude is its north, in both the left-handed and right-handed builds. Zoom\n * (`radius`), heading (`yaw`) and tilt (`pitch`) are left as they were.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n\tconst radius = camera.limits.planetRadius;\n\n\t// The point a new camera is centred on (latitude 0, longitude 0) and the library's own\n\t// east / north / up axes there. Taking the axes from the library keeps them matched to\n\t// its build (handedness) and to the direction its heading is measured from.\n\tconst origin: Vec3 = { x: radius, y: 0, z: 0 };\n\tconst east: Vec3 = { x: 0, y: 0, z: 0 };\n\tconst north: Vec3 = { x: 0, y: 0, z: 0 };\n\tconst up: Vec3 = { x: 0, y: 0, z: 0 };\n\tcomputeLocalBasis(origin, east, north, up);\n\n\tconst lat = latitudeDeg * DEG_TO_RAD;\n\tconst lon = longitudeDeg * DEG_TO_RAD;\n\tconst cosLat = Math.cos(lat);\n\tconst sinLat = Math.sin(lat);\n\tconst cosLon = Math.cos(lon);\n\tconst sinLon = Math.sin(lon);\n\n\t// Surface point: up at lon 0 rotated east by lon, then tilted north by lat.\n\t// Its longitude de [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+}
+]
