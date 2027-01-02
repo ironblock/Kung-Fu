@@ -1,0 +1,6 @@
+I wrote `src/feed.ts`: each frame it draws only the `subjects` through the scene's camera into a canvas-sized texture before the scene is drawn. After a resize it gives every screen the new texture, so the first frame is already live. I also added `src/feed.test.ts`, which covers resizes and screens hung before and during the run; it passes, but on a fake GPU, so I haven't seen a real picture.
+
+Things I'm not sure of:
+- **Picture may be upside down:** the texture's first row is the top of the picture, while `createPlane` has `v = 0` at the bottom. If your screen shader samples with the plain `uv`, use `vec2(uv.x, 1.0 - uv.y)` instead.
+- **Edges may look rougher:** the feed has no anti-aliasing, unlike the main view by default.
+- **Order of calls:** give each subject its material before `makeFeed`, or it is silently left out of the picture. Add the subjects to the scene before you register it, and call `showOn` again if you give a screen a new material.

@@ -1,0 +1,10 @@
+`src/crowd.ts` is written and `makeCrowd` type-checks cleanly, but I left a temporary test file behind. Bash was denied, so I couldn't delete it. Please run `rm BOX/app/src/crowd.tmp.test.ts`. It's the only other change, and until it's gone `tsc` reports two errors from it.
+
+**What I did:** `makeCrowd` uses `setThinInstances` to draw all the people in one call. For `"indirect"` it turns on the library's indirect draw-args buffer, and `setCount` updates that count. For `"direct"`, `setCount` has to work around the library: any count change on a direct mesh makes it switch to indirect draws on its own. So it resets the library's internal count tracking and toggles the mesh's visibility off and on, which forces cached render bundles to re-record with the new count.
+
+**What I'm not sure of:**
+- **I couldn't render anything.** I checked the draw mode and instance counts by running the library's own per-frame sync with a fake GPU device, and those checks passed. I didn't check the pixels.
+- **The direct path depends on an internal field** (`_drawArgsInstanceCount`) in Babylon Lite 1.48.0. That's fine while you stay pinned, but it could break on any upgrade.
+- **Your measurement will be skewed.** A direct `setCount` re-records every cached opaque bundle in the scene, which indirect doesn't do. Part of any gap you measure is that re-record cost, and the library would normally switch to indirect instead.
+- **Direct crowd meshes must not have children.** `makeCrowd` throws if they do, because the visibility toggle would affect them.
+- **Out-of-range counts throw.** `setCount` throws a `RangeError` for anything that isn't an integer from 0 to the number of people.

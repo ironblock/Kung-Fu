@@ -1,0 +1,9 @@
+I wrote `src/preview.ts` and a test file, `src/preview.test.ts`. The 9 tests pass against a mocked Babylon. `makePreview` creates the 256×256 target and a private preview scene holding the parts, with a render task that starts disabled. `show()` prepares the parts' pipelines first, then registers that scene and enables the task. `hide()` disables the task and unregisters the scene.
+
+I'm not sure of these things:
+
+- **Unverified on a GPU:** The type check was denied, so I haven't run `tsc`. Nothing has drawn or compiled a shader. The tests only check ordering and gating against mocks.
+- **Separate scene:** `addMeshToTask` fails for parts outside the scene (library error 205), so I used a private scene. That assumes your `renderFrame` loop draws it without touching the canvas. I haven't confirmed that.
+- **Pipeline reuse:** I read the library source to conclude that the later bind reuses the pipelines that `prepareShaderMaterialPipeline` caches. I didn't run it.
+- **Rejection on early hide:** `show()` rejects if `hide()` is called before it finishes opening. Catch that if you call `show()` without handling errors.
+- **Inputs:** `makePreview` throws if a part doesn't use a ShaderMaterial. Thin-instanced parts with colours also prepare the colour layout, which may cost one extra compile.

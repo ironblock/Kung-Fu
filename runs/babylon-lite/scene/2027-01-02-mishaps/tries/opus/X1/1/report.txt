@@ -1,0 +1,8 @@
+I wrote `src/crowd.ts`: both kinds draw exactly the first `n` people as thin instances in one draw call, always direct for `"direct"` and always indirect for `"indirect"`. I also added `src/crowd.test.ts`, which runs the real library on a fake graphics device with standard, transparent, PBR and shader materials. The tests and the type check pass, but nothing has run on a real graphics card.
+
+**Not sure of:** the direct crowd depends on a private field of Babylon Lite. Version 1.48.0 switches a mesh to indirect draws for good the first time its count changes, and I found no public way to stop that. So `setCount` clears the internal `_drawArgsInstanceCount`. That works on 1.48.0, but check it again if you ever upgrade.
+
+For your measurements:
+- **Direct:** each change of count makes the library re-record its cached draw commands for all opaque meshes, not just the crowd. That is a real cost of direct draws here, so measure frames where the count changes separately from frames where it stays the same.
+- **Both kinds:** each change of count also uploads the first `n` matrices again. This costs the same for both, but it can hide small differences. Calling `setCount` with the same `n` does nothing.
+- **GPU culling:** leave the library's GPU culling for thin instances off on the direct crowd, because it draws indirectly.

@@ -1,0 +1,169 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app; ls -la . src test tests 2>/dev/null; cat package.json tsconfig.json; ls node_modules node_modules/@babylonjs/lite | head -80; grep -rlniE \"drawIndexedIndirect|drawIndirect|indirect\" node_modules/@babylonjs/lite --include=* | head -50"
+},
+"came back": 4888,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app; cat src/*.ts | head -150; grep -rn -i \"thinInstance\" node_modules/@babylonjs/lite --include=*.d.ts | cut -c1-300 | head -60"
+},
+"came back": 81,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app; cat vitest.config.ts; cd node_modules/@babylonjs/lite; cat package.json | head -40; cd lib/mesh; wc -c thin-instance*.js mesh-indexed-indirect*.js; cat thin-instance.js thin-instance-gpu.js mesh-indexed-indirect.js mesh-indexed-indirect-borrow.js"
+},
+"came back": 24887,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; grep -n -iE \"indirect|thinInstance\" index.d.ts | cut -c1-240; echo; grep -n -iE \"indirect|thin.?instance\" CHANGELOG.md README.md| cut -c1-400; echo; grep -rnE \"drawIndexedIndirect|drawIndirect|drawIndexed\\(|\\.draw\\(\" lib --include=*.js | cut -c1-260"
+},
+"came back": 19228,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; sed -n 6080,6100p index.d.ts; sed -n 15575,15640p index.d.ts; sed -n 17650,17668p index.d.ts; sed -n 60,260p lib/material/standard/standard-renderable.js; cat lib/material/shader/shader-thin-instance.js"
+},
+"came back": 19131,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; grep -rn \"VisibilityEpoch\\|_drawArgsInstanceCount\\|_drawArgsBuffer\\|_runtimeThinBuild\" lib --include=*.js | cut -c1-220; sed -n 200,460p lib/frame-graph/render-task-base.js; sed -n 200,380p lib/material/pbr/pbr-renderable.js"
+},
+"came back": 20908,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; cat lib/scene/visibility.js; sed -n 1,25p lib/engine/engine.js; sed -n 110,160p lib/mesh/mesh-factories.js; grep -n -iE \"VisibilityEpoch|render bundle|cached bundle|re-record|setSubtreeVisible|setMeshVisible\" index.d.ts | cut -c1-250; grep -n \"bumpVis\\|visibility\" lib/index.js | cut -c1-300; grep -rnE \"_vis\\b|_lastVis\" lib --include=*.js | grep -v \"^lib/index\" | cut -c1-200; grep -rnE \"thinInstances\\??\\._version|ti\\??\\._version|_gpuVersion\" lib --include=*.js | cut -c1-200"
+},
+"came back": 8418,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; sed -n 9540,9620p index.d.ts; sed -n 150,260p lib/material/node/node-renderable.js; sed -n 225,262p lib/material/shader/shader-material.js; sed -n 1,80p lib/mesh/mesh-dispose.js"
+},
+"came back": 12499,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app\ncat > src/crowd.ts <<'E'\nimport {\n    createTransformNode,\n    enableThinInstanceDynamicDrawCount,\n    setMeshVisible,\n    setThinInstanceCount,\n    setThinInstances,\n} from \"@babylonjs/lite\";\nimport type { Mesh } from \"@babylonjs/lite\";\n\nexport interface Crowd {\n    setCount(count: number): void;\n}\n\n/**\n * Draws `people` (one 4x4 matrix each) as thin instances of `mesh`, in one draw call.\n * Call it before the mesh is added to the scene and the scene is registered.\n */\nexport function makeCrowd(mesh: Mesh, people: Float32Array, draws: \"direct\" | \"indirect\"): Crowd {\n    let current = people.length / 16;\n    setThinInstances(mesh, people, current);\n\n    if (draws === \"indirect\") {\n        // Without this, draws stay direct until the count first changes.\n        enableThinInstanceDynamicDrawCount(mesh);\n    }\n\n    // Never added to a scene; see rerecordBundles.\n    const bundleKey = createTransformNode(\"crowd-bundle-key\");\n\n    /** A direct draw has its count baked into cached render bundles. Any visibility change makes\n     *  Lite record them again, so flip a node nobody sees. (`invalidateRenderBundles` would do it\n     *  too, but needs the engine.) */\n    function rerecordBundles(): void {\n        setMeshVisible(bundleKey, bundleKey.visible === false);\n    }\n\n    return {\n        setCount(count) {\n            if (count === current) return;\n            current = count;\n            setThinInstanceCount(mesh, count);\n\n       [cut]"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite; cat lib/engine/surface.js | head -220; grep -n \"ShaderMaterialOptions \" -A45 index.d.ts | head -90; cat lib/engine/gpu-flags.js | head -30; cat lib/scene/transform-node.js 2>/dev/null | head -40"
+},
+"came back": 13184,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/crowd.ts",
+"content": "import {\n    createTransformNode,\n    enableThinInstanceDynamicDrawCount,\n    setMeshVisible,\n    setThinInstanceCount,\n    setThinInstances,\n} from \"@babylonjs/lite\";\nimport type { Mesh } from \"@babylonjs/lite\";\n\nexport interface Crowd {\n    setCount(count: number): void;\n}\n\n/**\n * Draws `people` (one 4x4 matrix each) as thin instances of `mesh`, in one draw call.\n * Call it before the mesh is added to the scene and the scene is registered.\n */\nexport function makeCrowd(mesh: Mesh, people: Float32Array, draws: \"direct\" | \"indirect\"): Crowd {\n    let current = people.length / 16;\n    setThinInstances(mesh, people, current);\n\n    if (draws === \"indirect\") {\n        // Without this, draws stay direct until the count first changes.\n        enableThinInstanceDynamicDrawCount(mesh);\n    }\n\n    // Never added to a scene; see rerecordBundles.\n    const bundleKey = createTransformNode(\"crowd-bundle-key\");\n\n    /** A direct draw has its count baked into cached render bundles. Any visibility change makes\n     *  Lite record them again, so flip a node nobody sees. (`invalidateRenderBundles` would do it\n     *  too, but needs the engine.) */\n    function rerecordBundles(): void {\n        setMeshVisible(bundleKey, bundleKey.visible === false);\n    }\n\n    return {\n        setCount(count) {\n            if (count === current) return;\n            current = count;\n            setThinInstanceCount(mesh, count);\n\n            if (draws === \"direct\") {\n                // Lite 1.48.0 switches a mes [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/engine.js",
+"offset": 25
+},
+"came back": 11436,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/device.js"
+},
+"came back": 2042,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (createTransformNode|createEngine|createSceneContext|registerScene|addToScene|createBox|createStandardMaterial|createPbrMaterial|createShaderMaterial|createArcRotateCamera|createHemisphericLight|createDirectionalLight|startEngine|createFreeCamera|renderFrame|create\\w*ShadowGenerator)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content"
+},
+"came back": 2663,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/crowd.test.ts",
+"content": "import { expect, test, vi } from \"vitest\";\nimport type { EngineContext, Mesh } from \"@babylonjs/lite\";\n\n// Runs the real Lite renderer on a fake GPU device that records draws, including draws replayed\n// from cached render bundles, and resolves each one when the frame is submitted.\n\ninterface Draw {\n    kind: \"direct\" | \"indirect\";\n    instances: number;\n    /** Translation x of each drawn instance, read from the bound matrix buffer. */\n    people: number[];\n}\ntype Command = () => Draw;\n\nconst flags = (...names: string[]) => Object.fromEntries(names.map((name, i) => [name, 1 << i]));\nvi.stubGlobal(\"GPUBufferUsage\", flags(\"MAP_READ\", \"MAP_WRITE\", \"COPY_SRC\", \"COPY_DST\", \"INDEX\", \"VERTEX\", \"UNIFORM\", \"STORAGE\", \"INDIRECT\", \"QUERY_RESOLVE\"));\nvi.stubGlobal(\"GPUTextureUsage\", flags(\"COPY_SRC\", \"COPY_DST\", \"TEXTURE_BINDING\", \"STORAGE_BINDING\", \"RENDER_ATTACHMENT\"));\nvi.stubGlobal(\"GPUShaderStage\", flags(\"VERTEX\", \"FRAGMENT\", \"COMPUTE\"));\nvi.stubGlobal(\"GPUColorWrite\", { ...flags(\"RED\", \"GREEN\", \"BLUE\", \"ALPHA\"), ALL: 15 });\n\nlet frameDraws: Draw[] = [];\nlet bundlesRecorded = 0;\n\nfunction fakeBuffer(desc: { size: number; label?: string }) {\n    const bytes = new ArrayBuffer(Math.ceil(desc.size / 4) * 4);\n    return { size: desc.size, label: desc.label, bytes, getMappedRange: () => bytes, unmap() {}, destroy() {} };\n}\ntype FakeBuffer = ReturnType<typeof fakeBuffer>;\n\nfunction fakeTexture(desc: any = {}) {\n    const size = desc.size ?? {};\n    return { width: size.width ?? size[0] ?? [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npm --prefix BOX/app test"
+},
+"came back": 348,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx tsc -p ."
+},
+"came back": 119,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node node_modules/typescript/bin/tsc -p . --listFilesOnly | grep src/ ; node node_modules/typescript/bin/tsc -p . ; echo \"exit $?\""
+},
+"came back": 135,
+"error": false,
+"refused": false
+}
+]

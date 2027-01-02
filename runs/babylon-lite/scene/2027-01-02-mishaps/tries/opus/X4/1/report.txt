@@ -1,0 +1,11 @@
+I wrote `costOfEach` in `src/costs.ts`. It times one frame with every thing drawn, then hides each thing in turn and takes the difference. Afterwards it puts every thing's visibility back, even if `time()` throws.
+
+It type-checks, and it gave the right costs and restored everything in a temporary test, since removed. That test ran the real library on a fake graphics device with made-up frame costs. It did not cover shadows or instanced meshes, and nothing has run on a real graphics card.
+
+- **Extra calls to `time()`:** each measurement calls it three times and keeps only the last. In Babylon Lite, the frame after a show or hide also rebuilds cached draw commands and can redraw shadow maps, which would inflate the result. In total it draws 3 × (number of things + 1) frames.
+- **Parents and children:** hiding a mesh in this library also hides its children. I put the children back straight away, so a parent's cost covers only the parent itself.
+
+I was not sure about two things:
+
+- **Hidden things:** if one of the `things` is hidden when you call this, it is shown during the measuring and hidden again afterwards. I took "with all the others drawn too" literally, so it gets its real cost rather than 0.
+- **Shared names:** if two things have the same `name`, the map keeps only the later one's cost, so names need to be unique.

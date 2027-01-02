@@ -1,0 +1,14 @@
+I wrote `src/booth.ts`. `photograph()` adds the product and makes it throw a shadow along with everything already there. It then waits until the library has finished preparing both, and draws exactly one frame as its last step. The camera and sun are never touched.
+
+I tested it with the real library on a fake graphics device, covering the directional shadow types and the standard, PBR and shader materials. The product and its shadow were both drawn in that frame every time, and the type check passes. I left those tests in `src/booth.test.ts`.
+
+What I'm not sure of:
+- **Real pixels:** with no graphics card here, I could only check what gets drawn, not how the picture looks. Please look at one real photo.
+- **Saving:** start saving as soon as the promise resolves, for example with `canvas.toBlob` on the next line. If you wait for something else first, the browser may already have cleared the canvas.
+- **Custom shaders:** if `shadows` is the exponential (ESM) type, this library version can't make products with a `ShaderMaterial` throw shadows. The PCF and cascaded types can.
+
+Some behaviour you might not expect:
+- Overlapping calls run one after another.
+- Photographing the same product again doesn't add it twice.
+- All the parts of a multi-part product throw shadows.
+- If a picture fails, its promise rejects and the next one still runs.
