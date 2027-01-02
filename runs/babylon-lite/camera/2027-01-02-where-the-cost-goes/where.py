@@ -102,10 +102,18 @@ DECIDES = {"A1": ["arc-rotate"], "A3": ["camera", "arc-rotate"], "B1": ["arc-rot
            "G2": ["geospatial-camera"], "G3": ["geospatial-camera-fly", "geospatial-camera-controls"],
            "I1": ["arc-rotate-interpolate"], "K1": ["arc-rotate-controls", "arc-rotate-keyboard-controls"],
            "P1": ["arc-rotate-controls"]}
+# The names that a task's notes are about. A look for one of them, outside the files above, may have been for the fact.
+ABOUT = {"A1": r"ArcRotateCamera\b|ObservableVec3", "A3": r"get(?:View|Projection|ViewProjection)Matrix", "B1": r"setCameraLimits|RadiusLimit",
+         "B2": r"angularSensibility", "B4": r"GeospatialLimits|pitchDisabledRadiusScale|pitchMax|EffectivePitch", "B5": r"ScreenProjectionResult|offscreen|clipped",
+         "C4": r"interpolateArcRotateCamera|ArcRotateInterpolation|lerpAngleShortest", "F1": r"attachFreeControl|FreeControl|angularSensi",
+         "F2": r"_yaw|_pitch|attachFreeControl", "G2": r"computeLocalBasis|[rR]ightHanded", "G3": r"flyGeospatialCameraToAsync",
+         "I1": r"interpolateArcRotateCamera", "K1": r"[kK]eyboard", "P1": r"attachControl|inertial|pinch"}
 # What a request was for. A request with calls of two kinds goes to the first of these that fits.
 KINDS = ["write the answer", "write a test or a probe", "run something", "look where the note's fact is",
-         "look up types and signatures", "read other library source", "find a file or a name in the library",
+         "look up a name the note is about", "look up types and signatures", "read other library source", "find a file or a name in the library",
          "look at the app or the notes", "last message"]
+LIBRARY = KINDS[3:8]
+RUNS = re.compile(r"vitest run|(?:^|[;&|(]\s*|npx\s+|bin/|timeout \S+ )(?:vitest|tsc)\b(?!onfig)|(?:^|[;&|(]\s*|\s)node\s+(?!-v\b|--version)(?:-|\S+\.[mc]?js)")
 START = "the request, before any step"
 
 
@@ -117,17 +125,17 @@ def kind_of(call, task):
     if writes:
         target = path or command
         return KINDS[1] if re.search(r"test|probe|check|tmp|TMPDIR|scratch|config|\.mjs", target, re.I) else KINDS[0]
-    if re.search(r"vitest run|npx vitest|bin/vitest|\btsc\b(?!onfig)|(?:^|[;&|]\s*|\s)node\s+(?:-|\S+\.[mc]?js)", command) and "ls " not in command[:3]:
+    if RUNS.search(re.sub(r"(\b(?:e?grep|rg)\b[^|;&'\"]*)('[^']*'|\"[^\"]*\")", r"\1", command)):  # a searched word is not a command
         return KINDS[2]
     if any(re.search(rf"(?<![\w-]){re.escape(name)}\.(?:js|d\.ts)", words) for name in DECIDES[task]):
         return KINDS[3]
-    if "index.d.ts" in words:
+    other = [x for x in re.findall(r"([\w-]+)\.js\b", words) if x != "index"]
+    library = "index.d.ts" in words or other or "@babylonjs" in words or "lib/" in words or "index.js" in words or "_chunks" in words
+    if library and re.search(ABOUT[task], command or words):
         return KINDS[4]
-    if [x for x in re.findall(r"([\w-]+)\.js\b", words) if x != "index"]:
+    if "index.d.ts" in words:
         return KINDS[5]
-    if "@babylonjs" in words or "lib/" in words or "index.js" in words or "_chunks" in words:
-        return KINDS[6]
-    return KINDS[7]
+    return KINDS[6] if other else KINDS[7] if library else KINDS[8]
 
 
 def account(attempt, calls, task):
@@ -166,29 +174,47 @@ def load():
             yield trial, stance, task, n, attempt, json.load(open(os.path.join(at, "calls.json"))), json.load(open(os.path.join(at, "record.json")))
 
 
+def group(stance):
+    """The stances that the README puts together: three had no notes, and two were Opus."""
+    return "none" if stance in ("none", "package-a", "package-b") else "opus" if stance.startswith("opus") else stance
+
+
+def means(rows):
+    """The mean price of an attempt by kind, for rows of (account, whole price, attempt, kinds, task)."""
+    return {k: sum(r[0][k]["price"] for r in rows if k in r[0]) / len(rows) for k in [START, *KINDS]}
+
+
 def read(args):
-    table, off, seen = collections.defaultdict(list), [], collections.defaultdict(collections.Counter)
+    table, off = collections.defaultdict(list), []
     for trial, stance, task, n, attempt, calls, record in load():
         out, whole = account(attempt, calls, task)
         off.append((whole / record["price"], f"{stance}/{task}/{n}"))
-        table[trial[5:10], stance].append((out, whole, record, attempt))
-        kinds = [kind_of(c, task) for c in calls]
-        wrote = kinds.index(KINDS[0]) if KINDS[0] in kinds else len(kinds)
-        seen[trial[5:10], stance].update(attempts=1, opened=KINDS[3] in kinds, first=KINDS[3] in kinds[:wrote],
-                                         ms=sum(r["duration_ms"] for r in attempt["results"]))
+        row = (out, whole, attempt, [kind_of(c, task) for c in calls], task)
+        table[group(stance)].append(row)
+        table[f"{trial[5:10]} {stance}"].append(row)
     off.sort()
     print(f"price rebuilt here over the record's: {off[0]} to {off[-1]}, median {off[len(off) // 2][0]:.3f}\n")
     for key, rows in table.items():
-        n = len(rows)
-        whole = sum(r[1] for r in rows) / n
-        print(f"{' '.join(key)}: {n} attempts, price {whole:,.0f}")
+        n, whole, mean = len(rows), sum(r[1] for r in rows) / len(rows), means(rows)
+        print(f"{key}: {n} attempts, price {whole:,.0f}")
         for kind in [START, *KINDS]:
-            m = {k: sum(r[0][kind][k] for r in rows if kind in r[0]) / n for k in ("price", "price of reasoning", "reasoning", "written", "came back", "requests", "reasoning ms")}
-            print(f"  {kind:38}{m['price']:>9,.0f}{m['price'] / whole:>6.0%}   reasoning {m['reasoning']:>6,.0f}  written {m['written']:>6,.0f}"
+            m = {k: sum(r[0][kind][k] for r in rows if kind in r[0]) / n for k in ("reasoning", "written", "came back", "requests", "reasoning ms")}
+            print(f"  {kind:38}{mean[kind]:>9,.0f}{mean[kind] / whole:>6.0%}   reasoning {m['reasoning']:>6,.0f}  written {m['written']:>6,.0f}"
                   f"  came back {m['came back']:>7,.0f}  requests {m['requests']:>4.1f}  reasoning {m['reasoning ms'] / 1000:>5.1f} s")
-        print(f"  opened the file that holds the note's fact: {seen[key]['opened']} of {n}, before writing the answer: {seen[key]['first']}"
-              f"; {seen[key]['ms'] / n / 1000:.0f} s an attempt")
-        print(f"  {'(all reasoning)':38}{sum(r[0][k]['price of reasoning'] for r in rows for k in r[0]) / n:>9,.0f}\n")
+        thought = sum(r[0][k]["price of reasoning"] for r in rows for k in r[0]) / n
+        ms = {k: sum(x[k] for r in rows for x in r[2]["results"]) for k in ("duration_ms", "duration_api_ms")}
+        opened = [r for r in rows if KINDS[3] in r[3]]
+        first = [r for r in opened if KINDS[0] not in r[3] or r[3].index(KINDS[3]) < r[3].index(KINDS[0])]
+        print(f"  {'(all reasoning)':38}{thought:>9,.0f}{thought / whole:>6.0%}   of the time {sum(s['reasoning ms'] for r in rows for s in r[2]['steps']) / ms['duration_ms']:.0%}")
+        print(f"  time outside the model {1 - ms['duration_api_ms'] / ms['duration_ms']:.0%}; {ms['duration_ms'] / n / 1000:.0f} s an attempt")
+        print(f"  opened the file that holds the note's fact: {len(opened)} of {n}, before writing the answer: {len(first)}\n")
+    told = table["01-01 rely"]
+    for stance in ("none", "picked"):
+        mean, less = means(table[f"01-01 {stance}"]), means(told)
+        print(f"rely beside {stance}, same trial: {sum(mean.values()) - sum(less.values()):,.0f} less")
+        for kind in [START, *KINDS]:
+            print(f"  {kind:38}{mean[kind] - less[kind]:>9,.0f}")
+    print("\nrely, calls into the library:", ", ".join(f"{r[4]} {sum(k in LIBRARY for k in r[3])}" for r in told if r[4] in ("P1", "I1")))
 
 
 def selfcheck(_):
@@ -210,6 +236,16 @@ def selfcheck(_):
     assert got["steps"][0] == {"held": 10, "first": "a", "last": "b", "wrote": [["reasoning", 0, 3], ["call", 17, 0, "Bash"]],
                                "gave": [[0, 4, "c"]], "reasoning ms": 40, "reasoning estimates": [["0", {"estimate": 9}]]}, got
     assert got["results"] == [{"duration_ms": 5, "usage": {"output_tokens": 7}}]
+    for command, kind in {"grep -n 'vitest|tsc' package.json": 8, "ls node_modules/.bin | grep -E \"^(vitest|tsc)$\"": 8, "node --version": 8,
+                          "cd app && npx tsc --noEmit": 2, "node -e 'x'": 2, "cat > src/a.ts <<'EOF'": 0, "cat > src/a.test.ts <<'EOF'": 1,
+                          "sed -n 1,9p lib/camera/geospatial-camera.js": 3, "cat lib/math/vec.js": 6, "grep -n Vec3 index.d.ts": 5,
+                          "grep -n rightHanded index.d.ts": 4, "ls node_modules/@babylonjs/lite": 7}.items():
+        assert kind_of({"tool": "Bash", "input": {"command": command}}, "G2") == KINDS[kind], (command, kind)
+    use = {"usage": {"output_tokens": 30, "output_tokens_details": {"thinking_tokens": 20}}}
+    step = {"reasoning ms": 0, "reasoning estimates": [["0", {"estimated_tokens_delta": 5}]]}
+    small = {"results": [use], "steps": [{**step, "held": 100, "wrote": [["call", 10, 0, "Bash"]]}, {**step, "held": 150, "wrote": [["text", 10]]}]}
+    out, whole = account(small, [{"tool": "Bash", "input": {"command": "ls"}}], "G2")
+    assert round(whole, 6) == 100 * 2 + 50 * 2 + 100 * 0.1 + 30 * 5 and out[START]["price"] == 100 * 2.1, whole
     print("selfcheck: ok")
 
 
