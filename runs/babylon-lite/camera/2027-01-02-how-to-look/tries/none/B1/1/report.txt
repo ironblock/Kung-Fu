@@ -1,0 +1,8 @@
+I added `src/limited-orbit.ts`, but I have not compiled or tested it. Bash was denied partway through, so I could not run `tsc` or vitest.
+
+The function wraps the library's `setCameraLimits` and `attachControl`. The range is enforced in the library's radius setter, so no per-frame clamp of our own is needed. The clamp runs when the camera starts out of range and whenever wheel, pinch, or inertia changes the radius. The returned function removes the canvas listeners, the per-frame inertia hook, and the radius limits, and restores any limits that were set before.
+
+Things I'm not sure of:
+- **Nothing is verified.** I read the library source (`arc-rotate-controls.js`) and the type declarations, and confirmed the imports are exported. I did not run it.
+- **Input validation.** The function throws a `RangeError` unless `0 < minDistance <= maxDistance` and both are finite. If you need an unbounded max, this will need changing.
+- **Leftover data on the camera.** The limit fields are left as data on the camera after cleanup (restored to their previous values), but they do nothing once the hook is removed.

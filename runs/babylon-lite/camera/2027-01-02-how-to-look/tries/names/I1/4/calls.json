@@ -1,0 +1,70 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'first|inertial|throw|!== last' node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ---; grep -nE 'step[(]|catch|reject|resolve' node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js; echo ---; grep -nE 'declare function (interpolateArcRotateCamera|attachControl)[(]' node_modules/@babylonjs/lite/index.d.ts",
+"description": "Run the three lookup greps from the table"
+},
+"came back": 1558,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js"
+},
+"came back": 5894,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js"
+},
+"came back": 2866,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -rn \"inertialAlphaOffset\\|_beforeRender\" --include=*.js . | grep -v \"\\.map\" | head -40",
+"description": "Find where inertia is applied and where beforeRender runs"
+},
+"came back": 3804,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && mkdir -p notes && ls -la notes",
+"description": "Create notes directory in the app"
+},
+"came back": 102,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 240,280p node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js",
+"description": "Read the inertia hook and its registration"
+},
+"came back": 1972,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The coasting inertia is applied by the controls' applyInertia hook, which runs before the transition's per-frame callback. On the transition's first frame it zeroes the inertial offsets without checking the pose, then moves the camera and records the pose. Later frames see no change from inertia, so nothing interrupts it and the promise resolves when the camera reaches the goal.\",\n  \"b\": \"rejects. A user drag changes the camera's alpha/beta/radius/target. On the next frame the transition sees that the pose differs from the one it recorded and throws 'ArcRotate camera interpolation was interrupted.', which rejects the promise. The library detaches its callback on that path.\",\n  \"c\": \"rejects. The second call registers a second per-frame callback without cancelling the first. Each frame the first callback runs before the second, and it records the pose after its own move. The second callback then moves the camera again in the same frame. On the next frame the first callback sees a pose it did not write, throws the interruption error, and its promise rejects. The second call's promise runs on normally and resolves at the goal.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+}
+]

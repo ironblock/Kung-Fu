@@ -1,0 +1,72 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && grep -ril \"attachControl\" node_modules/@babylonjs/lite --include=*.js --include=*.d.ts | head -50",
+"description": "List app files and find attachControl in library"
+},
+"came back": 581,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js && echo ---- && cat arc-rotate-keyboard-controls.js | head -80",
+"description": "Read arc-rotate camera control source"
+},
+"came back": 16081,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -R src | head -50 && grep -rn \"attachControl\\|createArcRotateCamera\\|notes\" src | head -40; cd node_modules/@babylonjs/lite/lib && grep -rln \"inertialRadiusOffset\" . ; grep -rn \"inertialRadiusOffset\\|inertialAlphaOffset\" --include=*.js . | grep -v arc-rotate-controls | head -30",
+"description": "Find app call sites and other inertia users in library"
+},
+"came back": 893,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la && ls -la src 2>&1; find . -path ./node_modules -prune -o -type f -print | head -50; cat node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -120",
+"description": "Inspect app tree and ArcRotateCamera implementation"
+},
+"came back": 3157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"attachControl\\|createArcRotateCamera\" index.d.ts | head; grep -n '\"exports\"' -A12 package.json | head -30",
+"description": "Check public attachControl typing and exports"
+},
+"came back": 1026,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p \"$TMPDIR/kfcheck\" && cat > \"$TMPDIR/kfcheck/check.mjs\" <<'EOF'\nimport { createArcRotateCamera, attachControl } from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\n\nfunction fakeCanvas() {\n  const map = new Map();\n  return {\n    addEventListener(t, h) { (map.get(t) ?? map.set(t, []).get(t)).push(h); },\n    removeEventListener(t, h) { const a = map.get(t) ?? []; const i = a.indexOf(h); if (i >= 0) a.splice(i, 1); },\n    setPointerCapture() {}, releasePointerCapture() {},\n    fire(t, e) { for (const h of map.get(t) ?? []) h({ preventDefault() {}, ...e }); },\n  };\n}\nconst snap = c => ({ alpha: c.alpha, beta: c.beta, radius: c.radius });\nconst changed = (a, b) => Object.keys(a).some(k => a[k] !== b[k]);\n\nfunction run(name, fn) {\n  const cam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\n  const canvas = fakeCanvas();\n  const detach = attachControl(cam, canvas); // no scene\n  const before = snap(cam);\n  fn(canvas, cam);\n  const after = snap(cam);\n  console.log(name, changed(before, after) ? \"CHANGED\" : \"unchanged\", JSON.stringify(before), \"->\", JSON.stringify(after));\n  detach();\n}\n\nrun(\"drag\", (c) => {\n  c.fire(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 100, clientY: 100 });\n  c.fire(\"pointermove\", { pointerId: 1, clientX: 160, clientY: 130 });\n  c.fire(\"pointerup\", { pointerId: 1, button: 0, clientX: 160, clientY: 130 });\n});\nrun(\"wheel\", (c) => { c.fire(\"wheel\", { deltaY: 120 }); }); [cut]",
+"description": "Run a fake-canvas check of drag, wheel and pinch without a scene"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/preview-controls.json",
+"content": "{ \"drag\": false, \"wheel\": false, \"pinch\": true }\n"
+},
+"came back": 173,
+"error": false,
+"refused": false
+}
+]

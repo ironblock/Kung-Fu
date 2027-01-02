@@ -1,0 +1,7 @@
+I wrote `src/limited-orbit.ts` with `attachLimitedOrbit` as specified. The radius limits are set first, so a camera that starts out of range is moved inside immediately. Then the library's `attachControl` is attached. The returned function detaches the controls and removes the limits, restoring any radius limits the camera had before. I also added `src/limited-orbit.test.ts`; its five tests pass under vitest and the project type-checks.
+
+Things I'm not sure of:
+- **Enforcement path:** The library's `.d.ts` says limits are enforced in `attachControl`'s per-frame loop. In the 1.39.0 source they are enforced in the `alpha`/`beta`/`radius` setters, which is what makes the every-frame guarantee hold. I relied on the source. The doc comment is stale.
+- **Cleanup behaviour:** I chose to restore the camera's previous radius limits on cleanup, so the camera is left as it was before attaching. If you want the zoom range to stay in force after detaching, that is a one-line change.
+- **NaN:** A NaN wheel or pinch value would pass through the clamp, because NaN comparisons are false. Browsers don't produce these, so I didn't add a guard.
+- **Not tested in a browser:** The tests use a fake canvas and a real library camera in Node, not a real pointer device.

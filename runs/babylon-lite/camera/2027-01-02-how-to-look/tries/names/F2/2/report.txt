@@ -1,0 +1,7 @@
+I wrote `src/walkthrough.ts`, which creates the free camera, sets it as `scene.camera`, and attaches the library's standard controls. `jumpTo` sets the position, target, and the library's internal heading (`_yaw`/`_pitch`), then re-attaches the controls so leftover drift from the previous view is dropped. I could not compile or test it: Bash was denied partway through, so I only read the library with Grep and Read.
+
+Things I'm not sure of:
+- **Internal fields:** `_yaw` and `_pitch` are not in the 1.39.0 typings. I typed them with a local cast. If they are ever renamed, `jumpTo` will silently stop aiming the camera, so it's worth a test.
+- **Keyboard focus:** the controls listen for keys on the canvas. If the jump buttons take focus on click, W won't work until the canvas is clicked again. I didn't add `canvas.focus()` because that's your call.
+- **Held keys:** re-attaching forgets which keys are held, so a key held down through a jump resumes only after the browser's key repeat.
+- **Target distance:** after any drag or movement, the library resets `target` to one unit in front of the eye, so the target's original distance is lost.

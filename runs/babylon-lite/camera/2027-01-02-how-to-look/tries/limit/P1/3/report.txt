@@ -1,0 +1,8 @@
+On the preview page, only pinch changes the camera. Drag and the mouse wheel do not. I wrote `notes/preview-controls.json` as `{ "drag": false, "wheel": false, "pinch": true }`.
+
+The library explains this. Drag and wheel only accumulate inertia offsets, and those are applied per frame from `scene._beforeRender`, which never runs without a scene. Pinch writes `radius` directly, so it works without one. I confirmed this with a fake canvas and no scene: drag and wheel left `alpha`, `beta` and `radius` unchanged, and pinch changed `radius` from 10 to 5.
+
+Things I was not sure of:
+- The app's `src` folder is empty, so I could not read the preview page itself. I relied on your description of its `attachControl(camera, canvas)` call.
+- The one-finger drag on a tablet is the same no-op as the mouse drag, because it takes the same inertia path.
+- The drag and wheel offsets still build up inside the camera. If someone later attaches a scene to that camera's controls, they will start to take effect.

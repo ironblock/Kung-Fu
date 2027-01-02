@@ -1,0 +1,8 @@
+I wrote `src/center-on.ts`, but I could not run any tests or the type-check, because the Bash tool was denied in this session. The function sets the camera's centre to the surface point at the given lat/lon, using the library's own east and north at the lat 0, lon 0 point, so zoom, yaw and pitch are kept. I only checked it by reading the library source. The library's `index.js` does export the two functions I import.
+
+Things I'm not sure of:
+- **Longitude sign:** in the default left-handed build, the library's east at the prime meridian is −Y. So longitude +90° lands at (0, −R, 0), not at the usual ECEF (0, R, 0). If other code in the app places points with standard ECEF lat/lon, longitudes will be mirrored between the two. I followed your rule that the camera's own east is positive longitude.
+- **Handedness:** I assumed the default left-handed build. The right-handed build should also come out right, because the mapping uses the library's own basis, but I have not checked that.
+- **Planet radius:** it comes from `camera.limits.planetRadius`.
+
+Nothing else in the app was changed. The test file I had planned was never written. Running `npx vitest run` and `npx tsc -p tsconfig.json` would check the behaviour, including that yaw 90° looks toward positive longitude.

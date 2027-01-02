@@ -1,0 +1,8 @@
+I wrote `src/fly-to-place.ts` in the app, with `flyToPlace` and the `Place` interface as specified. It wraps `flyGeospatialCameraToAsync`, and when the flight ends it compares the camera's final yaw, pitch, radius and centre with the target, using a small tolerance, and resolves `true` only on a match. It catches errors and resolves `false`, so it never rejects.
+
+I could not compile or test it: the shell was denied at the permission prompt, so I had no way to run `tsc` or `vitest`.
+
+Things I am not sure of:
+- **Arrival is inferred, not reported.** The library's promise resolves with no value when a flight is cancelled, so I detect arrival from the camera's final pose. If the library clamps the centre near a pole, the check would report `false` for a place that was reached, though you said your places are within limits.
+- **Tolerances are my choice.** I used 1e-6 for angles and for lengths relative to magnitude. I picked these from the library's float behaviour, not from testing.
+- **A flight cancelled before its first frame** from a place already at the target resolves `true`, since the camera is already there.

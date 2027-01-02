@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`, but I have not compiled or tested it. Bash was denied twice, so I could not run `tsc` or vitest.
+
+The module copies the camera's view and view-projection matrices at each mark, because the library reuses its cached buffers. `shift` projects the point through the marked snapshot and through the current camera, using `projectWorldToScreenToRef` and reporting CSS pixels. It also takes the floating-origin path into account, which the library handles by zeroing the view translation.
+
+Things I was not sure of:
+- **Type check and tests not run.** I checked the imports and types by reading the typings, and the file is untested.
+- **Canvas resize counts as movement.** The mark-time position uses the canvas size at mark time, so a resize between mark and shift shows up as shift. If you want only camera motion, tell me and I'll use the current canvas size for both.
+- **Private flag.** Floating origin relies on `_useFloatingOrigin`, which is not in the public typings.
+- **CSS size source.** The CSS scale comes from `getBoundingClientRect()`, with a devicePixelRatio fallback when the canvas has no layout box.

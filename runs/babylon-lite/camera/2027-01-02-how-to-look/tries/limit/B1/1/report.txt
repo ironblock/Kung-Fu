@@ -1,0 +1,5 @@
+I wrote `src/limited-orbit.ts`. It uses the library's `attachControl` for drag, wheel, and pinch, and `setCameraLimits` with radius bounds to keep the distance in `[minDistance, maxDistance]`. The returned function removes the canvas listeners, the per-frame inertia hook, and the limit hook, and restores the camera's previous radius limits. I checked it with a temporary vitest run against a fake canvas and scene (wheel and pinch in both directions, out-of-range starts, drag still orbiting, cleanup, and bad arguments). All 7 passed and `tsc` is clean; I then deleted that test so the project only gains the one file.
+
+Things to be aware of:
+- The range guarantee depends on the library's radius setter calling its clamp hook. I confirmed this in the 1.39.0 source (`camera/arc-rotate.js`, `camera/arc-rotate-controls.js`) rather than in documentation, so a future upgrade should re-check it.
+- The function throws a `RangeError` if `minDistance` is not a positive finite number or `maxDistance` is less than it or not finite. Passing `NaN` into the wheel or pinch path would bypass the clamp, because the setter does not clamp `NaN`; I did not guard against that.

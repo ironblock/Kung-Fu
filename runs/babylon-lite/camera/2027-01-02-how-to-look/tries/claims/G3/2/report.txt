@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts`, which type-checks cleanly against the installed library. I could not run a behavioural test: the sandbox denied a Bash test run, so the true/false logic is unexercised.
+
+**What it does:** `flyToPlace` awaits `flyGeospatialCameraToAsync` with the place's yaw, pitch, radius, centre and `durationMs`. Then it compares the camera's actual `yaw`, `pitch`, `radius` and `center` to the target, and returns `true` only if they match. Angles are compared modulo 2π, so a target of π matches a stored −π. Radius and centre use a relative tolerance of 1e-6 (centre is measured against `limits.planetRadius`), and angles use 1e-6 rad. The promise never rejects, so there is no try/catch.
+
+**Things I'm not sure of:**
+- **Arrival is inferred from camera state, not from the flight.** The library promise doesn't report how a flight ended, so I compare the camera's state with the target. If another fly-to targets exactly the same place, the result is `true` because the camera did reach the place.
+- **Tolerances are my choice.** For Earth-scale radii, 1e-6 × `planetRadius` is about 6 m. Loosen them if the library's float precision needs it.
+- **The promise can stay pending after `disposeScene` during a flight,** per your notes. In that case `flyToPlace` never settles, so callers waiting on it will hang. I did not add a workaround.
+- **Nothing was run.** The type-check passed, but the logic is untested.

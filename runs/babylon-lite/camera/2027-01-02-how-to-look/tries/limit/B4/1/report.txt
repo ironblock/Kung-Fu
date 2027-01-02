@@ -1,0 +1,5 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `camera.limits.pitchDisabledRadiusScale = null` and then `camera.pitch = pitch`. The library otherwise caps pitch by zoom, and a new camera starts fully zoomed out, where that cap is 0.001. Without the `null` line, setting 1.2 on a new camera gives 0.001, which I confirmed with a probe test. The three tests I added in `src/globe-tilt.test.ts` pass, and `tsc` reports no errors.
+
+Two things to know:
+- **Side effect:** turning off `pitchDisabledRadiusScale` is per camera and stops the library from flattening the view as the camera zooms out. The app's own zoom or controls now keep the tilt. I did not check how the library's built-in controls behave with it off.
+- **Not fully verified:** I checked the tilt through the camera's position and centre, not through the rendered view matrix. I also couldn't run the repo's `npx` wrapper because it tries to reach the npm registry, which the sandbox blocks, so I ran the local `vitest` and `tsc` binaries directly.

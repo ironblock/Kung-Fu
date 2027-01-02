@@ -1,0 +1,9 @@
+I added `src/screen-shift.ts`, which exports `trackScreenShift` and `ShiftTracker` as specified, plus `src/screen-shift.test.ts`. All 7 tests pass under vitest.
+
+The type check did not run: Bash was denied for the `tsc` call, so the new files have not been type-checked. The module projects through the library's own `getViewProjectionMatrix`, `getEffectiveAspectRatio`, `resolveCameraViewport` and `projectWorldToScreen`, and copies every matrix it keeps, because the library returns shared cache buffers that get overwritten.
+
+Things I was not sure of:
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag and use the camera position as the world origin in that case. That is inferred from the library source, not from a documented API.
+- **Resize:** If the canvas is resized between `mark()` and `shift()`, the change shows up in `dx`/`dy`. I took that to count as the picture moving on the canvas.
+- **Behind-camera points:** The library returns meaningless numbers for them. Your points are in front, so I did not add a guard.
+- **Test cameras:** The tests use hand-built fake cameras and canvases, not a real engine or browser canvas.

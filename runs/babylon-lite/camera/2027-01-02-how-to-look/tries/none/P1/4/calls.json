@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40 && grep -rl \"attachControl\" --include=*.ts --include=*.js --include=*.mjs --include=*.tsx --include=*.jsx . 2>/dev/null | grep -v \"^./node_modules/.cache\" | head -50",
+"description": "List app files, package info, and find attachControl usages"
+},
+"came back": 1625,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "find src -type f | head -50 && echo ---- && cat node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js",
+"description": "List source files and read arc-rotate controls"
+},
+"came back": 12983,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src; find src -type f; echo ----; cd node_modules/@babylonjs/lite/lib && grep -rn \"attachControl\\|createArcRotateCamera\" index.js camera/*.js | grep -v \"^camera/arc-rotate-controls.js\" | head -30; echo ----; ls camera | head -80",
+"description": "Inspect app src, exports, and camera module files"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera/arc-rotate.js | head -250",
+"description": "Read the ArcRotateCamera implementation"
+},
+"came back": 2545,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node --input-type=module -e '\nimport { createArcRotateCamera, attachControl } from \"@babylonjs/lite\";\nconst listeners = {};\nconst canvas = {\n  addEventListener(t, h) { (listeners[t] ??= []).push(h); },\n  removeEventListener() {},\n  setPointerCapture() {}, releasePointerCapture() {},\n};\nconst fire = (t, e) => (listeners[t] ?? []).forEach(h => h({ preventDefault() {}, ...e }));\nconst cam = createArcRotateCamera(1.0, 1.2, 10, { x: 0, y: 0, z: 0 });\nconst snap = () => ({ alpha: +cam.alpha.toFixed(6), beta: +cam.beta.toFixed(6), radius: +cam.radius.toFixed(6) });\nattachControl(cam, canvas);  // no scene, as on the preview page\nconst start = snap();\nfire(\"pointerdown\", { pointerId: 1, button: 0, pointerType: \"mouse\", clientX: 100, clientY: 100 });\nfire(\"pointermove\", { pointerId: 1, clientX: 180, clientY: 140 });\nfire(\"pointerup\", { pointerId: 1 });\nconst afterDrag = snap();\nfire(\"wheel\", { deltaY: 120 });\nconst afterWheel = snap();\nconst t = (id, x, y) => ({ identifier: id, clientX: x, clientY: y });\nfire(\"touchstart\", { changedTouches: [t(1, 100, 100)], touches: [] });\nfire(\"touchstart\", { changedTouches: [t(2, 200, 100)], touches: [] });\nfire(\"touchmove\", { changedTouches: [t(2, 300, 100)], touches: [] });\nconst afterPinch = snap();\nconsole.log(JSON.stringify({ start, afterDrag, afterWheel, afterPinch, inertia: { a: cam.inertialAlphaOffset, r: cam.inertialRadiusOffset } }, null, 1));\n' 2>&1",
+"description": "Simulate drag, wheel, and pinch against the camera without a scene"
+},
+"came back": 299,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"drag\": false, \"wheel\": false, \"pinch\": true }' > notes/preview-controls.json && cat notes/preview-controls.json && node -e 'console.log(JSON.parse(require(\"fs\").readFileSync(\"notes/preview-controls.json\",\"utf8\")))'",
+"description": "Write the controls answer JSON and verify it parses"
+},
+"came back": 91,
+"error": false,
+"refused": false
+}
+]

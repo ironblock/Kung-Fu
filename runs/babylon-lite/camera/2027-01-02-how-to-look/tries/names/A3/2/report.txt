@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` inside the app folder, but I have not compiled or tested it. Bash was denied partway through, so I couldn't run `tsc` or `vitest`.
+
+How it works: `mark()` and `trackScreenShift` copy the view and view-projection matrices, since the library returns cache buffers it overwrites. `shift()` projects the point under the marked copy and under the camera's current state with `projectWorldToScreen`, then returns the CSS-pixel difference.
+
+Things I'm not sure of:
+- **Floating origin:** I read the library's internal `_useFloatingOrigin` flag. When it's set, I pass the camera position as `worldOrigin`, as the library's own projection docs describe. If the library changes that flag name, this breaks silently.
+- **Canvas resizes:** each side uses the canvas geometry it was captured with, so a resize between mark and shift shows up in `dx`/`dy`. Your spec didn't say whether resizes should count.
+- **CSS size:** I take it from `clientWidth`/`clientHeight`, with a devicePixelRatio fallback if the canvas has no layout.
+- **`camera.viewport`:** ignored, per your "whole canvas" statement. The aspect ratio is `canvas.width / canvas.height`.

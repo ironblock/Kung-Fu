@@ -1,0 +1,109 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE '^function get(View|Projection|ViewProjection)Matrix|_(view|proj|vp)Cache|^[[:space:]]+return (v|p|vp);' node_modules/@babylonjs/lite/lib/camera/camera.js; echo ---; grep -nE 'declare function (getViewMatrix|getViewProjectionMatrix|getEffectiveAspectRatio|projectWorldToScreen)[(]' node_modules/@babylonjs/lite/index.d.ts; echo ---; sed -n -E '/declare interface (ScreenProjectionOptions|ScreenProjectionResult|Mat4) /,/^[[:space:]]*$/p' node_modules/@babylonjs/lite/index.d.ts; echo ---; ls; cat package.json; ls src 2>/dev/null",
+"description": "Run the three library lookups and list project files"
+},
+"came back": 2640,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/camera.js | head -200",
+"description": "Read the camera matrix code"
+},
+"came back": 7856,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"function projectWorldToScreen\" node_modules/@babylonjs/lite/lib | head; f=$(grep -rl \"function projectWorldToScreen\" node_modules/@babylonjs/lite/lib | head -1); n=$(grep -n \"function projectWorldToScreen\" \"$f\" | cut -d: -f1); sed -n \"$((n-30)),$((n+80))p\" \"$f\"; echo ---; grep -n -A6 \"PixelViewport \" node_modules/@babylonjs/lite/index.d.ts | head -20; grep -n -A8 \"interface Camera \" node_modules/@babylonjs/lite/index.d.ts | head -30",
+"description": "Read projectWorldToScreen implementation and types"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "function projectWorldToScreen|PixelViewport",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"output_mode": "content",
+"-n": true
+},
+"came back": 1503,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/world-to-screen.js"
+},
+"came back": 5344,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/viewport.js"
+},
+"came back": 1053,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_useFloatingOrigin|export declare function getCameraPosition|export declare function resolveCameraViewport|export declare interface PixelViewport|export declare interface Camera |export declare function getEffectiveAspectRatio",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 6
+},
+"came back": 2348,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 1604,
+"limit": 40
+},
+"came back": 2199,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export (declare )?(interface|type) (Vec3|Mat4|ScreenProjectionOptions)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 3
+},
+"came back": 475,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n  getCameraPosition,\n  getEffectiveAspectRatio,\n  getViewMatrix,\n  getViewProjectionMatrix,\n  projectWorldToScreen,\n  resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, Mat4, ScreenProjectionOptions, Vec3 } from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n  mark(): void;\n  shift(point: Vec): { dx: number; dy: number };\n}\n\n/** Everything needed to place a world point on the canvas at one moment. */\ninterface ViewState {\n  view: Mat4;\n  viewProjection: Mat4;\n  options: ScreenProjectionOptions;\n}\n\n/**\n * The library's matrix getters return internal arrays that are overwritten in\n * place when the camera changes, so every state we keep must be a copy.\n */\nfunction copyMat(m: Mat4): Mat4 {\n  // Float64Array is an array-like of numbers; the cast only re-labels the type\n  // for the library's `Mat4` interface, which has no runtime difference.\n  return new Float64Array(m) as unknown as Mat4;\n}\n\n/**\n * Floating-origin cameras (`_useFloatingOrigin`, internal) produce view matrices\n * whose translation is zero, so their matrices are relative to the camera's\n * world position. Absolute matrices need no origin.\n */\nfunction usesFloatingOrigin(camera: Camera): boolean {\n  return (camera as Camera & { _useFloatingOrigin?: boolean })._useFloatingOrigin === true;\n}\n\n/** Capture the camera's current view, projection and canvas metrics. */\nfunction captureState(camera: Camera, canvas: HTMLCanvasElement): ViewS [cut]"
+},
+"came back": 165,
+"error": false,
+"refused": false
+}
+]

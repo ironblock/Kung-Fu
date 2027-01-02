@@ -1,0 +1,9 @@
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. I couldn't fully verify it: the type check printed no errors, but I didn't capture its exit code, and then my shell access was denied before I could rerun it.
+
+The function creates an `ArcRotateCamera` at `(-π/2, π/2.5, 10)` targeting the origin. It calls `enableArcRotateKeyboardControls()` first, because the library's `keyboard` option does nothing until that module is installed. It then calls `attachControl(camera, canvas, scene, { keyboard: true })` and returns the camera.
+
+Things to check:
+- **Not verified at runtime.** I didn't run the tests or create a scene, and I didn't check that arrow keys actually rotate the camera.
+- **Cleanup is my addition.** `attachControl` returns a detach function, but `createOrbitCamera` has to return only the camera. So I registered the detach with `onSceneDispose(scene, ...)`, which makes disposing the scene also remove the canvas listeners. Remove that line if you want to manage the lifetime yourself.
+- **Camera angles are my choice.** You didn't specify the starting angles, so I picked them.
+- **Global keyboard install.** `enableArcRotateKeyboardControls()` is a module-level switch, so calling it also affects any other cameras in the app.

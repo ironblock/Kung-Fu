@@ -1,0 +1,7 @@
+I wrote `src/limited-orbit.ts` and a test file, `src/limited-orbit.test.ts`. The library's `attachControl` supplies the mouse and touch controls, and `setCameraLimits` keeps the radius in `[minDistance, maxDistance]` on every write, including wheel inertia and pinch. The 7 vitest tests pass; they use a fake canvas and scene, so I have not checked this in a browser.
+
+Things I'm not sure of:
+- **Type check not run.** Running the local `tsc` was denied by the sandbox permission setting, so the TypeScript check is unverified. Running `./node_modules/.bin/tsc -p tsconfig.json` in the app folder will check it.
+- **Cleanup restores previous limits.** The returned function also puts back any radius limits that were set on the camera before attach. That is my choice, and it's easy to drop if you'd rather leave them.
+- **Invalid ranges throw.** The function throws a `RangeError` unless `0 < minDistance <= maxDistance`. `maxDistance` may be `Infinity`.
+- **Browser behavior unverified.** The library's own zoom clamp is internal, and I relied on its documented behavior. I did not test real mouse or touch input on a canvas.

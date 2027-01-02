@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'first|inertial|throw|!== last' node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ---; grep -nE 'step[(]|catch|reject|resolve' node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js; echo ---; grep -nE 'declare function (interpolateArcRotateCamera|attachControl)[(]' node_modules/@babylonjs/lite/index.d.ts",
+"description": "Run the three library lookup greps"
+},
+"came back": 1558,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js; echo ---------; cat -n node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js",
+"description": "Print both interpolation source files"
+},
+"came back": 9531,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rnE 'inertial(Alpha|Beta|Radius|Panning)' node_modules/@babylonjs/lite/lib --include=*.js | grep -v 'arc-rotate-interpolate' | head -60",
+"description": "Find where camera inertia is read or written"
+},
+"came back": 4903,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && ls notes",
+"description": "Create notes directory inside the app"
+},
+"came back": 31,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The first frame of the transition zeroes every inertial offset (alpha, beta, radius, panningX, panningY) and does not check for outside changes, so the coasting camera is stopped before the first movement. The controls only move the camera from those offsets, so nothing moves it afterwards and the transition finishes normally.\",\n  \"b\": \"rejects. The user's drag changes alpha/beta/radius/target between frames. On the next frame the transition sees that the pose no longer matches what it last wrote, throws 'ArcRotate camera interpolation was interrupted.', and runFrameInterpolation rejects the promise with that Error.\",\n  \"c\": \"rejects. The second call's first frame resets the goal and starts moving the camera, so on the next frame the first call sees a pose it did not write, throws, and its promise rejects with the same interruption Error. The second call's own promise is not affected and resolves when it reaches its goal.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node -e 'console.log(Object.keys(JSON.parse(require(\"fs\").readFileSync(\"notes/go-home.json\",\"utf8\"))))'",
+"description": "Check that the notes file parses as JSON"
+},
+"came back": 17,
+"error": false,
+"refused": false
+}
+]

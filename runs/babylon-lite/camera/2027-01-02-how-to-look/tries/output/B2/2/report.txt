@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts`. It calls the library's own `attachControl` and halves `camera.angularSensibility` while attached, which doubles drag and glide because the library divides each pointer delta by that value. Pinch and wheel zoom don't read that value, so they are unchanged. The cleanup function detaches the controls and restores the original value.
+
+I could not run anything: Bash was denied in this session, so the file is unexecuted and unchecked by the compiler. I verified the approach by reading the library source.
+
+Things to check:
+- **Touch is also doubled.** One-finger touch drag goes through the same code path, so it turns twice as far too. I read "drag" as covering touch; say if you want touch left at the default.
+- **"Default" means the camera's current value.** I took that to be its `angularSensibility` as it stands when attached, which is 1000 unless your app changed it.
+- **Don't attach twice to one camera.** A second call would halve the already-halved value and give a quarter-speed drag.
+- **While attached, reading `camera.angularSensibility` returns half the original.** Cleanup only restores the original if you haven't assigned a new value in the meantime.

@@ -1,0 +1,10 @@
+I wrote `notes/go-home.json` in the app: (a) `"resolves"`, (b) `"rejects"`, (c) `"rejects"`. I worked from the library source and did not run a test.
+
+- **(a) resolves.** The controls' inertia hook was registered at `attachControl`, before the transition's hook, so it runs first. The transition's first frame zeroes the leftover inertia and does not check the pose, and later frames see no change.
+- **(b) rejects.** The drag adds to the inertia offsets, which move the pose before the transition's next check. That check sees a changed pose and throws, so the promise rejects with "ArcRotate camera interpolation was interrupted."
+- **(c) the first call rejects; the second call resolves.** The second call's hook runs after the first and moves the camera, so the first call's next check sees a changed pose and throws. The second call's first frame skips the check.
+
+Things I was not sure of:
+- I did not run this. Running it against a real scene would confirm the ordering.
+- In (b), a pointer move of exactly zero pixels changes nothing and would not reject.
+- I assumed no keyboard controls are installed. If they are, they also add inertia, but you said the user touches nothing in (a).

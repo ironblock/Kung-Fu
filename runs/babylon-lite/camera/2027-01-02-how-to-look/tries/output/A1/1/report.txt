@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not run or type-check it. The Bash tool was denied in this session, so the test I had prepared never ran. I deleted nothing and left no test file behind.
+
+`focusOn` sets `camera.target.x`, `.y` and `.z` to the point. It leaves alpha, beta and radius alone, so the eye moves by the same offset as the centre and the camera still looks at the point. The library's `ObservableVec3` setters mark the world matrix dirty, and the matrix is recomputed on the next read, so the new view should be visible in the same frame.
+
+Things I was not sure of:
+- I checked the behaviour by reading the library source only. Please run a quick check of your own before relying on it.
+- The function assumes `camera.target` is still the original `ObservableVec3`. If app code ever replaces `camera.target` with a plain object, the dirty notification is lost and the view will not update.
+- If the camera has a `parent`, `point` is interpreted in the same space as the target, not as a world point.

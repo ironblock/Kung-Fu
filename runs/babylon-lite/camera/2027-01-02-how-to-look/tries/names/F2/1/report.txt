@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts` in the app folder. I could not compile or run it, because Bash was denied in this session, so it is untested.
+
+What it does: `createWalkthrough` makes a free camera with `createFreeCamera`, sets it as `scene.camera`, and attaches the library's `attachFreeControl`. `jumpTo` detaches the controls, moves the camera with `position.set` and `target.set`, sets the heading, and re-attaches the controls. `dispose` detaches them.
+
+Things I was not sure of:
+- **Heading fields:** `jumpTo` writes the library's private `_yaw` and `_pitch` through a cast. The typings don't expose them, and the controls rebuild `target` from them on every move or turn. If the library's internals change, the jump view will be wrong.
+- **Re-attaching the controls:** this clears leftover inertia and held-key state, so motion from before the jump doesn't carry on. If a key is held across a jump, movement will stop until it is pressed again.
+- **Side effects:** `attachFreeControl` sets `tabIndex` on the canvas if it has none, and `dispose` does not undo that. `dispose` also leaves `scene.camera` pointing at the walkthrough camera.

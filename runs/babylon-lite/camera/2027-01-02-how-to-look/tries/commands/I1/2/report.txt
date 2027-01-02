@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` with `a: "resolves"`, `b: "rejects"`, `c: "rejects"`. I got these by reading the library source (both files and `arc-rotate-controls.js`), not by running anything. I couldn't run a shell: Bash was denied for this session, so I created the file with the Write tool and ran no tests.
+
+- **(a) resolves.** The camera's drift is applied by a per-frame hook that was registered at `attachControl`, so it runs before the transition's first frame. The transition's first frame zeroes the leftover inertia and skips the "interrupted" check, and after that nothing moves the camera.
+- **(b) rejects.** A drag adds to the inertial offsets, which the per-frame hook applies to alpha, beta, or target before the transition's next frame. That frame sees the pose differ from the last one it recorded and throws `Error("ArcRotate camera interpolation was interrupted.")`. A purely vertical drag pinned at a beta limit would not change the pose and would not reject.
+- **(c) rejects, one frame late.** The second call starts a new transition, which moves the camera. On the next frame the first transition sees that change, throws, and rejects. The second call's promise resolves normally.
+
+For your try/catch: the rejection is a plain `Error` with the message above, and the library gives you no other way to tell it apart. In (b) and (c) the `await` in `goHome()` throws unless you catch it, so that is where the try/catch belongs.

@@ -1,0 +1,10 @@
+I wrote `src/limited-orbit.ts`, and it typechecks, but I could not run the behaviour test. The sandbox denied the Bash call that would run vitest, so the test file was never created. I did not try to get around the denial.
+
+The module calls `attachControl(camera, canvas, scene)` for the usual drag, wheel and pinch controls. It then calls `setCameraLimits` with the two radius bounds, which clamps the camera at once. Its returned function detaches the controls, then calls the disposer from a `setCameraLimits` call that clears the radius fields. That leaves no listeners, no per-frame hook and no bounds behind.
+
+Things to check:
+- **Not run:** the wheel and pinch behaviour, the canvas listener cleanup and the bounds under inertia are untested. The test I had prepared, using a fake canvas and camera, is not in the project.
+- **Overwritten bounds:** if the camera already had radius limits set before the call, they are replaced, and cleanup clears them rather than restoring them.
+- **Inputs:** the function throws a `RangeError` if the range is not finite, is negative, or has `minDistance` above `maxDistance`.
+
+If you want the test run, approve the Bash command and I'll run it, then delete the test file or keep it under `src/`.

@@ -1,0 +1,7 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `camera.limits.pitchDisabledRadiusScale` to `null` and then sets `camera.pitch`. The library was capping the pitch at the camera's zoom distance, so a fresh camera at full zoom-out clamped any tilt to almost zero, and later zooms would have dropped it again. With the cap off, the tilt holds at every zoom, and the zoom, heading and centre stay unchanged.
+
+A temporary vitest check passed: a fresh camera tilted to 0.8 kept its radius, yaw and centre, and the view direction matched the tilt. The tilt also held through zoom changes, and 0.1 worked after a zoom. I deleted that check file afterwards, so the project has no test for this yet.
+
+Things to be aware of:
+- Turning off `pitchDisabledRadiusScale` also removes the library's feature that limits pitch when zoomed out. That is the only way I found to keep the tilt at any zoom. It only affects cameras that call this function.
+- I did not run a TypeScript type-check. The `tsc` run was blocked by a permission denial, and I did not try to work around it.

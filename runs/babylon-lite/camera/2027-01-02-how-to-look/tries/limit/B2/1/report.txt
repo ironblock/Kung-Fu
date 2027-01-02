@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts`, which wraps the library's own `attachControl` and doubles the orbit step for drags, touch rotation and the glide. Wheel and pinch zoom are untouched. Six vitest tests pass, and `tsc` is clean. I didn't test it in a browser.
+
+Things I'm not sure of:
+- **Internal access:** `SceneContext` doesn't declare `_beforeRender`, so the file reaches it with a cast. The code depends on `attachControl` appending its hook right away, which holds for the pinned 1.39.0.
+- **Duplicated constant:** the file repeats the library's internal 0.001 inertia cutoff, so the glide stays exact.
+- **Pole clamp:** near the beta limits, a doubled step can be clipped by the same clamp the library uses, so the camera can't turn a full 2x there.
+- **Unverified comparison:** I meant to confirm that simply halving `angularSensibility` misses an exact 2x glide, but the shell was denied and I didn't work around it. That claim comes from reading the code, not from a measurement.
+
+Files are in BOX/app/src: `fast-orbit.ts` and `fast-orbit.test.ts`.

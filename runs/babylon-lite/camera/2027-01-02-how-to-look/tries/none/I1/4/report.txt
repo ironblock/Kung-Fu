@@ -1,0 +1,9 @@
+I wrote `notes/go-home.json` with a: resolves, b: rejects, c: rejects. I worked this out by reading the library source (`arc-rotate-interpolate.js`, `frame-interpolation.js`, `arc-rotate-controls.js`). I could not run it, because Bash was denied in this session, so the answers are not tested.
+
+- **(a)** The controls' inertia hook runs before the interpolation each frame. The interpolation's first step zeroes the inertial offsets and skips the interruption check, so the coasting motion is absorbed and the promise resolves.
+- **(b)** The drag adds to the inertial offsets. On the next frame the controls move the camera, and the interpolation sees the pose differ from what it last wrote. It throws `"ArcRotate camera interpolation was interrupted."`, and the promise rejects. The camera stops where the user left it.
+- **(c)** The first call's driver runs before the second call's driver. The second call moves the camera in its first frame, and the first call sees that change on the next frame and rejects. The second call is unaffected and resolves normally.
+
+For the try/catch, the rejection is a plain `Error` with that message, so the only way to tell an interruption from another failure is to check the message. Two things I'm not sure of:
+- Case (a) depends on `attachControl` having been called before `goHome()`, so that its inertia hook sits earlier in `scene._beforeRender`. If the controls were attached after the transition started, the coasting motion would trip the check one frame later and (a) would reject.
+- A drag with zero pixels of movement would not interrupt (b).

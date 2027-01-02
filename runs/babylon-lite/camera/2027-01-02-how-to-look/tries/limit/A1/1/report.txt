@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not type-check or test it. The sandbox denied the Bash command that would run `tsc` and `vitest`, so the file has only been checked by reading the library source. I did not try to get around the denial.
+
+The function sets the target by assigning `x`, `y` and `z` on the camera's existing `ObservableVec3`. Those setters mark the camera dirty, so the world matrix and the view and projection caches update at once. It leaves `alpha`, `beta` and `radius` alone, so the angles and distance are kept. It also zeroes `inertialPanningX` and `inertialPanningY`, because pending pan momentum would otherwise move the target off `point` on the next frame.
+
+Things I was not sure of:
+- **Parented cameras:** the target is in the camera's local space. If the camera has a `parent`, a world-space `point` would land in the wrong place. I did not handle that, because I don't know whether your app parents the camera.
+- **Pan-inertia clearing:** this is my call. Drop those two lines if you want a pan in progress to carry on after a double-click.
+- **Not run:** I did not compile or run the code. To check it, run `npx tsc -p .` and `npx vitest run` in the app folder. Nothing else was changed, and `src/` contains only `focus.ts`.

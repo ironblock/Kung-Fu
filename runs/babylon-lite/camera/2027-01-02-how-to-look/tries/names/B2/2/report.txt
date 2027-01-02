@@ -1,0 +1,8 @@
+I wrote `src/fast-orbit.ts`, but I could not run anything. Bash was denied in this session, so it is untested and I haven't type-checked it.
+
+The function passes the camera to the library's own `attachControl` through a `Proxy` that reports half the `angularSensibility`. The library turns a drag into `dx / angularSensibility`, and the glide comes from the same offsets, so drags, touch rotation and glide all turn twice as far. Wheel zoom and pinch are untouched, and the camera object itself isn't modified. The returned function is the library's detach, which removes the canvas listeners and its per-frame hook.
+
+Things I'm not sure of:
+- **Glide isn't exactly 2×.** The library stops the glide when the offset falls below 0.001. That cutoff now applies to the doubled offsets, so the glide tail can differ slightly from exactly twice the default.
+- **Keyboard controls.** If `enableArcRotateKeyboardControls` is installed, I didn't check whether keyboard input also reads `angularSensibility`, so it may be sped up too.
+- **Export.** I confirmed `attachControl` is declared in the type definitions and referenced from `lib/index.js`, but I didn't execute the import.

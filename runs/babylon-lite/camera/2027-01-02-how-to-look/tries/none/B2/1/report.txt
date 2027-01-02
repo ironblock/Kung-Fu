@@ -1,0 +1,17 @@
+The test run was blocked: Bash is now denied for this session. I won't try to get around that. I can't run the test suite or the type-check, so the final version is unverified.
+
+Here's where things stand:
+
+**What's written** (in `BOX/app/src/`):
+- `fast-orbit.ts` exports `attachFastOrbit(camera, canvas, scene)`. It calls the library's `attachControl` and halves `camera.angularSensibility` while attached. The library divides pointer deltas by that value, so drag and glide both turn 2x as far. It also adds one per-frame hook that trims glide offsets at the cutoff point that matches the default. The returned function removes the library's listeners and both hooks, and restores the sensibility.
+- `fast-orbit.test.ts` compares the default controls and the fast controls frame by frame with identical input. It also covers wheel zoom, cleanup, and a caller changing the sensibility mid-drag.
+
+**What was verified:** Before the glide trim was added, the test run showed the drag and early glide were exactly 2x, and the full glide total was about 0.01 rad (0.6°) more than 2x. That gap came from the library's absolute 0.001 inertia cutoff, which is what the trim hook fixes. I haven't re-run the tests since adding the hook and the new cases, and I haven't run `tsc`.
+
+**Things I'm not sure of:**
+- "Twice the default" is measured against the camera's current `angularSensibility` at attach time, not the library's 1000 constant. Those match unless you've changed it.
+- The trim hook also affects keyboard glide if keyboard controls are enabled on the same camera. Those glides stop up to about 0.01 rad earlier.
+- The trim relies on the library's internal 0.001 cutoff and on `scene._beforeRender`, which isn't in the public types. Both are pinned by the 1.39.0 version you're stuck on.
+- Touch drag also gets the 2x, since it goes through the same path.
+
+To finish, run `npx vitest run` and `npx tsc --noEmit` in the app directory, or give me Bash access again and I'll do it.

@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts` and a test file, but I could not run either: the Bash tool was denied in this session, so the tests and the type check have not been run.
+
+`attachFastOrbit` passes `attachControl` a `Proxy` over the camera. The proxy reports `angularSensibility` as half its real value, so the library's own drag and glide math turns the camera twice as far. Wheel, pinch, panning and keyboard don't read that value, so they are unchanged. The returned function is the library's own disposer, which removes the canvas listeners and the per-frame hook.
+
+Things I'm not sure of:
+- **Untested.** The tests in `src/fast-orbit.test.ts` cover 2× drag on both axes, 2× glide, unchanged wheel zoom, live `angularSensibility` changes, and cleanup. Please run `npm test` and `npx tsc -p tsconfig.json`.
+- **Touch** single-finger rotation goes through the same code path, so it also turns twice as far. The spec didn't say whether touch should change, so tell me if it shouldn't.
+- **Keyboard** turn speed is not doubled. I left it alone because the spec only covers the mouse and touch drag.
+- **Version dependence.** The approach relies on the 1.39.0 internals, where the drag reads `camera.angularSensibility` as a plain property. That holds for the pinned version, but a future library change could break it.

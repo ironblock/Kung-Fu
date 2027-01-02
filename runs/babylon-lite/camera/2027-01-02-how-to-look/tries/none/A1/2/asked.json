@@ -1,0 +1,11 @@
+{
+ "said": "None of the lookups were things the request told me to check. It only said the camera is an orbit camera, that I could run code, and that the library is pinned at 1.39.0. Everything I looked up was something I didn't know for certain about this version. Several of them changed what I wrote:\n\n- **How the camera position is stored.** I expected the position to be stored directly, so moving it would need more than changing the target. I found it is computed on each read from target, alpha, beta and radius, with the world matrix cached and marked dirty on change. So setting the target alone moves the eye.\n- **Assigning `camera.target`.** I expected that assigning a new `{x, y, z}` to `target` would be fine, since the type is a plain `Vec3`. I found `target` is an `ObservableVec3` whose setters mark the camera dirty, and replacing it would lose that. That's why `focusOn` writes the three components instead.\n- **The view cache.** I expected a risk that the view would go stale after the call. I found the view matrix is keyed on the world-matrix version, so the dirty mark refreshes it on the next read. That is what makes the result visible in the same frame.\n- **Pending pan inertia.** I hadn't known about this before reading the controls. I found that the per-frame inertia loop moves `target` on the next frame, so `focusOn` now clears the pan inertia.\n- **Interpolation.** I looked at this after writing the code. It throws if the camera is changed during a transition, which is why I flagged it as a caveat rather than handling it.\n\nOne thing I did not check: how the handedness sign flips in the view and world matrices work. My intended test depended on that, and the test never ran, so the sign-dependent parts of the check are unverified.",
+ "tokens": {
+  "input": 2,
+  "cache write": 3906,
+  "cache read": 41668,
+  "output": 1579,
+  "of the output, thinking": 1026
+ },
+ "dollars": 0.001987579999999999
+}

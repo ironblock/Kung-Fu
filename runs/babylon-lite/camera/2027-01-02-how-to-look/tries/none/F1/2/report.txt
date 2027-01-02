@@ -1,0 +1,8 @@
+I added `src/big-world-fly.ts` and a test file, `src/big-world-fly.test.ts`, in the project's `src/` folder. I could not run the tests or the type check because Bash was denied in this session, so they are unverified.
+
+The approach: the library's controls run between two per-frame hooks I register. One records the camera position before the library moves it, and the other adds 19 more times that frame's displacement afterward, shifting the target by the same amount so the look direction holds. Mouse look and the library's speed and inertia settings are untouched, so the settled drag total is unchanged. The returned cleanup calls the library's cleanup and removes both hooks.
+
+Things I'm not sure of:
+- **Unverified:** run `npx vitest run` and `npx tsc --noEmit` in the app folder.
+- **Internal hook list:** the library's `onBeforeRender` always inserts at the front, so I push directly onto `scene._beforeRender`, the same array the library's own controls use. That field isn't in the public typings, and a future release could change it.
+- **Inertia tail:** the drift after a key is released is also 20 times the library's, since it is the same scaled displacement.

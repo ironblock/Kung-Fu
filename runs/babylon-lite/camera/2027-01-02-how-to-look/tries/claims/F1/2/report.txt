@@ -1,0 +1,6 @@
+I wrote `src/big-world-fly.ts`, which wraps the library's own `attachFreeControl`. It records the camera position just before the library's per-frame update and, just after it, multiplies the movement by 20 and shifts the target by the same amount. Mouse look and `camera.speed` are left alone, so the turn totals match the library exactly. The returned function removes the library's listeners and both frame hooks. I also added `src/big-world-fly.test.ts`, which checks the 20× ratio for all 13 movement keys, checks that a drag gives identical yaw, pitch and target, and checks cleanup. All 15 tests pass and `tsc` reports no errors.
+
+Things I'm not sure of:
+- The frame hooks go into `scene._beforeRender`, which the public typings don't declare. I cast to reach it, so this depends on the internal array and on hooks running in order. The public `onBeforeRender` can't be used because it prepends and has no way to remove a hook.
+- The tests use a fake canvas and scene, not a real browser, so they don't cover real pointer or key events.
+- I didn't test several keys held at once, though the scaling should hold for that too.

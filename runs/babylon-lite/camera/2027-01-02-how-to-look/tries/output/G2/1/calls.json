@@ -1,0 +1,101 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null && ls node_modules/@babylonjs/lite/lib/camera/ && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List app files, package.json, and camera library folder"
+},
+"came back": 2486,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite/lib/ && ls node_modules/@babylonjs/lite/ && cat node_modules/@babylonjs/lite/lib/engine/coordinate-system.js | head -60 && echo ---- && cat node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js | head -40",
+"description": "Show library layout and coordinate-system modules"
+},
+"came back": 2396,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts && ls -la src .claude && wc -l node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js && grep -nE 'export|class |heading|tilt|centre|center|planetRadius|radius|_rightHanded|computeLocalBasis|lat|lon' node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js | head -150",
+"description": "Show configs and grep the geospatial camera source"
+},
+"came back": 4617,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js"
+},
+"came back": 10391,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -nE 'geospatial|Geospatial|computeLocalBasis|LocalBasis|clampCenter|normalizeRadians' lib/index.js | head -40; echo ----; grep -rn 'GeospatialCamera' index.d.ts | head -20; echo ----; grep -rln 'interface GeospatialCamera\\|type GeospatialCamera\\|class GeospatialCamera' --include=*.d.ts . | head",
+"description": "Check public exports and type declarations for geospatial camera"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn -E 'computeLocalBasis|export (declare )?(type|interface) GeospatialCamera|GeospatialCamera\\b' --include=*.d.ts . | grep -v 'fly\\|controls' | head -30; echo ----; grep -rln 'planetRadius' --include=*.d.ts . | head; echo ----; cat lib/camera/geospatial-limits.js | head -80",
+"description": "Find type declarations and planet radius exposure"
+},
+"came back": 3635,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n '2195,2204p;6862,6960p' index.d.ts; grep -n 'interface Vec3 \\|type Vec3 ' index.d.ts | head -3",
+"description": "Read GeospatialCamera type declarations and Vec3"
+},
+"came back": 5325,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point to the ground point at `latitudeDeg` / `longitudeDeg` on the\n * planet surface. Zoom (radius), heading (yaw) and tilt (pitch) are left as they are.\n *\n * Latitude and longitude are measured in the camera's own east/north/up basis, as the library\n * builds it (`computeLocalBasis`), not with atan2 on the world axes. In the default left-handed\n * build the east direction at the starting centre is -Y, so atan2 would run longitude westward.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n\n    // Basis at the point a newly created camera is centred on (latitude 0, longitude 0).\n    const origin: Vec3 = { x: radius, y: 0, z: 0 };\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis(origin, east, north, up);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    // Unit vector to the target: cos(lat) * (cos(lon) * up + sin(lon) * east) + sin(lat) * north.\n    // The basis is orthonormal, so the result has length 1 and  [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node --version && ls node_modules/.bin | grep -E '^(tsc|vitest|esbuild|tsx|vite-node)$'; echo \"scratch: $TMPDIR\"",
+"description": "Check node version and available dev tools"
+},
+"came back": 44,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p /private/tmp/claude-501/s/447230929802/scratchpad && cat > /private/tmp/claude-501/s/447230929802/scratchpad/verify-center-on.mjs <<'EOF'\nimport { createGeospatialCamera } from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nimport { centerOnLatLon } from \"BOX/app/src/center-on.ts\";\n\nconst R = 6371000;\nconst mk = () => createGeospatialCamera({ planetRadius: R });\nconst sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });\nconst dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;\nconst mag = (v) => Math.hypot(v.x, v.y, v.z);\nconst near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;\nlet fails = 0, checks = 0;\nconst check = (name, ok, info = \"\") => { checks++; if (!ok) { fails++; console.log(\"FAIL\", name, info); } };\n\n// Start state: lat 0 / lon 0 is the newly created centre.\nconst c0 = mk();\ncheck(\"start centre\", near(c0.center.x, R, 1e-3) && near(c0.center.y, 0, 1e-3) && near(c0.center.z, 0, 1e-3));\nconst c00 = mk();\ncenterOnLatLon(c00, 0, 0);\ncheck(\"lat0 lon0 == start\", near(c00.center.x, R, 1e-3) && near(c00.center.y, 0, 1e-3) && near(c00.center.z, 0, 1e-3), JSON.stringify(c00.center));\n\nconst p90 = mk();\ncenterOnLatLon(p90, 0, 90);\nconsole.log(\"lat 0, lon 90 ->\", p90.center);\n\nconst lats = [-80, -45, -10, 0, 10, 45, 80];\nconst lons = [-170, -90, -30, 0, 30, 90, 170];\nfor (const la of lats) for (const lo of lons) {\n    const tag = `(${la},${lo})`;\n    const cam = mk();\n [cut]",
+"description": "Run numeric checks of centerOnLatLon in both builds"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

@@ -1,0 +1,6 @@
+I wrote `src/limited-orbit.ts`, which exports `attachLimitedOrbit`. It uses the library's `setCameraLimits` to set the radius bounds and `attachControl` for the mouse and touch controls. The radius clamp runs inside the camera's radius setter, so the distance stays in range on every write, including wheel inertia and pinch. I checked it with a temporary vitest file against the real library (out-of-range start, wheel zoom, pinch, teardown), then deleted that file. The module typechecks.
+
+Things to know:
+- The function throws a `RangeError` unless `0 < minDistance <= maxDistance` and both are finite.
+- The cleanup function restores the camera's previous `lowerRadiusLimit` and `upperRadiusLimit`. If the camera already had its own `_clampToLimits` hook, our call replaces it and the cleanup does not bring it back. I did not handle that case.
+- I did not test in a browser with real mouse or touch input. The tests use fake canvas events.

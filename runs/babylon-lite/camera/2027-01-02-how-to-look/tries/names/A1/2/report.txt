@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`. `focusOn` sets the camera's target to `point` by assigning `x`, `y` and `z` one at a time, and leaves alpha, beta and radius alone. That moves the eye by the same offset and points it at `point`. The write marks the camera's matrix dirty, so the label code sees the new pose in the same frame. It also zeroes `inertialPanningX`/`Y`, so a pan still in flight can't pull the camera off `point` on later frames.
+
+I could not run the TypeScript compiler or the tests: Bash was denied for this session, so the file is unverified. I did not create a test file.
+
+Things I'm not sure of:
+- **Parent transform:** `point` is used as-is in the camera's parent space. If the camera has a parent, I haven't checked whether your world coordinates need converting first.
+- **Pan cancellation:** zeroing the pan inertia is my addition, beyond the literal spec. Remove those two lines if you'd rather let a pan finish.
+- **Target replacement:** I didn't replace the `target` object, because the camera's update hook is attached to the original object and replacing it would stop the matrix from updating.

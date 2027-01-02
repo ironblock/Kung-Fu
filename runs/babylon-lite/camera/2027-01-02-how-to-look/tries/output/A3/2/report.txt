@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts`, but I could not run it or type-check it. Bash was denied partway through, so I only read library code and wrote the file. It copies the view and view-projection matrices at each `mark()` and `shift()`, then uses the library's own `projectWorldToScreenToRef` to turn both projections into CSS pixels and returns the difference. The library returns cached matrix arrays that get overwritten, which is why I copy them.
+
+Things I'm not sure of:
+- **Not verified by execution.** The `tsc` check and any tests are still to be run. The type-level cast to the library's `Mat4` type is the part I'd check first.
+- **Render target size.** I assume the renderer draws into `canvas.width` × `canvas.height`. If it draws to a different size, the aspect ratio and viewport will be off.
+- **Resize counts as movement.** Each side uses the canvas size at its own moment, so a resize with the camera still is reported as a shift. I think that's the right reading of "how far the picture moved on the canvas", but it's a judgment call.
+- **Floating-origin cameras.** If the scene sets the private `_useFloatingOrigin` flag, I rebase the point to the camera position. That depends on a private field, which your app probably never triggers.
+- **Edge cases.** A point behind the camera gives `NaN`. If the canvas has no CSS layout (`clientWidth` is 0), I fall back to the backing size, which is only correct at a device-pixel ratio of 1.

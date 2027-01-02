@@ -1,0 +1,132 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'result[.](behindCamera|offscreen|clipped|x|y|cssX|cssY) =' node_modules/@babylonjs/lite/lib/camera/world-to-screen.js; echo ---; ls -la; echo ---; ls src 2>/dev/null; cat package.json",
+"description": "Inspect projection code and project layout"
+},
+"came back": 1570,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/world-to-screen.js",
+"description": "Print the world-to-screen source"
+},
+"came back": 5062,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite/lib/camera/ && grep -rnE 'export (declare )?(function|interface|type|const) ' node_modules/@babylonjs/lite/lib/camera/*.d.ts | head -80; echo ---; grep -rn 'projectWorldToScreen\\|resolveCameraViewport\\|getEffectiveAspectRatio\\|getViewProjectionMatrix\\|getViewMatrix' node_modules/@babylonjs/lite/lib/index.d.ts node_modules/@babylonjs/lite/lib/*.d.ts 2>/dev/null | head -30",
+"description": "List camera module exports and helper functions"
+},
+"came back": 954,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/package.json | head -60; ls node_modules/@babylonjs/lite; echo ---; cat node_modules/@babylonjs/lite/lib/camera/viewport.js; echo ---; grep -n 'export' node_modules/@babylonjs/lite/lib/camera/camera.js | head; echo ---; grep -rln 'projectWorldToScreen' node_modules/@babylonjs/lite --include=*.js --include=*.ts | grep -v '\\.map' | head",
+"description": "Inspect package manifest, viewport and camera exports"
+},
+"came back": 2745,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; wc -l $F; grep -nE 'ScreenProjection|projectWorldToScreen|getViewMatrix|getViewProjectionMatrix|getEffectiveAspectRatio|resolveCameraViewport|getProjectionMatrix|ScreenPoint|interface Camera\\b|type Camera\\b|class Camera\\b|viewport|far|near|fov|cssWidth' $F | head -120",
+"description": "Search public type declarations for projection helpers"
+},
+"came back": 9950,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; grep -nE 'ScreenProjection|projectWorldToScreen|resolveCameraViewport|NormalizedViewport\\b|ScreenProjectionResult|interface NormalizedViewport' $F | head -40; echo ---; sed -n '7400,7420p;7500,7520p' $F",
+"description": "Read declarations for projection, viewport and matrix helpers"
+},
+"came back": 3650,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n '9988,10000p;12800,12812p;13030,13075p' $F; echo ---; sed -n '11895,11920p' $F; echo --- ; grep -n 'interface PixelViewport' -A8 $F",
+"description": "Read viewport, projection options and result type declarations"
+},
+"came back": 5355,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/camera.js | head -142",
+"description": "Read camera matrix and aspect helpers source"
+},
+"came back": 6618,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n '1600,1625p' $F; grep -n '_useFloatingOrigin' $F | head; echo ---; cat tsconfig.json vitest.config.ts; ls src .claude; ls node_modules/.bin | head -50",
+"description": "Read Camera interface and project tooling config"
+},
+"came back": 1927,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -o 'projectWorldToScreen,\\|resolveCameraViewport,\\|getEffectiveAspectRatio,\\|getViewMatrix,\\|getViewProjectionMatrix,' node_modules/@babylonjs/lite/lib/index.js | sort | uniq -c; grep -c 'projectWorldToScreen' node_modules/@babylonjs/lite/lib/index.js; node --version; ls src",
+"description": "Confirm runtime exports and Node version"
+},
+"came back": 145,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera } from \"@babylonjs/lite\";\n\n/**\n * Where a world-space point should be drawn as an HTML label over the canvas.\n *\n * `x` / `y` are CSS pixels from the canvas's top-left corner. They are extrapolated\n * past the edges for off-screen points, so an edge arrow can be placed from them.\n *\n * `visible` is true only when the point is in front of the camera and its projection\n * lands inside the picture. The far clipping distance is ignored on purpose: distant\n * points still count as visible.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    // Fall back to the backing size if the canvas has no layout box yet.\n    const cssWidth = canvas.clientWidth || backingWidth;\n    const cssHeight = canvas.clientHeight || backingHeight;\n\n    const aspect = getEffectiveAspectRatio(camera, backingWidth, backingHeight);\n    const view = getViewMatrix(camera);\n    const viewProjection = getViewProjectionMatrix(camera, aspect);\n    const viewport = resolveCameraViewport(camera, backingWidth, backingHeight);\n\n    // Under floating origin the view matrix has no translation, so points must be\n    // expressed [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1 | head -30; echo \"tsc exit: ${PIPESTATUS[0]}\"",
+"description": "Type-check the project sources"
+},
+"came back": 9,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p \"$TMPDIR/lp\" && cat > \"$TMPDIR/lp/check.ts\" <<'EOF'\nimport { labelPosition } from \"BOX/app/src/label-position.ts\";\n\ntype Cam = any;\nfunction makeCamera(over: Partial<Cam> = {}): Cam {\n  const m = new Float32Array(16); m[0]=1; m[5]=1; m[10]=1; m[15]=1; // identity: at origin, looking +Z\n  return { fov: 0.8, nearPlane: 0.1, farPlane: 100, children: [], worldMatrix: m, worldMatrixVersion: 1, ...over };\n}\nconst canvas = { width: 800, height: 400, clientWidth: 400, clientHeight: 200 } as unknown as HTMLCanvasElement;\nlet fails = 0;\nfunction expect(name: string, got: any, want: any) {\n  const ok = JSON.stringify(got) === JSON.stringify(want);\n  if (!ok) fails++;\n  console.log((ok ? \"PASS \" : \"FAIL \") + name, JSON.stringify(got));\n}\nconst cam = makeCamera();\nconst c = labelPosition(cam, canvas, { x: 0, y: 0, z: 10 });\nexpect(\"centre in front\", [Math.round(c.x), Math.round(c.y), c.visible], [200, 100, true]);\nexpect(\"behind camera\", labelPosition(cam, canvas, { x: 0, y: 0, z: -10 }).visible, false);\nexpect(\"far beyond farPlane still visible\", labelPosition(cam, canvas, { x: 0, y: 0, z: 1000 }).visible, true);\nconst side = labelPosition(cam, canvas, { x: 50, y: 0, z: 10 });\nexpect(\"off right edge not visible\", side.visible, false);\nexpect(\"off right edge x past CSS width\", side.x > 400, true);\nexpect(\"off top edge not visible\", labelPosition(cam, canvas, { x: 0, y: 50, z: 10 }).visible, false);\nexpect(\"far off-axis behind still not vi [cut]",
+"description": "Type-check and run behavioral checks against the library"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

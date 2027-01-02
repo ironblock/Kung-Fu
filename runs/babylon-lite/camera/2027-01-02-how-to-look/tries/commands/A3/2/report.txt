@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` in the app folder. It exports `trackScreenShift` and the `ShiftTracker` interface as specified. I have not compiled or run it: Bash was denied partway through, so I could not run `tsc` or the tests.
+
+The module takes a copy of the camera's view-projection matrix on each mark, because the library's getters return shared cache buffers that get overwritten. `shift(point)` projects the point through the marked matrix and the current one, and returns the difference in CSS pixels with `dy` downward. It uses the same aspect ratio the renderer uses, and it handles floating origin by subtracting the camera position when that flag is set.
+
+Things I'm not sure of:
+- **Not verified at runtime.** The file has not been type-checked or exercised, and I have not tested it against a real camera.
+- **Floating origin** relies on the library's private `_useFloatingOrigin` flag, which the public `Camera` type does not declare.
+- **CSS size** comes from `clientWidth`/`clientHeight`, which are rounded to whole pixels. A canvas resize between a mark and a shift also shows up as movement, because each position is mapped using the canvas size at its own moment.
+- **Points behind the camera** are not special-cased, since you said the points are always in front.

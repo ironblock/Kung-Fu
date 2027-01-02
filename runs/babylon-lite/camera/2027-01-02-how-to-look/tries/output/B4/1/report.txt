@@ -1,0 +1,7 @@
+I wrote `src/globe-tilt.ts`, but I could not run any tests or the type-checker. The sandbox denied the Bash command that would have run them, so the file is unverified.
+
+The function sets `camera.limits.pitchDisabledRadiusScale` to `null` and then sets `camera.pitch`. The library otherwise caps pitch as the camera zooms out, and a fully zoomed-out camera is forced to look straight down, so 0.1–1.2 would be clamped away. Setting the scale to `null` removes that cap for this camera, which is what keeps the tilt at every zoom. Zoom, heading and centre are untouched by the pitch setter. The look-at direction is built from yaw and pitch and the eye sits at `center − lookAt × radius`, so the camera looks at its centre at the requested tilt.
+
+Things I'm not sure of:
+- Turning off `pitchDisabledRadiusScale` also removes the library's zoom-out pitch behaviour for this camera. That is what the task needs, but any code that relies on the default behaviour will see different results.
+- The check I had planned was a temporary vitest file covering a fresh zoomed-out camera, several zoom levels, and pitch 0.1. I did not create that file, so nothing in the project has been tested.

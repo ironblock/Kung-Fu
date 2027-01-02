@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts`, but I could not type-check or run it: the Bash tool was denied in this session, so the test command never ran and I did not add a test file.
+
+The library's flight promise resolves the same way on arrival and on cancellation, so the function wraps `camera._cancelFly`, the hook that both a new flight and user input call. It returns `false` if that hook fires while the flight's driver is still in the render loop, and `true` otherwise. It also returns `false` if the library call throws synchronously, and it never rejects.
+
+Things I'm not sure of:
+- **Unverified:** I have not type-checked or run the code, so please run `npx tsc -p tsconfig.json` and a quick flight test before relying on it.
+- **Private internals:** the cancel wrapper uses `_cancelFly` and `scene._beforeRender`, which are not in the public typings. This works on 1.39.0 but would break on an upgrade.
+- **Hangs possible:** if the scene is disposed, or a render callback throws mid-flight, the library's promise never settles. I did not handle either case.
+- **Units assumed:** I assumed `Place.yaw` and `Place.pitch` are in radians, matching `GeospatialFlyOptions`.

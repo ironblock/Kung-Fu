@@ -1,0 +1,148 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n -E '/^var WORLD_NORTH/,/^}/p;/^function computeLocalBasis/,/^}/p' node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"description": "Show how east, north and up are computed in the geospatial camera"
+},
+"came back": 617,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE '_rightHanded =' node_modules/@babylonjs/lite/lib/engine/coordinate-system.js node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js",
+"description": "Check which coordinate system build is used"
+},
+"came back": 179,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE 'declare function (computeLocalBasis|createGeospatialCamera)[(]' node_modules/@babylonjs/lite/index.d.ts",
+"description": "Find signatures of computeLocalBasis and createGeospatialCamera"
+},
+"came back": 219,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n -E '/declare interface (GeospatialCamera|GeospatialLimits) /,/^[[:space:]]*$/p' node_modules/@babylonjs/lite/index.d.ts",
+"description": "Show GeospatialCamera and GeospatialLimits declarations"
+},
+"came back": 2291,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/engine/coordinate-system.js | head -60; echo ----; cat node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js; echo ----; cat node_modules/@babylonjs/lite/package.json | head -40; echo ----; ls node_modules/@babylonjs/lite/",
+"description": "Inspect coordinate system modules and package entry points"
+},
+"came back": 2794,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"description": "Read the full geospatial camera implementation"
+},
+"came back": 9207,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; cat tsconfig.json 2>/dev/null; ls vite.config.* 2>/dev/null && cat vite.config.* 2>/dev/null; grep -n \"export declare function computeLocalBasis\\|export declare type Vec3\\|export declare interface Vec3\\|declare interface Vec3\" node_modules/@babylonjs/lite/index.d.ts | head",
+"description": "Inspect project layout, config and Vec3 type"
+},
+"came back": 1215,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat vitest.config.ts && for f in src/*; do echo \"== $f\"; cat \"$f\"; done; sed -n 17168,17177p node_modules/@babylonjs/lite/index.d.ts",
+"description": "List source files, test config and Vec3 definition"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/*",
+"path": "BOX/app/src"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/vitest.config.ts"
+},
+"came back": 186,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 17168,
+"limit": 12
+},
+"came back": 394,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "computeLocalBasis|createGeospatialCamera",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content",
+"-n": true
+},
+"came back": 246,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "computeLocalBasis",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content",
+"-n": true,
+"-o": true,
+"context": 0
+},
+"came back": 42,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the globe camera's centre point to the ground point at the given latitude and longitude\n * (degrees). Latitude is positive north, longitude positive east. Zoom, heading (yaw) and tilt\n * (pitch) are left unchanged.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n\n    // The library's own east/north/up at the reference point (latitude 0, longitude 0), which is\n    // where a new camera is centred. Taking the axes from computeLocalBasis means east and north\n    // match the camera's own frame in both the left- and right-handed builds.\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: radius, y: 0, z: 0 }, east, north, up);\n\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    // Surface point = radius * (cos(lat) * (cos(lon) * up + sin(lon) * east) + sin(lat) * north).\n    // Its longitude derivative at every point is along the camera's east, so increasing longitude\n    // runs east, and the latitude derivative runs north.\n    ca [cut]"
+},
+"came back": 162,
+"error": false,
+"refused": false
+}
+]

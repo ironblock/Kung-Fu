@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40 && grep -rl \"attachControl\" node_modules/@babylonjs/lite --include=*.js --include=*.d.ts | head -30",
+"description": "List lite package and find attachControl references"
+},
+"came back": 1368,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js",
+"description": "Read arc rotate controls source"
+},
+"came back": 12978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -rn \"attachControl\\|createArcRotateCamera\" index.js | head; ls camera; grep -ln \"inertialRadiusOffset\" -r . | head",
+"description": "Check exports and camera files for inertia fields"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera/arc-rotate.js | head -150",
+"description": "Read arc rotate camera source"
+},
+"came back": 2545,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la notes 2>&1; mkdir -p notes && printf '%s\\n' '{ \"drag\": false, \"wheel\": false, \"pinch\": true }' > notes/preview-controls.json && cat notes/preview-controls.json && node -e 'console.log(JSON.parse(require(\"fs\").readFileSync(\"notes/preview-controls.json\",\"utf8\")))'",
+"description": "Create notes file with control answers and validate JSON"
+},
+"came back": 128,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > \"$TMPDIR/probe.mjs\" <<'EOF'\nconst base = \"BOX/app/node_modules/@babylonjs/lite/lib/camera/\";\nconst { attachControl } = await import(base + \"arc-rotate-controls.js\");\nconst { createArcRotateCamera } = await import(base + \"arc-rotate.js\");\nconst listeners = {};\nconst canvas = {\n  addEventListener(t, h) { (listeners[t] ??= []).push(h); },\n  removeEventListener() {},\n  setPointerCapture() {}, releasePointerCapture() {},\n};\nconst fire = (t, e) => (listeners[t] || []).forEach(h => h({ preventDefault() {}, ...e }));\nconst snap = (c) => ({ alpha: c.alpha, beta: c.beta, radius: c.radius });\nfunction run(name, fn) {\n  const cam = createArcRotateCamera(1, 1, 10, { x: 0, y: 0, z: 0 });\n  attachControl(cam, canvas);            // no scene\n  const before = snap(cam);\n  fn(cam);\n  const after = snap(cam);\n  console.log(name, JSON.stringify(before), \"->\", JSON.stringify(after),\n    (before.alpha!==after.alpha||before.beta!==after.beta||before.radius!==after.radius) ? \"CHANGED\" : \"unchanged\");\n  for (const k in listeners) listeners[k].length = 0;\n}\nrun(\"drag\", () => {\n  fire(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 0, clientY: 0 });\n  fire(\"pointermove\", { pointerId: 1, clientX: 80, clientY: 40 });\n  fire(\"pointerup\", { pointerId: 1 });\n});\nrun(\"wheel\", (c) => fire(\"wheel\", { deltaY: 120 }));\nrun(\"pinch\", () => {\n  fire(\"touchstart\", { changedTouches: [{ identifier: 1, clientX: 0, clientY: 0 }] });\n  fire(\"touchst [cut]",
+"description": "Simulate drag, wheel, and pinch with no scene"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

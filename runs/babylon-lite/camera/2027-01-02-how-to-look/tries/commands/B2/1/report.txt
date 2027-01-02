@@ -1,0 +1,8 @@
+I added `src/fast-orbit.ts`, which exports `attachFastOrbit`. It attaches the library's own `attachControl` and halves `camera.angularSensibility` while attached, so each drag offset is twice the default, and the glide doubles with it. Wheel zoom is untouched. The returned function detaches the controls and restores the original sensibility. I also added `src/fast-orbit.test.ts`; all 6 tests pass against the real library, and `tsc` is clean.
+
+I wasn't fully sure of these points:
+- **Glide is 2× only up to the library's cutoff.** The library stops inertia once a frame's offset drops below 0.001 rad, so the total glide differs from exactly 2× by at most about 0.01 rad. Making it exact would mean replacing the library's inertia loop.
+- **The pole clamp is nonlinear.** Beta is clamped near the poles, so a very large drag reaches the limit sooner with the faster camera. The library does this to both cameras.
+- **"Default" means the camera's current sensibility.** If the camera's `angularSensibility` has been changed from the library's 1000, the drag is twice that value. Calling `attachFastOrbit` twice on one camera would halve it twice.
+- **Touch and panning.** One-finger touch drag also turns twice as far, because it goes through the same path. Right-button panning is not affected.
+- **The test file changed on disk during my work.** I ran the suite against its current contents and it passes.

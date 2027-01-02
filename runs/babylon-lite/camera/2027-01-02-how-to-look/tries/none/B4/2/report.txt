@@ -1,0 +1,11 @@
+I wrote `src/globe-tilt.ts`, but I could not run the tests or the type check. The Bash tool was denied in this session ("don't ask mode"), so I stopped there instead of working around it.
+
+**What the change does:** `tiltGlobeCamera` sets `camera.limits.pitchDisabledRadiusScale = null` and then `camera.pitch = pitch`. The library lowers the maximum pitch as the camera zooms out, and a fresh camera starts fully zoomed out, where that maximum is effectively zero. Turning that limit off is what lets the tilt stick. It also persists, so later zoom changes keep the tilt.
+
+**Things to know:**
+- **Side effect:** the mouse and keyboard controls can now tilt at any zoom level, not only when zoomed in. Tell me if you'd rather keep the falloff for user input and only hold the app's tilt.
+- **Pole edge case:** the library nudges the centre if it sits within about 0.1° of a pole, so the centre can move in that case.
+- **Unverified:** from reading `geospatial-camera.js` and `geospatial-limits.js`, the setter path should keep zoom, heading and centre unchanged. I did not confirm that by running it.
+- **Stray file:** I also created `src/globe-tilt.verify.test.ts` to check the behaviour. It is unrun, and I have no tool to delete files, so please remove it, or tell me to keep it once it passes. Until then, `npm test` will pick it up.
+
+To check it yourself, run `npx vitest run` and `npx tsc -p tsconfig.json --noEmit` in the app folder.

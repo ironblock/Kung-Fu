@@ -1,0 +1,10 @@
+I wrote the fly-to module and a test file, but I could not run the tests or the type check. The Bash tool was denied in this session, so neither is verified.
+
+**What I did**
+- `src/fly-to-place.ts` wraps the library's `flyGeospatialCameraToAsync`. The promise resolves `true` only if the camera's yaw, pitch, radius and centre match the place after the flight settles. It resolves `false` on any mismatch or error, and it never rejects. A non-finite `durationMs` is clamped to 0 so the promise can't hang.
+- `src/fly-to-place.test.ts` covers arrival, a second fly-to from this function, a direct library fly-to, user-input cancellation, a yaw difference of a full turn, a NaN place, and a non-finite duration. It drives a fake scene the same way the engine's `for...of` loop does.
+
+**Not sure about**
+- **Not run:** please run `npm test` and `npx tsc --noEmit` in the app directory.
+- **Arrival is inferred from camera state.** The library resolves the promise on cancel as well as on completion, and it gives no reason. So if another flight lands on exactly the same place in the same frame as the interruption, I return `true`.
+- **Polar places may return `false`.** The camera pulls its centre away from the poles (roughly above 87°), so a place there never matches exactly. You said places are within limits, so I didn't special-case this.

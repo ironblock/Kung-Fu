@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` with `a` resolves, `b` rejects, `c` rejects. The answers come from reading the library source, not from running it, because I was denied Bash for one command and did the reading with Grep and Read instead.
+
+- **(a) resolves:** `attachControl` registers the inertia hook before `goHome()` registers the transition, so each frame applies the coasting first. The transition's first frame zeroes the inertia offsets, and nothing moves the camera after that.
+- **(b) rejects:** a drag adds to the inertia offsets, which move the camera before the next transition frame. That frame sees the pose changed and throws "ArcRotate camera interpolation was interrupted."
+- **(c) rejects:** the second call's transition starts moving the camera on its first frame. The first call's next frame sees the change and throws, so its `await` rejects. The second call carries on and resolves.
+
+Things I did not check: I did not run the code or any tests, and I did not trace how the camera's limit clamping interacts with the transition if the app sets radius or alpha limits. For your try/catch placement, case (a) needs no catch, while (b) and (c) need one for the "interrupted" error.

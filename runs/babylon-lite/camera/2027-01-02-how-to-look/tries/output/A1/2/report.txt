@@ -1,0 +1,6 @@
+I wrote `src/focus.ts` with `focusOn(camera, point)`. It sets the camera's target to `point` and leaves alpha, beta and radius alone, so the eye moves by the same offset and the camera looks straight at `point`. Writing the target through its existing `ObservableVec3` marks the world matrix dirty, so the next read in the same frame sees the new view. It also clears pan momentum, which would otherwise keep moving the target off `point`.
+
+I have not run it: Bash was denied in this session, so I could not run a check or the test suite. Things I'm not sure of:
+- If anything in the app replaces `camera.target` with a plain object, the dirty hook is lost and the view will not update.
+- If an `interpolateArcRotateCamera` run is in progress, it will fight the new target or throw "interrupted".
+- Clearing pan inertia is my choice; the spec didn't mention it.

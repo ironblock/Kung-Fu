@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`, but I could not compile or run it. The Bash tool was denied partway through the session, so I had no way to run `tsc` or the tests, and the file has not been exercised at all.
+
+The module snapshots the camera's view and view-projection matrices at `mark()`, copying them out of the library's shared cache arrays. `shift(point)` projects the point with that snapshot and with the camera as it is now, using the library's `projectWorldToScreenToRef`, and returns the CSS-pixel difference.
+
+Things I was not sure of:
+- **Floating origin:** I read the private `_useFloatingOrigin` flag, which is not in the typings. When it is set, the camera position becomes the projection origin.
+- **CSS scale:** Conversion to CSS pixels uses `clientWidth`/`clientHeight`, so borders or CSS transforms on the canvas would skew the result.
+- **Camera viewport:** I ignored `camera.viewport`, following your "whole canvas" statement.
+- **Points behind the camera:** The result is the library's extrapolated position, which has no meaningful on-screen picture.

@@ -1,0 +1,9 @@
+I wrote `src/limited-orbit.ts`, but I could not run further checks. The tool permission was denied on my second type-check run, so I stopped there and did not try another route.
+
+**What the file does:** `attachLimitedOrbit` calls `setCameraLimits` with the min and max radius, which clamps the current pose immediately. It then calls `attachControl` for the standard drag, wheel and pinch controls. The returned function detaches the controls, then restores whatever radius bounds the camera had before and stops the clamping. It is safe to call twice. It throws a `RangeError` if the range is invalid (negative min, NaN, or max below min).
+
+**Verification:** The first `tsc -p tsconfig.json` run printed no errors. Its exit code wasn't captured, so treat that as a likely pass, not a confirmed one. I did not run any tests, and the behavior is untested.
+
+**Things I'm not sure of:**
+- Restoring the previous bounds on teardown is my choice. If you'd rather the camera keep the bounds set, that's a one-line change.
+- I relied on your notes for the clamping behavior and did not check the library source. The library's own doc comments contradict each other on where the limits are enforced, so a quick test with real wheel and pinch input would confirm it.

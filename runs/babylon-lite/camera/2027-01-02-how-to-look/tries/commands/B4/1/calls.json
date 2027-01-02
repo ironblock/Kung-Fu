@@ -1,0 +1,130 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "grep -nE -A 11 '^function getEffectivePitchMax' node_modules/@babylonjs/lite/lib/camera/geospatial-limits.js; echo ---; grep -nE -A 14 '^function createGeospatialLimits' node_modules/@babylonjs/lite/lib/camera/geospatial-limits.js; echo ---; grep -nE 'getEffectivePitchMax|radiusMax|limits' node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"description": "Look up pitch limit logic in the library"
+},
+"came back": 1479,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,40p node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js; echo ...; sed -n 140,320p node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js; echo ---; sed -n 36,60p node_modules/@babylonjs/lite/lib/camera/geospatial-limits.js; ls node_modules/@babylonjs/lite/lib/camera/ | head -50",
+"description": "Read geospatial camera source around limits"
+},
+"came back": 7735,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "L=node_modules/@babylonjs/lite/lib/camera; grep -nE 'GEO_EPSILON =|function computeLookAtFromYawPitch|function clampCenterFromPoles' -A 12 $L/geospatial-limits.js $L/geospatial-camera.js | head -80; echo ---; grep -rnE 'pitchDisabledRadiusScale|pitchMax|getEffectivePitchMax' node_modules/@babylonjs/lite/lib --include=*.d.ts | head -20; echo ---; grep -rlnE 'pitch' $L/geospatial-*.js; grep -nE 'pitch' $L/geospatial-movement.js $L/geospatial-camera-controls.js | head -30; echo; ls node_modules/@babylonjs/lite/lib/camera/*.d.ts 2>/dev/null | head; ls app 2>/dev/null; ls",
+"description": "Check pitch convention, types, and pitch uses in controls"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GEO_EPSILON =|function computeLookAtFromYawPitch|function clampCenterFromPoles|pitchDisabledRadiusScale|getEffectivePitchMax|pitch",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/camera",
+"output_mode": "content",
+"-n": true,
+"glob": "*.{js,d.ts}",
+"head_limit": 120
+},
+"came back": 8859,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/geospatial*.d.ts",
+"path": "BOX/app/node_modules/@babylonjs/lite"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js",
+"offset": 46,
+"limit": 90
+},
+"came back": 2938,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/*.d.ts",
+"path": "BOX/app/node_modules/@babylonjs/lite"
+},
+"came back": 39,
+"error": false,
+"refused": false
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "**/*",
+"path": "BOX/app/src"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "pitchDisabledRadiusScale|interface GeospatialLimits|GeospatialCamera\\b|limits|pitch[?]?:|readonly pitch|set pitch|get pitch",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 80
+},
+"came back": 3774,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/package.json"
+},
+"came back": 213,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 6866,
+"limit": 120
+},
+"came back": 6078,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.ts",
+"content": "import type { GeospatialCamera } from \"@babylonjs/lite\";\n\n/**\n * Tilt a geospatial globe camera to `pitch` radians, where 0 looks straight down\n * at the ground and larger values tilt toward the horizon.\n *\n * A camera's pitch is clamped on every orientation change by\n * `getEffectivePitchMax(limits, radius)`. When `pitchDisabledRadiusScale` is set,\n * that maximum falls to `pitchMin` once the camera is zoomed out past\n * `4 * planetRadius`, which is where a new camera starts. Setting the scale to\n * `null` turns that feature off, so the maximum stays at `pitchMax` at every\n * radius. Pitch then holds through later zooming as well.\n *\n * Yaw, radius and centre are left as they are. The library may still normalise\n * yaw into [-\u03c0, \u03c0) and move the centre away from the poles, as it does on any\n * orientation change.\n */\nexport function tiltGlobeCamera(camera: GeospatialCamera, pitch: number): void {\n  // Disable the radius-dependent pitch cap first, so the clamp applied by the\n  // pitch setter uses the new limits.\n  camera.limits.pitchDisabledRadiusScale = null;\n  camera.pitch = pitch;\n}\n"
+},
+"came back": 163,
+"error": false,
+"refused": false
+}
+]

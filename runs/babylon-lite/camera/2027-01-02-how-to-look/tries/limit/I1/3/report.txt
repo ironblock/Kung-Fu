@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` in the app with `a: resolves`, `b: rejects`, `c: rejects`. I worked it out from the library source (`lib/camera/arc-rotate-interpolate.js`, `lib/animation/frame-interpolation.js`, `lib/camera/arc-rotate-controls.js`) and did not run it, because Bash was denied partway through.
+
+- **(a) resolves:** Inertia is registered with the scene when `attachControl` runs, so it runs before the interpolation each frame. The interpolation's first step clears the inertia offsets without checking the pose, so the coasting doesn't count as an interruption.
+- **(b) rejects:** A drag adds to the inertia offsets, which moves the camera on the next frame. The interpolation sees the pose differ from what it last wrote and throws "ArcRotate camera interpolation was interrupted."
+- **(c) rejects:** The second call's interpolation runs after the first one each frame and moves the camera. The first call then sees a pose it didn't write and rejects on the next frame. The exception is if the second goal is exactly the current pose, which is unlikely halfway through a transition.
+
+Not fully certain about: I didn't execute any of this, so the results are from reading the code. The per-frame ordering that (a) and (c) rely on comes from the order of the `_beforeRender` array, and I didn't test it in a running scene. Also, the `.d.ts` signature has an optional `signal`, and `goHome()` doesn't pass one, so no abort path applies here.

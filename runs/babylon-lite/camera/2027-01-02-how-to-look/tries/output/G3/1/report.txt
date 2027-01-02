@@ -1,0 +1,8 @@
+I added `src/fly-to-place.ts` with `flyToPlace` as specified, plus `src/fly-to-place.test.ts`, which the vitest config picks up. All four tests pass and `tsc --noEmit` is clean.
+
+The library's fly promise resolves with no value whether the flight reached its target or was interrupted, so `flyToPlace` checks the camera's pose after the promise settles. It returns `true` only if yaw, pitch, radius and centre all match the place within tiny tolerances.
+
+Things I'm not certain of:
+- **Tolerance edge:** a flight cancelled in its final fraction of a millisecond-scale frame can look like an arrival, because the camera is already within about 1e-9 rad of the place. I treated that as arrived.
+- **Limits:** the library clamps pose to the camera's limits, so a place outside them would report `false` even when the flight completed. You said your places are always within limits, so this shouldn't occur.
+- **Errors:** I catch a synchronous throw from the library, log it with `console.error`, and return `false`, to honour "never rejects". If you'd rather see those errors surface, that's a one-line change.

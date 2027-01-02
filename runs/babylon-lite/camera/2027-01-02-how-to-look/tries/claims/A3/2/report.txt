@@ -1,0 +1,10 @@
+I wrote `src/screen-shift.ts`, but I could not compile or test it because Bash was denied in this session.
+
+`mark()` copies the camera's view-projection matrix into its own buffer, with the canvas size, instead of keeping the reference, since the getter reuses its cache object. `shift(point)` projects the point through the marked matrix and through the current one, and returns the difference in CSS pixels, with y pointing down.
+
+Things I was not sure of:
+- **Untested:** the code is unverified. Type-checking and any test run are still needed.
+- **Canvas size:** I used `clientWidth`/`clientHeight`, which are integers and ignore CSS transforms. A canvas with a fractional CSS size will be slightly off.
+- **Resize:** each side is projected at the canvas size it was captured at, so a resize between mark and shift counts as movement. If you want resize excluded, this needs changing.
+- **Floating origin:** if the camera has the private `_useFloatingOrigin` flag set, the view matrix has zero translation and raw world points will be wrong. I did not handle that case.
+- **Behind camera:** points behind the camera are not special-cased; you said your points are in front, so this should not come up.

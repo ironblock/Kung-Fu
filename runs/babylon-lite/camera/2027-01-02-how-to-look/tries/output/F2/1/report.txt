@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts` in the app folder. I could not compile or run it: the sandbox denied the Bash tool for the last commands, so I had no type check or test run. Everything else I did was read-only.
+
+The file uses `attachFreeControl` from the library, so the usual keyboard and mouse controls apply. `jumpTo` sets the position and target, and also sets the `_yaw` and `_pitch` fields that the controls steer from. Setting only the position and target would leave W flying along the old heading.
+
+Things I'm not sure of:
+- **Internal fields:** `_yaw` and `_pitch` are not in the 1.39.0 type declarations, so I cast the camera to reach them. That depends on an internal detail of this exact release, which is fine since you can't upgrade.
+- **Leftover inertia:** the controls keep their movement and rotation inertia in private closure state that I can't reset. A jump made right after releasing W may drift a little in the old direction. It decays within a fraction of a second, so it should be small for a button click.
+- **Pitch limit:** `jumpTo` clamps the pitch the same way the controls do, so a target directly above or below the eye is slightly off until the next mouse drag.

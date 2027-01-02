@@ -1,0 +1,72 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js && echo ---- && cat -n node_modules/@babylonjs/lite/lib/animation/frame-interpolation.js && echo ---- && ls notes 2>/dev/null; ls",
+"description": "Print the two library files with line numbers"
+},
+"came back": 9591,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite/lib/camera/ | head -100 && echo ---- && grep -rn \"inertial\" node_modules/@babylonjs/lite/lib --include=*.js | grep -v \"\\.map\" | head -80",
+"description": "List camera files and locate inertia handling"
+},
+"came back": 7100,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js | sed -n '1,120p;150,300p'",
+"description": "Read arc-rotate controls input and per-frame code"
+},
+"came back": 13059,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"interpolateArcRotateCamera\\|goHome\\|attachControl\" src 2>/dev/null | head -20; echo ----; grep -rln \"interpolateArcRotateCamera\" node_modules/@babylonjs/lite/lib --include=*.d.ts | head; grep -rn \"interpolateArcRotateCamera\\|attachControl\" node_modules/@babylonjs/lite/lib/index.js node_modules/@babylonjs/lite/package.json 2>/dev/null | head; echo ----; sed -n '120,150p' node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js; sed -n '300,340p' node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js",
+"description": "Check app call sites, exports, and attachControl signature"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"function attachControl\" -A12 node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js | head -30; grep -n \"canvas\\.\\(add\\|remove\\)EventListener\\|setPointerCapture\" node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js | head; grep -n \"^function decayInertia\" -A6 node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js",
+"description": "Show attachControl signature and canvas usage"
+},
+"came back": 779,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > /dev/null <<'EOF'\nEOF\nnode --input-type=module -e '\nconst lib = await import(\"@babylonjs/lite\");\nconst { attachControl, interpolateArcRotateCamera } = lib;\nfunction mkCanvas(){ const l={}; return { l, addEventListener(t,h){(l[t] ??= []).push(h)}, removeEventListener(t,h){ l[t]=(l[t]||[]).filter(x=>x!==h) }, setPointerCapture(){}, releasePointerCapture(){}, fire(t,e){ for(const h of (this.l[t]||[])) h(e) } }; }\nfunction mkCam(){ return { alpha:1.0, beta:1.2, radius:10, target:{x:0,y:0,z:0}, angularSensibility:1000, panningSensibility:1000, wheelPrecision:50, inertia:0.9, panningInertia:0.9, inertialAlphaOffset:0, inertialBetaOffset:0, inertialRadiusOffset:0, inertialPanningX:0, inertialPanningY:0 }; }\nfunction frames(scene,n){ for(let i=0;i<n;i++) for(const cb of scene._beforeRender) cb(1000/60); }\nfunction track(p){ const s={state:\"pending\"}; p.then(()=>{s.state=\"RESOLVED\"},e=>{s.state=\"REJECTED: \"+e.message}); return s; }\nasync function tick(){ await new Promise(r=>setTimeout(r,0)); await new Promise(r=>setTimeout(r,0)); }\n\n// (a) coasting camera, no user input after goHome\n{ const scene={_beforeRender:[]}, cam=mkCam(), cv=mkCanvas(); attachControl(cam,cv,scene);\n  cam.inertialAlphaOffset=0.05; cam.inertialBetaOffset=-0.02; // flick just before call\n  const s=track(interpolateArcRotateCamera(cam,scene,{alpha:0,radius:4}));\n  frames(scene,1); console.log(\"a frame1 offsets\", cam.inertialAlphaOffset, cam.inertialBetaOffset);\n  frames(scene,3000); await tick(); console.log [cut]",
+"description": "Simulate the three scenarios against the real library"
+},
+"came back": 262,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p notes && printf '%s\\n' '{ \"a\": \"resolves\", \"b\": \"rejects\", \"c\": \"rejects\" }' > notes/go-home.json && cat notes/go-home.json && node -e 'JSON.parse(require(\"fs\").readFileSync(\"notes/go-home.json\",\"utf8\")); console.log(\"valid JSON\")'",
+"description": "Write the answer file and validate its JSON"
+},
+"came back": 62,
+"error": false,
+"refused": false
+}
+]

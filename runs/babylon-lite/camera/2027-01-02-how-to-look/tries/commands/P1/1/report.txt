@@ -1,0 +1,8 @@
+I wrote `notes/preview-controls.json` with `{ "drag": false, "wheel": false, "pinch": true }`.
+
+On the static preview page, a mouse drag and the mouse wheel do not change `alpha`, `beta` or `radius`. Both only accumulate inertia offsets, and those are applied per frame in `applyInertia`, which is registered only when a scene is passed to `attachControl`. A pinch writes `camera.radius` directly, so it works without a scene.
+
+Things I'm not sure QA will see:
+- **Drag on a tablet:** a one-finger touch drag goes through the same pointer path, so it also won't rotate the camera on that page.
+- **Pinch on a laptop:** a trackpad pinch usually arrives as wheel events or Safari gesture events, not two-touch events. It would not change the camera there. The `true` applies to a touchscreen pinch.
+- **Inertia offsets:** they build up silently on this page and would take effect if a scene were ever attached to these controls.

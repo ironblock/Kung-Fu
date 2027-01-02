@@ -1,0 +1,8 @@
+I wrote `src/fly-to-place.ts` with `flyToPlace` and the exported `Place` type, and it type-checks with `tsc`. I also ran a temporary vitest suite against a fake scene with 8 cases (arrival, a yaw wrap past ±π, and interruption from a second `flyToPlace`, from `flyGeospatialCameraToAsync`, and from user input), and all passed. I deleted that test file afterward so the only change is the module; I can add it back if you want it kept.
+
+I wrapped the library's `flyGeospatialCameraToAsync`, because its promise resolves the same way on arrival and on interruption. After it settles, `flyToPlace` compares the camera's yaw, pitch, radius and centre with the place, and returns `true` only if they match.
+
+Things I'm not certain of:
+- **Tolerances are my choice.** Yaw, pitch and radius must match to about 1e-9, and the centre to 1e-6 of the planet radius (about 6 m on Earth). A flight interrupted within roughly that distance of its end would be reported as `true`.
+- **Places near the poles may report `false`.** The library clamps the centre away from the poles internally, so a place above about 87° latitude never matches exactly. I assumed your "within the camera's limits" covers this.
+- **Non-finite durations are treated as 1 ms.** The library would otherwise never finish a NaN or Infinity flight, and the promise would hang.

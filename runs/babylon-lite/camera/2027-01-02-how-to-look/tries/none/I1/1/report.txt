@@ -1,0 +1,12 @@
+I wrote `notes/go-home.json` with a: resolves, b: rejects, c: rejects. I could not run anything, because Bash was denied in this session, so the answers come from reading the 1.39.0 source (`arc-rotate-interpolate.js`, `frame-interpolation.js`, `arc-rotate-controls.js`). I was unable to run the harness I had written to check them.
+
+- **(a) resolves.** The flick leaves inertia offsets on the camera. The first interpolation frame zeroes them, and nothing new changes the pose, so the per-frame check passes and the promise resolves.
+- **(b) rejects.** A mouse move during the transition sets an inertia offset. On the next frame the controls apply it to alpha or beta before the interpolation step runs. The step sees the pose has changed and throws "ArcRotate camera interpolation was interrupted.", so the promise rejects. A press with no movement does not reject it.
+- **(c) the first call rejects.** The second call's first frame moves the camera toward its own goal. On the next frame the first call sees the pose differ from what it recorded and throws. Its promise rejects with the same message, and the second call's promise resolves normally.
+
+Things I'm not sure of:
+- The answers are untested. Running the script would confirm them.
+- (a) assumes the render loop is running. The flick's inertia is discarded on the interpolation's first frame, so the order of `attachControl` and `goHome` doesn't change the result.
+- The library's own docs say the interpolation is interrupted by any pose change, which matches this reading.
+
+For the try/catch, (b) and (c) are expected outcomes, so `goHome` should catch the rejection and treat it as "superseded or interrupted" rather than as an error. The rejection is a plain `Error`.

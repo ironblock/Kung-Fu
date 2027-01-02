@@ -1,0 +1,10 @@
+I wrote `src/limited-orbit.ts`, but I could not run the behavioral checks. The Bash tool was denied partway through, so only the typecheck ran.
+
+**What I did:** `attachLimitedOrbit` calls the library's `setCameraLimits` with the min and max as radius limits, then `attachControl` with the scene. Zoom paths (wheel inertia, pinch, direct writes) all go through the radius setter, which calls the library's clamp hook, so the distance stays in range. The returned function detaches the controls and the limit hook and restores the camera's previous radius-limit fields. It rejects non-finite values, `minDistance <= 0`, and `minDistance > maxDistance` with a `RangeError`. `tsc -p .` passes under the project's strict config.
+
+**Limit-field readers:** `clampCameraToLimits` (`arc-rotate-controls.js:14`) is the main one. It runs through the `_clampToLimits` hook, which the alpha/beta/radius setters call whenever the value changes (`arc-rotate.js:89`). `setCameraLimits` also runs it once immediately. Two other readers exist: `arc-rotate-interpolate.js:81` reads the radius limits while `interpolateArcRotateCamera` runs each frame, and `scene-size.js:26` reads `upperRadiusLimit` for ground sizing.
+
+**Not verified or unsure:**
+- The scratch harness (wheel, pinch, disposer, and bad-argument checks) was never run, so runtime behavior is checked by reading the library code only.
+- The `.d.ts` comment says `attachControl`'s per-frame loop enforces the limits, but the code enforces them in the setters. I followed the code.
+- Dispose resets the two radius-limit fields to their previous values, which is my choice and not something you asked for.
