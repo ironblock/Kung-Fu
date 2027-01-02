@@ -4,7 +4,9 @@ Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer app
 
 ## Why
 
-Two trials came before this one. In [the first](../2026-12-31-cost-trial/README.md), notes did not make an answer cheaper. In [the second](../2027-01-01-rely-on-notes/README.md), the same notes did, once the student was told to rely on them and to search less. That trial had no stance that was told to search less and had no notes. So it could not say which of the two saved the cost.
+Two trials came before this one. In [the first](../2026-12-31-cost-trial/README.md), notes did not make an answer cheaper. In [the second](../2027-01-01-rely-on-notes/README.md), the same notes did, once the student was told to rely on them and to search less.
+
+That second trial had no stance that was told to search less and had no notes. So it could not say which of the two saved the cost.
 
 [The streams of both](../2027-01-02-where-the-cost-goes/README.md) show where the cost goes. Looking up the fact that a note gives is between a tenth and a quarter. Other types and signatures are about a fifth.
 
@@ -34,7 +36,7 @@ All are the same Haiku model at effort `medium`. Each stance makes 30 attempts: 
 
 ## The rows
 
-I wrote 18 rows for the facts, in `rows/`, and 22 for names, in `names/`. They look for what the claims say. No `shows` states the answer.
+I wrote 17 rows for the facts, in `rows/`, and 24 for names, in `names/`. They look for what the claims say. No `shows` states the answer.
 
 - **I knew the answers when I wrote them.** A good pattern holds part of the answer. So this trial tests good rows, and not what it costs to write them.
 - **They use `grep` and `sed`.** `ley check` reads them, and says "not checked", because it has no shape for `grep`. A glossary would use `rg` or `ast-grep`. In the last two trials no student used `rg`, and I do not know that their sandbox has it.
@@ -52,7 +54,7 @@ The price and the ratio are those of the first trial, and so are the rule's five
 | `names` against `commands` | Do rows for names cut it further? |
 | `limit` against `none` | What does the limit do alone? |
 
-**A stance wins a pair** if the rule says that it costs less by a fifth or more, and it is not shown to pass less. Passing is compared by `bench/rule.py`, at a quarter and with its own 95% interval. That sees only a large loss. So I also read each failure.
+**A stance wins a pair** if the rule says that it costs less by a fifth or more. It must also not be shown to pass less. Passing is compared by `bench/rule.py`, at a quarter and with its own 95% interval. That sees only a large loss. So I also read each failure.
 
 **Tried on made-up students,** with `trial.py simulate`: a true saving of 30% is "shown" 96 times in 100, and one of 20% is 43 times. With no true difference, no saving of a fifth was shown in 300 trials.
 
