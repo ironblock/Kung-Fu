@@ -1,0 +1,8 @@
+I wrote `src/feed.ts` and it type-checks with `tsc`. I could not run it against a real renderer, so the resize path is based on reading the Babylon Lite 1.48.0 source, not a live run. The feed is a full-canvas target drawn first each frame, with `autoMirror: false` so it only draws the subjects. `showOn` binds each screen's `feed` sampler, and the resize callback re-binds every screen inside `resizeEngine`, so the first frame after a resize is already correct.
+
+I checked the wiring with a temporary mocked test (six cases, all passing), then deleted it because you asked only for `feed.ts`. Things I'm not sure of:
+
+- **Unverified on a GPU.** Nothing here runs WebGPU, so the resize behaviour and the screen output are untested.
+- **Screen materials must declare `feed`.** `showOn` throws if they don't. If someone later swaps `screen.material` for one without `feed`, the per-frame re-bind will throw.
+- **Defaults I didn't set.** The feed uses the engine's default clear colour, and I did not check UV orientation in the screen shader.
+- **Screens are held until the app ends.** `makeFeed` keeps a reference to every screen passed to `showOn`, so removed screens aren't released.

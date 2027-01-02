@@ -1,0 +1,10 @@
+I wrote `src/feed.ts` in the app folder and changed nothing else. I could not compile or run it: Bash was denied in this session, so there was no `tsc`, no vitest, and no scene run. I checked the types and the runtime path by reading the Babylon Lite 1.48.0 typings and source.
+
+What it does: `makeFeed` creates a canvas-sized render target (same format and depth format as the scene's default pass), then adds a render task at the front of the scene's frame graph that draws only `subjects` with the scene camera. `showOn` binds the feed to the screen's `feed` sampler and rebinds every screen on resize and each frame.
+
+Things I'm not sure of:
+- **Not run.** Treat it as untested until you run `tsc` and a real WebGPU frame.
+- **Call order:** `makeFeed` must run before `registerScene`. Later calls to it are not handled.
+- **Orientation:** the feed texture is flagged `invertY: true`, and I found no sign that `ShaderMaterial` applies that flip. Your screen shader may need to flip V.
+- **Depth format:** `depth24plus-stencil8` with 1 sample is inferred from the scene's default pass. If your MSAA or depth setup changes, this has to match.
+- **Self-sampling:** a screen passed in `subjects` would sample the feed it is writing. I did not guard against that.

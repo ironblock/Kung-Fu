@@ -1,0 +1,378 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List project files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls -R .claude | head -50 && ls node_modules/@babylonjs/lite/lib | head -100 && grep -ril \"thin\" node_modules/@babylonjs/lite/lib --include=*.d.ts | head -30; grep -ril \"indirect\" node_modules/@babylonjs/lite/lib node_modules/@babylonjs/lite/index.d.ts | head -30",
+"description": "Inspect src, config, and search Lite for thin/indirect APIs"
+},
+"came back": 3546,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/mesh && cat thin-instance.js && echo ---- && cat mesh-indexed-indirect.js && echo ---- && cat ../render-shader/render-draw-indirect.js | head -200",
+"description": "Read thin-instance and indirect draw source"
+},
+"came back": 15076,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -rn \"_drawArgsInstanceCount\\|_drawArgsBuffer\\|enableThinInstanceDynamicDrawCount\\|setThinInstanceDrawCount\" lib --include=*.js | grep -v \"\\.map\" | head -60",
+"description": "Trace draw-args and instance-count usage in library"
+},
+"came back": 2079,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat mesh/thin-instance-gpu.js | head -150",
+"description": "Read thin-instance GPU draw-args logic"
+},
+"came back": 5439,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"syncThinInstanceForDraw\\|syncThinInstanceDrawArgs\" --include=*.js . | grep -v \"\\.map\"; echo ----; grep -rn \"syncThinInstanceForDraw\\|syncThinInstanceDrawArgs\" --include=*.js . | grep -v \"\\.map\" | grep -v \"^./mesh/thin-instance-gpu.js\"",
+"description": "Find where thin-instance draw sync is used"
+},
+"came back": 2047,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 180,290p _chunks/pbr-geometry-view-Douwv8g0.js; echo ----; sed -n 60,110p material/shader/shader-thin-instance.js",
+"description": "Read how thin draw args are recorded in pbr and shader paths"
+},
+"came back": 7128,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"setThinInstance\\|enableThinInstance\\|ThinInstanceDynamic\\|DrawCount\\|syncThinInstance\\|thinInstances\\|_drawArgs\" index.d.ts | head -60; echo ----; grep -rln \"setThinInstanceCount\\|setThinInstanceDrawCount\\|enableThinInstanceDynamicDrawCount\" lib --include=*.js | grep -v map; echo ----; grep -n \"export\" lib/index.js | grep -i \"thin\" | head; ls lib/mesh | head -80",
+"description": "Check public exports and type declarations for thin-instance APIs"
+},
+"came back": 2157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 4625,4660p index.d.ts; echo ----; sed -n 15570,15625p index.d.ts; echo ----; sed -n 6080,6100p index.d.ts; echo ----; grep -n \"ThinInstanceData\\b\" index.d.ts | head -3; grep -n \"export declare function setThinInstances\\|export declare function setRenderDrawCount\\|export declare function setRenderDrawIndirect\\|export declare function setThinInstanceDrawCount\\|export declare function enableThinInstanceWorldBounds\" index.d.ts",
+"description": "Read public thin-instance type declarations and docs"
+},
+"came back": 8479,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 17650,17680p index.d.ts; echo ----; grep -rln \"createRenderBundle\\|executeBundles\" lib --include=*.js | grep -v map; echo ----; grep -rn \"thinInstances\\|\\._version\" lib/render/*.js lib/scene/*.js 2>/dev/null | grep -v \"\\.map\" | head -40",
+"description": "Inspect ThinInstanceData type and render bundle invalidation"
+},
+"came back": 1580,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rl \"createRenderBundle\" lib | grep -v \"\\.map\" ; echo ----; grep -rl \"visibilityEpoch\\|bumpVisibilityEpoch\" lib | grep -v \"\\.map\" | head -20; echo ----; grep -n \"bumpVisibilityEpoch\\|_visibilityEpoch\" lib/engine/engine.js | head",
+"description": "Find render bundle and visibility epoch usage in library"
+},
+"came back": 908,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -n \"\" frame-graph/render-task-base.js | grep -n -i \"bundle\\|version\\|epoch\\|count\\|thin\" | head -80",
+"description": "Inspect render bundle caching and invalidation rules"
+},
+"came back": 1120,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 305,360p frame-graph/render-task-base.js; echo ----; cat scene/visibility.js | head -80; echo ----; sed -n 1,20p engine/engine.js",
+"description": "Read bundle replay and visibility epoch logic"
+},
+"came back": 4115,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"invalidateRenderBundles\" index.d.ts; grep -rn \"function invalidateRenderBundles\" lib --include=*.js | grep -v map; echo ----; grep -n \"update\\b\\|\\.update(\" lib/frame-graph/render-task-base.js | head -30; echo ----; grep -rn \"function drawList\" -A25 lib/frame-graph/*.js lib/render/*.js 2>/dev/null | grep -v map | head -50",
+"description": "Check public invalidateRenderBundles and update call order"
+},
+"came back": 1443,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 8598,8608p index.d.ts; echo ----; sed -n 370,390p lib/frame-graph/render-task-base.js; echo ----; grep -rn \"function invalidateRenderBundles\" -A8 lib | grep -v \"\\.map:\" | head -20; echo ----; grep -rn \"updateInstances\\|\\.update(context\" lib/material/standard/standard-group-builder.js | head",
+"description": "Read invalidateRenderBundles doc and update call site"
+},
+"came back": 2238,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare interface Mesh \\|export declare class Mesh\" index.d.ts; L=$(grep -n \"export declare interface Mesh \\|export declare class Mesh\" index.d.ts | head -1 | cut -d: -f1); sed -n \"${L},$((L+60))p\" index.d.ts | cut -c1-220; echo ----; grep -n \"bumpVisibilityEpoch\" index.d.ts | head -3; echo ----; grep -rn \"_renderingContexts\\|_renderables\" lib/scene/*.js | grep -v \"\\.map:\" | head -10",
+"description": "Inspect Mesh interface and engine/scene back-references"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare (interface|class) Mesh\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 54,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "bumpVisibilityEpoch",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 16,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 9517,
+"limit": 60
+},
+"came back": 4825,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_runtimeThinBuild|_renderableGen\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "!*.map",
+"output_mode": "content",
+"-n": true,
+"head_limit": 40
+},
+"came back": 2582,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "function registerScene|function _registerMesh|mesh\\._engine\\s*=|\\._scene\\s*=",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "!*.map",
+"output_mode": "content",
+"-n": true,
+"head_limit": 40
+},
+"came back": 233,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_engine\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/mesh",
+"glob": "!*.map",
+"output_mode": "content",
+"-n": true,
+"head_limit": 30
+},
+"came back": 189,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (createMesh|createBox|createSphere|createMeshFromData|createGeometry)\\w*\\(",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 10
+},
+"came back": 1464,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "updateBindings\\(",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/frame-graph",
+"glob": "!*.map",
+"output_mode": "content",
+"-n": true,
+"-C": 3
+},
+"came back": 1258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (setSubtreeVisible|createTransformNode)\\b|export declare interface SceneNode\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 251,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function \\w*(nvalidat|Bundle|Visib|visib|Epoch)\\w*\\(",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 390,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (setThinInstanceMatrix|setThinInstanceCount|setThinInstances|enableThinInstanceDynamicDrawCount|flushThinInstances)\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 454,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export (declare )?type Mat4\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 3
+},
+"came back": 16,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "\\bMat4\\b\\s*(=|\\{|<|;|extends)|interface Mat4\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 2,
+"head_limit": 8
+},
+"came back": 325,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "Mat4\\s*=|type Mat4|Mat4 \\{|Mat4 extends",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 2,
+"head_limit": 8
+},
+"came back": 111,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/crowd.ts",
+"content": "import {\n    enableThinInstanceDynamicDrawCount,\n    setThinInstanceCount,\n    setThinInstanceMatrix,\n    setThinInstances,\n} from \"@babylonjs/lite\";\nimport type { Mat4, Mesh } from \"@babylonjs/lite\";\n\nexport interface Crowd {\n    setCount(count: number): void;\n}\n\nconst MATRIX_FLOATS = 16;\nconst ZERO_MATRIX = new Float32Array(MATRIX_FLOATS) as unknown as Mat4;\n\nfunction checkCount(count: number, total: number): void {\n    if (!Number.isInteger(count) || count < 0 || count > total) {\n        throw new RangeError(`crowd count ${count} must be an integer from 0 to ${total}`);\n    }\n}\n\n/**\n * Draw `people` (one 4x4 matrix per person, 16 numbers each) as thin instances of `mesh`,\n * in one draw call per frame. Call before the mesh is added to a scene.\n *\n * - \"indirect\": the draw reads its instance count from a GPU args buffer. `setCount` changes\n *   that count with no re-record of cached render bundles.\n * - \"direct\": the draw is a `drawIndexed` with the total person count, in every frame.\n *   Lite 1.48.0 promotes a direct thin-instance draw to indirect as soon as its count changes,\n *   so the count never changes here. People past `count` get zeroed matrices, which rasterize\n *   nothing. Every person is therefore vertex-processed on each frame, unlike the indirect crowd.\n */\nexport function makeCrowd(mesh: Mesh, people: Float32Array, draws: \"direct\" | \"indirect\"): Crowd {\n    if (draws !== \"direct\" && draws !== \"indirect\") {\n        throw new RangeError(`unknown crowd draw ki [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "setThinInstanceCount|setThinInstanceMatrix|setThinInstances\\b|enableThinInstanceDynamicDrawCount",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content",
+"-n": true
+},
+"came back": 421,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "setThinInstanceMatrix,|enableThinInstanceDynamicDrawCount,|setThinInstanceCount,",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/index.js",
+"output_mode": "content",
+"-n": true,
+"-o": true
+},
+"came back": 185,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,10 @@
+I wrote `src/feed.ts` at `BOX/app/src/feed.ts`. It is unverified: Bash was denied partway through, so I could not run `tsc` or any test, and there is no GPU to render against.
+
+`makeFeed` creates a canvas-sized target and a render task that draws only the subjects, with `autoMirror: false`, placed before the scene's default pass. `showOn` binds a screen's `feed` sampler to that target. After a resize, the library swaps the texture's GPU view without changing the screen's material, so screens would keep sampling the old view. The code re-binds every screen from the resize callback, which the library fires during `resizeEngine`, before that frame draws.
+
+Things I'm not sure of:
+- I checked the behaviour by reading the 1.48.0 source, not by rendering.
+- Screens are held in a `Set`, so a screen material you dispose stays referenced until the feed is dropped.
+- The subject list is fixed when `makeFeed` is called; later additions to the array are ignored.
+- The feed clears to `scene.clearColor`, which is tracked each frame.
+- `showOn` throws if a subject is also a screen, since that would sample the texture it draws into.

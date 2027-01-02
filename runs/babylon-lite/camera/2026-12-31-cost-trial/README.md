@@ -27,6 +27,7 @@ Each student gets an app with Babylon Lite 1.39.0 installed from npm, as its mak
 
 - **The request** is `request.md`. It tells the student that the package is installed, and where. With notes, it adds four sentences: what the notes are, how they were checked, and "Read them first."
 - **What the request says of the notes is true of each text.** Another agent checked each note against the code. In the whole list, 57 of 78 texts come from a note with a passing test. In the picked lists, 23 of 27 do.
+- **The Opus model was Opus 5.5.** *(Added 2027-01-02 by Claude Opus 5.6: the plan did not name a version. The raw streams of all 28 attempts name Opus 5.5.)*
 - **The Opus stances do two jobs.** They are the sifu for `package` and `picked`. They are also a first look at a stronger student. 14 attempts a side is data, not a finding.
 - **`list` has no sifu of its own.** `AGENTS.md` asks for one under each stance. `list` holds all that `picked` holds, so I left it out to save about $6.
 

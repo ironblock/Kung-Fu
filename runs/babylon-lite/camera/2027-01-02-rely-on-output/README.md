@@ -117,18 +117,21 @@ With any one task left out, the ratio is between 1.01 and 1.12. Over right answe
 | `claims` | 1.20 (1.07 to 1.40) | the same, byte for byte |
 | `output` | 0.87 (0.79 to 0.93) | gained the words on relying |
 
-**The claims cost a fifth more this time, and nothing in their request changed.** I do not know why. It may be chance: one task, B2, went from 134,000 to 275,000. It may be the service. The last trial also kept each session for a last question, and this one did not.
+**The claims cost a fifth more this time, and nothing in their request changed.** I do not know why.
+
+It may be chance: one task, B2, went from 134,000 to 275,000. It may be the service. The last trial also kept each session for a last question, and this one did not.
 
 So the gap closed from both sides, and this trial cannot say how much of that the words did. It also means that two runs of the same request can differ by about a fifth. A single trial of this size should not be read closer than that.
 
-**The last trial's main result still stands, and is smaller.** These 52 attempts of `claims` cost 0.71 (0.60 to 0.82) of the last trial's `limit`, where its own 30 cost 0.59. The two were not run side by side.
+**The last trial's main result still stands, and is smaller.** These 52 attempts of `claims` cost 0.71 (0.60 to 0.82) of the last trial's `limit`, where its own 30 cost 0.59. Both runs together cost 0.67 (0.58 to 0.76). The new ones were not run side by side with `limit`.
 
 ### Is real output believed more than a claim?
 
 **Nothing here shows it.** The output was not cheaper, and 49 of 52 of its students opened the file that it came from. Of those with claims, 23 of 52 did.
 
 - **Where the note is the whole answer,** in P1 and I1, no student of `claims` looked in the library: 8 of 8. Of `output`, 5 of 8 did. There the output cost 1.41 of the claim. That is two tasks, and decides nothing.
-- **Elsewhere the output paid for itself.** Its students spent 20,000 more on the fact's file, and 11,000 less on types and signatures. They also spent 5,000 less on finding files. A command names its file, and a claim does not. That is my reading, and the trial did not test it.
+- **Elsewhere the output paid for itself.** Its students spent 20,000 more on the fact's file, and 11,000 less on types and signatures. They also spent 5,000 less on finding files.
+- **My reading of that, not tested:** a command names its file, and a claim does not.
 
 ### The failures
 

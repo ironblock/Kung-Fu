@@ -1,0 +1,449 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && cat node_modules/@babylonjs/lite/package.json | head -40 && ls node_modules/@babylonjs/lite",
+"description": "Inspect app layout and Babylon Lite package"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -ril \"indirect\\|thinInstance\" node_modules/@babylonjs/lite --include=*.d.ts | head -50",
+"description": "Find type declarations mentioning indirect or thin instances"
+},
+"came back": 39,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -i \"indirect\\|thinInstance\\|instanc\" node_modules/@babylonjs/lite/index.d.ts | head -150; wc -l node_modules/@babylonjs/lite/index.d.ts; ls src .claude; cat tsconfig.json vitest.config.ts",
+"description": "Search API declarations for indirect and instancing"
+},
+"came back": 13689,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n 270,300p $F; echo ----; sed -n 6020,6105p $F; echo ----; sed -n 9760,9800p $F; echo ----; sed -n 4620,4645p $F",
+"description": "Read thin-instance and indirect draw declarations"
+},
+"came back": 9869,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; grep -n \"ThinInstanceData\\|setThinInstances\\|flushThinInstances\\|drawIndexedIndirect\\|getMeshIndexedDrawInfo\\|MeshIndexedDrawInfo\\|thinInstanceCount\\|instanceCount\" $F | head -60; echo; grep -rn \"indirect\" node_modules/@babylonjs/lite/lib --include=*.js -il | head -40",
+"description": "Find thin-instance data types and indirect draw usage"
+},
+"came back": 1671,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n 15580,15640p $F; echo ----; sed -n 15180,15200p $F; echo ----; sed -n 17650,17680p $F; echo ----; sed -n 7750,7765p $F; echo ----; sed -n 6975,6985p $F; echo ----; sed -n 13375,13392p $F; echo; grep -rli \"indirect\" node_modules/@babylonjs/lite/lib | head -40",
+"description": "Read setThinInstances and indirect draw docs"
+},
+"came back": 11989,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/mesh && wc -l thin-instance.js thin-instance-gpu.js mesh-indexed-indirect.js && cat thin-instance.js | head -400",
+"description": "Read thin-instance implementation"
+},
+"came back": 13010,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat mesh/thin-instance-gpu.js; echo -----; cat mesh/mesh-indexed-indirect.js; echo -----; cat render-shader/render-draw-indirect.js | head -150",
+"description": "Read GPU thin-instance sync and indirect helpers"
+},
+"came back": 7612,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"syncThinInstanceForDraw\" --include=*.js . ; echo ----; for f in $(grep -rl \"syncThinInstanceForDraw\" --include=*.js . | grep -v \"\\.map\"); do echo \"== $f\"; grep -n \"syncThinInstanceForDraw\\|drawArgs\\|instanceCount\\|_drawArgs\\|drawIndexedIndirect\\|drawIndexed(\" $f; done",
+"description": "Find where thin-instance draw path decides direct vs indirect"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "syncThinInstanceForDraw|_drawArgsBuffer|_drawArgsInstanceCount",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "*.js",
+"output_mode": "content",
+"-n": true
+},
+"came back": 3093,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 185,260p _chunks/pbr-geometry-view-Douwv8g0.js; echo ----; sed -n 315,345p material/pbr/pbr-renderable.js",
+"description": "Read how thin draw args select indirect draw"
+},
+"came back": 5058,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "createRenderBundle|executeBundles|bumpVisibilityEpoch|_bundle",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "*.js",
+"output_mode": "files_with_matches"
+},
+"came back": 471,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export \\{.*bumpVisibilityEpoch|function bumpVisibilityEpoch",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/engine.js",
+"output_mode": "content",
+"-n": true,
+"-A": 6
+},
+"came back": 705,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat scene/visibility.js | head -120; echo ----; grep -n \"_vis\\|bundle\" frame-graph/render-task-base.js | head -40",
+"description": "Inspect visibility epoch and render bundle invalidation"
+},
+"came back": 1445,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 300,360p frame-graph/render-task-base.js",
+"description": "Read render bundle replay logic"
+},
+"came back": 2371,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"invalidateRenderBundles\\|bumpVisibilityEpoch\\|registerScene\\|export declare function renderFrame\" index.d.ts | head; echo ----; grep -rn \"invalidateRenderBundles\" lib --include=*.js | grep -v \"\\.map\" | head; echo ----; grep -n \"thinInstances\" index.d.ts | head -5; sed -n 9555,9570p index.d.ts",
+"description": "Check public render bundle invalidation and thin instance typing"
+},
+"came back": 1977,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function invalidateRenderBundles\\|export declare function setThinInstanceCount\\|export declare function enableThinInstanceDynamicDrawCount\\|export declare function setThinInstances\\b\" index.d.ts; sed -n 140,155p lib/mesh/mesh-factories.js; grep -n \"mesh-factories\\|thin-instance\" lib/index.js | head; grep -n \"ThinInstanceData\\|thinInstances?:\" index.d.ts | head",
+"description": "Confirm public exports for bundle invalidation and thin instance APIs"
+},
+"came back": 2559,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "_renderableVersion\\+\\+|bumpVisibilityEpoch\\(\\)|setSubtreeVisible",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "*.js",
+"output_mode": "content",
+"-n": true,
+"head_limit": 80
+},
+"came back": 6462,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "setSubtreeVisible|setMeshDrawRange|markRenderable|renderableVersion|visibility",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"head_limit": 40
+},
+"came back": 1995,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"^export declare interface Mesh \\|^export declare interface Mesh extends\" index.d.ts; L=$(grep -n \"^export declare interface Mesh extends\\|^export declare interface Mesh \" index.d.ts | head -1 | cut -d: -f1); sed -n \"${L},$((L+60))p\" index.d.ts; echo ----; grep -n \"EngineContext\" index.d.ts | head -5; grep -n \"bumpVisibilityEpoch\\|_vis\\b\" index.js | head -3",
+"description": "Inspect Mesh interface for engine access"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "^export declare interface Mesh\\b|^export declare interface Mesh ",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 3
+},
+"came back": 207,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 9517,
+"limit": 75
+},
+"came back": 5263,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "^export declare interface SceneNode |^    visible\\?|^    children|^    readonly children|^    children:",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 2
+},
+"came back": 1239,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "F32|U32",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/typed-arrays.js",
+"output_mode": "content",
+"-n": true
+},
+"came back": 113,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/crowd.ts",
+"content": "import {\n    enableThinInstanceDynamicDrawCount,\n    setSubtreeVisible,\n    setThinInstanceCount,\n    setThinInstances,\n    type Mesh,\n    type SceneNode,\n} from \"@babylonjs/lite\";\n\nexport interface Crowd {\n    setCount(count: number): void;\n}\n\ntype ThinInstances = NonNullable<Mesh[\"thinInstances\"]>;\n\n/**\n * Internal Babylon Lite field (1.48.0). The renderer promotes a direct thin-instance draw to\n * indirect arguments as soon as the active count differs from the count it first saw. Keeping\n * this equal to the current count keeps the draw direct. It is not in the public typings.\n */\ntype ThinInstancesWithDrawCount = ThinInstances & { _drawArgsInstanceCount?: number };\n\n/**\n * Make any cached opaque render bundles re-record on the next frame.\n *\n * Opaque bundles bake `drawIndexed(indexCount, count)` in at record time, and the only public\n * trigger for re-recording is a visibility change (which bumps the global visibility epoch).\n * Toggling visibility off and back on is the public way to bump it. Each node's visibility is\n * restored afterwards, so the mesh and any children end up exactly as they were.\n */\nfunction rerecordBundles(mesh: Mesh): void {\n    const saved: Array<[SceneNode, boolean | undefined]> = [];\n    const save = (node: SceneNode): void => {\n        saved.push([node, node.visible]);\n        for (const child of node.children) save(child);\n    };\n    save(mesh);\n\n    const visible = mesh.visible !== false;\n    setSubtreeVisible(mesh, !visible);\n    setSubtreeV [cut]"
+},
+"came back": 157,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx tsc -p tsconfig.json 2>&1 | head -30; echo EXIT=$?",
+"description": "Type-check the app sources"
+},
+"came back": 224,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "readonly visible|visible: boolean|visible\\?: boolean",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-B": 3,
+"head_limit": 30
+},
+"came back": 976,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 13944,
+"limit": 40
+},
+"came back": 2051,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/crowd.ts",
+"old_string": "/**\n * Make any cached opaque render bundles re-record on the next frame.\n *\n * Opaque bundles bake `drawIndexed(indexCount, count)` in at record time, and the only public\n * trigger for re-recording is a visibility change (which bumps the global visibility epoch).\n * Toggling visibility off and back on is the public way to bump it. Each node's visibility is\n * restored afterwards, so the mesh and any children end up exactly as they were.\n */\nfunction rerecordBundles(mesh: Mesh): void {\n    const saved: Array<[SceneNode, boolean | undefined]> = [];\n    const save = (node: SceneNode): void => {\n        saved.push([node, node.visible]);\n        for (const child of node.children) save(child);\n    };\n    save(mesh);\n\n    const visible = mesh.visible !== false;\n    setSubtreeVisible(mesh, !visible);\n    setSubtreeVisible(mesh, visible);\n    for (const [node, value] of saved) node.visible = value;\n}",
+"new_string": "/**\n * Make cached opaque render bundles re-record on the next frame.\n *\n * Opaque bundles bake `drawIndexed(indexCount, count)` in at record time. The only public\n * trigger for re-recording is a visibility change, which bumps the global visibility epoch.\n * Toggling the mesh's visibility off and back on is the public way to do that. The mesh ends\n * up visible in the same state it started in. Only called for meshes without children.\n */\nfunction rerecordBundles(mesh: Mesh): void {\n    const visible = mesh.visible !== false;\n    setSubtreeVisible(mesh, !visible);\n    setSubtreeVisible(mesh, visible);\n}"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/crowd.ts",
+"old_string": "    if (people.length % 16 !== 0) {\n        throw new RangeError(`makeCrowd: people.length must be a multiple of 16, got ${people.length}`);\n    }\n\n    const total = people.length / 16;",
+"new_string": "    if (people.length % 16 !== 0) {\n        throw new RangeError(`makeCrowd: people.length must be a multiple of 16, got ${people.length}`);\n    }\n    if (draws === \"direct\" && mesh.children.length > 0) {\n        throw new Error(\"makeCrowd: a direct crowd mesh must not have children (its visibility is toggled to re-record bundles)\");\n    }\n\n    const total = people.length / 16;"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/crowd.ts",
+"old_string": "    type Mesh,\n    type SceneNode,\n} from \"@babylonjs/lite\";",
+"new_string": "    type Mesh,\n} from \"@babylonjs/lite\";"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/crowd.tmp.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport type { Mesh } from \"@babylonjs/lite\";\nimport { setThinInstanceCount } from \"@babylonjs/lite\";\nimport { makeCrowd } from \"./crowd\";\n// Internal modules of the pinned package, used only to drive the real per-frame sync.\n// @ts-expect-error internal deep import for verification only\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\n// @ts-expect-error internal deep import for verification only\nimport { _vis } from \"../node_modules/@babylonjs/lite/lib/engine/engine.js\";\n\nfunction fakeEngine() {\n    const writes: Array<{ buffer: unknown; offset: number; size: number }> = [];\n    const engine = {\n        _device: {\n            createBuffer: (d: { size: number }) => ({ size: d.size, destroy() {} }),\n            queue: {\n                writeBuffer: (buffer: unknown, offset: number, _src: unknown, _so: number, size: number) => {\n                    writes.push({ buffer, offset, size });\n                },\n            },\n        },\n    };\n    return { engine, writes };\n}\n\nconst gpu = { indexCount: 36, _firstIndex: 0, _baseVertex: 0 };\n\nfunction people(n: number): Float32Array {\n    const a = new Float32Array(n * 16);\n    for (let i = 0; i < n; i++) a[i * 16 + 12] = i; // translation x = person index\n    return a;\n}\n\nfunction newMesh(): Mesh {\n    return { thinInstances: null, children: [], visible: undefined } as unknown as Mesh;\n}\n\n// One frame: returns how the draw is issued. [cut]"
+},
+"came back": 166,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -80",
+"description": "Run verification tests with vitest"
+},
+"came back": 4083,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/crowd.tmp.test.ts",
+"old_string": "function fakeEngine() {",
+"new_string": "(globalThis as any).GPUBufferUsage = {\n    MAP_READ: 1, MAP_WRITE: 2, COPY_SRC: 4, COPY_DST: 8, INDEX: 16, VERTEX: 32,\n    UNIFORM: 64, STORAGE: 128, INDIRECT: 256, QUERY_RESOLVE: 512,\n};\n\nfunction fakeEngine() {"
+},
+"came back": 176,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | grep -v \"registry.npmjs\" | tail -80",
+"description": "Rerun verification tests with GPU flag globals"
+},
+"came back": 4083,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/lib/engine/gpu-flags.js"
+},
+"came back": 719,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/crowd.tmp.test.ts",
+"old_string": "import { describe, expect, it } from \"vitest\";\nimport type { Mesh } from \"@babylonjs/lite\";\nimport { setThinInstanceCount } from \"@babylonjs/lite\";\nimport { makeCrowd } from \"./crowd\";\n// Internal modules of the pinned package, used only to drive the real per-frame sync.\n// @ts-expect-error internal deep import for verification only\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\n// @ts-expect-error internal deep import for verification only\nimport { _vis } from \"../node_modules/@babylonjs/lite/lib/engine/engine.js\";\n\n(globalThis as any).GPUBufferUsage = {\n    MAP_READ: 1, MAP_WRITE: 2, COPY_SRC: 4, COPY_DST: 8, INDEX: 16, VERTEX: 32,\n    UNIFORM: 64, STORAGE: 128, INDIRECT: 256, QUERY_RESOLVE: 512,\n};",
+"new_string": "import { describe, expect, it, vi } from \"vitest\";\nimport type { Mesh } from \"@babylonjs/lite\";\nimport { setThinInstanceCount } from \"@babylonjs/lite\";\nimport { makeCrowd } from \"./crowd\";\n// Internal modules of the pinned package, used only to drive the real per-frame sync.\n// @ts-expect-error internal deep import for verification only\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\n// @ts-expect-error internal deep import for verification only\nimport { _vis } from \"../node_modules/@babylonjs/lite/lib/engine/engine.js\";\n\n// The library captures GPUBufferUsage when its module loads, so define it before imports run.\nvi.hoisted(() => {\n    (globalThis as any).GPUBufferUsage = {\n        MAP_READ: 1, MAP_WRITE: 2, COPY_SRC: 4, COPY_DST: 8, INDEX: 16, VERTEX: 32,\n        UNIFORM: 64, STORAGE: 128, INDIRECT: 256, QUERY_RESOLVE: 512,\n    };\n});"
+},
+"came back": 176,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | grep -v \"registry.npmjs\" | tail -80",
+"description": "Rerun verification tests after hoisting the global"
+},
+"came back": 324,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm src/crowd.tmp.test.ts && npx tsc -p tsconfig.json; echo TSC_EXIT=$?; ls src",
+"description": "Remove temporary test file and type-check again"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/src/crowd.ts"
+},
+"came back": 3777,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx tsc -p tsconfig.json; echo TSC_EXIT=$?",
+"description": "Type-check the app sources"
+},
+"came back": 356,
+"error": false,
+"refused": false
+}
+]

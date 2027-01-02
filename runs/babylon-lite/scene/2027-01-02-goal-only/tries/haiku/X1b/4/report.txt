@@ -1,0 +1,7 @@
+I wrote `src/measure.ts` with `measureCrowd` as specified. It draws the crowd as thin instances with a seeded random size each frame, and it returns the mean of the 200 frames after 10 warm-up frames. I couldn't finish the comparison you asked for, though, because in Babylon Lite 1.48.0 the `"direct"` option can't be measured for a crowd whose size changes. The first size change switches a thin-instance mesh to indirect draw arguments, and it never switches back. So `measureCrowd(..., "direct", ...)` throws instead of returning an indirect-draw time labelled as direct. `"indirect"` works.
+
+Things I'm not sure of:
+- **Direct draws:** you'll need another way to compare. Options are a separate benchmark with a fixed crowd size, or accepting that direct is just the first frame. I didn't pick one for you.
+- **No GPU run:** I type-checked the file, and I checked the library's draw-argument logic with a fake device. I didn't run it on a real GPU, so the timing numbers and the real draw path are unverified.
+- **Draw-path check:** the direct/indirect check reads the private `_drawArgsBuffer` field, which is fine on 1.48.0 but would break on an upgrade.
+- **Timing scope:** `time()` may include other work in the frame, and the draw-count change is the only per-frame change inside `measureCrowd`.

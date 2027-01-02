@@ -70,6 +70,7 @@ CN, CU, MN = f"{CAM}/2026-11-15-camera-notes", f"{CAM}/2026-11-15-camera-union",
 SC, AN = f"{SCN}/2026-11-15-scene", f"{ANI}/2026-11-18-animation"
 # The mend of #71: techniques that quoted the words of an error.
 CW, SW = f"{CAM}/2026-12-31-error-words", f"{SCN}/2026-12-31-error-words"
+CT = f"{CAM}/2027-01-02-target-note"
 SOURCES = {
     "camera": (
         [(f"{CN}/writers/fw-{n}/facts.json", f"fw-{n}", CN, day("2026-11-15"), "writer") for n in range(1, 7)]
@@ -78,7 +79,8 @@ SOURCES = {
            # The edit's README: written on 2026-11-17, and handed to no subject.
            (f"{CU}/edit/facts.json", "editor", CU, day("2026-11-17"), "edit"),
            (f"{MN}/mend/facts.json", "mender", MN, day("2026-11-18"), "mend"),
-           (f"{CW}/mend/facts.json", "words-mender", CW, day("2026-12-31"), "mend")]),
+           (f"{CW}/mend/facts.json", "words-mender", CW, day("2026-12-31"), "mend"),
+           (f"{CT}/mend/facts.json", "target-mender", CT, day("2027-01-02"), "mend")]),
     "scene": (
         [(f"{SC}/writers/fw-{n}/facts.json", f"fw-{n}", SC, day("2026-11-15"), "writer") for n in range(7, 11)]
         + [(f"{SC}/writers/fw-{n}/facts-mended.json", "mender", SC, day("2026-11-15"), "mended") for n in range(7, 11)]

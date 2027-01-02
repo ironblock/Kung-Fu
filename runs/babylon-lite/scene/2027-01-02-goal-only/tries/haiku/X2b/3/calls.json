@@ -1,0 +1,302 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List project files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude; cat tsconfig.json vitest.config.ts; ls node_modules/@babylonjs/lite/lib | head -100; wc -l node_modules/@babylonjs/lite/index.d.ts; ls node_modules/@babylonjs/lite/README.md && head -c 3000 node_modules/@babylonjs/lite/README.md",
+"description": "Inspect src, config, and Babylon Lite lib layout"
+},
+"came back": 4516,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n -i \"renderTarget\\|RenderTarget\" index.d.ts | head -150",
+"description": "Search type declarations for render target APIs"
+},
+"came back": 9707,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 3915,3940p index.d.ts; echo ----; sed -n 4215,4240p index.d.ts; echo ----; sed -n 13492,13600p index.d.ts; echo ----; sed -n 11005,11020p index.d.ts",
+"description": "Read render target texture declarations"
+},
+"came back": 11448,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 13600,13625p index.d.ts; echo ----; grep -n \"addMeshToTask\\|removeMeshFromTask\\|autoMirror\\|mirror\\|export declare function registerScene\\|export declare function unregister\\|export declare function addToScene\\|export declare function removeFromScene\\|export declare interface Task \\|export declare function createSceneContext\\|beforeRender\\|onBeforeRender\\|onAfterRender\\|addTask\\|scheduleTask\\|frameGraph\\b\" index.d.ts | head -120",
+"description": "Read render task config and scheduling related APIs"
+},
+"came back": 9099,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 160,300p index.d.ts; echo ----; sed -n 13240,13270p index.d.ts; echo ----; sed -n 17265,17290p index.d.ts; echo ----; sed -n 13140,13152p index.d.ts; echo ---; sed -n 10915,10930p index.d.ts; echo ----; sed -n 3615,3640p index.d.ts",
+"description": "Read task scheduling, mesh-to-task, and beforeRender APIs"
+},
+"came back": 14977,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"setTexture\\|setSampler\\|export declare class ShaderMaterial\\|export declare interface ShaderMaterial\\|createShaderMaterial\\|setMaterialTexture\\|setShaderTexture\\|disposeShaderMaterial\\|disposeMaterial\\|export declare function disposeTexture\\|export declare function createTexture2D\\|createRenderableTexture\\|export declare function createDefaultCamera\\|defaultRenderTask\\|scRT\" index.d.ts | head -80",
+"description": "Search for ShaderMaterial texture binding APIs"
+},
+"came back": 3043,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 15255,15270p index.d.ts; echo ----; sed -n 15685,15760p index.d.ts; echo ----; sed -n 4020,4040p index.d.ts; echo ----; sed -n 3893,3912p index.d.ts",
+"description": "Read ShaderMaterial texture binding docs"
+},
+"came back": 8914,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"createSurfaceRenderTargetTexture\" lib | head; f=$(grep -rl \"export function createSurfaceRenderTargetTexture\" lib | head -1); echo \"FILE $f\"; grep -n \"export function createSurfaceRenderTargetTexture\" -A60 \"$f\" | head -150",
+"description": "Locate createSurfaceRenderTargetTexture implementation"
+},
+"came back": 13107,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && node -e '\nconst fs=require(\"fs\");\nfor (const f of [\"texture/texture-backing.js\",\"texture/rtt.js\"]) {\n  const p=fs.existsSync(f)?f:null;\n  if(!p){console.log(\"missing\",f);continue;}\n}' ; for f in texture/texture-backing.js.map; do node -e '\nconst m=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"));\nconst i=m.sourcesContent.findIndex(s=>s&&s.includes(\"_replaceTextureBacking\"));\nconsole.log(m.sources[i]); console.log(m.sourcesContent[i].slice(0,6000));\n' texture/texture-backing.js.map; done",
+"description": "Read texture backing replacement source"
+},
+"came back": 1972,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -l \"export function setShaderTexture\" -r . --include=*.map | head; f=$(grep -rl \"export function setShaderTexture\" . --include=*.map | head -1); node -e '\nconst m=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"));\nconst i=m.sourcesContent.findIndex(s=>s&&s.includes(\"export function setShaderTexture\"));\nconst s=m.sourcesContent[i];\nconst k=s.indexOf(\"export function setShaderTexture\");\nconsole.log(m.sources[i]); console.log(s.slice(Math.max(0,k-200),k+2500));\n' \"$f\"",
+"description": "Read setShaderTexture implementation"
+},
+"came back": 759,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rl \"function setShaderTexture\" . | head; echo; grep -rl \"setShaderTexture\" . | head -20",
+"description": "Find files defining setShaderTexture"
+},
+"came back": 405,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node -e '\nconst m=JSON.parse(require(\"fs\").readFileSync(\"material/shader/shader-material.js.map\",\"utf8\"));\nconst i=m.sourcesContent.findIndex(s=>s&&s.includes(\"function setShaderTexture\"));\nconst s=m.sourcesContent[i];\nconst k=s.indexOf(\"export function setShaderTexture\");\nconsole.log(m.sources[i]); console.log(s.slice(k,k+2200));\nconst j=s.indexOf(\"function \", 0);\n' ; node -e '\nconst m=JSON.parse(require(\"fs\").readFileSync(\"material/shader/shader-material.js.map\",\"utf8\"));\nconst i=m.sourcesContent.findIndex(s=>s&&s.includes(\"function setShaderTexture\"));\nconst s=m.sourcesContent[i];\nconst k=s.indexOf(\"function _bindTextureDecl\") ; console.log(k);\n' ",
+"description": "Read setShaderTexture source from shader material map"
+},
+"came back": 2254,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"export declare interface SurfaceContext\" -A25 index.d.ts | head -60; echo ----; grep -n \"presentationFormat\\|preferredFormat\\|getPreferredCanvasFormat\\|depth24plus\\|depth32float\\|depthFormat\" index.d.ts | head -30; echo ----; grep -n \"export declare interface SceneContext \" -A30 index.d.ts | grep -n \"surface\\|clear\\|camera\\|frameGraph\" ; echo ----; grep -n \"export declare interface Mesh \" -A5 index.d.ts | head; grep -n \"    material\" index.d.ts | head -5",
+"description": "Check surface format, depth format, scene fields, and Mesh.material"
+},
+"came back": 3887,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -rl \"export function createRenderTask\" . --include=*.map | head -3; f=$(grep -rl \"export function createRenderTask(\" . --include=*.map | head -1); node -e '\nconst m=JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"));\nconst i=m.sourcesContent.findIndex(s=>s&&s.includes(\"export function createRenderTask(\"));\nconsole.log(m.sources[i]); console.log(m.sourcesContent[i].slice(0,5000));\n' \"$f\"",
+"description": "Read createRenderTask implementation source"
+},
+"came back": 759,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p \"$TMPDIR/probe\" && cat > \"$TMPDIR/probe/src.mjs\" <<'EOF'\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nconst root = \"BOX/app/node_modules/@babylonjs/lite/lib\";\nconst needle = process.argv[2];\nconst ctx = Number(process.argv[3] ?? 4000);\nconst walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);\nfor (const f of walk(root).filter((f) => f.endsWith(\".map\"))) {\n  const m = JSON.parse(fs.readFileSync(f, \"utf8\"));\n  (m.sourcesContent || []).forEach((s, i) => {\n    if (!s || !s.includes(needle)) return;\n    const k = s.indexOf(needle);\n    console.log(\"=== \" + m.sources[i] + \" @\" + k);\n    console.log(s.slice(Math.max(0, k - 200), k + ctx));\n  });\n}\nEOF\nnode \"$TMPDIR/probe/src.mjs\" \"export function createRenderTask(\" 3000",
+"description": "Search bundled source maps for createRenderTask"
+},
+"came back": 3246,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" \"function _createAutomaticRenderTask\" 3500; echo; node \"$TMPDIR/probe/src.mjs\" \"autoMirror\" 600 | head -150",
+"description": "Read automatic render task creation and autoMirror handling"
+},
+"came back": 10988,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"enableRenderTaskMeshRefresh\\|export declare function createRenderTask\\|export declare function getFrameGraphTasks\" index.d.ts; node \"$TMPDIR/probe/src.mjs\" \"defaultRenderTask\" 1200 | grep -v \"^\\s*$\" | head -80",
+"description": "Check exports and default render task setup"
+},
+"came back": 4290,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" \"export function createSceneContext(\" 2500",
+"description": "Read createSceneContext default task setup"
+},
+"came back": 2740,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" 'name: \"scene\"' 1200 | head -60; node \"$TMPDIR/probe/src.mjs\" \"_createRenderTargetState(\" 1500 | head -40",
+"description": "Find default scene render task depth configuration"
+},
+"came back": 3982,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" \"clrColor\" 300 | grep -n \"clrColor\\|===\" | head -30; echo ----; node \"$TMPDIR/probe/src.mjs\" \"config.cam\" 300 | head -30; echo ----; node \"$TMPDIR/probe/src.mjs\" \"function _addTaskAtStart\\|export function addTaskAtStart\" 900 | head -40",
+"description": "Check clear colour and camera fallback in render task source"
+},
+"came back": 2115,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" \"const taskClearColor = config.clrColor\" 1800",
+"description": "Read linear render task execute source"
+},
+"came back": 2065,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node \"$TMPDIR/probe/src.mjs\" \".cam ??\" 200 | head -20; node \"$TMPDIR/probe/src.mjs\" \"config.cam\" 10 | head; node \"$TMPDIR/probe/src.mjs\" \"scene.camera\" 10 | head -3; node \"$TMPDIR/probe/src.mjs\" \"export function isShaderMaterial\" 300 | head -12",
+"description": "Verify camera fallback for render tasks"
+},
+"came back": 2397,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function isShaderMaterial\\|export declare function addTaskAtStart\\|export declare function setShaderTexture\" index.d.ts; node \"$TMPDIR/probe/src.mjs\" \"export function _resolveRenderTargetSize\" 900 | head -30; ls BOX/app/node_modules/.bin | grep -i \"^tsc$\\|vitest\"; ls BOX/app/node_modules | head -50",
+"description": "Confirm exports, size resolution, and available dev tools"
+},
+"came back": 1499,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/feed.ts",
+"content": "import {\n    addMeshesToTask,\n    addTaskAtStart,\n    createRenderTask,\n    createSurfaceRenderTargetTexture,\n    enableRenderTaskMeshRefresh,\n    isShaderMaterial,\n    onRenderTargetTextureResize,\n    setShaderTexture,\n} from \"@babylonjs/lite\";\nimport type { EngineContext, Material, Mesh, SceneContext, ShaderMaterial } from \"@babylonjs/lite\";\n\nexport interface Feed {\n    showOn(screen: Mesh): void;\n}\n\n/** Name of the sampler every screen material declares for the live picture. */\nconst SAMPLER_NAME = \"feed\";\n\n/**\n * Creates a live picture of `subjects`, seen through the scene's camera.\n *\n * Each frame, before the scene is drawn, only `subjects` are drawn into a texture\n * that always matches the canvas size. `showOn` binds that texture to a screen's\n * `ShaderMaterial` sampler named `feed`.\n *\n * Call this before `registerScene`. Subjects are read when the feed is built, so\n * they must be in the list up front. Screens may be shown on at any time.\n */\nexport function makeFeed(engine: EngineContext, scene: SceneContext, subjects: Mesh[]): Feed {\n    // Same color format and depth format as the scene's own direct target.\n    // Single-sample, because the texture is sampled by screens later.\n    // Sized to the surface, so it follows canvas resizes and stays sharp.\n    const target = createSurfaceRenderTargetTexture(engine, {\n        lbl: \"feed\",\n        format: scene.surface.format,\n        dFormat: \"depth24plus-stencil8\",\n        samples: 1,\n        size: scene.surface,\n     [cut]"
+},
+"came back": 148,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ./node_modules/.bin/tsc -p tsconfig.json 2>&1 | head -40; echo \"exit=${PIPESTATUS[0]}\"",
+"description": "Type-check the project with tsc"
+},
+"came back": 5,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc -p tsconfig.json > \"$TMPDIR/probe/tsc.txt\" 2>&1; echo \"exit=$?\"; head -40 \"$TMPDIR/probe/tsc.txt\"",
+"description": "Re-run type-check and capture real exit code"
+},
+"came back": 6,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/feed.scratch.test.ts",
+"content": "import { describe, expect, it, vi, beforeEach } from \"vitest\";\n\nconst calls = {\n    rtCallback: null as null | (() => void),\n    setShaderTexture: [] as Array<[unknown, string, unknown]>,\n};\n\nvi.mock(\"@babylonjs/lite\", () => {\n    return {\n        createSurfaceRenderTargetTexture: vi.fn((_engine: unknown, desc: any) => {\n            const texture = { tag: \"facade\", view: \"v0\" };\n            return { rt: { _descriptor: desc, tag: \"rt\" }, texture, depthTexture: null, __desc: desc };\n        }),\n        createRenderTask: vi.fn((cfg: any) => ({ tag: \"task\", cfg })),\n        enableRenderTaskMeshRefresh: vi.fn(),\n        addMeshesToTask: vi.fn(),\n        addTaskAtStart: vi.fn(),\n        onRenderTargetTextureResize: vi.fn((_res: unknown, cb: () => void) => {\n            calls.rtCallback = cb;\n            return () => {};\n        }),\n        isShaderMaterial: vi.fn((m: any) => m && m.isShader === true),\n        setShaderTexture: vi.fn((m: any, name: string, tex: unknown) => {\n            calls.setShaderTexture.push([m, name, tex]);\n        }),\n    };\n});\n\nimport * as lite from \"@babylonjs/lite\";\nimport { makeFeed } from \"./feed\";\n\nconst surface = { tag: \"surface\", format: \"bgra8unorm\" };\nconst scene: any = { surface, tag: \"scene\" };\nconst engine: any = { tag: \"engine\" };\n\nbeforeEach(() => {\n    calls.setShaderTexture.length = 0;\n    calls.rtCallback = null;\n    vi.clearAllMocks();\n});\n\ndescribe(\"makeFeed wiring\", () => {\n    it(\"creates a canvas-sized single-sample target and an auto [cut]"
+},
+"came back": 161,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run > \"$TMPDIR/probe/vitest.txt\" 2>&1; echo \"exit=$?\"; tail -40 \"$TMPDIR/probe/vitest.txt\"",
+"description": "Run the scratch vitest wiring tests"
+},
+"came back": 206,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm src/feed.scratch.test.ts && ls -la src && ./node_modules/.bin/tsc -p tsconfig.json > \"$TMPDIR/probe/tsc2.txt\" 2>&1; echo \"tsc exit=$?\"",
+"description": "Remove scratch test and re-run type-check"
+},
+"came back": 170,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,8 @@
+I wrote `src/preview.ts` with `makePreview` matching your signature. The task is built on the first `show()`, and `hide()` turns it off. `tsc` is clean, and a temporary mocked test of the call order and enable/disable behaviour passed; I removed that test afterwards. I couldn't run it on a GPU, so real frame timing and the first-frame stall are unverified.
+
+Things I'm not sure of or that you should know:
+- **Call order:** `show()` must be called after `registerScene()` has resolved, because the preview task is recorded into the scene's frame graph at that point.
+- **Eager texture:** the 256×256 texture is created in `makePreview`, because `texture` must exist when it returns. That's about 256 KB, paid even if the preview is never opened.
+- **Thin instances:** the layout choice depends on the library's private colour flag. If it doesn't match, the first draw compiles a pipeline synchronously.
+- **Hiding:** the task stays in the frame graph once created; hidden, it skips its pass entirely, and its GPU resources are kept for the next `show()`.
+- **Pending hide:** if `hide()` runs while `show()` is still preparing pipelines, the `show()` promise resolves without drawing anything.

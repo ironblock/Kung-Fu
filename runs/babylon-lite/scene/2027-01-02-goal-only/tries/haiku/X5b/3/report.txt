@@ -1,0 +1,8 @@
+I wrote `src/booth.ts` with `makeBooth` and `photograph`. Each call adds the product to the scene, resets the shadow caster list to the set plus every product so far, waits for the scene build and shadow preparation, then calls `renderFrame(engine, 0)` as the last step before the promise resolves. Calls queue behind each other. It type-checks, and I checked the ordering and caching with a temporary mocked vitest file, which I then deleted because you asked only for `booth.ts`. I could not test any real rendering without a GPU.
+
+Things I was not sure of:
+- **Products accumulate.** I read "the product stays there for the later pictures" as staying in the scene for later photographs, so each shot includes all earlier products. If each product should be cleared after its shot, tell me and I'll change it.
+- **The initial caster list is assumed.** The library doesn't expose the generator's current casters, so I seed the list with `set`. Any other mesh that casts through `shadows` would drop out on the first shot.
+- **Canvas timing is unverified.** The promise resolves in the same task as `renderFrame`, so a save in the continuation should see that frame. I could not confirm this in a browser.
+- **Failures are not rolled back.** If shadow preparation fails, the product stays in the scene and the caster list. The next shot will retry with it included.
+- **The product doesn't receive shadows.** I only set it to cast, as you asked. If the generator is PCF, its projection fits the caster bounds, so adding products may shift the shadows.

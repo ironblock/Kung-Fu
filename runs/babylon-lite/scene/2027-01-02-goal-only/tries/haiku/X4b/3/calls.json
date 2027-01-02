@@ -1,0 +1,192 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src && ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List app files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls node_modules/@babylonjs/lite/lib | head -80 && grep -rn \"isEnabled\\|setEnabled\\|isVisible\" node_modules/@babylonjs/lite/index.d.ts | head -40",
+"description": "Inspect src, config, and Babylon Lite API for enable/visibility"
+},
+"came back": 2054,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && for l in 575 8149 15941; do sed -n \"$((l-12)),$((l+3))p\" index.d.ts; echo ----; done; grep -n \"SceneContext\\b\" index.d.ts | head -20; grep -n \"export declare interface SceneContext\\|export interface SceneContext\\|type SceneContext\" index.d.ts",
+"description": "Show isEnabled declarations and SceneContext references"
+},
+"came back": 4886,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 13890,13925p index.d.ts; echo ----; grep -n \"export declare interface Mesh \\|export declare class Mesh \\|export declare interface SceneEntity\\|export declare type SceneEntity\\|export declare interface RenderingContext_2\" index.d.ts",
+"description": "Read SceneContext and locate Mesh declarations"
+},
+"came back": 2402,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare interface SceneNode \" index.d.ts; L=$(grep -n \"export declare interface SceneNode \" index.d.ts | cut -d: -f1); sed -n \"$L,$((L+60))p\" index.d.ts; echo ----; sed -n 9517,9540p index.d.ts",
+"description": "Read SceneNode and Mesh declarations"
+},
+"came back": 4741,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"setMeshVisible\\|function registerScene\\|renderBundle\\|RenderBundle\" index.d.ts | head -40",
+"description": "Find setMeshVisible and render bundle references"
+},
+"came back": 741,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 5985,6000p index.d.ts; echo ----; sed -n 8598,8610p index.d.ts; echo ----; sed -n 13236,13248p index.d.ts; echo ----; sed -n 15550,15566p index.d.ts; echo ----; grep -n \"setSubtreeVisible\" index.d.ts | head; echo ----; grep -n \"setSubtreeVisible\" lib/index.js lib/*/*.js 2>/dev/null | head",
+"description": "Read render-bundle and setMeshVisible documentation"
+},
+"came back": 2198,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls lib | head; grep -rln \"setSubtreeVisible\" lib | head; ",
+"description": "Locate setSubtreeVisible implementation"
+},
+"came back": 521,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rl \"function setSubtreeVisible\" lib | head -3; F=$(grep -rl \"function setSubtreeVisible\" lib | grep -v map | head -1); L=$(grep -n \"function setSubtreeVisible\" $F | cut -d: -f1); sed -n \"$((L-15)),$((L+45))p\" $F",
+"description": "Read setSubtreeVisible implementation"
+},
+"came back": 221,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/scene/visibility.js",
+"description": "Read visibility.js implementation"
+},
+"came back": 1212,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"\\.visible\" lib --include=*.js | grep -v \"\\.map\" | grep -v \"gizmo\\|xr/\\|loader-\\|gaussian\" | head -30; echo ----; grep -n \"export declare interface SurfaceContext\" -A12 index.d.ts | grep -n \"engine\" ; echo ----; grep -n \"invalidateRenderBundles\\|setSubtreeVisible\" lib/index.js | head",
+"description": "Check renderer visibility use, engine field, and exports"
+},
+"came back": 2247,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface SurfaceContext\" -A15 index.d.ts | head -30; echo ----; grep -n \"invalidateRenderBundles\\|setSubtreeVisible\\|setMeshVisible\" lib/index.js lib/scene/index.js 2>/dev/null | head; grep -rln \"invalidateRenderBundles\" lib --include=*.js | grep -v map | head -3; echo ----; grep -n \"RenderingContext_2 \" -A6 index.d.ts | head -20",
+"description": "Check SurfaceContext, and export wiring for helpers"
+},
+"came back": 2028,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -o \"setSubtreeVisible as setMeshVisible\\|[a-zA-Z_ ,]*invalidateRenderBundles[a-zA-Z_, ]*\" lib/index.js | head -5; grep -n \"^export {\" lib/index.js | head -3; grep -n \"setSubtreeVisible\" lib/index.js",
+"description": "Confirm setMeshVisible and invalidateRenderBundles exported"
+},
+"came back": 2249,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/costs.js",
+"content": "// Per-mesh draw cost for a Babylon Lite scene.\n//\n// For each mesh, the cost is how much longer one frame takes with every mesh\n// drawn, compared with one frame where only that mesh is hidden:\n//\n//     cost(mesh) = time(all meshes) - time(all meshes except this one)\n//\n// Only the mesh's own visibility flag is changed. Its children keep their\n// visibility, so a child mesh is counted under its own name, not its parent's.\n// Every visibility change is undone before moving on, even if time() throws.\n\nimport { invalidateRenderBundles, setMeshVisible } from \"@babylonjs/lite\";\n\n// Pairs of [node, visible] for a node and all its descendants, parents first.\nfunction snapshot(node, out = []) {\n\tout.push([node, node.visible]);\n\tfor (const child of node.children) snapshot(child, out);\n\treturn out;\n}\n\n// Applies the pairs in order. Each setMeshVisible cascades to the node's\n// subtree, and the parents-first order means every node's own entry is applied\n// last, so each node ends at its recorded value.\nfunction restore(pairs) {\n\tfor (const [node, visible] of pairs) setMeshVisible(node, visible);\n}\n\n// Hides only `mesh` and leaves the visibility of its descendants unchanged.\nfunction hideOnly(mesh, pairs) {\n\tsetMeshVisible(mesh, false); // cascades to the whole subtree\n\tfor (const [node, visible] of pairs) {\n\t\tif (node !== mesh) setMeshVisible(node, visible); // put children back\n\t}\n}\n\nexport async function costOfEach(scene, time) {\n\tconst engine = scene.surface.engine;\n\tconst costs =  [cut]"
+},
+"came back": 149,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node --input-type=module -e 'import(\"@babylonjs/lite\").then(m=>console.log(typeof m.setMeshVisible, typeof m.invalidateRenderBundles)).catch(e=>console.log(\"ERR\", e.message))' 2>&1 | head -5",
+"description": "Check that the library imports in Node"
+},
+"came back": 17,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p \"$TMPDIR/costs-test\" && cat > \"$TMPDIR/costs-test/test.mjs\" <<'EOF'\nimport { costOfEach } from \"BOX/app/src/costs.js\";\n\nfunction node(name, cost, children = [], visible) {\n  const n = { name, cost, children, parent: null };\n  if (visible !== undefined) n.visible = visible;\n  for (const c of children) c.parent = n;\n  return n;\n}\nfunction makeScene(roots) {\n  const all = [];\n  const walk = (n) => { all.push(n); n.children.forEach(walk); };\n  roots.forEach(walk);\n  return { meshes: all, surface: { engine: { bundles: 0 } } };\n}\n// Frame cost = 1 + sum of own costs of meshes whose own flag is not false.\nfunction makeTime(scene, log) {\n  return async () => {\n    log.push(\"frame\");\n    let t = 1;\n    for (const m of scene.meshes) if (m.visible !== false) t += m.cost;\n    return t;\n  };\n}\nconst snap = (scene) => scene.meshes.map(m => [m.name, m.visible]);\nconst eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(msg + \"\\n\" + JSON.stringify(a) + \"\\n\" + JSON.stringify(b)); };\n\n// 1. flat, one starts hidden\n{\n  const s = makeScene([node(\"A\", 5), node(\"B\", 2), node(\"C\", 9, [], false)]);\n  const before = snap(s);\n  const log = [];\n  const r = await costOfEach(s, makeTime(s, log));\n  eq([...r.entries()], [[\"A\", 5], [\"B\", 2], [\"C\", 0]], \"flat costs\");\n  eq(snap(s), before, \"flat state restored\");\n  eq(log.length, 4, \"one frame per mesh plus baseline\");\n  console.log(\"1 ok\", [...r]);\n}\n// 2. nested: parent P (own 3) wit [cut]",
+"description": "Run scratch tests of costOfEach with fake scene"
+},
+"came back": 761,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 140,160p lib/mesh/mesh-factories.js",
+"description": "Read invalidateRenderBundles implementation"
+},
+"came back": 1238,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && sed -i 's/surface: { engine: { bundles: 0 } }/surface: { engine: { _renderingContexts: [] } }/' \"$TMPDIR/costs-test/test.mjs\" && node \"$TMPDIR/costs-test/test.mjs\"",
+"description": "Rerun scratch tests with corrected engine mock"
+},
+"came back": 87,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && sed -i '' 's/surface: { engine: { bundles: 0 } }/surface: { engine: { _renderingContexts: [] } }/' \"$TMPDIR/costs-test/test.mjs\" && node \"$TMPDIR/costs-test/test.mjs\"",
+"description": "Fix engine mock in scratch test and run it"
+},
+"came back": 109,
+"error": false,
+"refused": false
+}
+]

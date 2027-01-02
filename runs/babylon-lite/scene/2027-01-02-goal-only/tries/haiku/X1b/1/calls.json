@@ -1,0 +1,266 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List app files and Babylon Lite package info"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && find . -name \"*.d.ts\" | head -100 && grep -ril \"indirect\" --include=*.d.ts . | head -30",
+"description": "Find type declarations and indirect-draw references"
+},
+"came back": 25,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls -la src .claude; cat tsconfig.json vitest.config.ts; cd node_modules/@babylonjs/lite && wc -l index.d.ts && grep -n -i \"indirect\\|thinInstance\\|ThinInstance\\|EngineContext\\b\\|SceneContext\\b\\|drawIndexed\\|drawIndirect\" index.d.ts | head -150",
+"description": "Inspect src, configs, and search API typings"
+},
+"came back": 20924,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -i \"indirect\\|thinInstance\\|ThinInstance\" index.d.ts | grep -v \"^2[0-9][0-9]:.*createComputeIndirect\" | head -200",
+"description": "Search typings for indirect and thin-instance APIs"
+},
+"came back": 6072,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 9760,9800p index.d.ts; echo ----; sed -n 6080,6102p index.d.ts; echo ----; sed -n 15585,15640p index.d.ts; echo ----; sed -n 14700,14720p index.d.ts; echo ----; sed -n 17650,17670p index.d.ts; echo ----; sed -n 4620,4650p index.d.ts",
+"description": "Read thin-instance and draw-mode declarations"
+},
+"came back": 11466,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls lib | head -80; echo; grep -rl -i \"dynamicDrawCount\\|DrawCount\" lib | head -40",
+"description": "Locate runtime code related to draw counts"
+},
+"came back": 1045,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && wc -l mesh/thin-instance.js && cat mesh/thin-instance.js",
+"description": "Read thin-instance runtime implementation"
+},
+"came back": 12936,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"_drawArgsBuffer\\|_drawArgsInstanceCount\\|drawIndexedIndirect\\|_drawArgs\" --include=*.js . | grep -v \"\\.map\" | head -60",
+"description": "Trace draw-args buffer usage across runtime"
+},
+"came back": 3454,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat mesh/thin-instance-gpu.js; echo -----; sed -n 130,160p material/standard/standard-renderable.js; echo ----; sed -n 80,100p material/shader/shader-thin-instance.js",
+"description": "Read thin-instance GPU draw-args logic"
+},
+"came back": 7819,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat mesh/mesh-indexed-indirect.js | head -120; echo ----; grep -rn \"mode: \\|\\\"indirect\\\" :\\|? \\\"indirect\\\"\\|\\\"direct\\\"\" --include=*.js . | grep -v \"\\.map\" | head -30; echo ----; grep -n \"getMeshIndexedDrawInfo\\|IndexedDrawInfo\\|registerScene\\|export declare function addToScene\" ../index.d.ts | head",
+"description": "Inspect indirect-args writer and mode selection"
+},
+"came back": 2472,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && sed -n 85,110p lib/mesh/mesh-indexed-indirect-borrow.js; echo ----; grep -n \"DrawInfo\\|drawInfo\" index.d.ts | head; echo ----; grep -n \"registerScene\\|unregisterScene\" index.d.ts | head -20",
+"description": "Read indexed draw info and scene registration APIs"
+},
+"came back": 2806,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function registerScene\\|export declare function addToScene\\|export declare function renderFrame\\|export declare function createNullEngine\\|export declare function unregisterScene\" index.d.ts; sed -n 3615,3670p index.d.ts; sed -n 14740,14745p index.d.ts >/dev/null; grep -n \"export declare function registerScene\" -B12 index.d.ts | head -40",
+"description": "Find registerScene, addToScene, and null engine declarations"
+},
+"came back": 5025,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && grep -n \"thinDrawArgs\\|tiSync\\|syncThinInstanceForDraw\" material/standard/standard-renderable.js | head; echo ----; grep -rn \"syncThinInstanceForDraw\" --include=*.js . | grep -v \"\\.map\" | head; echo ----; grep -n \"_syncThinInstanceForDraw\\|enableThinInstanceDynamicDrawCount\" -r --include=*.js . | grep -v \"\\.map\" | head",
+"description": "Check which renderables choose indirect args"
+},
+"came back": 1939,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | tr '\\n' ' '; echo; ls node_modules/@webgpu 2>/dev/null; node --version",
+"description": "List installed dev tool binaries and Node version"
+},
+"came back": 76,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p $TMPDIR/probe && cat > $TMPDIR/probe/probe.mjs <<'EOF'\nimport * as L from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nconst people = new Float32Array(16 * 4);\nfor (let i = 0; i < 4; i++) people.set([1,0,0,0, 0,1,0,0, 0,0,1,0, i,0,0,1], i * 16);\nconst mesh = { thinInstances: null, _gpu: { indexCount: 36, indexBuffer: {}, indexFormat: \"uint16\" } };\nconst mode = (m) => (m.thinInstances?._drawArgsBuffer ? \"indirect\" : \"direct\");\nconst fakeDevice = { createBuffer: () => ({ size: 20, destroy() {} }), queue: { writeBuffer() {} } };\nconst engine = { _device: fakeDevice };\nconst draw = () => L.syncThinInstanceDrawArgs ? null : null; // placeholder\nconst sync = (m) => {\n  const ti = m.thinInstances;\n  // mirror of syncThinInstanceForDraw without the GPU buffer upload (same branch logic)\n  return ti;\n};\n// Use the real exported helper\nconst { syncThinInstanceForDraw } = await import(\"BOX/app/node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\");\nconst gpu = mesh._gpu;\n// Case A: direct, count changes\nL.setThinInstances(mesh, people, 4);\nlet r = syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu);\nconsole.log(\"A frame0 count=4 ->\", r ? \"indirect\" : \"direct\", mode(mesh));\nL.setThinInstanceCount(mesh, 2);\nr = syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu);\nconsole.log(\"A frame1 count=2 ->\", r ? \"indirect\" : \"direct\", mode(mesh));\nL.setThinInstanceCount(mesh, 4);\nr = syncT [cut]",
+"description": "Probe real library direct/indirect promotion with fake device"
+},
+"came back": 673,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd $TMPDIR/probe && sed -i '1i globalThis.GPUBufferUsage = { MAP_READ:1, MAP_WRITE:2, COPY_SRC:4, COPY_DST:8, INDEX:16, VERTEX:32, UNIFORM:64, STORAGE:128, INDIRECT:256, QUERY_RESOLVE:512 };\\nglobalThis.GPUShaderStage = { VERTEX:1, FRAGMENT:2, COMPUTE:4 };\\nglobalThis.GPUTextureUsage = { COPY_SRC:1, COPY_DST:2, TEXTURE_BINDING:4, STORAGE_BINDING:8, RENDER_ATTACHMENT:16 };' probe.mjs && node probe.mjs 2>&1 | head -30",
+"description": "Rerun probe with WebGPU usage constants defined"
+},
+"came back": 74,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd $TMPDIR/probe && cat > globals.mjs <<'EOF'\nglobalThis.GPUBufferUsage = { MAP_READ:1, MAP_WRITE:2, COPY_SRC:4, COPY_DST:8, INDEX:16, VERTEX:32, UNIFORM:64, STORAGE:128, INDIRECT:256, QUERY_RESOLVE:512 };\nglobalThis.GPUShaderStage = { VERTEX:1, FRAGMENT:2, COMPUTE:4 };\nglobalThis.GPUTextureUsage = { COPY_SRC:1, COPY_DST:2, TEXTURE_BINDING:4, STORAGE_BINDING:8, RENDER_ATTACHMENT:16 };\nEOF\n(echo 'import \"./globals.mjs\";'; cat probe.mjs) > probe2.mjs && node probe2.mjs 2>&1 | head -30",
+"description": "Run probe with WebGPU constants loaded first"
+},
+"came back": 211,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/measure.ts",
+"content": "import {\n    addToScene,\n    enableThinInstanceDynamicDrawCount,\n    registerScene,\n    setThinInstanceCount,\n    setThinInstances,\n} from \"@babylonjs/lite\";\nimport type { EngineContext, Mesh, SceneContext } from \"@babylonjs/lite\";\n\n/** Frames drawn before timing starts, so pipeline and buffer creation are not measured. */\nconst WARMUP_FRAMES = 30;\n/** Frames that are timed and averaged. */\nconst TIMED_FRAMES = 300;\n/** Frames in one full sweep from 1 person up to everybody and back down. */\nconst SWEEP_FRAMES = 120;\n\n/** Crowd size for a frame: a smooth sweep from 1 up to `everybody` and back down. */\nfunction crowdSizeAt(frame: number, everybody: number): number {\n    const phase = (1 - Math.cos((2 * Math.PI * frame) / SWEEP_FRAMES)) / 2; // 0 \u2192 1 \u2192 0\n    return 1 + Math.round((everybody - 1) * phase);\n}\n\n/** True when the mesh's draws take their instance count from GPU draw arguments (indirect). */\nfunction usesDrawArgs(mesh: Mesh): boolean {\n    const ti = mesh.thinInstances as unknown as { _drawArgsBuffer?: unknown } | null | undefined;\n    return ti?._drawArgsBuffer != null;\n}\n\n/**\n * Mean frame time, in milliseconds, for a crowd drawn as thin instances of `mesh` with the\n * given kind of draw call, while the crowd size changes every frame.\n *\n * `people` holds 16 numbers (one column-major 4x4 matrix) per person. Its length sets the\n * capacity; the crowd size sweeps between 1 and everybody.\n *\n * Babylon Lite 1.48.0 switches a mesh from direct to indirect draws the fir [cut]"
+},
+"came back": 151,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc -p tsconfig.json 2>&1 | head -30; echo \"exit=$?\"",
+"description": "Typecheck project with TypeScript"
+},
+"came back": 6,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/measure.scratch.test.ts <<'EOF'\nimport { describe, it, expect, vi } from \"vitest\";\n\nvi.mock(\"@babylonjs/lite\", async (importOriginal) => ({\n    ...(await importOriginal<typeof import(\"@babylonjs/lite\")>()),\n    addToScene: () => {},\n    registerScene: async () => {},\n}));\n\n(globalThis as any).GPUBufferUsage = { COPY_DST: 8, VERTEX: 32, STORAGE: 128, INDIRECT: 256 };\n\nconst { measureCrowd } = await import(\"./measure\");\nconst { setThinInstances } = await import(\"@babylonjs/lite\");\nconst { syncThinInstanceForDraw } = await import(\"@babylonjs/lite/lib/mesh/thin-instance-gpu.js\" as string);\n\nfunction makeWorld(n: number) {\n    const people = new Float32Array(16 * n);\n    for (let i = 0; i < n; i++) people.set([1,0,0,0, 0,1,0,0, 0,0,1,0, i,0,0,1], i * 16);\n    const engine: any = { _device: { createBuffer: () => ({ size: 20, destroy() {} }), queue: { writeBuffer() {} } } };\n    const gpu: any = { indexCount: 36, indexBuffer: {}, indexFormat: \"uint16\" };\n    const mesh: any = { thinInstances: null, _gpu: gpu };\n    const drawn: { count: number; indirect: boolean }[] = [];\n    // Each time() call is one frame: sync the draw the way the renderable does, record what it drew.\n    const frameTime = (ms: (call: number) => number) => {\n        let call = 0;\n        return async () => {\n            const ti = mesh.thinInstances;\n            const args = syncThinInstanceForDraw(engine, ti, false, gpu);\n            drawn.push({ count: ti.count, indirect: !!args });\n            retur [cut]",
+"description": "Run temporary behavioural tests with vitest"
+},
+"came back": 1227,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -i 's#\"@babylonjs/lite/lib/mesh/thin-instance-gpu.js\" as string#\"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\"#' src/measure.scratch.test.ts && ./node_modules/.bin/vitest run src/measure.scratch.test.ts 2>&1 | tail -40",
+"description": "Rerun temporary tests with relative internal import"
+},
+"came back": 86,
+"error": true,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/measure.scratch.test.ts",
+"old_string": "const { syncThinInstanceForDraw } = await import(\"@babylonjs/lite/lib/mesh/thin-instance-gpu.js\" as string);",
+"new_string": "const { syncThinInstanceForDraw } = await import(\"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\");"
+},
+"came back": 543,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run src/measure.scratch.test.ts 2>&1 | tail -40",
+"description": "Run temporary tests with vitest"
+},
+"came back": 937,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/measure.scratch.test.ts",
+"old_string": "        expect(w.drawn.length).toBeLessThanOrEqual(3);",
+"new_string": "        const firstChange = w.drawn.findIndex((d) => d.count !== w.drawn[0].count);\n        expect(firstChange).toBeGreaterThan(0);\n        expect(w.drawn.length).toBe(firstChange + 1);\n        expect(w.drawn.slice(0, firstChange).every((d) => !d.indirect)).toBe(true);\n        expect(w.drawn[firstChange].indirect).toBe(true);"
+},
+"came back": 638,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run src/measure.scratch.test.ts 2>&1 | tail -15",
+"description": "Rerun temporary tests after fixing assertion"
+},
+"came back": 196,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm -f src/measure.scratch.test.ts && ls -la src && ./node_modules/.bin/tsc -p tsconfig.json; echo \"tsc exit=$?\"",
+"description": "Remove temporary test and rerun typecheck"
+},
+"came back": 172,
+"error": false,
+"refused": false
+}
+]

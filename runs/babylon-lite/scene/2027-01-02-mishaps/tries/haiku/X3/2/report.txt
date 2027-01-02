@@ -1,0 +1,10 @@
+I wrote `src/preview.ts`, but I could not compile or test it. The shell was denied twice during the session, so I checked the code only by reading the Babylon Lite 1.48.0 source.
+
+The preview creates a 256×256 target with its own depth buffer, and a render task set to `autoMirror: false` and disabled, so nothing compiles until `show()`. `show()` prepares every part's pipeline asynchronously, adds the parts to the task, and then enables it. `hide()` disables the task and cancels a pending open.
+
+Things I'm not sure of:
+- **Not compiled or run.** Please run `npx tsc --noEmit -p .` and `npm test`. No test file is included.
+- **Cancelled opens reject.** If `hide()` is called before `show()` has finished opening, the `show()` promise rejects with an `AbortError`. It does not resolve while hidden. The rejection arrives when the in-flight shader compile settles, not immediately.
+- **Parts must use `ShaderMaterial`.** `show()` rejects otherwise, since a standard material would compile synchronously when added.
+- **Thin-instance layout is inferred.** I matched the layout to what the sync bind path chooses. I have not confirmed it at runtime.
+- **One frame of lag.** The preview task is appended to the end of the scene's frame graph, so if the scene shows the texture, it sees the previous frame's image.

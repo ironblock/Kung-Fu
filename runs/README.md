@@ -68,6 +68,7 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2027-01-02-where-the-cost-goes`](babylon-lite/camera/2027-01-02-where-the-cost-goes) | Where does the cost of an attempt go? The last two trials' streams, taken apart |
 | [`2027-01-02-how-to-look`](babylon-lite/camera/2027-01-02-how-to-look) | Which form of a note cuts the hunt: a claim, a command, or its output? |
 | [`2027-01-02-rely-on-output`](babylon-lite/camera/2027-01-02-rely-on-output) | Was it the words, or the form of the note? |
+| [`2027-01-02-target-note`](babylon-lite/camera/2027-01-02-target-note) | A camera note that could be read two ways |
 
 ## Babylon Lite, building a scene
 
@@ -77,6 +78,8 @@ A disc's scorebook, `discs/<target>/register.toml`, holds comparisons from its b
 | [`2026-11-16-known-case`](babylon-lite/scene/2026-11-16-known-case) | The known case: do the tasks made from a model's record hold that model's failure? |
 | [`2026-12-06-ranges`](babylon-lite/scene/2026-12-06-ranges) | The scene items' ranges |
 | [`2026-12-31-error-words`](babylon-lite/scene/2026-12-31-error-words) | Scene recipes that quoted the words of an error |
+| [`2027-01-02-mishaps`](babylon-lite/scene/2027-01-02-mishaps) | Which of five real mistakes do a Haiku and an Opus model still make? |
+| [`2027-01-02-goal-only`](babylon-lite/scene/2027-01-02-goal-only) | Does Haiku still avoid five real mistakes when the request names only the goal? |
 
 ## Babylon Lite, the animation code
 

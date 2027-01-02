@@ -5,7 +5,7 @@ The disc for Babylon Lite, on npm as `@babylonjs/lite`. Its own README begins: "
 | Area | What it is about | Katas | Techniques |
 | --- | --- | --- | --- |
 | `camera` | the camera code | `camera/1.39/drills/camera` | `camera/1.39/items/` |
-| `scene` | the mesh, light, shadow and scene code | `scene/1.39/drills/scene` | `scene/1.39/items/` |
+| `scene` | the mesh, light, shadow and scene code | `scene/1.39/drills/scene`, and `scene/1.48/drills/mishaps` for release 1.48.0 | `scene/1.39/items/` |
 | `animation` | the animation code, `src/animation` | `animation/1.39/drills/animation` | `animation/1.39/items/` |
 
 Each area's `items/` holds two files:
