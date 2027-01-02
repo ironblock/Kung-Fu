@@ -250,3 +250,5 @@ None of the 12 is the wrong answer from memory that its task expects.
 - It counted most spending twice. A resumed session gives a running total, which holds the attempt's own cost.
 
 **2027-01-02, after the run.** The plan did not foresee that the service would refuse last questions. The results were reviewed on pull request 81, and mended. The first version gave the saving to the form of the note, and left the words for later.
+
+**2027-01-02, from the raw streams.** The Haiku model was Haiku 5.5 in all 180 attempts, and Claude Code was at 2.1.345.

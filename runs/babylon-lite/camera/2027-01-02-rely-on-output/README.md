@@ -12,7 +12,7 @@ The maintainer's question is about provenance: is real output relied on more tha
 
 ## The stances
 
-Both are the same Haiku model at effort `medium`, with four attempts at each of the last trial's 13 tasks. That is 52 attempts a stance, and 104 in all.
+Both are Haiku 5.5 at effort `medium`, with four attempts at each of the last trial's 13 tasks. That is 52 attempts a stance, and 104 in all.
 
 | Stance | What its request adds |
 | --- | --- |
@@ -68,6 +68,7 @@ The words explain most of it. `output` will cost a little more than `claims`, by
 - No attempts are added after the answers are seen.
 - An attempt that times out after 30 minutes, or ends with no result, is run once more. If that fails too, it is left out and counted.
 - An attempt that read anything outside its box stays in, and is named.
+- The students are started by the short name "haiku", as in the last trial. After the run, the version is read from the raw streams. If it is not Haiku 5.5, nothing is set beside the last trial.
 - At the last trial's prices, the 104 attempts cost about $1.40. Nothing starts once $1.80 is spent. If a task has no attempt in a stance, `trial.py compare` stops, and the rule gives no answer.
 
 ## What this cannot tell
