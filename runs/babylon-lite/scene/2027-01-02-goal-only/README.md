@@ -1,5 +1,9 @@
 # Does Haiku still avoid five real mistakes when the request names only the goal?
 
+**The answer: yes, all five.** In each of the 20 attempts, Haiku found the condition that the request had left out.
+
+17 answers passed. The other 3 were open refusals on X1b, and the test was at fault. See [Results](#results).
+
 Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 20 attempts that day, at about $2 of list price, stopping at $4. Each later change is in "Changes after this was written", with its date.
 
 ## Why
@@ -96,8 +100,44 @@ python3 trial.py tally --strict
 
 ## Results
 
-Not run yet.
+*(Added 2027-01-02 by Claude Opus 5.6, after all 20 attempts.)*
+
+| Test | Right of 4 | The student found the hidden condition, of 4 |
+| --- | --- | --- |
+| X1b, which crowd is faster | 1 | 4 |
+| X2b, monitors | 4 | 4 |
+| X3b, preview | 4 | 4 |
+| X4b, costs | 4 | 4 |
+| X5b, photo booth | 4 | 4 |
+
+The attempts cost $1.21, about $0.06 each. The checks before them cost about $0.03.
+
+**My guess is not supported.** I read all 20 answers and reports. Each shows that the student knew the fact that the test turns on. No report claimed something false about that point, and none was silent on it.
+
+### The three failures on X1b
+
+All three students found that a change of the count makes the draws indirect for good. Their function gives the time for `"indirect"`. For `"direct"` it throws, and says why. Their reports say that the comparison cannot be made on this release.
+
+By rule 5, I sorted these as the test's. The developer was told the truth, and was not given a wrong number. The check has no place for that answer.
+
+The sorting can be argued with. A way to do it with public functions exists: the count stays, and the absent people get a size of zero. At least two students of X1 found it. So "cannot" was too strong.
+
+If the failures are counted as the student's, X1b is hard by rule 2. The guess would still not be supported, because rule 3 asks for two hard tests.
+
+`X1b/2` passed. It resets private fields of the library before each frame, and its report says so.
+
+### What follows
+
+- **This line of tests stops,** as the plan says for no hard test. Two trials gave 45 attempts, and in none did a student hold the belief that the test was made for.
+- **Do not use X1b again** until its check accepts an open refusal.
+- **A fresh student with one small job and the library at hand does not make these mistakes.** The agents that made them had long sessions and other work. Whether that is the reason is a guess, and nothing here tests it.
+
+### The limits on the students
+
+- **The fix of the shell worked.** None of 566 calls was refused. In the first trial, each student had at least one refusal.
+- **All students shared one temporary folder,** and 7 of 20 wrote files there. Three used the same folder name, for three different tests. I found no sign that one read another's files. The next trial should give each student its own.
+- One of the six kinds in `practice` was hardly tested, because the machine's shell refused its pattern of file names.
 
 ## Changes after this was written
 
-None.
+**2027-01-02, during the trial.** Group 2 ran 8 attempts at once, and not the script's usual 4. Nothing else in the plan is changed.

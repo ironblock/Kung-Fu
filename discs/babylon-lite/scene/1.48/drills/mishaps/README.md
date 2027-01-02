@@ -26,7 +26,9 @@ Each test's `where.md` names the lines that decide it, and says whether a commen
 
 *(Added 2027-01-02 by Claude Opus 5.6.)*
 
-X1b to X5b have the same five situations. Each request asks for the goal, and no longer names the condition that the first version gave away. Each `where.md` says what changed. Their trial is [`2027-01-02-goal-only`](../../../../../../runs/babylon-lite/scene/2027-01-02-goal-only/README.md).
+X1b to X5b have the same five situations. Each request asks for the goal, and no longer names the condition that the first version gave away. Each `where.md` says what changed.
+
+In [their trial](../../../../../../runs/babylon-lite/scene/2027-01-02-goal-only/README.md), all 20 students found the condition without being told. So do not use these to compare notes either. X1b also needs a mend, because its check fails an open refusal.
 
 ## How the checks see what was drawn
 
