@@ -92,7 +92,7 @@ python3 trial.py compare
 python3 trial.py where
 ```
 
-`where` needs `streams.jsonl`. `where.py read` of [the cost's folder](../2027-01-02-where-the-cost-goes/README.md) makes it from `W/raw`.
+`where` needs `streams.jsonl`. `where.py extract` of [the cost's folder](../2027-01-02-where-the-cost-goes/README.md) makes it from `W/raw`.
 
 ## Changes after this was written
 
