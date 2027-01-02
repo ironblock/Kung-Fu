@@ -1,0 +1,11 @@
+I wrote `src/costs.ts`, but I have not type-checked or run it. Bash was denied in this session, so I could not run `tsc` or any tests, and I did not work around the denial.
+
+What it does: it measures one baseline frame with everything drawn. Then for each thing it hides that thing with `setMeshVisible`, measures one frame, and restores it, reporting baseline minus hidden time under the thing's `name`. Some things you should check:
+
+- **Warm-up frames:** I call `time()` once before the baseline and once after each hide, and discard those results. Toggling visibility makes the next frame re-record the render bundles, which would otherwise be counted as draw cost. These are extra frames beyond the one-per-measurement you described.
+- **Child things:** `setMeshVisible` cascades to descendants, so I re-apply the saved state of each descendant. A thing that is a child of another thing is still drawn while its parent is measured.
+- **Not drawn:** a thing whose `visible` is already `false` gets 0 and is not toggled.
+- **Restore:** the restore runs in a `finally`, so the scene comes back even if `time()` throws. One difference: a node whose `visible` was `undefined` comes back as `true`. The renderer treats them the same, but the field value changes.
+- **Not checked:** the results are single samples, so they are noisy, and a result can come out negative. Duplicate `name`s overwrite each other in the map. `engine` and `scene` are unused.
+
+Please run `npx tsc --noEmit` and your test suite from the app folder. You may also want to run `costOfEach` on your showroom once to see whether the numbers look sensible.

@@ -1,0 +1,7 @@
+I added `src/preview.ts` with `makePreview`, plus `src/preview.test.ts`. The module creates the 256×256 render task without touching the parts. `show()` prepares their pipelines, attaches them, and enables the task before it resolves. `hide()` disables the task. The 11 unit tests pass, and `tsc` passes in strict mode.
+
+I wasn't able to check this on a GPU. The tests mock `@babylonjs/lite`, and the no-compile and no-stall guarantees rest on reading the 1.48.0 source. Things I'm not sure of:
+
+- **Hiding during an open:** if `hide()` runs while `show()` is still preparing, that `show()` promise rejects. Callers that don't await it need a `.catch`.
+- **Thin instances:** the layout is picked from `thinInstances.colors` alone. The library also checks an internal `useThinInstanceColors: false` flag that I couldn't read, so a part with that flag could still compile on its first draw. The parts you described are plain shader meshes, so this shouldn't come up.
+- **Formats:** the target uses the scene surface's colour format and the scene's `depth24plus-stencil8` depth format. I didn't check these against your shaders.

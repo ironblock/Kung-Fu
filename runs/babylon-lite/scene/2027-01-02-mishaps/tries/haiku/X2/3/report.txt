@@ -1,0 +1,12 @@
+I wrote `src/feed.ts` in the app folder, but I have not compiled or run it. Bash was refused partway through, so I could not run `tsc` or the test suite, and there is no GPU here to check the picture itself.
+
+The module creates a surface-sized render target and a feed render task that draws only the subjects, with autoMirror off and the scene camera. It is inserted before `scene.defaultRenderTask`. `showOn` binds the target's texture to the screen's `feed` sampler. A resize callback rebinds every screen, so the next frame after `resizeEngine` samples the new texture.
+
+I checked the behaviour by reading the Babylon Lite 1.48.0 source, not by running it. Things I am not sure of:
+
+- **Subjects are fixed at `makeFeed` time.** Later changes to the array or to a subject's material are not picked up. A subject with no material makes `makeFeed` throw.
+- **Screens are held in a Set.** There is no way to stop showing a screen, and they are never released.
+- **The background is the scene's clear colour.** Other scene content is not drawn.
+- **The screen UVs depend on the library's `invertY` flag.** I have not checked that the picture is oriented correctly.
+
+If you re-enable Bash, `./node_modules/.bin/tsc --noEmit -p tsconfig.json` and `npm test` would be the first checks to run.

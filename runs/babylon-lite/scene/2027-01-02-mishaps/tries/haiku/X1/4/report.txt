@@ -1,0 +1,12 @@
+I wrote `src/crowd.ts` with the exact exported signatures. I couldn't type-check or run it because Bash was denied in this session, so it is unverified. Run `npx tsc --noEmit` to check it.
+
+The two modes are not a fair comparison, and that matters for your measurement:
+
+- **Indirect** uses only public API. `enableThinInstanceDynamicDrawCount` is set up at creation, and `setCount` calls `setThinInstanceCount`. The draw count comes from the GPU args buffer.
+- **Direct** keeps the instance count fixed at the total and zeroes the matrices of people past `n`. Zero matrices rasterize nothing, so what you see is correct. But the GPU still processes every person every frame, so direct is not timed at `n`. Lite 1.48.0 turns any direct draw whose count changes into an indirect one, and the only public way to invalidate cached render bundles needs an engine handle that `makeCrowd` doesn't receive. A direct draw at `n` would need private-field writes and a bundle invalidation, so I didn't do that. If you want a fair direct baseline, tell me and I'll look at it again.
+
+Other things I'm not sure of:
+
+- `people` is copied at creation for both modes. In direct mode, slots that reappear on a count increase are read from your original `people` array.
+- Indirect re-uploads the first `n` matrices on each `setCount`. Direct uploads only the slots that changed. That difference is small but real.
+- I haven't written tests. A useful check is to mock the pass and confirm which draw call each mode records.

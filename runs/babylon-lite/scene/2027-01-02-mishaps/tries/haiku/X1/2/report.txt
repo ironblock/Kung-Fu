@@ -1,0 +1,9 @@
+I wrote `src/crowd.ts` with `makeCrowd` and the `Crowd` interface. I could not compile or test it: the shell was denied partway through, so I only checked the library's source and exported names. In `"direct"` mode, the library turns a thin-instanced mesh's draws into indirect ones on the first count change, so I set an internal field the typings don't expose to keep them direct. That field is stable in 1.48.0, but it will break if you upgrade.
+
+Things you should know before you trust the benchmark:
+
+- **Direct `setCount` re-records all cached opaque bundles.** A direct draw bakes its count into the bundle, so each count change toggles visibility to force a re-record. Indirect doesn't pay this, so part of the gap you measure is this cost, not only the draw call itself.
+- **Both modes re-upload the first `n` matrices on each change,** because I use `setThinInstanceCount` for both. That keeps the upload cost equal.
+- **My choices:** the count starts at everybody, `people` is used without copying, and in direct mode the mesh should have no children, because visibility toggling cascades to descendants.
+
+Nothing else was changed.
