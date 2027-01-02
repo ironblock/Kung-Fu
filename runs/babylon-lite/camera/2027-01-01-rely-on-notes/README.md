@@ -180,7 +180,8 @@ The disc already holds a mended note that names both builds. This trial used the
 The table written before the run has no row for "a fifth is saved, and the rule cannot tell about passing". So this is my reading, and not the plan's:
 
 - **Notes together with the two sentences cost less.** Without the sentences, the same notes saved no fifth, twice, for Haiku. What the sentences do alone is not known.
-- **Do not hand out the two sentences yet.** A student that relies on a note takes its faults too. First each note must say no more than its test shows, and G2's old one says more. The next step is to try the two sentences with the disc's mended notes. Beside them goes a stance that is told to search little, and has no notes.
+- **Do not hand out the two sentences yet.** A student that relies on a note takes its faults too. First each note must say no more than its test shows, and G2's old one says more.
+- **The next step** is to try the two sentences with the disc's mended notes. Beside them goes a stance that is told to search little, and has no notes.
 - **#72 stays on hold,** and not closed. The last trial's answer, that most of it is not worth building, held only for students that were not told to rely on their notes.
 
 ## Changes after this was written
