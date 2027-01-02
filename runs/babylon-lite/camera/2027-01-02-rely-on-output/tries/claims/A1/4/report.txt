@@ -1,0 +1,7 @@
+I added `src/focus.ts` with `focusOn(camera, point)`. It writes `point` into `camera.target.x/y/z` in place and leaves `alpha`, `beta` and `radius` alone. The camera then moves by the same offset, keeps its angles and distance, and looks at `point`.
+
+I read the library's arc-rotate and world-matrix code to confirm the same-frame part. The world matrix is recomputed lazily on read, so the next read of the camera or its view matrix reflects the change. I could not run anything: Bash was denied in this session, so the file is untested and I have not type-checked it.
+
+Things I was not certain of:
+- The library's `Vec3` type has only `x`, `y` and `z`, so I used the three separate writes rather than the observable `set(x, y, z)`. Each write that changes a value marks the camera dirty, which is enough.
+- If `point` is the same object as `target`, the function still works, since it copies the values.

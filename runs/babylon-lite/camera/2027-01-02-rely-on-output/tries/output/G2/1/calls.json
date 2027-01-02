@@ -1,0 +1,112 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls -R src | head -50 && ls node_modules/@babylonjs/lite/lib/camera/ && cat node_modules/@babylonjs/lite/lib/camera/geospatial-camera.d.ts 2>/dev/null | head -200",
+"description": "Inspect app layout, package.json, and geospatial camera typings"
+},
+"came back": 1452,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"_rightHanded\\|export function\\|export {\" node_modules/@babylonjs/lite/lib/engine/coordinate-system.js node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js; grep -n \"export\\|planetRadius\\|heading\\|tilt\\|centre\\|center\" node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js | head -120",
+"description": "Find coordinate system exports and camera fields"
+},
+"came back": 2948,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js | sed -n 1,140p",
+"description": "Read first part of geospatial camera source"
+},
+"came back": 5647,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat -n node_modules/@babylonjs/lite/lib/camera/geospatial-camera.js | sed -n 140,330p; echo ----; cat -n node_modules/@babylonjs/lite/lib/engine/coordinate-system.js; echo ----; cat node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js; echo ----; cat tsconfig.json vitest.config.ts; ls -la src .claude",
+"description": "Read rest of camera source, coordinate system files, and app config"
+},
+"came back": 8452,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat package.json | head -80; ls; echo ----; grep -rln \"computeLocalBasis\\|setGeospatialOrientation\" --include=*.js --include=*.d.ts . | grep -v \"\\.map\" | head -30; echo ----; cat lib/camera/geospatial-limits.js | head -80",
+"description": "Check package entry exports and geospatial limits"
+},
+"came back": 3713,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"computeLocalBasis\\|setGeospatialOrientation\\|GeospatialCamera\\b\\|GeospatialCamera,\\|geospatial\" lib/index.js index.d.ts | head -40; echo ----; grep -n \"interface GeospatialCamera\" -A 60 index.d.ts | head -90; echo ----; grep -n \"planetRadius\" index.d.ts | head",
+"description": "Check root exports and GeospatialCamera typings"
+},
+"came back": 2260,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -o \"export {[^}]*}\" lib/index.js | tr ',' '\\n' | grep -n \"computeLocalBasis\\|setGeospatialOrientation\\|computeYawPitch\\|clampCenterFromPoles\\|normalizeRadians\\|GeospatialCamera\\|createGeospatialCamera\" ; echo ----; grep -n \"computeLocalBasis\\|setGeospatialOrientation\\|GeospatialCamera\\b\" index.d.ts | head -20; grep -n \"GeospatialCamera\" index.d.ts | head -5",
+"description": "Check root re-exports and typings for geospatial helpers"
+},
+"came back": 2250,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6867,6900p index.d.ts; sed -n 6975,6990p index.d.ts; sed -n 2196,2202p index.d.ts; sed -n 13550,13560p index.d.ts",
+"description": "Read GeospatialCamera typings and helper docs"
+},
+"came back": 3854,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface GeospatialLimits\" -A 12 index.d.ts; grep -n \"export declare type Vec3\\|export declare interface Vec3\" -A 3 index.d.ts | head",
+"description": "Confirm GeospatialLimits and Vec3 typings"
+},
+"came back": 962,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, setGeospatialOrientation } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, Vec3 } from \"@babylonjs/lite\";\n\n/**\n * Move the camera's centre point to the globe surface at `latitudeDeg` / `longitudeDeg`.\n *\n * Zoom (radius), heading (yaw) and tilt (pitch) are left unchanged.\n *\n * The local frame is taken from the library's own `computeLocalBasis`, so \"north\" and\n * \"east\" match the camera in both the left-handed and right-handed builds. The library\n * computes east with a cross product whose sign depends on the build, so hard-coding\n * east as +Y or -Y would be wrong in one of them.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n\n    // The library's basis at the prime meridian on the equator (longitude 0, latitude 0).\n    // `up0` points at that point, `east0` is the library's east there, and `north0` is the\n    // library's north there (the library's north pole lies on the world +Z axis).\n    const up0: Vec3 = { x: 0, y: 0, z: 0 };\n    const east0: Vec3 = { x: 0, y: 0, z: 0 };\n    const north0: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis({ x: 1, y: 0, z: 0 }, east0, north0, up0);\n\n    const lat = (latitudeDeg * Math.PI) / 180;\n    const lon = (longitudeDeg * Math.PI) / 180;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    // Point on [cut]"
+},
+"came back": 164,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && S=/private/tmp/claude-501/s/057972966392/scratchpad && mkdir -p $S/cob && ls node_modules/.bin | grep -i esbuild; cat > $S/cob/check.ts <<'EOF'\nimport { createGeospatialCamera, computeLocalBasis, setGeospatialOrientation } from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nimport { centerOnLatLon } from \"BOX/app/src/center-on.ts\";\n\nconst R = 6371000;\nconst deg = Math.PI / 180;\nlet fails = 0;\nconst check = (name: string, ok: boolean, info = \"\") => { if (!ok) fails++; console.log((ok ? \"ok   \" : \"FAIL \") + name + (info ? \"  \" + info : \"\")); };\nconst basis = (p: any) => { const e = {x:0,y:0,z:0}, n = {x:0,y:0,z:0}, u = {x:0,y:0,z:0}; computeLocalBasis(p, e, n, u); return { e, n, u }; };\nconst dot = (a: any, b: any) => a.x*b.x + a.y*b.y + a.z*b.z;\n\n// initial centre\nconst cam0 = createGeospatialCamera({ planetRadius: R } as any);\ncheck(\"new camera centre is lat0 lon0\", Math.abs(cam0.center.x - R) < 1e-6 && Math.abs(cam0.center.y) < 1e-6 && Math.abs(cam0.center.z) < 1e-6);\n\nfor (const [lat, lon] of [[0,0],[0,90],[0,-120],[45,30],[-60,170],[80,-75],[-80,10],[30,0]]) {\n  const cam = createGeospatialCamera({ planetRadius: R } as any);\n  setGeospatialOrientation(cam, { yaw: 0.7, pitch: 0.9, radius: 3 * R });\n  const before = { yaw: cam.yaw, pitch: cam.pitch, radius: cam.radius };\n  centerOnLatLon(cam, lat, lon);\n  const c = cam.center [cut]",
+"description": "Write a scratch check script and confirm esbuild is available"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

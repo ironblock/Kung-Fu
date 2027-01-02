@@ -1,0 +1,147 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite | head -50; grep -rl \"getViewProjectionMatrix\" node_modules/@babylonjs/lite --include=*.d.ts | head",
+"description": "List project files and find camera type declarations"
+},
+"came back": 361,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -R src | head; grep -n \"class Camera\\b\" -A80 node_modules/@babylonjs/lite/index.d.ts | grep -n \"Matrix\\|fov\\|aspect\\|position\\|target\\|get \\|ortho\\|Plane\" | head -60; grep -n \"class Matrix\\b\\|type Matrix\\|interface Matrix\" -A5 node_modules/@babylonjs/lite/index.d.ts | head -30",
+"description": "Inspect existing src and Camera type declarations"
+},
+"came back": 31,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src; F=node_modules/@babylonjs/lite/index.d.ts; wc -l $F; grep -n \"Camera\" $F | head -40; grep -n \"getViewProjectionMatrix\\|getViewMatrix\\|getProjectionMatrix\" $F",
+"description": "Check src folder and Camera declarations"
+},
+"came back": 3998,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n 1590,1620p $F; sed -n 7395,7416p $F; sed -n 7500,7520p $F; grep -n \"type Mat4\\|interface Mat4\\|getEffectiveAspectRatio\" $F | head; grep -n \"export declare type Mat4\\|Mat4 =\" -A3 $F | head",
+"description": "Read Camera interface and matrix function docs"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 1594,
+"limit": 28
+},
+"came back": 1455,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 7380,
+"limit": 40
+},
+"came back": 1854,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 7498,
+"limit": 25
+},
+"came back": 1406,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(type Mat4\\b|interface Mat4\\b|getEffectiveAspectRatio|export declare function allocateMat4|export declare type Mat4)",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 6
+},
+"came back": 1390,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(projectWorldToScreen\\b|ScreenProjectionOptions|ScreenProjectionResult|resolveCameraViewport)",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-B": 12,
+"-A": 3
+},
+"came back": 4752,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 13037,
+"limit": 30
+},
+"came back": 1626,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 7062,
+"limit": 13
+},
+"came back": 956,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare interface PixelViewport|export declare function projectPointToViewportToRef|export declare function projectWorldToScreenToRef",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true,
+"-A": 8
+},
+"came back": 1343,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n    type Camera,\n    type Mat4,\n} from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\n/** Everything needed to project a point the way the camera did at one moment. */\ninterface Snapshot {\n    view: Mat4;\n    viewProjection: Mat4;\n    backingWidth: number;\n    backingHeight: number;\n    cssWidth: number;\n    cssHeight: number;\n}\n\n/**\n * The library's matrix getters return the camera's shared cache objects, which the\n * next getter call overwrites in place. Copy each result before making another call.\n */\nfunction copyMat(m: Mat4): Mat4 {\n    const out = new Float64Array(16);\n    for (let i = 0; i < 16; i++) out[i] = m[i];\n    // Float64Array has the same runtime shape as Mat4; the cast only bridges the\n    // declared `length: 16` literal type.\n    return out as unknown as Mat4;\n}\n\nfunction takeSnapshot(camera: Camera, canvas: HTMLCanvasElement): Snapshot {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    const aspect = getEffectiveAspectRatio(camera, backingWidth, backingHeight);\n    const view = copyMat(getViewMatrix(camera));\n    // getViewProjectionMatrix also refreshes the view cache internally; `view` is already a copy.\n    const viewProjection = copyMat(getViewProjectionMatrix(camera, aspect));\n    re [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+}
+]

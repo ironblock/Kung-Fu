@@ -1,0 +1,10 @@
+I wrote `src/focus.ts`, but I could not run a check on it. The Bash tool was denied in this session, so I did not try to run the test or the type-checker, and I did not try another way to execute them.
+
+**What it does:** `focusOn` sets `camera.target.x`, `.y` and `.z` to the point. The camera's eye position is computed from target plus the angles and radius, so the camera keeps its angles and distance, moves by the same offset, and looks at the point. The library's `ObservableVec3` setters mark the world matrix dirty, and the matrix is rebuilt on the next read of `camera.worldMatrix`. That is why the change shows in the same frame. Later changes to `alpha`, `beta` or `radius` still orbit the new target, because the target is what they are measured from.
+
+**What I was not sure of:**
+- I have not run it. The reasoning comes from the source of `arc-rotate.js`, `observable-vec3.js` and `world-matrix-state.js`, not from a test.
+- The type declaration types `target` as a plain `Vec3`, while the runtime object is an `ObservableVec3`. Assigning the fields type-checks and goes through the setters, but I did not check the `.d.ts` for any other constraint on `target`.
+- I did not handle the inertia offsets (`inertialAlphaOffset` and the others). They change angles and radius, not the target, so they should not move the focus point, but I did not confirm that against the controls module.
+
+To verify, run `npx tsc --noEmit` and `npm test` in the app directory, or ask me to retry the check once Bash is allowed.

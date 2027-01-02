@@ -1,0 +1,7 @@
+I wrote `notes/go-home.json` in the app with `"resolves"` for (a), and `"rejects"` for (b) and (c). The `notes` folder already existed and was empty.
+
+- **(a) resolves.** The first frame zeroes the leftover inertial offsets and does not compare camera values, so the coasting doesn't trip the interrupt check. Nothing touches the camera after that, so the transition runs to completion.
+- **(b) rejects.** The drag changes alpha, beta, radius or target between frames. The next `step` sees that and throws "ArcRotate camera interpolation was interrupted.", and `frame-interpolation.js` turns that into a rejection.
+- **(c) rejects.** The second call's first frame resets its own state, and its movement of the camera makes the first transition's next check fail. So the first `await` rejects with the same interrupt error.
+
+I'm not fully sure of two things. The grep only showed part of the file, so I didn't see where `lastAlpha` and the other last-values are updated. I'm assuming they are refreshed after each step; if they aren't, (b) and (c) would behave differently. Also, (c) assumes the second call's target differs from the current position, since a call that changes nothing wouldn't trigger the check. For the try/catch, that means you'll want to catch the interrupt in `goHome()` for both (b) and (c) and treat it as "cancelled by the user or a newer call", not as a real failure.

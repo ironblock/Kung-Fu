@@ -1,0 +1,10 @@
+I wrote `src/big-world-fly.ts` in the project. I could not compile or run it because Bash was denied partway through, so it is untested.
+
+The module copies the library's `attachFreeControl` line for line. Each movement key adds 20 times the library's step, and the stop threshold for movement is scaled by 20 too, so the whole movement, including the decay tail, comes out 20 times the library's. Mouse look is unchanged. The stop threshold for turning still uses `camera.speed`, which I don't touch. The returned function removes the canvas listeners and the per-frame hook.
+
+Things I'm not sure of:
+- **Handedness is hard-coded to left-handed.** The library's handedness flag isn't exported. The default build is left-handed, and I assumed your app uses that. If you resolve the right-handed build, the strafe and turn signs will be wrong.
+- **The module uses internals:** `scene._beforeRender`, and `_yaw`/`_pitch` on the camera. Neither is in the public typings. The library's own controls use the same fields, so this only holds for 1.39.0.
+- **Held keys can stick** if the canvas loses focus, which is how the library behaves too.
+
+To check it, run `npx tsc --noEmit` and `npx vitest run`. A useful test would attach both the library's `attachFreeControl` and this function to fake canvases with the same inputs, then confirm the displacement ratio is 20 and the mouse turns match.

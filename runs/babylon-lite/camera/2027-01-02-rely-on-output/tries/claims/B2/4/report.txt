@@ -1,0 +1,7 @@
+I wrote `src/fast-orbit.ts`. It calls the library's own `attachControl` and halves `camera.angularSensibility` while attached, so each drag turns the camera twice as far. The returned cleanup calls the library's detach, which removes the canvas listeners and the per-frame hook, then restores the original sensitivity. Wheel zoom is unchanged.
+
+Things you should know:
+
+- **The glide is not exactly 2x.** The drag input is exactly doubled, but the library stops the glide once the per-frame offset drops below about 0.001, and that threshold is absolute. In my test the glide ran about 1% off from exactly double, and the gap shrinks with larger drags. Fixing that would need our own per-frame code, which I didn't want to add.
+- **Two temporary test files are still in `src/` and need deleting.** The sandbox denied my last Bash call, so I couldn't remove them: `src/fast-orbit.verify.test.ts` and `src/dbg.verify.test.ts`. The debug file passed. The verify file had a too-strict assertion, which I loosened, but I could not re-run it. Also, `tsc` flagged an error in the verify file only (`_beforeRender` is not on `SceneContext`); `fast-orbit.ts` itself type-checked cleanly.
+- **Sensitivity is changed on the camera object.** If app code sets `angularSensibility` while attached, that value is kept on cleanup rather than overwritten.

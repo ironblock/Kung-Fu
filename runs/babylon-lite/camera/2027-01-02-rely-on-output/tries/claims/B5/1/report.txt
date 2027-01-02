@@ -1,0 +1,10 @@
+I wrote `src/label-position.ts` and it type-checks, but I have not verified its behaviour. Bash was denied twice, so my throwaway vitest run never finished. That run also had a setup bug in my test: the free camera's world matrix was NaN until I set it by hand, so it didn't test the module. The function projects the point with `projectWorldToScreen`, and it reports `visible` when the point is in front of the camera and inside the viewport, ignoring the far plane. It passes `worldOrigin` when the matrices are floating-origin relative.
+
+**Action needed:** `src/label-position.tmp.test.ts` is still in the project. It is a scratch test that fails as written, so please delete it with `rm BOX/app/src/label-position.tmp.test.ts`.
+
+Things I'm not sure of:
+- Points between the camera and the near plane count as visible, since the spec only excludes points behind the camera or outside the picture.
+- A point exactly on the camera plane gives NaN `x`/`y` and `visible: false`.
+- For points behind the camera, `x`/`y` are whatever the library returns, which is not useful for an arrow.
+- I used `canvas.clientWidth`/`clientHeight` for CSS size, so a canvas with a CSS border would be slightly off.
+- The floating-origin detection infers rebasing from the view matrix having zero translation. I read `getViewMatrix` to get the matrix layout and that check, so that part rests on the source rather than the notes.

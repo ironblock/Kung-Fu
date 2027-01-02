@@ -1,0 +1,8 @@
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. It creates an ArcRotate camera 10 units from the origin, assigns it to `scene.camera`, calls `enableArcRotateKeyboardControls()`, then calls `attachControl` with `keyboard: true` so the library's mouse, touch and arrow-key controls are on. The detach function is registered with `onSceneDispose`, so disposing the scene also removes the canvas listeners.
+
+I could not type-check or run anything. The Bash tool was denied in this session, so `tsc` and the tests never ran. I checked the types by reading the library's typings, and found and fixed one mistake: `Vec3` is an `{x, y, z}` object, so the origin is now passed as `vec3(0, 0, 0)`.
+
+Things to be aware of:
+- **Canvas focus:** Arrow keys only work while the canvas has focus. The library sets `tabIndex` to 0 when the canvas has no `tabindex` attribute, so a click or Tab will focus it.
+- **Starting pose:** I picked `alpha = -π/2` and `beta = π/2.5` as the starting angles, since you didn't specify them. Change them if you want a different view.
+- **Scene-based inertia:** I passed `scene` to `attachControl`, so the camera has inertia. That follows from the typings, and I haven't tested how it feels.

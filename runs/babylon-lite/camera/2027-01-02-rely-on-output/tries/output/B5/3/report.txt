@@ -1,0 +1,10 @@
+I wrote `src/label-position.ts`, and it type-checks with `tsc`. It projects the point with the library's `projectWorldToScreen`, using the camera's view and view-projection matrices and its viewport. It returns the CSS-pixel `cssX`/`cssY` and sets `visible` to `!offscreen`. That flag already excludes points behind the camera and points outside the picture, and ignores NDC depth, so far-away points still count as visible. I did not run the behavior tests: the sandbox denied Bash, and I did not try to get around that. Nothing else was changed, and no test file was left behind.
+
+Things I was not sure of or did not handle:
+
+- **Points behind the camera:** `visible` is false, but `x` and `y` are not NaN. The library only sets NaN for non-finite results, so they give a mirrored position. An edge arrow must check `visible` first. The spec did not say what `x`/`y` should be here, so I passed the library's values through.
+- **Zero-size canvas:** the library throws on non-positive sizes, so I return `{x: NaN, y: NaN, visible: false}` instead. That is my choice, not in the spec.
+- **Large-world or rebased coordinates:** if the app uses a floating origin, the call needs the library's `worldOrigin` option. I did not add that.
+- **Points between the camera and the near plane:** these count as visible, since they are in front of the camera. That follows the spec's wording, but check it matches what you want.
+
+To verify, run `npm test` with a test file in `src/` that covers a centre point, a point behind the camera, a point beyond the far plane, and a point off to the side. I can write that test once Bash is allowed.

@@ -1,0 +1,7 @@
+I wrote `src/fast-orbit.ts`, which exports `attachFastOrbit(camera, canvas, scene)` and returns a cleanup function. It runs the library's own `attachControl` and adds two per-frame hooks that repeat the rotation step, so mouse drag, one-finger touch, and the glide after release all turn exactly twice as far. Wheel and pinch zoom are unchanged, and the cleanup removes the listeners and both hooks. Six tests in `src/fast-orbit.test.ts` pass, and `tsc` is clean.
+
+Things you should know:
+- **Why not halve `angularSensibility`:** I tried that first. It doubles the drag, but the library's inertia cutoff is an absolute 0.001 threshold, so the glide came out about 2% off. The hook approach doubles every step exactly.
+- **Private hook list:** the approach relies on `scene._beforeRender`, which the public `SceneContext` type doesn't declare. I reach it through a narrow local cast. It also depends on the library running its inertia hook between ours, which holds in 1.39.0, your pinned version.
+- **Tests use fakes:** they use a fake canvas and synthetic events, not a real browser, so a quick check with a real mouse and touch is still worthwhile.
+- **Notes:** I didn't re-check your notes. I did read the controls source to confirm that touch rotation uses the same code path, and that the alpha setter doesn't wrap angles.

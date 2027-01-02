@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`, but I have not compiled or run it: Bash was refused on my last command, so `tsc` and the vitest suite never ran. `jumpTo` sets the position and target, then writes `_yaw` and `_pitch` from `atan2` of the target-minus-eye vector, the inverse of the controls' forward vector, so W and drag continue from the new view. `dispose` calls the cleanup that `attachFreeControl` returns.
+
+Things I'm not sure of:
+- **Undocumented accessors:** `_yaw` and `_pitch` are not in the public `FreeCamera` type. I reach them with a cast, which works only because this library version is pinned.
+- **Residual motion:** momentum from a move or drag before the jump is kept in the controls' private state and can drift the view briefly after the jump (inertia 0.9). Clearing it would mean rebuilding the controls.
+- **Pitch limit:** `jumpTo` does not apply the controls' pitch clamp, so a target directly above or below the eye is accepted until the next drag clamps it.
+- **Degenerate input:** an `eye` equal to `target` gives yaw 0 and pitch 0.
+- **`dispose` and `scene.camera`:** `dispose` leaves `scene.camera` pointing at the camera.

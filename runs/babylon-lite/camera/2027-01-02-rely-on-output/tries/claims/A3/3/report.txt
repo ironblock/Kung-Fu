@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts`. `mark()` copies the camera's view and view-projection matrices (and the canvas geometry) out of the library's shared cache, and `shift()` projects the point through the marked and the current snapshot with the library's `projectWorldToScreen`, returning the CSS-pixel difference. I could not run anything: Bash was denied in this session, so the file is unbuilt and untested.
+
+Things I'm not sure of:
+- **Untested.** I haven't type-checked it or run it against a real camera.
+- **Points behind the camera** give meaningless values. The helper flags them (`behindCamera`), but `shift` doesn't check, and your points are assumed to be in front.
+- **Canvas resize** between mark and shift shows up as motion, since each side is projected with its own canvas size. That's my reading of "how far did the picture move"; say if you want resizes excluded.
+- **`clientWidth`/`clientHeight`** are integers, so sub-pixel layouts may add a small error.
+- **Type casts:** the library's `Mat4` is opaque, so the copies are cast to it. That works with the current declarations but relies on the library only reading the matrices by index.

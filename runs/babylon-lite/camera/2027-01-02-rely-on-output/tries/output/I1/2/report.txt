@@ -1,0 +1,12 @@
+I wrote `notes/go-home.json` inside the app with `a: resolves`, `b: rejects`, `c: rejects`. Here is why:
+
+- **(a) resolves.** The first frame zeroes the inertial offsets, so the leftover coast is discarded and the transition runs to completion. Nothing changes the camera after that, so the promise resolves when `step` returns false.
+- **(b) rejects.** A drag changes alpha or beta, so on the next frame the "interrupted" check throws. The `catch` turns that into a rejection.
+- **(c) rejects.** The second call moves the camera, so the first call's next frame sees a changed alpha and throws. The first `await` rejects, and the second call's promise resolves when it finishes.
+
+What I was not sure of:
+- I only saw the grep excerpts, not the full `step` function, the frame loop, or the order in which inertia is applied relative to `step`. Case (a) depends on the coast being cleared before the camera's own update moves alpha again. I also assumed a drag changes alpha or beta before the next check runs, so (b) is likely but not certain.
+- I did not run anything to confirm these outcomes, since you asked me not to re-check the library and I did not write a test.
+- The file holds only the three words you specified. The reasoning stays here.
+
+For the try/catch decision: (b) and (c) need a `catch` that treats the rejection as an expected interruption, not a failure.

@@ -1,0 +1,10 @@
+I wrote `src/fast-orbit.ts`, but I have not run or type-checked it. The Bash tool was denied in this session, so the verification test I wrote never ran and I removed nothing.
+
+The module calls the library's own `attachControl` and halves `camera.angularSensibility` while it is attached. The library turns the camera by `pointer movement / angularSensibility`, and the glide is built from those same offsets, so drag, glide and touch rotation all double. The wheel uses `wheelPrecision`, so zoom is unchanged. The returned function detaches the controls and restores the original sensibility, and the module adds no per-frame hook of its own.
+
+Things I'm not sure of:
+- **Glide is only approximately doubled.** The library zeroes offsets below 0.001 per frame, and that cutoff doesn't scale. For the default inertia of 0.9, the total glide can differ from exactly 2× by up to about 0.01 rad. That is negligible for long flicks but noticeable for very short ones.
+- **"Library default" is read at attach time.** If your app already changed `angularSensibility` before attaching, the drag is doubled from that value, not from the library's default of 1000.
+- **Restore overwrites changes.** If anything sets `angularSensibility` while the controls are attached, the detach function will overwrite it with the value saved at attach time.
+
+To check it, run `npx vitest run` and `npx tsc --noEmit -p .` in the app folder. A useful test would attach the fast controls to one fake camera and the stock `attachControl` to another, send the same pointer move, and compare the offsets and the glide frames.

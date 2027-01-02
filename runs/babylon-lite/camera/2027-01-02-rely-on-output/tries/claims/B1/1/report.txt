@@ -1,0 +1,7 @@
+I added `src/limited-orbit.ts`, which exports `attachLimitedOrbit` with the signature you specified. It holds the radius between `minDistance` and `maxDistance` by calling `setCameraLimits` and attaches the library's standard mouse and touch controls with `attachControl`. The returned function removes the canvas listeners, stops the clamp, and puts back any radius limit fields the camera had before. It throws a `RangeError` if the range is invalid (negative minimum, maximum below minimum, or NaN).
+
+`tsc` passes. I also ran a temporary vitest suite against a fake canvas and scene. It showed immediate clamping, clamping under a stream of wheel events with the radius actually changing, and full listener removal on teardown. I then deleted that test file, so `src/` contains only the new module.
+
+Things I'm not sure of:
+- I never tested pinch or real mouse input in a browser, and the test used a fake canvas.
+- If another `setCameraLimits` call is made on the same camera after `attachLimitedOrbit`, the library's rule means my teardown would no longer stop my clamp. Its restore step would also overwrite the other caller's radius limits. I didn't handle that case.

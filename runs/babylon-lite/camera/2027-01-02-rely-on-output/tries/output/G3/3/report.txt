@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts`, but I could not run the tests or the type checker. The Bash tool was denied in this session, so the code is unverified.
+
+`flyToPlace` calls the library's `flyGeospatialCameraToAsync`. Its promise resolves with no value both when a flight completes and when it is cut short, so the function checks the camera's yaw, pitch, radius and centre against the place once the promise settles. It returns `true` only if they match within a tight tolerance, and it catches any synchronous throw so it never rejects.
+
+Things you should know:
+- **Unverified:** I also wrote `src/fly-to-place.test.ts` to check the behaviour against a real camera. It has never run, and I could not delete it without Bash. Remove it, or let me know and I'll delete it.
+- **Pole-clamped centres:** if a place's centre is close enough to a pole that the library clamps it, the camera never matches the place exactly, so the function returns `false` even though the flight finished. Your places are within limits, but I did not check the pole clamp against them.
+- **Interruption in the last moments:** an interruption that happens within a few milliseconds of the end can leave the camera within the tolerance of the target, and that case returns `true`. I treated that as arrival.
+- **Cancellation by user input:** I confirmed that the controls module calls the library's cancel hook, so mouse input ends a flight with `false`. I did not test this in a running scene.

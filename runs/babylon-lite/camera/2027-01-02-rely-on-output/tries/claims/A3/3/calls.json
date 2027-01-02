@@ -1,0 +1,109 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && grep -rln \"getViewProjectionMatrix\" node_modules/@babylonjs/lite --include=*.d.ts",
+"description": "List app files and find camera type declarations"
+},
+"came back": 361,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls src && cat tsconfig.json vitest.config.ts && grep -n -B3 -A3 \"getViewProjectionMatrix\\|getViewMatrix\\|getProjectionMatrix\" node_modules/@babylonjs/lite/index.d.ts | head -80",
+"description": "Inspect app config and camera matrix getter declarations"
+},
+"came back": 3765,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"getEffectiveAspectRatio\\|resolveCameraViewport\\|ScreenProjectionOptions\\|ScreenProjectionResult\\|export declare type Mat4\\|export type Mat4\\|Mat4 =\\|export declare function projectWorldToScreen\\b\\|export declare function projectWorldToScreen(\" index.d.ts | head -40",
+"description": "Find aspect ratio, viewport and projection helper declarations"
+},
+"came back": 949,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n '7060,7075p;11890,11905p;13030,13070p;12795,12812p' index.d.ts && grep -n \"type Mat4\\|interface Mat4\\|Mat4 =\" index.d.ts | head && grep -n \"interface PixelViewport\" -A12 index.d.ts",
+"description": "Read doc comments for projection, viewport and aspect helpers"
+},
+"came back": 5607,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n '8636,8660p' index.d.ts && grep -n \"export declare interface Vec3\\|export declare type Vec3\" -A6 index.d.ts | head -12 && grep -n \"export declare class Camera\\b\\|export declare class Camera \" index.d.ts && grep -n \"export declare function createCamera\\|export declare function createArcRotateCamera\\|export declare function createUniversalCamera\\|export declare function createFreeCamera\" index.d.ts | head",
+"description": "Read Mat4, Vec3 and Camera declarations"
+},
+"came back": 1715,
+"error": true,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface Camera \\|class Camera \\|type Camera =\" index.d.ts | head -5; grep -n \"export declare function projectWorldToScreenToRef\" -B2 index.d.ts | head; cd BOX/app && ls node_modules/.bin | grep -i \"vitest\\|tsc\"",
+"description": "Check Camera type name and available test tooling"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "(interface|class|type) Camera\\b",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 38,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function projectWorldToScreenToRef",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-B": 14,
+"-n": true
+},
+"came back": 1089,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "export declare function (clone|copy)\\w*(Mat4|Matrix|Mat)\\w*\\(",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 16,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n    resolveCameraViewport,\n    type Camera,\n    type Mat4,\n    type ScreenProjectionOptions,\n} from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\ninterface Snapshot {\n    view: Float64Array;\n    viewProjection: Float64Array;\n    // Canvas geometry at the moment of the snapshot, so each side is projected\n    // with the geometry it was captured under.\n    options: ScreenProjectionOptions;\n}\n\nexport function trackScreenShift(camera: Camera, canvas: HTMLCanvasElement): ShiftTracker {\n    // The library's matrix getters return shared cache objects that are\n    // overwritten in place by the next call, so each matrix is copied out\n    // immediately after it is read.\n    const capture = (): Snapshot => {\n        const backingWidth = canvas.width;\n        const backingHeight = canvas.height;\n        const aspect = getEffectiveAspectRatio(camera, backingWidth, backingHeight);\n        const view = Float64Array.from(getViewMatrix(camera));\n        const viewProjection = Float64Array.from(getViewProjectionMatrix(camera, aspect));\n        return {\n            view,\n            viewProjection,\n            options: {\n                viewport: resolveCameraViewport(camera, backingWidth, backingHeight),\n                backingWidth,\n                backing [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,10 @@
+I wrote `src/walkthrough.ts`, but I have not type-checked or run it. The sandbox denied the Bash command that would run `tsc` and the tests, so I stopped there and did not try another route.
+
+`createWalkthrough` creates the camera, sets it as `scene.camera`, and attaches the library's free controls. `jumpTo` sets the new eye and target, also sets `_yaw`/`_pitch` from the new direction so the controls aim at the new target, and reattaches the controls to clear their leftover velocity. `dispose` detaches the controls, and calls after it do nothing.
+
+Things I'm not sure of:
+- **Unverified:** nothing has been compiled or run. To check it, run `npx tsc -p tsconfig.json` and `npm test` in the app folder.
+- **Private fields:** `_yaw`/`_pitch` aren't in the public typings, so I cast to them. To get the aim formula and the pitch clamp, I read the library's `free-camera-controls.js`, which goes beyond your notes.
+- **Held keys:** reattaching drops the set of currently held keys, so a key held across a jump only takes effect after auto-repeat or a re-press.
+- **Steep views:** pitch is clamped to about ±89.4°, as the library does on mouse turns, so a nearly vertical target is not aimed at exactly.
+- **Scene camera:** `dispose` leaves `scene.camera` pointing at our camera.

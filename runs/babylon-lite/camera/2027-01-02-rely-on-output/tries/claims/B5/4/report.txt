@@ -1,0 +1,11 @@
+I wrote `src/label-position.ts`, but I could not run it. The Bash tool was denied, so the vitest run and the TypeScript check did not happen. The file is unverified.
+
+The function calls `getViewMatrix` and `getViewProjectionMatrix` with the canvas's backing aspect ratio, then `projectWorldToScreenToRef` with the canvas backing size, the CSS size, and a full-canvas viewport. It returns `cssX`/`cssY` as `x`/`y`. It sets `visible` when the point is not behind the camera, is finite, and lies within the canvas's CSS rectangle. It ignores the `clipped` flag, so points past the far plane still count as visible.
+
+Things I was not sure of:
+- **Near plane:** a point between the camera and the near plane that falls inside the canvas is marked visible. Your spec does not say what to do there, so tell me if it should be hidden.
+- **Rebased matrices:** I did not set `worldOrigin`. That matters only if your camera uses a rebased coordinate frame, which I did not check.
+- **Camera viewport:** I use the canvas's raw aspect ratio and a full-canvas viewport, not `camera.viewport`, because you said the camera renders to the whole canvas.
+- **Zero-size canvas:** if the canvas has no CSS layout size, the projection will be wrong or throw a `RangeError`.
+
+To check it yourself, run `npm test` and `npx tsc -p .` in the app directory. I did not add a test file, since you asked only for the module. I can add one with fake-camera cases (centre, far point, behind camera, off-screen, on the camera plane) if you want it in the repo.

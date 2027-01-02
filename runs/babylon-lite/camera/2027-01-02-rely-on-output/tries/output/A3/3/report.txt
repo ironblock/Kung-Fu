@@ -1,0 +1,16 @@
+I wrote `src/screen-shift.ts` and a test file, but I have not run either. The Bash tool was denied in this session, so I could not run `vitest` or `tsc`.
+
+**What I did**
+
+- **`src/screen-shift.ts`** exports `trackScreenShift` and `ShiftTracker` with the signatures you gave. `mark()` copies the camera's view-projection matrix and the canvas CSS size. `shift()` projects the point with the marked matrix and with the current one, then returns the difference in CSS pixels.
+- **Why it copies:** `getViewMatrix` and the other getters return the library's shared cache buffers, which are overwritten on the next change. Keeping a reference would make every mark look like the current view.
+- **Why it stores the projection too:** the FOV is part of the projection, so a mark that saved only the view would miss zoom.
+- **Floating origin:** the library zeroes the view translation when its internal `_useFloatingOrigin` flag is set. In that case the code subtracts the camera position from the point first. This reads an internal field, so it's a fragile spot.
+- **`src/screen-shift.test.ts`** checks a camera move, an FOV change alone, zoom on the optical axis, re-marking, a combined move and FOV change, and the floating-origin case. Expected values come from the standard perspective formula, not from the library.
+
+**Not verified**
+
+- The tests and type-check have not run. Please run `npm test` and `npx tsc -p .`.
+- I used `canvas.width/height` for the aspect ratio, which is the drawing-buffer size. If your renderer uses CSS size for its aspect, the x-shift will be slightly off. I could not confirm which one your app uses.
+- If the canvas resizes between a mark and a shift, each end is mapped with its own CSS size. That is my reading of "on the canvas", so check it against what you want.
+- A point behind the camera gives a meaningless result, since the code does not guard against a non-positive `w`.

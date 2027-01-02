@@ -1,0 +1,13 @@
+I wrote `src/walkthrough.ts` with `createWalkthrough` and `jumpTo`/`dispose` as specified, plus a test file with six tests that all pass and a clean `tsc` run. `jumpTo` detaches the controls, sets the eye, target, and the yaw and pitch that match them, then reattaches, so W and mouse drag carry on from the new view.
+
+Things to know:
+- `_yaw` and `_pitch` are not in the library's public typings, so the code casts the camera to a small local interface to set them. If you upgrade the library, those casts are the first thing to check.
+- Reattaching drops any glide and any keys still held during the jump. If the user is holding W when a button is clicked, they will need to press it again.
+- Once the controls are moving, the library places the target 1 unit ahead along the same heading. The view direction is unchanged, so the picture does not shift.
+- I clamp pitch to the library's own limit, so a jump to a view nearly straight up or down is slightly tilted to match.
+- Calls to `jumpTo` after `dispose` move the camera but do not reattach the controls.
+- The tests use a fake canvas and scene, so I have not seen this in a real browser or WebGPU.
+
+Files are in BOX/app/src:
+- BOX/app/src/walkthrough.ts
+- BOX/app/src/walkthrough.test.ts

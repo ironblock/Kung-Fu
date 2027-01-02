@@ -1,0 +1,8 @@
+I wrote `src/label-position.ts` in the app. It projects the point with the library's `projectWorldToScreen`, using the camera's view and view-projection matrices and the canvas's backing and CSS sizes, and returns `cssX`/`cssY` as `x`/`y`.
+
+`visible` is true when the point is finite, not behind the camera, not offscreen, and not nearer than the near plane (`z <= 1`). Points beyond the far plane stay visible.
+
+I could not compile or run anything: the Bash tool was denied partway through, so there is no type-check or test run. Things I'm not sure of:
+- **Near-plane rule:** I treated points nearer than the near plane as not visible, since the camera doesn't draw them. Your spec didn't address that case, so change it if you want those counted as visible. The check relies on `z` not being clamped, which the notes don't cover.
+- **On the camera plane:** under perspective, `x` and `y` come back NaN and `visible` is false. An arrow renderer would need to handle NaN there.
+- **Unlaid-out canvas:** if `clientWidth`/`clientHeight` is 0, I omit the CSS size, so `x`/`y` equal backing pixels.

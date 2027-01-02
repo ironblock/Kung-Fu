@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`. `jumpTo` sets the position, the target, and the controls' `_yaw` and `_pitch` (computed with the same atan2 inverse the constructor uses, pitch clamped to the controls' limit), so W flies toward the new target and drags turn from there. `tsc` is clean, and a throwaway vitest file confirmed W direction, a small drag turn, a straight-up jump, `scene.camera`, and that `dispose` removes the listeners and the per-frame hook.
+
+- **Leftover file:** the sandbox denied my `rm` of the throwaway test, so `src/walkthrough-scratch.test.ts` is still there. It passes, but `npm test` will run it. Delete it with `rm BOX/app/src/walkthrough-scratch.test.ts`.
+- **Not sure of:**
+  - `_yaw` and `_pitch` are not in the public `FreeCamera` type, so I cast to reach them. That is the part most likely to break on a library change.
+  - Any drag or key inertia still running at the moment of a jump keeps decaying for a few frames. Those values live in the controls' closure and I can't reset them without re-attaching, which would drop held keys.
+  - `attachFreeControl` sets `canvas.tabIndex` when it is missing, and `dispose` does not undo that.
+  - If a jump points almost straight up, the pitch is clamped but the target is kept as given, so the next W press may shift the aim slightly.

@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && grep -rn \"projectWorldToScreen\" node_modules/@babylonjs/lite --include=*.d.ts | head -20",
+"description": "List app files and find projection API declarations"
+},
+"came back": 865,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "find src -type f | head -50 && cat tsconfig.json vitest.config.ts && grep -n \"ScreenProjectionOptions\\|ScreenProjectionResult\\|projectWorldToScreenToRef\" -A 30 node_modules/@babylonjs/lite/index.d.ts | sed -n '1,140p'",
+"description": "Inspect project files and projection API types"
+},
+"came back": 5840,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function \\(getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|resolveCameraViewport\\)\\|export declare interface PixelViewport\\|export declare type PixelViewport\\|export declare type Mat4\\|export declare interface Mat4\\|export declare type Vec3\\|export declare interface Vec3\\|export declare interface Camera \\|export declare type Camera \\|export declare class Camera \" -A 12 node_modules/@babylonjs/lite/index.d.ts | head -200",
+"description": "Look up camera matrix and viewport helper signatures"
+},
+"came back": 5251,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1604,1640p node_modules/@babylonjs/lite/index.d.ts; grep -n \"export declare function \\(createCamera\\|createArcRotateCamera\\|createFreeCamera\\|createUniversalCamera\\|enableOrthographicCamera\\|createPerspectiveCamera\\)\\w*\" node_modules/@babylonjs/lite/index.d.ts; grep -n \"^export \\* from\\|^export {\" node_modules/@babylonjs/lite/index.d.ts | head -3",
+"description": "Check camera fields and available camera constructors"
+},
+"came back": 2522,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getEffectiveAspectRatio,\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreen,\n    resolveCameraViewport,\n} from \"@babylonjs/lite\";\nimport type { Camera, Vec3 } from \"@babylonjs/lite\";\n\n/**\n * Where a world-space point should be drawn as an HTML label over the canvas.\n *\n * `x` / `y` are CSS pixels from the canvas's top-left corner. They are not clamped,\n * so a point outside the picture still gives its extrapolated position (useful for\n * edge arrows). `visible` is true when the point is in front of the camera and inside\n * the picture, regardless of distance past the far clipping plane. A point behind the\n * camera is never visible.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n\n    const view = getViewMatrix(camera);\n    const aspect = getEffectiveAspectRatio(camera, backingWidth, backingHeight);\n    const viewProjection = getViewProjectionMatrix(camera, aspect);\n    const viewport = resolveCameraViewport(camera, backingWidth, backingHeight);\n\n    const world: Vec3 = { x: point.x, y: point.y, z: point.z };\n    const result = projectWorldToScreen(world, view, viewProjection, {\n        viewport,\n        backingWidth,\n        backingHeight,\n        cssWidth: canvas.clientWidth,\n        cssHeight: canvas.clientHeight,\n    });\n\n    / [cut]"
+},
+"came back": 169,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx tsc -p tsconfig.json 2>&1 | grep -i \"label-position\" ; echo \"tsc-filter-exit=$?\"; cat > src/tmp-label-check.test.ts <<'EOF'\nimport { test, expect } from \"vitest\";\nimport { createFreeCamera } from \"@babylonjs/lite\";\nimport { labelPosition } from \"./label-position.ts\";\n\nconst canvas = { width: 800, height: 600, clientWidth: 400, clientHeight: 300 } as unknown as HTMLCanvasElement;\n\ntest(\"probe\", () => {\n    const cam = createFreeCamera({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });\n    cam.fov = 0.8; cam.nearPlane = 0.1; cam.farPlane = 1000;\n    const cases: Record<string, { x: number; y: number; z: number }> = {\n        center: { x: 0, y: 0, z: 10 },\n        farCenter: { x: 0, y: 0, z: 5000 },\n        rightEdgeOut: { x: 100, y: 0, z: 1 },\n        behind: { x: 0, y: 0, z: -10 },\n        onPlane: { x: 0, y: 0, z: 0 },\n        nearPlaneSide: { x: 0, y: 0, z: 0.05 },\n    };\n    for (const [k, p] of Object.entries(cases)) console.log(k, JSON.stringify(labelPosition(cam, canvas, p)));\n    expect(true).toBe(true);\n});\nEOF\nnpx vitest run src/tmp-label-check.test.ts 2>&1 | tail -30; rm -f src/tmp-label-check.test.ts; ls src",
+"description": "Typecheck module and run a throwaway probe test"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

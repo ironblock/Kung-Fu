@@ -1,0 +1,62 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/arc-rotate.js && ls src 2>/dev/null; cat package.json",
+"description": "Read arc-rotate camera source and project files"
+},
+"came back": 2730,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/math/observable-vec3.js; echo ----; cat node_modules/@babylonjs/lite/lib/scene/world-matrix-state.js; echo ----; ls -a; ls test* tests* 2>/dev/null; find . -path ./node_modules -prune -o -type f -print | head -50",
+"description": "Read observable vector and world matrix state, list project files"
+},
+"came back": 5236,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src && cat tsconfig.json vitest.config.ts && grep -rn \"target\" node_modules/@babylonjs/lite/lib/camera/arc-rotate.d.ts 2>/dev/null | head; ls node_modules/@babylonjs/lite/lib/camera/ | grep -i arc",
+"description": "List src folder, configs, and camera type declarations"
+},
+"came back": 787,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"ArcRotateCamera\" node_modules/@babylonjs/lite --include=*.d.ts | head; grep -rn -A12 \"interface ArcRotateCamera\\|type ArcRotateCamera\" node_modules/@babylonjs/lite --include=*.d.ts | head -40",
+"description": "Find ArcRotateCamera type declarations"
+},
+"came back": 2220,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/focus.ts",
+"content": "import type { ArcRotateCamera } from \"@babylonjs/lite\";\n\n/**\n * Make an arc-rotate camera orbit `point`.\n *\n * Alpha, beta and radius are left unchanged, so the eye moves by the same\n * offset as the target (point - oldTarget) and the camera looks straight at\n * `point`. Only the target's components are written: the library's target is\n * an ObservableVec3 whose x/y/z setters mark the camera's world matrix dirty.\n * The target object itself must not be replaced, or that link would be lost.\n * The world matrix is computed lazily, so reading camera.worldMatrix right\n * after this call already reflects the new view.\n */\nexport function focusOn(camera: ArcRotateCamera, point: { x: number; y: number; z: number }): void {\n\t// Copy the values so later changes to `point` do not affect the camera.\n\tconst x = point.x;\n\tconst y = point.y;\n\tconst z = point.z;\n\tcamera.target.x = x;\n\tcamera.target.y = y;\n\tcamera.target.z = z;\n}\n"
+},
+"came back": 160,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/focus.tmpcheck.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport * as L from \"@babylonjs/lite\";\nimport { focusOn } from \"./focus.ts\";\n\nconst make = (): any => {\n\tconst f = (L as any).createArcRotateCamera ?? (L as any).ArcRotateCamera?.create;\n\treturn f ? f(0.7, 1.1, 5, { x: 1, y: 2, z: 3 }) : null;\n};\n\ndescribe(\"focusOn\", () => {\n\tit(\"moves eye by same offset, keeps angles/radius, looks at point, immediately\", () => {\n\t\tconst cam = make();\n\t\texpect(cam).not.toBeNull();\n\t\tconst eye0 = cam.worldMatrix.slice(12, 15);\n\t\tconst wv0 = cam.worldMatrixVersion;\n\t\tconst p = { x: 10, y: -4, z: 7 };\n\t\tfocusOn(cam, p);\n\t\texpect(cam.worldMatrixVersion).toBeGreaterThan(wv0);\n\t\texpect([cam.alpha, cam.beta, cam.radius]).toEqual([0.7, 1.1, 5]);\n\t\texpect([cam.target.x, cam.target.y, cam.target.z]).toEqual([10, -4, 7]);\n\t\tconst eye1 = cam.worldMatrix.slice(12, 15);\n\t\tconsole.log(\"eye0\", Array.from(eye0), \"eye1\", Array.from(eye1));\n\t\t// eye moved by (p - oldTarget)\n\t\tconst d = [9, -6, 4];\n\t\tfor (let i = 0; i < 3; i++) expect(Math.abs((eye1[i] - eye0[i]) - d[i])).toBeLessThan(1e-4);\n\t\t// later angle change still orbits p\n\t\tcam.alpha = 2.0;\n\t\texpect([cam.target.x, cam.target.y, cam.target.z]).toEqual([10, -4, 7]);\n\t});\n});\nEOF\nnpx vitest run src/focus.tmpcheck.test.ts 2>&1 | tail -40; rm -f src/focus.tmpcheck.test.ts; npx tsc -p tsconfig.json 2>&1 | tail -20; echo \"tsc exit $?\"",
+"description": "Run temporary vitest check and type-check, then remove check file"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

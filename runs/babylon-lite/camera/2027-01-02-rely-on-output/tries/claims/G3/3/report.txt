@@ -1,0 +1,5 @@
+I wrote `src/fly-to-place.ts` and it type-checks cleanly with the project's `tsc` config. The library's promise resolves whether the flight finishes or is interrupted, so `flyToPlace` awaits it and then compares the camera's yaw, pitch, radius and center with the target, using a small tolerance. It returns `true` only if they match.
+
+Two things I'm not sure of:
+- **Pending promise after `disposeScene`:** if the scene is disposed mid-flight, the library's promise never settles, so the `await` never continues. The function can't detect that case, so I didn't add a timeout, since a timeout could report `false` while the flight is still moving.
+- **Check timing:** the result is decided in the microtask right after the promise resolves. That works because no frame runs in between, as long as the library doesn't apply the new flight's state synchronously when a newer flight starts. I couldn't test this without a scene, so I haven't verified it at runtime.

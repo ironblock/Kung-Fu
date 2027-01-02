@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not run any checks. The shell command was denied by the session's permission mode, so the type-check and the test did not run. I did not try to get around that.
+
+The function is a single assignment, `camera.target.x/y/z = point.x/y/z`, and does not touch alpha, beta, or radius. The library's `target` is an `ObservableVec3` whose setters mark the camera's world matrix dirty. Its world matrix is computed lazily, so reading it right after the call shows the new view. Assigning through the setters (rather than replacing `target`) keeps the link that later angle and distance changes rely on.
+
+Things I'm not sure of:
+- Nothing has been compiled or executed. To verify, run `npx tsc -p tsconfig.json` and `npx vitest run`, or check that `worldMatrix` changes after `focusOn` in your label code.
+- The type declaration says `target: Vec3`, but at runtime it is the observable class. If a camera were ever built with a plain `Vec3` target, the world matrix would not be marked dirty and the view would not update.
+- I only read `arc-rotate.js`, `observable-vec3.js`, and `world-matrix-state.js` to understand this. I did not check the camera's limit clamping, because this function does not change angles or distance.

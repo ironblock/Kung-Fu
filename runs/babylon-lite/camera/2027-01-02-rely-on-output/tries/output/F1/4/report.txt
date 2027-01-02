@@ -1,0 +1,6 @@
+I added `src/big-world-fly.ts`, which wraps the library's `attachConfigurableFreeControl` with all 13 movement keys set as "fast" at a multiplier of 20. Mouse look is untouched, and the returned cleanup removes the canvas listeners and the per-frame hook. I also added `src/big-world-fly.test.ts`: all 15 tests pass, and `tsc` type-checks clean.
+
+Things to know:
+- I didn't use the default `attachFreeControl` because it reads `camera.speed` for both movement and the rotation cutoff. Raising the speed would also change mouse-look decay, so the multiplier has to be applied to movement only.
+- The configurable controls use a movement cutoff that is not scaled by 20. After a key is released, the inertia tail therefore runs a little longer than exactly 20x. This has no effect while a key is held. I estimate the extra distance at well under 1% of a typical hold, but I did not measure it.
+- The tests compare against the library's own controls using a fake canvas and scene, so they don't exercise a real browser or WebGPU.

@@ -1,0 +1,19 @@
+I can't finish cleanup: the shell was denied, so the scratch test file is still in `src/`. I won't try to get around that denial. The app's own `src/globe-tilt.ts` is complete and was tested.
+
+The tilt is set in `src/globe-tilt.ts`:
+
+```ts
+camera.limits.pitchDisabledRadiusScale = null;
+camera.pitch = pitch;
+```
+
+Turning off `pitchDisabledRadiusScale` is what lets the tilt hold at every zoom. The default setting forces pitch toward 0.001 as the camera zooms out, so a plain pitch write would not survive a zoom change. Zoom, heading and centre are not touched.
+
+**What I checked:** a temporary vitest file passed four cases. These covered a fresh camera at tilts 0.1, 0.5 and 1.2, with zoom changes from 0.05R to 4R afterwards, and an oriented camera whose yaw, radius and centre stayed the same. I did not run `tsc`.
+
+**What you need to do:**
+- Delete `BOX/app/src/globe-tilt.scratch.test.ts`. The command that would have removed it was denied.
+
+**Things to know:**
+- The app-wide change is that the camera will no longer level out to straight down when zoomed far out. Any other code relying on that behaviour will see the difference.
+- I left `pitchMax` alone. Its default is about 1.561, so 0.1–1.2 fits. If your app ever lowers `pitchMax` below the tilt you pass, the tilt will be clamped.

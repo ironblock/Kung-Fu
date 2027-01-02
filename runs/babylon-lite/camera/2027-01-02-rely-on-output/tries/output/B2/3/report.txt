@@ -1,0 +1,8 @@
+I added `src/fast-orbit.ts` exporting `attachFastOrbit`, plus `src/fast-orbit.test.ts`. The three tests pass and `tsc` is clean. The test uses a fake canvas and camera, so I have not checked it in a browser.
+
+The library's drag and glide both go through its per-frame inertia step. The module registers a hook just before that step to record alpha and beta, and another just after it to add the same change again. The library's own math, decay and stop threshold stay as they are, so the total turn is exactly twice the default for drag and glide. Wheel and pinch zoom are not touched. The returned cleanup removes both hooks and the canvas listeners, and it is safe to call twice.
+
+Things I am not fully sure of:
+- The hooks go into `scene._beforeRender`, which I reached through a cast because it is not in the public typings. That ties the module to this library version and to the hook running in array order.
+- The per-frame doubling does not mirror the library's zeroing of offsets when a limit is hit, so behaviour at limits may differ slightly.
+- I copied the library's beta bounds (0.01 from each end) as a constant.

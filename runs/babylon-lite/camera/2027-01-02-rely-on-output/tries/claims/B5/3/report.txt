@@ -1,0 +1,10 @@
+I wrote `src/label-position.ts`, but I could not compile or test it. The shell command that would have typechecked it and run a probe test was denied, so nothing in that command ran.
+
+The function gets the view and view-projection matrices and the viewport from the camera, then calls `projectWorldToScreen` with the canvas's backing size and its `clientWidth`/`clientHeight` as the CSS size. `x` and `y` are the CSS-pixel result. `visible` is `!behindCamera && !offscreen`, so far-plane clipping doesn't count against a point.
+
+Things I'm not sure of:
+- **Near plane:** a point between the camera and `nearPlane` is still counted as visible, because it is in front of the camera and inside the frame. The renderer won't draw it, though. If you want it hidden, add `&& !result.clipped` instead.
+- **Untested:** the logic depends on your notes about the library's flags, and I did not run anything to confirm it. The `getViewMatrix`, `getViewProjectionMatrix`, `getEffectiveAspectRatio` and `resolveCameraViewport` calls were picked from the type declarations, not from reading their behaviour.
+- **Unlaid-out canvas:** if the canvas has zero `clientWidth` or `clientHeight`, the CSS coordinates will collapse to 0.
+
+No other files were changed.

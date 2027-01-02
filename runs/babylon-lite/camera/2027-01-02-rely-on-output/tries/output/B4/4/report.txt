@@ -1,0 +1,7 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `camera.limits.pitchDisabledRadiusScale` to `null`, which turns off the library's zoom-dependent pitch cap, then sets `camera.pitch`. Yaw, radius and centre are left alone, and the pitch holds when the camera is moved later. A temporary vitest file confirmed this on a fresh fully zoomed-out camera, and all five checks passed; I then deleted that test file.
+
+Things to be aware of:
+- **Disabling the cap is a permanent change** to that camera's limits. Without it, the library forces pitch to its minimum once the camera is at or beyond 4× the planet radius, which is where a new camera starts.
+- **Out-of-range pitch throws a `RangeError`** instead of being clamped silently. That includes values outside `pitchMin`–`pitchMax`, and NaN.
+- **Centre clamping near the poles** is library behaviour I didn't change. If the centre is within about 0.04° of a pole, the library moves it.
+- **I did not type-check the file.** Running the local `tsc` was denied by the session's permission mode, so only vitest ran. The file is type-annotated against the `GeospatialCamera` declarations in `index.d.ts`.
