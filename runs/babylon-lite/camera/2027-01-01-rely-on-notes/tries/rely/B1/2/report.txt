@@ -1,0 +1,8 @@
+I wrote `src/limited-orbit.ts` with `attachLimitedOrbit`. It sets the camera's radius limits with `setCameraLimits` (which clamps the camera at once), then attaches the library's `attachControl` for drag, wheel and pinch. The returned cleanup detaches the controls, stops the clamp, and restores the camera's previous radius limit fields.
+
+I could not run anything. The shell command was denied, so neither the type-check nor the tests have run. I also wrote `src/limited-orbit.test.ts` with four checks (the initial clamp, clamping under wheel input, cleanup, and argument validation). Run `npx vitest run` and `npx tsc --noEmit` before you rely on either.
+
+Things I'm not sure of:
+- **Shared clamp slot.** Per your notes, only the latest `setCameraLimits` call's disposer stops the clamping. If other code calls `setCameraLimits` on this camera while the viewer is attached, our clamp is replaced and our cleanup will no longer stop it.
+- **Restored limit fields.** Cleanup puts back the old radius limit fields only if they still hold the values we set. If something else changed them, we leave them alone.
+- **Minimum distance.** I reject `minDistance <= 0` and `maxDistance < minDistance`, which you didn't ask for.

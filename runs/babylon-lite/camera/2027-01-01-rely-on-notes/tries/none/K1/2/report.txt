@@ -1,0 +1,7 @@
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. It creates an `ArcRotateCamera` at radius 10 looking at the origin, calls `enableArcRotateKeyboardControls()`, then `attachControl(camera, canvas, scene, { keyboard: true })` to wire mouse, touch, and arrow keys. It returns the camera. `tsc` passes, but I could not run the behavior in a test because Bash was denied in this session, so the keyboard and cleanup behavior is unverified.
+
+Things to check:
+- **Not assigned to `scene.camera`.** You asked only for the camera to be returned, so you need to set `scene.camera` yourself.
+- **Keyboard needs canvas focus.** The library sets `tabIndex` on the canvas, so the canvas must be clicked or focused before arrow keys reach the camera.
+- **Cleanup is tied to scene disposal.** I registered the detach function with `onSceneDispose`, so `disposeScene(scene)` removes the canvas listeners. Since the function returns only the camera, you can't detach manually.
+- **Initial angles are my choice.** I used alpha `-π/2` and beta `π/3`, since you didn't specify a starting view.

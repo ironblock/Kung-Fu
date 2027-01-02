@@ -1,0 +1,9 @@
+I added `src/fly-to-place.ts` with `flyToPlace`, plus a test file `src/fly-to-place.test.ts`. The 8 tests pass and `tsc` is clean. The library's fly-to resolves on cancellation as well as on completion, without saying which, so `flyToPlace` decides arrival by comparing the camera's final yaw, pitch, radius and centre with the place.
+
+I'm not sure of a few things:
+- **Tolerances:** I picked them by reasoning, not from the library's spec: about 1e-6 rad for angles, 1e-9 relative for radius, and 1e-7 of the planet radius for the centre. A flight that ends just outside those bounds returns `false`.
+- **Poles:** the camera clamps the centre away from the poles, so a place that sits at the pole clamp would never compare as arrived.
+- **Rare same-frame case:** if another flight starts in the same frame, right after ours finishes, the check can read the wrong state and return `false`. I did not test this.
+- **Non-finite duration:** the library never finishes a flight with a NaN or infinite duration, so I coerce those to 0 (the library's 1 ms minimum).
+- **Scene disposal:** the library does not cancel flights when a scene is disposed, so the promise would not settle in that case. I did not handle this.
+- **No real render test:** the tests use the real camera with a fake scene that just runs the render hooks; I did not run it in a browser with WebGPU.

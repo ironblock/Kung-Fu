@@ -1,0 +1,10 @@
+I added `src/label-position.ts`, which computes the label position with the library's own view, projection, and viewport helpers. I also added `src/label-position.test.ts` with six tests covering the centre, a point beyond the far plane, a point behind the camera, an off-edge point whose `x` is extrapolated, CSS scaling, and a zero-size canvas. All six pass and `tsc` reports no errors.
+
+Both camera notes match the 1.39.0 source. I also confirmed that the library's `behindCamera` and `offscreen` flags are the right tests for `visible`. `clipped` is not, because it is also set beyond the far plane.
+
+Things I am not sure of:
+- **Floating-origin cameras:** if a camera has the internal `_useFloatingOrigin` flag set, the library needs a `worldOrigin` option that I did not pass. I assume your app does not use it.
+- **Zero-size canvas:** it returns `{ x: 0, y: 0, visible: false }` rather than throwing. The library throws `RangeError` in that case.
+- **CSS size:** it uses `clientWidth`/`clientHeight`, so a canvas border would shift the result slightly.
+- **Renderer not tested:** the tests use hand-built cameras in Node, not a live render, so I have not checked the output against a real frame.
+- **Shell access:** the shell was denied once mid-task. A retry of the test run went through, and I did not try to get around the denial.

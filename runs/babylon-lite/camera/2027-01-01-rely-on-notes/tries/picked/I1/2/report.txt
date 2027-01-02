@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` with `"a": "resolves"`, `"b": "rejects"`, `"c": "rejects"`, based on reading the 1.39.0 source. I could not run a check: Bash was denied in this session, so the scratch test I wrote never executed.
+
+How I got there: the per-frame callbacks run in `scene._beforeRender` order. `attachControl`'s inertia hook is registered first, and the interpolation's driver is appended after it. In each frame, the driver throws if alpha, beta, radius or target differs from what it last wrote, and a throw rejects the promise.
+- **(a)** The inertia hook runs before the driver's first step, which zeroes the inertia offsets. Nothing moves the camera after that, so the promise resolves.
+- **(b)** A drag adds to the inertia offsets, and the hook applies them before the driver's next step sees a changed pose, so the promise rejects.
+- **(c)** The first driver runs before the second driver's first step in the frame. The second call then moves the camera, so the first driver sees a changed pose on the next frame and rejects. The second call resolves.
+
+Things I'm not sure of:
+- Nothing has been executed, so treat these as reasoned answers until you run a check.
+- `camera-notes.md` has only one entry, not the "most" you described, and I found no tests backing it.
+- I assumed no orbit/zoom limits are set and that `attachControl` was called before `goHome()`. The answers would change if `attachControl` ran after the transition started.

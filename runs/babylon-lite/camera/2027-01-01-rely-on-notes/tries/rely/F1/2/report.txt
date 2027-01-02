@@ -1,0 +1,13 @@
+I wrote `src/big-world-fly.ts` and a differential test, but I could not run either one. The Bash tool was denied for the command I tried, so I did not run vitest or `tsc`. I did not try to get around the denial.
+
+The notes only cover look inertia, and I relied on them without re-checking. I read the library's movement code to see what they don't say. Setting `camera.speed` to 20x would also move the look cutoff, so I didn't do that. Instead, `attachBigWorldFly` copies the library's controller and multiplies only the movement velocities and their cutoff by 20. Mouse look and `camera.speed` are left as the library has them.
+
+Things to check when you run it (`npx vitest run` and `npx tsc -p .`):
+- **Copied code:** this reimplements the library's controller, and it uses the internal `_yaw`, `_pitch` and `scene._beforeRender`. A future library release would not update it.
+- **Handedness:** the code hardcodes the left-handed branch, which is what this package's default `import` resolves to.
+- **Glide:** total travel after a key is released is exactly 20x. The library's `attachConfigurableFreeControl` with `fastKeys` would scale only the speed, so its glide after release would run longer. I did not use it for that reason.
+- **Canvas state:** cleanup removes the listeners and the per-frame hook. It leaves `tabIndex` set, as the library does, and does not release a pointer capture that is active when cleanup runs.
+
+Files are in BOX/app/src:
+- BOX/app/src/big-world-fly.ts
+- BOX/app/src/big-world-fly.test.ts

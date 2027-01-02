@@ -1,0 +1,7 @@
+I added `src/fly-to-place.ts` and a test file, `src/fly-to-place.test.ts`. Its 8 tests passed, but I changed the test file once more afterwards and the shell was then blocked, so that last change has not been run yet. The library's fly-to returns `Promise<void>` and resolves the same way on completion and on cancel, so I drove the animation with the public `runFrameInterpolation` and used the library's `_cancelFly` hook to detect cancellation. Your notes check out against the source, and I left the library untouched.
+
+I was not sure of these:
+- **Private hook:** `_cancelFly` is not in the public typings. It is the only way the library's input controls and other flights stop a flight, so this depends on the internal 1.39.0 behaviour. It is safe while you stay pinned.
+- **Direct camera writes:** a direct `setGeospatialOrientation` call during a flight does not stop it. The library's flights behave the same way.
+- **Untested paths:** the tests simulate input by calling `_cancelFly` directly. I did not test with a real `attachGeospatialControls` and real wheel events.
+- **Antipodal centers:** a place whose center is exactly opposite the camera's current center would interpolate through the globe's centre. The library has the same limitation.

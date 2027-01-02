@@ -1,0 +1,9 @@
+I added `src/fast-orbit.ts`, which exports `attachFastOrbit` and wraps the library's own `attachControl`. Mouse and touch drags, including the glide, turn the camera exactly twice as far as the library's default, and the returned function removes the canvas listeners and the per-frame hook. The 9 tests I wrote in `src/fast-orbit.test.ts` pass, and `tsc` is clean. Both notes in `camera-notes.md` match the 1.39.0 source.
+
+Things I'm not sure of:
+
+- **Verification is against a fake canvas and scene, not a real browser.** The tests run the library's real controls code, frame by frame, against an unmodified reference camera.
+- **I did not run the mutation check.** Sandbox permissions blocked the command I needed to break the gain on purpose and confirm the tests catch it.
+- **The per-frame hook uses `runFrameInterpolation`,** which is public and removes itself on abort. Its name suggests interpolation, so it's a slightly odd fit for this use.
+- **Keyboard controls, if enabled, are only partly covered.** Keyboard input added within a frame stays at 1×. Glide left over from a keyboard move gets doubled, because the hook can't tell where the offset came from. Nothing in `src/` enables keyboard controls, so this doesn't affect the current app.
+- **The sign is measured at first use.** The library doesn't export its handedness constant, so the module runs a throwaway camera once to find it.

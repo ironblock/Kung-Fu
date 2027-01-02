@@ -1,0 +1,7 @@
+I wrote `src/fly-to-place.ts`, which calls the library's `flyGeospatialCameraToAsync` and then checks the camera's state to decide `true` or `false`. I also added `src/fly-to-place.test.ts`, which you didn't ask for. I could not run the tests or the type check, because the sandbox denied the Bash tool, so the code is unverified.
+
+Things I'm not sure of:
+- **Arrival is a state check, not a flag from the library.** Both arrival and cancellation resolve the promise the same way. I compare yaw, pitch, radius and center against the target with small tolerances. A flight stopped within about 1 ms of its end counts as arrived, and so does a flight cancelled when the camera was already at the place.
+- **Pole-adjacent places.** The library clamps centers above about 89.96° latitude. I compare against the clamped center, so such a place returns `true` at the clamped point. If you want those to return `false`, that is a one-line change.
+- **Timing.** The check runs in a microtask after the flight ends. If some other render callback moves the camera later in that same frame, the result is `false`.
+- **Notes.** I checked both notes against the source and they hold. A nonzero wheel `deltaY` cancels the flight on the next frame, and `deltaY` 0 does not.

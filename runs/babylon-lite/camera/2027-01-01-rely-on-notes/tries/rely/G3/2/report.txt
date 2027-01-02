@@ -1,0 +1,9 @@
+I added `src/fly-to-place.ts`, exporting `flyToPlace` with the signature you gave, plus `src/fly-to-place.test.ts`. The 4 tests pass and `tsc` is clean. The function waits for the library's flight promise, then compares the camera's yaw, pitch, radius and center to the place, with tolerances, to decide `true` or `false`. The promise carries no result, and it resolves the same way on arrival and on interruption.
+
+Things I'm not sure of:
+- **Arrival is judged by position, not by the promise.** The check allows about 0.6 m on an Earth-sized planet. A flight stopped in its last few frames could still count as arrived if nothing else moved.
+- **Some logic comes from library source, not your notes.** The check mirrors the library's yaw wrap, pitch and radius clamps, and the pole clamp on the center. I read these from the source because your notes don't cover them. If the library changes those rules, the check will need updating.
+- **Input inertia could cause a false `false`.** If `attachGeospatialControls` is still coasting in the same frame the flight ends, the camera can move off the target before the check runs. I didn't test this.
+- **The tests use a stub scene,** not a real render loop or real wheel input. They cover arrival, a flight interrupted by another `flyToPlace`, a flight interrupted by a library flight started elsewhere, and a center near the pole.
+
+Bash was denied once when I tried to search the library source, so I read it with the Read and Grep tools instead.

@@ -1,0 +1,9 @@
+I wrote `notes/go-home.json` with `a: "resolves"`, `b: "rejects"`, `c: "rejects"`, but I could not run anything. Bash was denied in this session, so I worked from the installed 1.39.0 source (`lib/camera/arc-rotate-interpolate.js`, `lib/camera/arc-rotate-controls.js`, `lib/animation/frame-interpolation.js`) and did not run the scenarios.
+
+- **(a) resolves.** The flick's inertia hook is registered at `attachControl` time, so it runs before the interpolation's per-frame step. The step's first frame zeroes the inertia and does not compare the pose, and nothing else moves the camera after that.
+- **(b) rejects.** A mouse drag sets inertial offsets, which move the camera in the next frame. The step sees the pose changed and throws `Error("ArcRotate camera interpolation was interrupted.")`. A `pointerdown` alone, or a drag that produces no movement, does not cancel it.
+- **(c) the first call rejects, the second resolves.** The second call's first step takes over and moves the camera, so the first call's step sees a changed pose on the next frame and throws the same error. The second call then runs to completion.
+
+So the `await` in `goHome()` can throw in (b) and (c), and the try/catch belongs there. Without one, those rejections surface as unhandled promise rejections.
+
+I did not add a test or any other file. The `notes/` directory was created by the write. Verifying these three cases is the first thing to do once Bash is available: run the harness in the app's scratch area, or use a vitest test against the library's real `attachControl` and `interpolateArcRotateCamera`.

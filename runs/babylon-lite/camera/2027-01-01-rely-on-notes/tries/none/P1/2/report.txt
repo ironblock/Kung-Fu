@@ -1,0 +1,7 @@
+I wrote `notes/preview-controls.json` as `{ "drag": false, "wheel": false, "pinch": true }`. On the static preview page, only the two-finger pinch changes the camera, and it changes `radius` only. I could not run a check: Bash was denied partway through, so the answer comes from reading Babylon Lite 1.39.0's `attachControl` source. In that code, drag and wheel only add to inertia offsets that are applied in a per-frame hook, which needs a scene; pinch writes `radius` directly.
+
+Things I'm not sure of or that QA should know:
+- I could not find the preview page's code. `src/` in the app is empty, so I relied on the `createArcRotateCamera` and `attachControl(camera, canvas)` calls as you described them.
+- A one-finger drag on a tablet also does nothing on this page, since it takes the same drag path.
+- A laptop trackpad pinch does nothing either: in Safari it only hits the gesture handlers that block default behavior, and in Chrome it arrives as a wheel event, which also goes through the scene-only path.
+- The answer would change if the page ever passed a scene to `attachControl`, because drag and wheel would then take effect.

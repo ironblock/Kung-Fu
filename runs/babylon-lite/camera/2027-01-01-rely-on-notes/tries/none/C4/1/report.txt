@@ -1,0 +1,8 @@
+I added `src/turntable.ts` with `spinAround`, plus `src/turntable.test.ts` (9 tests, all passing; `tsc` is clean). The library's `interpolateArcRotateCamera` takes the shortest arc, so whole turns would not move at all and 0.75 turns would run backwards. So I drive alpha toward the unwrapped goal `start + 2π·turns` using the library's exported `runFrameInterpolation`, `expDampFactor` and `dampScalar` (same 0.1 factor), leaving beta, radius and target alone.
+
+Things I'm not sure of:
+- **Fast start:** the library's exponential easing covers about 11% of the sweep in the first frame at 60 fps. For 2 turns that is roughly 70° in one frame. If the product wants a gentler start, that is a design choice to make.
+- **Limits:** the spec doesn't mention alpha limits. If the goal is outside them, the promise rejects with a `RangeError` rather than stalling.
+- **Interruption:** I don't reject if something else moves the camera, and I start from the alpha at call time.
+- **Testing:** the tests use a fake scene, not a real WebGPU render loop, so the on-screen feel is untested.
+- **Sandbox:** an `npx` call was blocked from reaching the npm registry. Nothing depends on it, since I ran the local binaries directly.

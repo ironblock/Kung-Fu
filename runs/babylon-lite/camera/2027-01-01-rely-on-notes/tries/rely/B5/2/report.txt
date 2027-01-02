@@ -1,0 +1,7 @@
+I wrote `src/label-position.ts`, but I could not compile or test it. Bash was denied in this session, so I could not run `tsc` or `vitest`. The function takes the screen position from `projectWorldToScreen`'s `cssX`/`cssY`, and it treats a point as visible when it is not behind the camera and its position falls inside the canvas's CSS rectangle. It ignores `clipped`, because the notes say that is also set past the far plane. Things I'm not sure of:
+
+- **Unverified:** the file has not been type-checked or run. Please run `npx tsc --noEmit` and a quick test once Bash is available.
+- **Near plane:** a point between the camera and the near plane is counted as visible if it lands on screen, since the spec only says "in front of the camera."
+- **Canvas size:** I assumed the camera fills the whole canvas, as you described, and used `canvas.width`/`height` for backing pixels and `clientWidth`/`clientHeight` for CSS pixels. If the camera has a sub-viewport set, the result will be wrong.
+- **Zero-size canvas:** the library throws on a zero-size viewport, so the function returns `{ x: 0, y: 0, visible: false }` in that case. The `x`/`y` values there are meaningless.
+- **Floating origin:** I did not pass `worldOrigin`, which assumes you are not using floating-origin (LWR) rendering.

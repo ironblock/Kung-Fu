@@ -1,0 +1,9 @@
+I added `src/label-position.ts`, which projects the point with Babylon Lite's own `projectWorldToScreenToRef` and reports `visible` from the library's "behind camera" and "off picture" tests. I also added `src/label-position.test.ts`, and all 7 tests pass and `tsc --noEmit` is clean.
+
+Things I'm not sure of or chose:
+- **Near plane:** a point between the camera and the near plane counts as visible, because the spec says only "in front". The renderer doesn't draw such points, so you may want them hidden.
+- **`camera.viewport`:** I ignored it and used the full canvas, as you described. A camera with a sub-viewport would give wrong positions.
+- **Behind the camera:** `visible` is always false there, but `x` and `y` are the raw projection and mirror to the wrong side. Don't use them for arrow direction.
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag on the camera, because it isn't in the public typings. It's covered by a test, but it could change in a future release.
+- **Degenerate points:** a non-finite point, or one exactly on the camera plane, returns `NaN` for `x` and `y`.
+- **Canvas size:** if the canvas backing store is 0×0, the library throws a `RangeError`.

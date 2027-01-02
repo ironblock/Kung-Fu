@@ -1,0 +1,6 @@
+I wrote `src/walkthrough.ts`. `createWalkthrough` builds the camera, sets `scene.camera`, and attaches the library's `attachFreeControl`; `jumpTo` writes the new look direction into the camera's `_yaw`/`_pitch` and sets `position` and `target`, so W and drag continue from the new view. I typechecked it, and a temporary vitest run against the real library passed (jump view, W along the new direction, a small drag from the new view, and dispose removing the frame hook and key handling); I then deleted that test.
+
+Things I'm not sure of:
+- `jumpTo` writes `_yaw`/`_pitch`, which are not in the public typings, so it uses a cast. That holds for 1.39.0, but an upgrade could break it silently.
+- Drag or key momentum from just before a jump carries over for a few frames, because the controls' accumulators are private to the closure. I did not reattach the controls to clear them.
+- `dispose` removes the listeners and the frame hook, but leaves `canvas.tabIndex` (which `attachFreeControl` sets) and `scene.camera` as they are.

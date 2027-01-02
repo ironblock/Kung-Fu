@@ -1,0 +1,187 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Inspect project and library package layout"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude && cat tsconfig.json vitest.config.ts && ls node_modules/@babylonjs/lite/lib | head -50 && ls node_modules/@babylonjs/lite/lib/cameras 2>/dev/null; grep -ril \"arcrotate\" node_modules/@babylonjs/lite/lib | head -30",
+"description": "List source, config, and library files related to cameras"
+},
+"came back": 2242,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-controls.js",
+"description": "Read arc-rotate controls source"
+},
+"came back": 12978,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat arc-rotate.js | head -250; echo ----; grep -rn \"angularSensibility\\|wheelPrecision\\|inertia\\b\" --include=*.js . ../ 2>/dev/null | grep -v \"\\.map\" | head -40",
+"description": "Read ArcRotateCamera class and sensitivity usages"
+},
+"came back": 5990,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"attachControl\\|export.*ArcRotateCamera\\|export.*SceneContext\\|AttachControlOptions\" index.d.ts | head -30; grep -n \"angularSensibility\" -r index.d.ts | head; grep -n \"angularSensibility\" -B3 -A3 index.d.ts | head -60; grep -n \"_beforeRender\" index.d.ts | head -5; grep -n \"attachControl\\|ArcRotateCamera\\b\" lib/index.js | head",
+"description": "Check public typings for controls, camera, and scene"
+},
+"came back": 2228,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"export declare function attachControl\\|export declare function enableArcRotate\\|angularSensibility\\|export declare interface AttachControlOptions\" index.d.ts; sed -n 618,662p index.d.ts; grep -n \"export declare function attachControl\" -A12 index.d.ts | head -40; grep -n \"export declare interface SceneContext\\|export declare function disposeScene\\|export declare function onSceneDispose\" index.d.ts",
+"description": "Pull ArcRotateCamera and attachControl typings"
+},
+"came back": 3677,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.ts",
+"content": "import { attachControl } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\n\n/**\n * Cameras that currently have fast-orbit controls attached. Guards against a\n * second attach halving the sensitivity again (which would make drags 4x).\n */\nconst attached = new WeakSet<ArcRotateCamera>();\n\n/**\n * Attach the library's standard arc-rotate mouse and touch controls to `camera`,\n * with drag rotation (left-right and up-down, including the post-release glide)\n * running at twice the default speed.\n *\n * The library turns the camera by `dx / camera.angularSensibility` per pointer move,\n * and the glide is built from those same offsets. Halving `angularSensibility`\n * therefore doubles both. Wheel zoom and pinch do not read that property, so they\n * behave exactly as the library's defaults.\n *\n * While attached, `camera.angularSensibility` holds the halved value. On cleanup\n * the original value is restored, unless the caller has changed it in the meantime.\n *\n * @returns A cleanup function that removes every listener and the per-frame\n * inertia hook, and restores `angularSensibility`. Safe to call more than once.\n */\nexport function attachFastOrbit(camera: ArcRotateCamera, canvas: HTMLCanvasElement, scene: SceneContext): () => void {\n    if (attached.has(camera)) {\n        throw new Error(\"attachFastOrbit: controls are already attached to this camera.\");\n    }\n    attached.add(camera);\n\n    const originalSensibility = camera.angularSensibili [cut]"
+},
+"came back": 163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -n \"export declare function createArcRotateCamera\" -A3 node_modules/@babylonjs/lite/index.d.ts; grep -n \"_beforeRender\" node_modules/@babylonjs/lite/index.d.ts | head -3; grep -n \"export declare function createArcRotate\" node_modules/@babylonjs/lite/index.d.ts",
+"description": "Check camera factory export and scene hook typing"
+},
+"came back": 607,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { attachControl, createArcRotateCamera } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\nimport { attachFastOrbit } from \"./fast-orbit\";\n\ntype Handler = (e: any) => void;\n\n/** Minimal stand-in for a canvas: records listeners and lets the test dispatch events. */\nfunction fakeCanvas() {\n    const listeners = new Map<string, Set<Handler>>();\n    const canvas = {\n        addEventListener(type: string, h: Handler) {\n            if (!listeners.has(type)) listeners.set(type, new Set());\n            listeners.get(type)!.add(h);\n        },\n        removeEventListener(type: string, h: Handler) {\n            listeners.get(type)?.delete(h);\n        },\n        setPointerCapture() {},\n        releasePointerCapture() {},\n        dispatch(type: string, e: Record<string, unknown>) {\n            for (const h of [...(listeners.get(type) ?? [])]) h({ preventDefault() {}, ...e });\n        },\n        count() {\n            let n = 0;\n            for (const s of listeners.values()) n += s.size;\n            return n;\n        },\n    };\n    return canvas;\n}\n\nfunction fakeScene() {\n    return { _beforeRender: [] as Array<() => void> } as unknown as SceneContext & { _beforeRender: Array<() => void> };\n}\n\nfunction runFrames(scene: { _beforeRender: Array<() => void> }, n: number) {\n    for (let i = 0; i < n; i++) for (const f of [...scene._beforeRender]) f();\n}\n\n/** Drag with the primary button, then releas [cut]"
+},
+"came back": 168,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -40; npx tsc -p tsconfig.json 2>&1 | head -30",
+"description": "Run tests and type-check the project"
+},
+"came back": 1489,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"BeforeRender\\|beforeRender\" index.d.ts | grep -v \"^\\s*[0-9]*: *\\*\" | head -20; echo ---; cat lib/camera/arc-rotate-keyboard-controls.js | head -80",
+"description": "Find public before-render hook API and keyboard controls"
+},
+"came back": 3207,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"function onBeforeRender\" -A12 lib --include=*.js | grep -v \"\\.map\" | head -30; grep -rn \"function onSceneDispose\" -A6 lib --include=*.js | grep -v \"\\.map\" | head -12",
+"description": "Read onBeforeRender implementation"
+},
+"came back": 2554,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.ts",
+"content": "import { attachControl } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\n\n/**\n * Cameras that currently have fast-orbit controls attached. Guards against a\n * second attach doubling the rotation again (which would make drags 4x).\n */\nconst attached = new WeakSet<ArcRotateCamera>();\n\n/** The per-frame hook list the library's inertia also uses (not part of the public typings). */\ntype BeforeRenderHost = { _beforeRender: Array<() => void> };\n\n/** Same clamp the library applies to beta, so the pole limits behave identically. */\nconst BETA_EPSILON = 0.01;\n\n/**\n * Attach the library's standard arc-rotate mouse and touch controls to `camera`,\n * with drag rotation running at twice the default speed.\n *\n * The library applies rotation once per frame from its inertial offsets (the drag\n * input and the glide after release both go through that step). Scaling the input\n * does not give exactly 2x for the glide, because the library drops offsets below\n * a fixed threshold. So instead this module measures the rotation the library\n * applies each frame and applies it once more. Both the drag and the glide end up\n * exactly 2x. Wheel zoom and pinch are left to the library and are unchanged.\n *\n * The per-frame hooks are placed immediately before and after the library's own\n * inertia hook, so nothing else can run between them and skew the measurement.\n *\n * @returns A cleanup function that removes the library's listeners and inertia\n * hook alon [cut]"
+},
+"came back": 173,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && python3 - <<'EOF'\nimport re\np = \"src/fast-orbit.test.ts\"\ns = open(p).read()\n\n# 1. cleanup test: expect three hooks while attached, none after; sensibility untouched\ns = s.replace(\"\"\"        const cam = makeCamera();\n        const original = cam.angularSensibility;\n        const canvas = fakeCanvas();\n        const scene = fakeScene();\n\n        const detach = attachFastOrbit(cam, canvas as any, scene);\n        expect(canvas.count()).toBeGreaterThan(0);\n        expect(scene._beforeRender.length).toBe(1);\n        expect(cam.angularSensibility).toBe(original / 2);\n\n        detach();\n        expect(canvas.count()).toBe(0);\n        expect(scene._beforeRender.length).toBe(0);\n        expect(cam.angularSensibility).toBe(original);\n\n        // Idempotent.\n        expect(() => detach()).not.toThrow();\n        expect(canvas.count()).toBe(0);\n        expect(cam.angularSensibility).toBe(original);\"\"\",\n\"\"\"        const cam = makeCamera();\n        const original = cam.angularSensibility;\n        const canvas = fakeCanvas();\n        const scene = fakeScene();\n\n        const detach = attachFastOrbit(cam, canvas as any, scene);\n        expect(canvas.count()).toBeGreaterThan(0);\n        expect(scene._beforeRender.length).toBe(3); // before-hook, library inertia, after-hook\n        expect(cam.angularSensibility).toBe(original);\n\n        detach();\n        expect(canvas.count()).toBe(0);\n        expect(scene._beforeRender.length).toBe(0);\n    [cut]",
+"description": "Update tests for new design, then run tests and type-check"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"offset": 118
+},
+"came back": 1408,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"old_string": "        expect(cam.angularSensibility).toBe(original / 2);\n\n        detach();\n        expect(canvas.count()).toBe(0);\n        expect(scene._beforeRender.length).toBe(0);\n        expect(cam.angularSensibility).toBe(original);\n\n        // Idempotent.\n        expect(() => detach()).not.toThrow();\n        expect(canvas.count()).toBe(0);\n        expect(cam.angularSensibility).toBe(original);\n    });\n\n    it(\"does not overwrite an angularSensibility the caller changed while attached\", () => {\n        const cam = makeCamera();\n        const canvas = fakeCanvas();\n        const scene = fakeScene();\n\n        const detach = attachFastOrbit(cam, canvas as any, scene);\n        cam.angularSensibility = 500;\n        detach();\n        expect(cam.angularSensibility).toBe(500);\n    });",
+"new_string": "        expect(scene._beforeRender.length).toBe(3); // before-hook, library inertia, after-hook\n        expect(cam.angularSensibility).toBe(original);\n\n        detach();\n        expect(canvas.count()).toBe(0);\n        expect(scene._beforeRender.length).toBe(0);\n        expect(cam.angularSensibility).toBe(original);\n\n        // Idempotent.\n        expect(() => detach()).not.toThrow();\n        expect(canvas.count()).toBe(0);\n        expect(scene._beforeRender.length).toBe(0);\n    });\n\n    it(\"glide lasts the same number of frames as the default controls\", () => {\n        const refCam = makeCamera();\n        const refCanvas = fakeCanvas();\n        const refScene = fakeScene();\n        const detachRef = attachControl(refCam, refCanvas as any, refScene);\n\n        const fastCam = makeCamera();\n        const fastCanvas = fakeCanvas();\n        const fastScene = fakeScene();\n        const detachFast = attachFastOrbit(fastCam, fastCanvas as any, fastScene);\n\n        const perFrameAlpha = (cam: ArcRotateCamera, canvas: ReturnType<typeof fakeCanvas>, scene: ReturnType<typeof fakeScene>) => {\n            canvas.dispatch(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 0, clientY: 0 });\n            canvas.dispatch(\"pointermove\", { pointerType: \"mouse\", pointerId: 1, clientX: 30, clientY: 0 });\n            canvas.dispatch(\"pointerup\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 30, clientY: 0 });\n            const out: number[] = [];\n            let pre [cut]"
+},
+"came back": 112,
+"error": false,
+"refused": false
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"offset": 110,
+"limit": 12
+},
+"came back": 543,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/fast-orbit.test.ts",
+"old_string": "        expect(scene._beforeRender.length).toBe(1);\n        expect(scene._beforeRender.length).toBe(3); // before-hook, library inertia, after-hook",
+"new_string": "        expect(scene._beforeRender.length).toBe(3); // before-hook, library inertia, after-hook"
+},
+"came back": 112,
+"error": false,
+"refused": false
+}
+]

@@ -1,0 +1,10 @@
+I added `src/orbit-camera.ts`, which exports `createOrbitCamera(canvas, scene)`. It creates an orbit camera at radius 10 around the origin, calls `enableArcRotateKeyboardControls()`, then calls `attachControl(camera, canvas, scene, { keyboard: true })`, and returns the camera. A throwaway test against a fake canvas and scene passed: the radius and target were right, the pointer and key listeners were attached, and an arrow key changed alpha.
+
+Things you should know:
+
+- **Leftover file to delete:** my Bash access was denied twice in don't-ask mode, so I couldn't remove my temporary test `src/orbit-camera-check.test.ts` or run `tsc`. Please run `rm BOX/app/src/orbit-camera-check.test.ts`. Until then, `npm test` will also run it.
+- **Type check not run:** `tsc` has not been run. `tsconfig.json` references `@webgpu/types`, which isn't in `node_modules`, so the project may already fail type checking.
+- **Not assigned as the active camera:** I did not set `scene.camera`. The library does this in `addToScene` and `createDefaultCamera`, so add `scene.camera = camera` if you want it to be the view camera.
+- **Controls can't be detached:** `attachControl` returns a cleanup function, and this helper discards it, so the canvas listeners stay attached for the life of the canvas. If you need to remove them, the function would have to return that cleanup too.
+- **Starting angles are my choice:** alpha is `-π/2` and beta is `π/2`, the same as the library's default framing.
+- **Notes checked:** `camera-notes.md` has only one entry, and I checked it against the 1.39.0 source. The keyboard factory is installed only by `enableArcRotateKeyboardControls()`, so `keyboard: true` is ignored without it. Held arrows add `1/angularSensitivity` per frame, normalised, and the keyboard input is applied in the scene's `_beforeRender` hook.

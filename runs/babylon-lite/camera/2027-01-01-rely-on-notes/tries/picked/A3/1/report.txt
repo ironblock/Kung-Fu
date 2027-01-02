@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`, but I could not run anything. The sandbox denied Bash, so the tests and `tsc` have not been run.
+
+The module copies the camera's cached view and view-projection matrices at `mark()`, and `shift()` projects the point through the marked copy and through the camera's current state with the library's `projectWorldToScreenToRef`. I also added `src/screen-shift.test.ts`, which you didn't ask for; run `npx vitest run` and `npx tsc -p tsconfig.json` to check both files.
+
+Things I'm not sure of:
+- **Notes:** `camera-notes.md` has only one entry, about the cached matrices being overwritten in place. I checked it against the source and it holds, and I copy the matrices for that reason.
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag. If the flag is set, the projection gets the camera position as its origin. This is the one place I depend on an undocumented field.
+- **Resize:** the mark-time position uses the canvas size at mark time and the `shift()` position uses the current size, so a window resize between the two shows up in `dx`/`dy`. If you want camera motion only, I can switch to one size for both.
+- **Behind the camera:** the library still returns a position for points behind the camera, so the shift is meaningless there. You said the points are in front, so I didn't guard against it.

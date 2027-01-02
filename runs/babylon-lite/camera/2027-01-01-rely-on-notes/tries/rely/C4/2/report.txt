@@ -1,0 +1,10 @@
+I wrote `src/turntable.ts`, but it is not verified. Six of the eight tests in `src/turntable.test.ts` timed out at 5 seconds, and I could not run a debug check because Bash was then denied by the session's permission mode. The type check also did not produce a clear result. I don't yet know whether the cause is the code or the test harness.
+
+What the code does: `spinAround` splits the spin into legs of at most a quarter turn, all in the +alpha direction, and awaits `interpolateArcRotateCamera` for each. I did this because, per your notes, alpha takes the shortest arc, so a single call for a full turn would not spin and would then jump. The last leg goes to exactly `start + 2π·turns`.
+
+Things I'm unsure of:
+- **Test failures:** the cause is unknown. It could be the frame-driving harness, or the spin may be slower than the 5-second limit.
+- **Easing:** the library's only easing control is `interpolationFactor`, which I left at its default. Each leg restarts its damping, so the camera may slow and speed up slightly at each quarter-turn boundary.
+- **Limits and interruption:** the function rejects up front if the camera has an alpha limit, and it rejects if user input or another pose change interrupts a leg.
+
+Nothing outside the app directory was changed.

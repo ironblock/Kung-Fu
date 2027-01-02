@@ -1,0 +1,11 @@
+I wrote `src/walkthrough.ts`, but I have not compiled or run it. Shell access was denied, so I couldn't run `tsc`, vitest, or a Node import check.
+
+The module creates the free camera, attaches the library's controls, and sets `scene.camera`. `jumpTo` sets `position` and `target`, and also sets `_yaw` and `_pitch` from the new eye-to-target direction. Without that step, the next W press or drag would rebuild the target from the old angles and undo the jump. `dispose` calls the controls' own cleanup, which removes the canvas listeners and the per-frame hook.
+
+I checked both notes against `free-camera.js` and `free-camera-controls.js` in 1.39.0, and both match the source. The project has no test files (`src/` was empty), so I could not confirm the "backed by a passing test" claim.
+
+Things I'm not sure of:
+- **Coasting after a jump:** the controls keep their inertia internally and I can't reset it, so a jump while W is held drifts a few units in the old direction.
+- **Pitch limit:** the controls clamp pitch to about ±89.4°, so a viewpoint straight up or down gets clamped on the first drag.
+- **Private fields:** `_yaw` and `_pitch` aren't in the public typings. The cast is tied to 1.39.0.
+- **Leftovers on dispose:** `dispose` doesn't restore `canvas.tabIndex`, which the controls set if it was missing, or clear `scene.camera`.

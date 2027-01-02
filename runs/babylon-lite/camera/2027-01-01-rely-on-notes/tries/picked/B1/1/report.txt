@@ -1,0 +1,7 @@
+I added `src/limited-orbit.ts`, which exports `attachLimitedOrbit`. It wraps the library's `attachControl` for drag, wheel and pinch, and `setCameraLimits` on the radius, so the distance is clamped in the same write that changes it. The returned function removes the listeners and the per-frame hook, and restores the limit fields. I also added `src/limited-orbit.test.ts` with 7 tests that drive the real listeners and frame hook through fake canvas and scene objects. All 7 pass and `tsc` is clean.
+
+Things I was not sure of or chose myself:
+- I checked the notes against the source and they match. The library ships no tests, so I didn't confirm them that way. The test file is the only runtime check.
+- The tests use fake canvas and scene objects, so real browser pointer capture and touch input are untested.
+- I chose to throw a `RangeError` for a non-finite or non-positive minimum or a minimum above the maximum. The spec didn't ask for that.
+- On cleanup I restore the radius limit fields to their earlier values. I did this because `scene-size.js` reads `upperRadiusLimit` for ground size. I skip the restore if someone else has changed those fields since.

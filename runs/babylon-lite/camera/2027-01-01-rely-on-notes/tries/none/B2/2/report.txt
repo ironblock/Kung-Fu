@@ -1,0 +1,12 @@
+I wrote `src/fast-orbit.ts` and a test file, but I could not run either. The shell was denied partway through, so the tests and the type-check are still unverified.
+
+**What it does:** It calls the library's `attachControl` with no options, so mouse, touch, wheel and pinch behave as the library's defaults. Around that call it adds two per-frame hooks, one just before the library's inertia step and one just after. The after hook measures the rotation the library applied that frame and applies it once more. That doubles drag and glide exactly. Wheel zoom is untouched. The cleanup removes the library's listeners and hook, and both of ours.
+
+**Why not just halve `angularSensibility`:** My first version did that, and the test showed the glide came out about 2.02× rather than 2×. The library zeroes inertia offsets below a fixed threshold, so scaling the input changes when the glide stops.
+
+**Not verified or uncertain:**
+- Run `npx vitest run` and `npx tsc -p tsconfig.json` to confirm. The test file checks drag and glide at exactly 2×, wheel parity, the glide's frame count, cleanup, and the double-attach guard.
+- The hooks use `scene._beforeRender`, which is not in the public typings. I matched the library's own usage, which is fragile if you ever change versions.
+- Near the beta pole limits the "2×" is clamped, so it can be less than 2× there.
+- Right-drag panning is not doubled, since you asked only about turning.
+- Calling `attachFastOrbit` twice on the same camera throws.

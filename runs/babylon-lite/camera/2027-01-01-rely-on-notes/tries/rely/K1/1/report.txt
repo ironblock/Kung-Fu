@@ -1,0 +1,8 @@
+I added `src/orbit-camera.ts` to the app. It exports `createOrbitCamera(canvas, scene)`, which creates an orbit camera at radius 10 looking at the origin, attaches mouse/touch controls with `keyboard: true`, and returns the camera. I could not type-check or test it: the Bash permission was denied, so `tsc` never ran. Please run `npx tsc -p tsconfig.json` to confirm it compiles.
+
+Things to check:
+- **Keyboard setup:** I called `enableArcRotateKeyboardControls()` before `attachControl`, as the notes say is required. That call is process-wide, so it applies to every camera in the app.
+- **Active camera:** I register the camera with `addToScene`, which makes it `scene.camera`. You didn't ask for that, but the viewer needs it to be the active camera. Remove the call if you assign the camera yourself.
+- **Cleanup:** The control listeners are tied to `scene` with `onSceneDispose`, following the library's docs. Your function doesn't return the cleanup, so this is the only way it gets removed.
+- **Angles:** You didn't specify alpha and beta, so I chose alpha = −π/2 and beta = π/2. Change them if you want a different starting view.
+- **Notes:** The notes file contains only one item, and I relied on it without re-checking it against the library.

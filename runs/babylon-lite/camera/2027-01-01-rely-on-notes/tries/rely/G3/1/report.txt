@@ -1,0 +1,7 @@
+I added `src/fly-to-place.ts` with `flyToPlace`, plus `src/fly-to-place.test.ts`; all five tests pass and the typecheck is clean. It awaits the library's fly promise, then compares the camera's yaw, pitch, radius, and centre with the place, because the promise carries no value and resolves the same way on arrival and interruption.
+
+Things I'm not sure about:
+- **Same-place interruption:** if another fly to exactly the same place finishes the flight, the function returns `true`, since the camera is at the place.
+- **Clamping:** the library clamps the centre within about 2.9° of the poles (latitude above roughly 87°) and clamps pitch against the radius. A place that hits either clamp will return `false`, even though you said your places are within limits.
+- **Bad duration:** a non-finite `durationMs` returns `false` without moving the camera, because the library would otherwise never finish the flight.
+- **Render loop:** the promise only settles while the scene's render loop is running.

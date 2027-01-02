@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts`. `mark()` stores a frozen copy of the camera's world matrix, fov, near/far, ortho bounds and floating-origin flag. `shift()` runs the library's own `getViewMatrix`, `getViewProjectionMatrix` and `projectWorldToScreenToRef` on both the marked and live states, and returns the difference in CSS pixels. I also added `src/screen-shift.test.ts`, which checks pan, fov zoom, turning, re-marking, floating origin and canvas resize against an independent reference. All 7 tests pass and `tsc --noEmit` is clean.
+
+Things I'm not sure of:
+- **Resize:** I project both states using the canvas's current size, so a resize isn't counted as camera motion. If you want resizes to count, that's a small change.
+- **CSS size:** I use `clientWidth`/`clientHeight`, which are integer-rounded and ignore CSS transforms.
+- **Assumptions:** I assume `canvas.width`/`height` is the render target and that the camera fills the canvas (I ignore `camera.viewport`).
+- **Behind-camera points:** I don't guard against them, so they give extrapolated values. You said points are in front of the camera, so I left it that way.
+- **Not covered:** orthographic cameras are untested, and I didn't check that the tests fail on a broken implementation. A mutation run was denied by the sandbox, so I didn't retry it.

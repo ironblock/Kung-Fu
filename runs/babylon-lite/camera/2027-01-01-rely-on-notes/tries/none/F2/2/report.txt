@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`, but I have not compiled or run it. Bash was denied in this session, so I could not run `tsc` or the tests.
+
+The module uses `attachFreeControl` from Babylon Lite 1.39.0, the library's usual keyboard and mouse controls, and makes the camera `scene.camera`. Since the controls keep their yaw, pitch and inertia in private state, `jumpTo` detaches them, sets the new eye and target, recomputes the view angles, and re-attaches them.
+
+Things I'm not sure of:
+- **Private fields:** the view angles live in `_yaw` and `_pitch`, which are not in the public typings. I set them through a cast, so this depends on the pinned version staying as it is.
+- **Held keys and drags:** re-attaching clears the controls' key state, so a key still held during a jump stops moving until it is pressed again.
+- **Dispose:** `dispose` removes the canvas listeners and the per-frame hook, but leaves `scene.camera` pointing at our camera.

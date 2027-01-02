@@ -1,0 +1,12 @@
+I wrote the module and a test file, but I could not run either. The session denied Bash permission, so vitest and `tsc` never ran. Please run `npm test` and `npx tsc --noEmit -p .` before you rely on this.
+
+**What I did**
+
+- **`src/big-world-fly.ts`** exports `attachBigWorldFly`. It passes the real camera through an adapter to the library's own `attachFreeControl`. That keeps mouse look, pitch clamping, inertia and handedness on the library's code path. The adapter reads `speed`, `inertia` and `angularSensitivity` from the real camera and never changes them. Scaling `speed` would move the look-glide cutoff, which is why I didn't do that. Each translation the library writes is multiplied by 20 before it reaches the real camera.
+- The returned function is the library's cleanup. I don't register any per-frame hook of my own, so nothing of ours runs each frame.
+- **`src/big-world-fly.test.ts`** is a file I added, since the project already has vitest set up. It runs the library's untouched controls and my version on identical event streams. It checks that each movement key moves the camera 20× per frame, both while held and through the release tail. It also checks that mouse look matches exactly at speeds 2 and 1000, that cleanup leaves no listeners or hooks, and that the look-glide cutoff in note 1 holds.
+
+**Not sure about**
+
+- **The notes:** I checked note 1 by reading the source and working through the arithmetic. It holds: at speed 1000, a 200 px drag turns 0.1 rad and decays below the cutoff after one frame, so there is no glide. I did not run the test that the notes say backs it. Also, the notes file has only one entry, and the project has no tests.
+- **Tail interpretation:** I read "20 times as far while the key is held" as scaling the whole key-driven movement, including the slide after release, so the total travel is exactly 20×. If you only want the held phase scaled, say so and I'll change it.

@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts` with `createWalkthrough` as specified, plus a `src/walkthrough.test.ts` that covers it. All 9 tests pass and `tsc` is clean. `jumpTo` sets the eye, target, and the camera's `_yaw`/`_pitch` angles, which the controls rebuild the target from. It then re-attaches the controls so drift from the previous view is dropped. The notes' two claims hold in the source and in the tests.
+
+I'm not sure of these things:
+- **Near-vertical views:** the pitch is clamped to the library's own limit (about 89.4°), so a jump to almost straight up is slightly off the requested target.
+- **Target distance:** the target stays where you asked until the first move or drag, then snaps to 1 unit ahead in the same direction. The view doesn't change.
+- **Private fields:** `_yaw` and `_pitch` are not in the public typings, so the code casts to reach them. This depends on the 1.39.0 internals.
+- **`dispose`:** it removes the listeners and frame hook, but the library's `tabIndex = 0` on the canvas stays.
+- **Test setup:** the tests use a fake canvas in Node, so nothing was checked in a real browser or with WebGPU.

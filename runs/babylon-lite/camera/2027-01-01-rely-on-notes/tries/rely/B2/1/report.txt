@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts`, which halves `camera.angularSensibility` while attached and then calls the library's own `attachControl`. Drag is exactly twice as far. The glide is only approximately twice as far, because the library drops offsets below 0.001 rad, so small flicks can differ by up to about 0.01 rad. My 8 tests in `src/fast-orbit.test.ts` pass, but I did not run `tsc`, and the command that would have checked the type-check and probed small flicks was denied by the session's permission mode, so I didn't work around it.
+
+What I'm not sure of:
+- **Glide:** it is within 0.011 rad of exactly double for the three drags I tested. Smaller flicks may differ more, in relative terms. That is my estimate from the library's cutoff, not a measurement.
+- **Sensitivity is visible:** the app sees the halved `angularSensibility` while attached. If it changes that value during attachment, the cleanup overwrites it with the value captured at attach time.
+- **Not guarded:** attaching twice to the same camera halves the sensitivity twice.
+- **Leftover glide:** the library doesn't clear inertial offsets on detach, so a glide in progress resumes if the camera is re-attached.
+
+The cleanup removes every canvas listener and the per-frame hook, and restores `angularSensibility`. I made no other changes and didn't touch `node_modules`.

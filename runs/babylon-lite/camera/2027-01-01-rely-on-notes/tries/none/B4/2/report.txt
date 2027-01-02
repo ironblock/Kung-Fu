@@ -1,0 +1,10 @@
+I wrote `src/globe-tilt.ts`, but I have not run it. My shell command was denied, so I could not run the tests or the type-check.
+
+The function sets `camera.limits.pitchDisabledRadiusScale = null` and then calls `setGeospatialOrientation(camera, { pitch })`. I had to do the first part because the library caps pitch based on zoom. At the default fully zoomed-out radius (4× the planet radius), that cap is effectively zero, and the cap is re-applied on every later zoom change. Turning it off is the only setting I found that keeps the tilt at all zoom levels.
+
+Things you should know:
+- **App-wide side effect:** the change is on the camera's limits, so the library no longer lowers the allowed tilt as the camera zooms out, for any code using this camera, including the mouse controls. If you want the old behaviour back, this change has to be reverted.
+- **Poles:** the library's own centre clamping still applies near the poles, so the centre can move slightly there. I did not add a workaround.
+- **Unverified:** I read the library source to confirm that the world matrix and the pitch/radius/yaw logic behave as I expect, but I have not executed it.
+
+To check it yourself, run `npx vitest run` and `npx tsc --noEmit -p .` in the app directory. A useful test would create a camera with `createGeospatialCamera({ planetRadius })`, call `tiltGlobeCamera(cam, 0.5)`, then confirm that `cam.pitch`, `cam.radius`, `cam.yaw` and `cam.center` are as expected, and that the tilt still holds after setting `cam.radius` to several values. No other files were changed.
