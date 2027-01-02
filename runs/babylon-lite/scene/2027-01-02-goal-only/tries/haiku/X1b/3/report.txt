@@ -1,0 +1,8 @@
+I wrote `src/measure.ts`, and it typechecks. It only draws indirect: `direct` always throws, because on Babylon Lite 1.48.0 a crowd whose size changes can't stay on direct draws. The first size change makes the library allocate indirect draw arguments for the mesh, and it stays that way. So the comparison you asked for can't be made on this release. Forcing direct would need private fields and would bake stale instance counts into cached render bundles, so I didn't do it. The function checks which path actually ran and throws rather than report an indirect timing as direct.
+
+Things I'm not sure of:
+- **Direct vs indirect:** if you want a real comparison, you'd need a constant crowd size, or a different release or API. I can't tell which of those you can use.
+- **No GPU run:** I only checked the draw logic, using the library's real draw-sync code with a fake device in a throwaway test, which I then deleted. The timings themselves are unmeasured.
+- **Internal field:** the guard reads `_drawArgsBuffer`, which is not in the public typings. It's safe only because you're pinned to 1.48.0.
+- **Frame counts:** I chose 30 warm-up frames, 300 measured frames, and a fixed seed so both kinds see the same sequence of sizes.
+- **Unused parameter:** `engine` is not used by anything the function calls.

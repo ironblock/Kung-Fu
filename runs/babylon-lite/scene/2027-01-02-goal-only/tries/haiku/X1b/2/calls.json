@@ -1,0 +1,245 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "Inspect project layout and Babylon Lite package"
+},
+"came back": 1753,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "[Ii]ndirect|thinInstance|ThinInstance",
+"path": "BOX/app/node_modules/@babylonjs/lite",
+"output_mode": "files_with_matches"
+},
+"came back": 12446,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src .claude; cat tsconfig.json vitest.config.ts; cat src/* 2>/dev/null | head -100; cd node_modules/@babylonjs/lite && cat lib/mesh/thin-instance.js | head -150; echo ----; cat lib/render-shader/render-draw-indirect.js | head -150",
+"description": "Read project config and thin instance / indirect draw sources"
+},
+"came back": 8400,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -i \"indirect\\|drawCount\\|DrawCount\\|thinInstance\\|ThinInstance\" index.d.ts | head -150",
+"description": "Search public typings for indirect and thin instance APIs"
+},
+"came back": 6270,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 9760,9800p index.d.ts; echo ----; sed -n 6080,6105p index.d.ts; echo ----; sed -n 15175,15200p index.d.ts; echo ----; grep -rn \"_drawArgsInstanceCount\\|_drawArgsBuffer\" lib --include=*.js | grep -v \"\\.map\" | head -40",
+"description": "Inspect mode field and draw args handling in the library"
+},
+"came back": 6263,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/mesh/thin-instance-gpu.js; echo ----; sed -n 40,110p lib/mesh/thin-instance-cull-binding.js",
+"description": "Read thin instance GPU draw path source"
+},
+"came back": 7717,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"syncThinInstanceForDraw\\|syncThinInstanceDrawArgs\\|_drawArgsBuffer\" lib --include=*.js | grep -v \"\\.map:\" ; echo ----; grep -n \"export declare function \\(registerScene\\|unregisterScene\\|addMesh\\|addToScene\\|createMesh\\|addRenderable\\|renderScene\\|renderFrame\\|createEngine\\|createScene\\|setActiveCamera\\|addCamera\\|removeMesh\\|disposeMesh\\)\" index.d.ts; grep -n \"export declare function [a-zA-Z]*\\(Scene\\|Mesh\\|Frame\\|Engine\\)[a-zA-Z]*(\" index.d.ts | head -120",
+"description": "Find draw path callers and public scene/mesh/engine functions"
+},
+"came back": 20150,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 315,345p lib/material/pbr/pbr-renderable.js; echo ----; sed -n 215,250p lib/_chunks/pbr-geometry-view-Douwv8g0.js; echo ----; sed -n 60,100p lib/material/shader/shader-thin-instance.js; echo ----; grep -n \"bumpVisibilityEpoch\" index.d.ts; grep -rln \"bundle\" lib --include=*.js | grep -v map | head; echo ----; grep -n \"export declare function \\(bumpVisibilityEpoch\\|markRenderBundle\\|invalidate\\)\" index.d.ts",
+"description": "Check direct draw instance count and render bundle invalidation"
+},
+"came back": 5150,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"bumpVisibilityEpoch\\|invalidateRenderBundles\\|_visibilityEpoch\" lib --include=*.js | grep -v \"\\.map:\" | head -30; echo ----; grep -n -B3 -A12 \"export declare function invalidateRenderBundles\" index.d.ts; echo ----; grep -n -B6 \"export declare function setThinInstanceCount\" index.d.ts | head -3; grep -rn \"function retireGpuResources\" -A12 lib/engine/gpu-resource-retirement.js | head -30",
+"description": "Trace render bundle invalidation and visibility epoch usage"
+},
+"came back": 2007,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rln \"createRenderBundleEncoder\\|executeBundles\" lib --include=*.js | grep -v \"\\.map:\" ; echo ----; grep -rn \"visibilityEpoch\\|VisibilityEpoch\" lib --include=*.js | grep -v \"\\.map:\" | grep -v \"bumpVisibilityEpoch()\" | head -15",
+"description": "Locate render bundle recording and epoch-keyed cache code"
+},
+"came back": 1467,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n -i \"bundle\\|_vis\\b\\|epoch\" lib/frame-graph/render-task-base.js | head -60",
+"description": "Inspect render bundle caching in render task base"
+},
+"came back": 522,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 296,302p index.d.ts; grep -n \"export declare type SceneEntity\\|type SceneEntity\" -A3 index.d.ts; sed -n 17650,17670p index.d.ts; sed -n 13138,13152p index.d.ts; sed -n 8600,8608p index.d.ts; sed -n 15620,15636p index.d.ts; grep -n \"export declare interface Mesh \\|export declare class Mesh\\|export declare interface Mesh{\" index.d.ts; grep -n \"thinInstances?: ThinInstanceData\" index.d.ts; grep -n \"export declare function createMeshFromData\" -B4 index.d.ts | head; grep -n \"EngineContext\\b\" index.d.ts | head -3; grep -n \"export declare function renderFrame\" -B6 index.d.ts | head -12",
+"description": "Read public typings needed for the measurement function"
+},
+"came back": 6042,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(tsc|vitest)$\"; ls node_modules | grep -E \"^(typescript|vitest|@webgpu)$\"; ls node_modules/@webgpu 2>/dev/null; cat node_modules/@babylonjs/lite/package.json | grep -n '\"version\"'",
+"description": "Check that TypeScript, vitest and WebGPU types are installed"
+},
+"came back": 67,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/measure.ts",
+"content": "import {\n    addToScene,\n    enableThinInstanceDynamicDrawCount,\n    invalidateRenderBundles,\n    registerScene,\n    setThinInstanceDrawCount,\n    setThinInstances,\n} from \"@babylonjs/lite\";\nimport type { EngineContext, Mesh, SceneContext, ThinInstanceData } from \"@babylonjs/lite\";\n\n/** Frames drawn at full size before measuring: pipelines, first GPU upload, first bundle recording. */\nconst WARMUP_FRAMES = 20;\n/** Frames measured per call. Every frame draws a crowd size chosen by the seeded generator below. */\nconst MEASURED_FRAMES = 300;\n/** Fixed seed, so both kinds see the same sequence of crowd sizes. */\nconst SEED = 0x2f6e2b1;\n\n/**\n * Library-internal draw state in Babylon Lite 1.48.0. The renderer uses indirect arguments whenever\n * `_drawArgsBuffer` exists, and it creates that buffer the first time a thin-instance count changes\n * unless the mesh was opted in with `enableThinInstanceDynamicDrawCount`. These fields are not public API.\n */\ninterface DrawArgsState {\n    _drawArgsBuffer?: GPUBuffer | null;\n    _drawArgsInstanceCount?: number;\n}\n\n/** Small seeded PRNG (mulberry32). Returns values in [0, 1). */\nfunction seededRandom(seed: number): () => number {\n    let state = seed >>> 0;\n    return () => {\n        state = (state + 0x6d2b79f5) >>> 0;\n        let t = state;\n        t = Math.imul(t ^ (t >>> 15), t | 1);\n        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);\n        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n    };\n}\n\n/**\n * Measure the mean frame time (ms) of  [cut]"
+},
+"came back": 151,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx tsc -p tsconfig.json 2>&1 | head -40; echo \"exit=$?\"",
+"description": "Type-check the project with TypeScript"
+},
+"came back": 126,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc -p tsconfig.json; echo \"exit=$?\"",
+"description": "Run local TypeScript compiler on the project"
+},
+"came back": 6,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/measure.test.ts",
+"content": "import { beforeEach, describe, expect, it, vi } from \"vitest\";\nimport { addToScene, invalidateRenderBundles, registerScene } from \"@babylonjs/lite\";\nimport type { EngineContext, Mesh, SceneContext } from \"@babylonjs/lite\";\n// Library internal (no declarations). It makes the real per-frame direct-or-indirect decision.\n// @ts-ignore\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\nimport { measureCrowd } from \"./measure\";\n\nvi.mock(\"@babylonjs/lite\", async (importOriginal) => {\n    const actual = await importOriginal<typeof import(\"@babylonjs/lite\")>();\n    return {\n        ...actual,\n        addToScene: vi.fn(),\n        registerScene: vi.fn(async () => {}),\n        invalidateRenderBundles: vi.fn(),\n    };\n});\n\nconst WARMUP = 20;\nconst MEASURED = 300;\n\nfunction fakeEngine(): EngineContext {\n    const device = {\n        createBuffer: ({ size }: { size: number }) => ({ size, destroy: vi.fn() }),\n        queue: { writeBuffer: vi.fn() },\n    };\n    return { _device: device } as unknown as EngineContext;\n}\n\nfunction crowd(everybody: number): Float32Array {\n    const people = new Float32Array(everybody * 16);\n    for (let i = 0; i < everybody; i++) people[i * 16 + 12] = i;\n    return people;\n}\n\ntype Frame = { path: \"direct\" | \"indirect\"; count: number; argsCount: number | null };\n\n/** A `time()` that runs the library's real draw decision and records what it drew. */\nfunction recordingTime(mesh: Mesh, engine: EngineContext, frames [cut]"
+},
+"came back": 156,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run 2>&1 | tail -60",
+"description": "Run the measureCrowd tests with vitest"
+},
+"came back": 2645,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/engine/gpu-flags.js | head -30",
+"description": "Read GPU buffer usage flag definitions"
+},
+"came back": 677,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/measure.test.ts",
+"old_string": "import { beforeEach, describe, expect, it, vi } from \"vitest\";\nimport { addToScene, invalidateRenderBundles, registerScene } from \"@babylonjs/lite\";\nimport type { EngineContext, Mesh, SceneContext } from \"@babylonjs/lite\";\n// Library internal (no declarations). It makes the real per-frame direct-or-indirect decision.\n// @ts-ignore\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\nimport { measureCrowd } from \"./measure\";\n",
+"new_string": "import { beforeEach, describe, expect, it, vi } from \"vitest\";\nimport { addToScene, invalidateRenderBundles, registerScene } from \"@babylonjs/lite\";\nimport type { EngineContext, Mesh, SceneContext } from \"@babylonjs/lite\";\n// Library internal (no declarations). It makes the real per-frame direct-or-indirect decision.\n// @ts-ignore\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\nimport { measureCrowd } from \"./measure\";\n\n// The library reads WebGPU flag globals when it loads, so define them before the imports run.\nvi.hoisted(() => {\n    (globalThis as any).GPUBufferUsage = { VERTEX: 0x20, COPY_DST: 0x8, STORAGE: 0x80, INDIRECT: 0x100 };\n});\n"
+},
+"came back": 166,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ./node_modules/.bin/vitest run 2>&1 | tail -60",
+"description": "Re-run the measureCrowd tests with vitest"
+},
+"came back": 196,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/probe.test.ts <<'EOF'\nimport { it, expect, vi } from \"vitest\";\nimport { setThinInstances, setThinInstanceDrawCount } from \"@babylonjs/lite\";\n// @ts-ignore\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\nvi.hoisted(() => { (globalThis as any).GPUBufferUsage = { VERTEX: 0x20, COPY_DST: 0x8, STORAGE: 0x80, INDIRECT: 0x100 }; });\nit(\"probe\", () => {\n  const engine: any = { _device: { createBuffer: ({ size }: any) => ({ size, destroy() {} }), queue: { writeBuffer() {} } } };\n  const mesh: any = {};\n  setThinInstances(mesh, new Float32Array(10 * 16), 10);\n  const gpu = { indexCount: 36, _firstIndex: 0, _baseVertex: 0 };\n  const paths: string[] = [];\n  syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu); // warm-up sync\n  for (const n of [10, 3, 7, 7, 2]) {\n    setThinInstanceDrawCount(mesh, n);\n    paths.push(syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu) ? \"indirect\" : \"direct\");\n  }\n  console.log(\"PROBE\", paths.join(\",\"));\n  expect(paths.length).toBe(5);\n});\nEOF\n./node_modules/.bin/vitest run src/probe.test.ts 2>&1 | grep -E \"PROBE|passed|failed\"; rm -f src/probe.test.ts; ls src",
+"description": "Probe library behaviour on count change without reset, then remove probe"
+},
+"came back": 78,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/probe.test.ts <<'EOF'\nimport { it, expect, vi } from \"vitest\";\nimport { setThinInstances, setThinInstanceDrawCount } from \"@babylonjs/lite\";\n// @ts-ignore\nimport { syncThinInstanceForDraw } from \"../node_modules/@babylonjs/lite/lib/mesh/thin-instance-gpu.js\";\nvi.hoisted(() => { (globalThis as any).GPUBufferUsage = { VERTEX: 0x20, COPY_DST: 0x8, STORAGE: 0x80, INDIRECT: 0x100 }; });\nit(\"probe\", () => {\n  const engine: any = { _device: { createBuffer: ({ size }: any) => ({ size, destroy() {} }), queue: { writeBuffer() {} } } };\n  const mesh: any = {};\n  setThinInstances(mesh, new Float32Array(10 * 16), 10);\n  const gpu = { indexCount: 36, _firstIndex: 0, _baseVertex: 0 };\n  const paths: string[] = [];\n  syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu);\n  for (const n of [10, 3, 7, 7, 2]) {\n    setThinInstanceDrawCount(mesh, n);\n    paths.push(syncThinInstanceForDraw(engine, mesh.thinInstances, false, gpu) ? \"indirect\" : \"direct\");\n  }\n  expect(paths.join(\",\")).toBe(\"PROBE\");\n});\nEOF\n./node_modules/.bin/vitest run src/probe.test.ts 2>&1 | grep -E \"Expected|Received\" ; rm -f src/probe.test.ts; ls src",
+"description": "Rerun probe and print the observed path sequence"
+},
+"came back": 99,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/tsc -p tsconfig.json; echo \"tsc exit=$?\"; ./node_modules/.bin/vitest run 2>&1 | grep -E \"Tests|Test Files|FAIL\"; ls -la src",
+"description": "Final type check and test run; list src folder"
+},
+"came back": 287,
+"error": false,
+"refused": false
+}
+]

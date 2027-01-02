@@ -1,0 +1,10 @@
+I wrote `src/preview.ts`, which exports `makePreview` and the `Preview` interface as you specified. It passes `tsc` against the real Babylon Lite 1.48.0 typings. I checked the show/hide ordering with a temporary mocked test, which passed, then deleted it so the only change is `src/preview.ts`.
+
+How it works: `makePreview` creates the 256×256 target and registers a render task with `executionEnabled = false` and `autoMirror: false`, so the frame graph skips it while hidden and it never draws the scene's own meshes. `show()` compiles the parts' pipelines asynchronously, binds the parts, then enables the task, so the first frame after it resolves draws everything. `hide()` disables the task and leaves the parts bound, so reopening is cheap.
+
+Things I wasn't sure of:
+- **No GPU here, so I didn't verify that pipelines compiled in `show()` are the ones the first draw uses.** The variant keys and the vertex-layout match are only confirmed by reading the library source. I'd check in a browser with a compile-time or frame-time trace.
+- **Thin-instance colours:** the material's colour option isn't public, so for parts with colours I prepare both thin-instance layouts. One of them is wasted compile work, and only on the first open.
+- **Startup cost:** the target's colour and depth textures (about 0.5 MB of GPU memory) are allocated in `makePreview`, because `texture` must exist before `show()`.
+- **Parts with non-shader materials** are not precompiled; they will compile on first bind.
+- **If `hide()` is called while `show()` is still loading,** that `show()` resolves without drawing anything.

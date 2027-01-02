@@ -1,0 +1,7 @@
+I wrote `src/feed.ts`, which is the only change in the project. It makes a canvas-sized render target that tracks resizes, draws only `subjects` through the scene camera at the start of each frame, and binds that texture to each screen's `feed` sampler. `tsc` passes against the 1.48.0 typings, and a temporary mocked test of the wiring passed before I removed it. I have not rendered anything, since there is no GPU here.
+
+Things I'm not sure of:
+- **Picture orientation:** the library marks render-target textures `invertY: true`, and I did not flip UVs. If a screen shows the picture upside down, flip `v` in that screen's shader.
+- **Resize path:** I confirmed from the library source that a resize rebuilds the target and that the screens get rebound. I have not seen that happen live.
+- **Subjects are fixed:** `subjects` is read once in `makeFeed`. Meshes pushed into the array later are not drawn, and a mesh with no material is skipped silently.
+- **Screen used as a subject:** a screen that is also a subject would sample the texture it is drawn into, which WebGPU may reject. I did not guard against this.

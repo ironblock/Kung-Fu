@@ -1,0 +1,6 @@
+I wrote `src/costs.js`, the only change in the app. It returns each mesh's own frame cost in ms, and it restores every visibility flag exactly afterwards, even if `time()` throws. I could not run it on a real renderer, so I checked it only against a simulated scene, using the real `setMeshVisible` and `invalidateRenderBundles` from Babylon Lite 1.48.0.
+
+I'm not sure of three things:
+- **Child meshes:** hiding a parent also hides its children, so I re-show them and measure only the parent's own draw. If you want a parent's cost to include its children, that's a one-line change.
+- **Re-record overhead:** every visibility change forces the render bundle to re-record on the next frame, so I invalidate the bundles before every timed frame, the baseline included, to keep that overhead equal in each measurement. The absolute numbers therefore include it. Only the differences mean anything.
+- **Single samples:** each cost comes from one frame, so small values can be noise and can come out negative. I did not clamp them.

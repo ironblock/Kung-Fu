@@ -1,0 +1,7 @@
+I wrote `src/feed.ts` with the `Feed` interface and `makeFeed` signature you specified, and added `src/feed.test.ts` for the wiring. It draws only the subjects, through the scene camera, into a canvas-sized single-sampled texture in a render task placed before the scene's default pass. Every screen gets the texture bound to its `feed` sampler, and all screens are re-bound when the canvas resizes. Type-check and the 8 Vitest tests pass, but nothing was rendered on a GPU, and the tests mock the library, so they check wiring only.
+
+Things I'm not sure of:
+- **Picture orientation:** the library marks this texture `invertY: true`, and I found nothing in the material code that applies that flag to a custom `ShaderMaterial`. If the monitors show the picture upside down, that's the cause, and the fix belongs in the screen shader's UVs.
+- **No antialiasing in the feed:** it's single-sampled, because the screens have to sample it. Thin edges in the monitor picture may look more aliased than the main view.
+- **Ordering constraints:** `makeFeed` must run before `registerScene`, since the library refuses to enable mesh refresh after that. The subjects array is read once, so meshes pushed into it later won't be drawn.
+- **Screens are held weakly,** so a dropped screen's material can be collected. `Feed` has no dispose method, because you specified the interface exactly.

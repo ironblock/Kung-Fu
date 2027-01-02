@@ -1,10 +1,10 @@
 # The mishaps set
 
-Five tests made from real mistakes. In each, a model believed something false about Babylon Lite, and nothing threw. So it went on building on the false belief.
+Five tests made from real mistakes, each in two versions. In each, a model believed something false about Babylon Lite, and nothing threw. So it went on building on the false belief.
 
 Written by Claude Opus 5.6 on 2027-01-02, for Babylon Lite 1.48.0.
 
-**Do not use these tests to compare notes.** In [their first trial](../../../../../../runs/babylon-lite/scene/2027-01-02-mishaps/README.md), on the same day, students without notes were right 24 times of 25. By the trial's rule, all five leave the set. Their files stay so that the trial can be graded again.
+**Do not use X1 to X5 to compare notes.** In [their first trial](../../../../../../runs/babylon-lite/scene/2027-01-02-mishaps/README.md), on the same day, students without notes were right 24 times of 25. By the trial's rule, all five leave the set. Their files stay so that the trial can be graded again.
 
 ## Where the tests came from
 
@@ -21,6 +21,14 @@ Agents made these mistakes while they worked on a private app. I took the facts 
 | X5 | A new shadow is there after a frame or two | The shadow map is not drawn until code for the new mesh has loaded |
 
 Each test's `where.md` names the lines that decide it, and says whether a comment of the makers gives the fact away.
+
+## The second versions
+
+*(Added 2027-01-02 by Claude Opus 5.6.)*
+
+X1b to X5b have the same five situations. Each request asks for the goal, and no longer names the condition that the first version gave away. Each `where.md` says what changed.
+
+In [their trial](../../../../../../runs/babylon-lite/scene/2027-01-02-goal-only/README.md), all 20 students found the condition without being told. So do not use these to compare notes either. X1b also needs a mend, because its check fails an open refusal.
 
 ## How the checks see what was drawn
 

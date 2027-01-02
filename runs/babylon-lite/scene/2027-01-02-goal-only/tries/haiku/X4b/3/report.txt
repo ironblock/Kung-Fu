@@ -1,0 +1,6 @@
+I added `src/costs.js`, which exports `costOfEach(scene, time)`. It takes one baseline frame with all meshes, then one frame per mesh with only that mesh hidden, and returns `cost = baseline − without`. It restores every visibility flag afterwards, including when `time()` throws. I checked the logic with a scratch test against fake meshes and a fake `time()`, which covered nested meshes, a mesh that starts hidden, and a throwing timer. I have not run it against a real scene.
+
+Things I was not sure of:
+- **Re-record cost:** hiding a mesh invalidates the cached render bundles, so each timed frame after a toggle also pays to re-record them. I invalidate before the baseline and before each "without" frame so they match. Each per-mesh figure still includes that mesh's one-time re-record cost, so it runs high. I could only remove that with an extra warm-up frame, and you asked for one call per measurement.
+- **Children:** only the mesh's own flag changes, so a parent's figure excludes its child meshes, which are measured under their own names.
+- **Noise:** a mesh can come out slightly negative, and a mesh that starts hidden reads 0.
