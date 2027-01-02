@@ -1,0 +1,11 @@
+`notes/go-home.json` is written. I read the library source, then ran each case against the real `@babylonjs/lite` 1.39.0 code with a fake canvas and scene, and all three outcomes matched:
+
+- **(a) resolves.** The leftover flick inertia is applied once more, then the interpolation takes the current pose as its start and nothing interrupts it.
+- **(b) rejects** with `Error("ArcRotate camera interpolation was interrupted.")`. The drag changes the pose, and the interpolation treats any pose change as an interruption.
+- **(c) the first call rejects** with the same error. The second call resolves. Only the first call's `await` throws.
+
+For your try/catch, the rejection for (b) and (c) is a plain `Error`, so match on the message if you need to tell it apart from other failures.
+
+I also added `notes/verify-go-home.mjs`, the script that produced these results. Nothing else in the app changed.
+
+I'm not fully sure of two things. The check ran under Node with a fake canvas and scene, not in a browser with the real engine loop. I did confirm in the source that the engine calls `_beforeRender` callbacks in array order, and that `attachControl` is called before `goHome()`, which is the ordering the answers depend on.

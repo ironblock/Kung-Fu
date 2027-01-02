@@ -1,0 +1,9 @@
+I wrote `src/walkthrough.ts` and a test file, `src/walkthrough.test.ts`. I could not run the tests or the type check because the shell was denied for this session, so neither has been run.
+
+`jumpTo` sets the camera's position and target, and also sets the `_yaw` and `_pitch` that the controls aim from, using the same formula as the library's `createFreeCamera` and controls. Pitch is clamped to the library's own limit. `dispose` calls the cleanup that `attachFreeControl` returns, which removes the canvas listeners and the per-frame hook.
+
+Things I'm not sure of:
+- **Inertia:** the controls keep their momentum across a jump. If the viewer was still moving or dragging when `jumpTo` ran, they will drift briefly afterwards. Clearing this would mean detaching and reattaching the controls, which would also drop held keys and an active drag, so I didn't do it.
+- **Pitch clamp:** a target directly above or below the eye gets its pitch clamped, so the first frame is aimed a hair off the target.
+- **Private fields:** `_yaw` and `_pitch` are not in the public typings, so the code casts to a local type. That depends on the 1.39.0 internals.
+- **Handedness:** I assumed the default left-handed setting. The controls' drag and movement signs depend on it.

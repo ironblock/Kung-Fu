@@ -1,0 +1,10 @@
+I wrote `src/globe-tilt.ts`, but I have not run it. Bash was denied in this session, so I couldn't execute tests or the TypeScript check.
+
+The fix: the library clamps pitch against `limits.pitchDisabledRadiusScale`, and a new camera starts fully zoomed out, where that clamp forces pitch to about 0. The function sets that field to `null` on the camera, then calls `setGeospatialOrientation(camera, { pitch })`. Zoom, yaw and centre are left alone, and the tilt holds when the app changes the radius later.
+
+Things to know:
+- **Side effect:** the library's automatic flattening of the view as you zoom out is turned off for any camera passed to this function. That's the cost of keeping the tilt at every zoom.
+- **Not verified:** I read the library source to confirm the clamp logic, but I haven't seen the behaviour at runtime. A temporary check file was not created, and `src/` contains only `globe-tilt.ts`.
+- **Limits:** pitch outside the library's `pitchMin`/`pitchMax` is clamped silently, and non-finite input throws. If the app later changes `limits.radiusMax` or the yaw limits so the current values fall outside them, the library clamps radius or yaw on the next orientation change.
+
+To check it yourself, run `npm test` after adding a small test, or `npx tsc -p .`.

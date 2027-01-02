@@ -1,0 +1,102 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "cat camera-notes.md && echo ---- && ls -la && ls src 2>/dev/null; cat package.json",
+"description": "Read camera notes and project layout"
+},
+"came back": 1477,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls src .claude; cat tsconfig.json vitest.config.ts; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -40; grep -ril \"geospatial\" node_modules/@babylonjs/lite --include=*.d.ts --include=*.js -l | head -30",
+"description": "List project files and find geospatial camera sources"
+},
+"came back": 2047,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat geospatial-camera.js; echo ----; cat geospatial-limits.js",
+"description": "Read GeospatialCamera and limits source"
+},
+"came back": 11503,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -rn \"pitch\\|limits\\|setGeospatialOrientation\" lib/camera/geospatial-movement.js lib/camera/geospatial-camera-controls.js lib/camera/geospatial-camera-fly.js | head -80; echo ----; grep -n \"GeospatialCamera\\|setGeospatialOrientation\\|GeospatialLimits\\|getEffectivePitchMax\\|createGeospatialCamera\" index.d.ts lib/index.js | head -40",
+"description": "Search pitch and limits usage and exports"
+},
+"came back": 2203,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"Geospatial\" index.d.ts | head -30; grep -n \"Geospatial\" lib/index.js | head; echo ----; grep -n \"pitch\\|Pitch\" lib/camera/geospatial-movement.js | head -40",
+"description": "Check exports and movement pitch handling"
+},
+"came back": 2256,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6860,6935p index.d.ts; grep -n \"export declare function setGeospatialOrientation\\|export declare interface GeospatialLimits\" -A 25 index.d.ts | head -70; echo ----; grep -n \"pitch\" lib/camera/geospatial-movement.js | head -30",
+"description": "Read GeospatialCamera type and limits declarations"
+},
+"came back": 6899,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"interface GeospatialOrientation\" -A 12 index.d.ts; grep -n \"setGeospatialOrientation\" lib/index.js | head -3; grep -rn \"setGeospatialOrientation\" lib/camera/*.js | grep -v \"^lib/camera/geospatial-camera.js\" | head",
+"description": "Check orientation type and runtime export"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.ts",
+"content": "import { setGeospatialOrientation, type GeospatialCamera } from \"@babylonjs/lite\";\n\n/**\n * Tilt a GeospatialCamera so that it looks at its centre point at `pitch`\n * radians, where 0 is straight down at the globe and larger values tilt toward\n * the horizon. Yaw, radius and centre are kept as they are.\n *\n * With the default limits, the camera's maximum pitch falls to `pitchMin`\n * (about 0) once its radius reaches 4 \u00d7 planetRadius. A new camera starts at\n * that radius, so a pitch set there would be flattened straight away. The\n * radius-dependent pitch limit (`pitchDisabledRadiusScale`) is therefore turned\n * off, which leaves pitch free at every zoom level. Later zoom changes then keep\n * the tilt as well.\n */\nexport function tiltGlobeCamera(camera: GeospatialCamera, pitch: number): void {\n    camera.limits.pitchDisabledRadiusScale = null;\n    setGeospatialOrientation(camera, {\n        yaw: camera.yaw,\n        pitch,\n        radius: camera.radius,\n        center: camera.center,\n    });\n}\n"
+},
+"came back": 163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/globe-tilt.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera, type GeospatialCamera, type Vec3 } from \"@babylonjs/lite\";\nimport { tiltGlobeCamera } from \"./globe-tilt.ts\";\n\nconst R = 6371000;\n\nfunction len(v: Vec3): number {\n    return Math.hypot(v.x, v.y, v.z);\n}\n\n/** Angle between the view direction and straight down at the centre (0 = looking straight down). */\nfunction tiltOf(cam: GeospatialCamera): number {\n    const c = cam.center;\n    const p = cam.position;\n    const view = { x: c.x - p.x, y: c.y - p.y, z: c.z - p.z };\n    const vl = len(view);\n    const cl = len(c);\n    const cosTilt = -(view.x * c.x + view.y * c.y + view.z * c.z) / (vl * cl);\n    return Math.acos(Math.min(1, Math.max(-1, cosTilt)));\n}\n\nfunction expectLooksAtCentre(cam: GeospatialCamera, pitch: number): void {\n    expect(tiltOf(cam)).toBeCloseTo(pitch, 6);\n    const c = cam.center;\n    const p = cam.position;\n    // The centre must be exactly `radius` away from the camera.\n    expect(len({ x: c.x - p.x, y: c.y - p.y, z: c.z - p.z })).toBeCloseTo(cam.radius, 3);\n}\n\ndescribe(\"tiltGlobeCamera\", () => {\n    it(\"tilts a new camera, which starts fully zoomed out, without changing zoom, heading or centre\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        cam.yaw = 1.0;\n        cam.center = { x: R * 0.6, y: R * 0.3, z: R * 0.74 };\n        const before = { yaw: cam.yaw, radius: cam.radius, center: { ...cam.center } };\n        expect(before.radius).toBeCloseTo( [cut]"
+},
+"came back": 168,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && npx vitest run 2>&1 | tail -40; echo \"==== tsc\"; npx tsc -p tsconfig.json 2>&1 | tail -20; echo \"tsc exit $?\"",
+"description": "Run vitest suite and TypeScript type check"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

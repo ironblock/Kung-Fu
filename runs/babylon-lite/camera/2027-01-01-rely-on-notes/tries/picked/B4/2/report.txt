@@ -1,0 +1,8 @@
+I added `src/globe-tilt.ts`, which exports `tiltGlobeCamera(camera, pitch)`. It sets `camera.limits.pitchDisabledRadiusScale` to `null`, then calls `setGeospatialOrientation` with only `pitch`. Yaw, radius and centre are written back unchanged. I also added `src/globe-tilt.test.ts`, which checks the eye-to-centre geometry for a fresh camera, for zooming afterwards, and for a non-default heading and centre. All 4 tests pass and `tsc` is clean. A probe without the limits change failed with pitch stuck at 0.001, which confirms the fix is needed.
+
+The three notes in `camera-notes.md` match the 1.39.0 source. One detail is off: a new camera starts at `radiusMax` = 4R, not "10 if larger". The 10 is `radiusMin`, which only applies when 4R is below it.
+
+Things to know:
+- Setting `pitchDisabledRadiusScale` to `null` is permanent for that camera. Its pitch is no longer capped by zoom, so any code that relied on that cap will see different behaviour.
+- The library's `clampCenterFromPoles` can move the centre if it is within about 0.05° of a pole. I did not handle that case.
+- I only tested in Node against the library's maths. I did not render anything in a browser or with WebGPU.

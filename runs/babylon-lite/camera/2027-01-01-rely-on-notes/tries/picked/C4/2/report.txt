@@ -1,0 +1,8 @@
+I wrote `src/turntable.ts` and `src/turntable.test.ts`, but I have not run them: the Bash tool was denied partway through, so I could not run vitest or the type checker.
+
+The approach: `spinAround` splits the spin into legs of at most π/2 and chains `interpolateArcRotateCamera` calls, each with an absolute alpha goal. The library always takes the shortest arc, so one call could never turn the camera the full distance in the right direction. A single call to `start + 2π` would resolve on its first frame with alpha already at the goal, which is the jump your notes describe. Your notes are accurate against the source, but they don't mention this shortest-arc consequence. The last leg snaps to `start + 2π·turns` exactly.
+
+Things I'm not sure of:
+- **Stops between legs:** each leg eases in and out, so the camera pauses briefly at every quarter turn. Positions stay continuous, but the motion is not one smooth curve.
+- **Alpha limits:** if the camera has alpha limits that don't contain the whole path, the promise rejects before the camera moves. The library clamps to the limits, so a leg would stall there and never reach the target.
+- **Radius and beta limits:** I didn't guard against a current beta or radius that sits outside its limits, since the library would move it back inside.

@@ -1,0 +1,122 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && grep -rl \"interpolateArcRotateCamera\" node_modules/@babylonjs/lite | head -20",
+"description": "List app files and locate interpolation function in library"
+},
+"came back": 629,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat node_modules/@babylonjs/lite/lib/camera/arc-rotate-interpolate.js",
+"description": "Print the interpolation source file"
+},
+"came back": 5538,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat animation/frame-interpolation.js && echo ---- && ls camera && echo ---- && cat camera/arc-rotate-controls.js | head -400",
+"description": "Read frame interpolation runner and arc rotate controls"
+},
+"came back": 16449,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && grep -rn \"_beforeRender\" node_modules/@babylonjs/lite/lib --include=*.js | grep -v \"^.*\\.map\" | head -40; echo ----; find src -type f | head -50; echo ----; grep -rn \"goHome\\|interpolateArcRotateCamera\\|attachControl\" src | head -30",
+"description": "Find _beforeRender usage and app source references"
+},
+"came back": 4945,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src 2>&1; ls -la; echo ----; grep -rn \"_beforeRender\" node_modules/@babylonjs/lite/lib --include=*.js | grep -iv \"push\\|splice\\|indexOf\\|unshift\" | head; echo ----; grep -rln \"_beforeRender\" node_modules/@babylonjs/lite/lib | xargs grep -ln \"of scene._beforeRender\\|_beforeRender)\" | head; grep -rn \"of scene._beforeRender\\|of this._beforeRender\\|_beforeRender\\[\" node_modules/@babylonjs/lite/lib | head",
+"description": "Inspect app src dir and find render loop iteration of beforeRender"
+},
+"came back": 1974,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"_beforeRender\" -A6 node_modules/@babylonjs/lite/lib/scene/scene-core.js | head -60; echo ----; ls -R .claude | head; echo ----; cat vitest.config.ts tsconfig.json; echo ----; grep -n \"ArcRotate\\|alpha\\|inertia\" node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -60",
+"description": "Read scene render loop and camera class definition"
+},
+"came back": 2353,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat lib/camera/arc-rotate.js | head -100; echo ----; grep -n \"interpolateArcRotateCamera\\|attachControl\\|createArcRotateCamera\\|createScene\\|createEngine\" lib/index.js | head; echo ----; grep -n \"\\\"exports\\\"\" -A12 package.json | head -30",
+"description": "Read camera factory and confirm package exports"
+},
+"came back": 2240,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node -e 'const p=require(\"./package.json\");console.log(JSON.stringify(p.exports,null,1).slice(0,800)); console.log(p.main, p.module, p.type)'; echo ----; grep -o \"interpolateArcRotateCamera[^,;]*\" dist/index.js | head -3; grep -o \"attachControl[^,;]*\" dist/index.js | head -3; grep -o \"createArcRotateCamera[^,;]*\" dist/index.js | head -3; grep -o \"createScene[^,;]*\\|createEngine[^,;]*\" dist/index.js | head -4",
+"description": "Check package entry points and exported function names"
+},
+"came back": 323,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/verify-go-home.mjs",
+"content": "// Behavioural check for interpolateArcRotateCamera against the real library.\n// Uses a fake canvas and a fake scene whose _beforeRender list is walked the\n// same way the engine does (`for (const cb of ctx._beforeRender) cb(d)`).\nimport {\n\tcreateArcRotateCamera,\n\tattachControl,\n\tinterpolateArcRotateCamera,\n} from \"@babylonjs/lite\";\n\nfunction makeCanvas() {\n\tconst listeners = new Map();\n\treturn {\n\t\taddEventListener(type, fn) {\n\t\t\tif (!listeners.has(type)) listeners.set(type, []);\n\t\t\tlisteners.get(type).push(fn);\n\t\t},\n\t\tremoveEventListener(type, fn) {\n\t\t\tconst arr = listeners.get(type) ?? [];\n\t\t\tconst i = arr.indexOf(fn);\n\t\t\tif (i >= 0) arr.splice(i, 1);\n\t\t},\n\t\tsetPointerCapture() {},\n\t\treleasePointerCapture() {},\n\t\tfire(type, ev) {\n\t\t\tfor (const fn of listeners.get(type) ?? []) fn({ preventDefault() {}, pointerId: 1, pointerType: \"mouse\", ...ev });\n\t\t},\n\t};\n}\n\nfunction makeScene() {\n\treturn { _beforeRender: [] };\n}\n\nfunction runFrames(scene, n) {\n\tfor (let i = 0; i < n; i++) {\n\t\tfor (const cb of scene._beforeRender) cb(16);\n\t}\n}\n\nasync function flush() {\n\tfor (let i = 0; i < 5; i++) await Promise.resolve();\n}\n\nfunction track(promise) {\n\tconst state = { outcome: \"pending\", error: undefined };\n\tpromise.then(\n\t\t() => { state.outcome = \"resolves\"; },\n\t\t(e) => { state.outcome = \"rejects\"; state.error = e?.message; },\n\t);\n\treturn state;\n}\n\nfunction newSetup() {\n\tconst scene = makeScene();\n\tconst canvas = makeCanvas();\n\tconst camera = createArcRotateCamera(1.2, 1.0, 10, { x: 0, y: 0 [cut]"
+},
+"came back": 170,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && node notes/verify-go-home.mjs 2>&1 | head -80",
+"description": "Run behavioural check script against the library"
+},
+"came back": 493,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The flick's inertia is still applied for the frame after goHome() is called, then the interpolation's first frame zeroes the inertial offsets and takes the current pose as its start. Nothing else moves the camera, so the per-frame interruption check never sees a change and the promise resolves once alpha=0 and radius=4 are reached.\",\n  \"b\": \"rejects. The drag writes inertialAlphaOffset (or the pan/wheel offsets), applyInertia changes alpha/beta/radius/target on the next frame, and the interpolation's check sees the pose differ from the value it last wrote. It throws Error('ArcRotate camera interpolation was interrupted.'), and the promise rejects with that error. The camera stays where the drag left it.\",\n  \"c\": \"rejects. The second goHome() call starts a new interpolation, which also moves the camera. On the next frame the first interpolation sees the pose differ from what it last wrote and rejects with Error('ArcRotate camera interpolation was interrupted.'). The second call's promise resolves normally. Only the first call's await throws.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "node -e 'JSON.parse(require(\"fs\").readFileSync(\"notes/go-home.json\",\"utf8\")); console.log(\"valid JSON\")'",
+"description": "Validate the JSON answer file parses"
+},
+"came back": 10,
+"error": false,
+"refused": false
+}
+]

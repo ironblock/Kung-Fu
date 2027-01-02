@@ -1,0 +1,91 @@
+[
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/camera-notes.md"
+},
+"came back": 314,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls node_modules/@babylonjs/lite && grep -rl \"interpolateArcRotateCamera\" node_modules/@babylonjs/lite | head -20",
+"description": "List app files and locate interpolation code in library"
+},
+"came back": 645,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && cat arc-rotate-interpolate.js && echo ---- && ls && echo ---- && grep -n \"inertia\\|Inertia\" *.js | grep -v \"\\.map\" | head -80",
+"description": "Read interpolation source and camera inertia references"
+},
+"came back": 12921,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib && cat animation/frame-interpolation.js && echo ---- && sed -n 95,140p camera/arc-rotate-controls.js && echo ---- && sed -n 160,200p camera/arc-rotate-controls.js && echo ---- && sed -n 236,330p camera/arc-rotate-controls.js && echo ---- && cat math/damp.js | head -80",
+"description": "Read frame driver, controls, and damping source"
+},
+"came back": 11432,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat vitest.config.ts && find src -type f | head -50 && echo ---- && grep -n \"export function\\|export {\" node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head; grep -n \"^export\" node_modules/@babylonjs/lite/lib/camera/arc-rotate.js node_modules/@babylonjs/lite/lib/index.js | head -30; echo ----; sed -n 40,75p node_modules/@babylonjs/lite/lib/camera/arc-rotate.js",
+"description": "Inspect test config, source files, and camera factory"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "find src notes -type f 2>/dev/null; echo ----; sed -n 1,60p node_modules/@babylonjs/lite/lib/camera/arc-rotate.js",
+"description": "List source and notes files and camera factory head"
+},
+"came back": 1792,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/camera && sed -n 140,160p arc-rotate-controls.js; echo ----; sed -n 60,98p arc-rotate.js",
+"description": "Read pointer-down handler and camera factory remainder"
+},
+"came back": 1607,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "mkdir -p BOX/app/.verify && cat > BOX/app/.verify/check.mjs <<'EOF'\nimport { createArcRotateCamera, attachControl, interpolateArcRotateCamera } from \"@babylonjs/lite\";\n\nfunction makeScene() { return { _beforeRender: [] }; }\nfunction makeCanvas() {\n  const l = new Map();\n  return {\n    addEventListener(ev, h) { if (!l.has(ev)) l.set(ev, new Set()); l.get(ev).add(h); },\n    removeEventListener(ev, h) { l.get(ev)?.delete(h); },\n    setPointerCapture() {}, releasePointerCapture() {},\n    fire(ev, e) { for (const h of l.get(ev) ?? []) h(e); },\n  };\n}\nfunction frame(scene) { for (const cb of scene._beforeRender) cb(16); }\nfunction track(p) {\n  const st = { s: \"pending\" };\n  p.then(() => (st.s = \"resolves\"), (e) => (st.s = \"rejects: \" + e.message));\n  return st;\n}\nasync function settle(scene, st, max = 5000) {\n  for (let i = 0; i < max && st.s === \"pending\"; i++) { frame(scene); await Promise.resolve(); }\n  await new Promise((r) => setTimeout(r, 0));\n  return st.s;\n}\n\n// (a) flick, then goHome with no further input\n{\n  const scene = makeScene(), canvas = makeCanvas();\n  const cam = createArcRotateCamera(2.5, 1.2, 10, { x: 0, y: 0, z: 0 });\n  attachControl(cam, canvas, scene);\n  cam.inertialAlphaOffset = 0.2; // coasting\n  const st = track(interpolateArcRotateCamera(cam, scene, { alpha: 0, radius: 4 }));\n  console.log(\"a:\", await settle(scene, st), \"alpha\", cam.alpha.toFixed(4), \"radius\", cam.radius.t [cut]",
+"description": "Run harness covering the three scenarios"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/notes/go-home.json",
+"content": "{\n  \"a\": \"resolves. The driver is registered on scene._beforeRender after attachControl's applyInertia hook, so on the first frame the coasting inertia is applied before the driver's first step, which zeroes the inertial offsets and records the pose as the start. Later frames see no inertia left, so the pose matches the last recorded values and the transition runs to completion.\",\n  \"b\": \"rejects. The drag's pointermove adds to inertialAlphaOffset (and/or inertialBetaOffset). applyInertia changes alpha/beta on the next frame, before the driver runs, so the driver sees the pose differ from its last frame and throws 'ArcRotate camera interpolation was interrupted.' Caveat: a drag that only moves beta while beta is already clamped at its bound would not change the pose, so it would not reject on that frame.\",\n  \"c\": \"rejects. The second goHome's driver is registered after the first one's. Its first step zeroes inertia and then moves the camera toward the goal. On the following frame the first driver sees a pose that differs from its last recorded values and throws 'ArcRotate camera interpolation was interrupted.' So the first call's await rejects, and its error is the interruption error, not a resolve. The second call continues and resolves normally.\"\n}\n"
+},
+"came back": 164,
+"error": false,
+"refused": false
+}
+]

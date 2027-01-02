@@ -1,0 +1,11 @@
+I wrote `src/walkthrough.ts` and a test file, but I could not run either: the Bash permission was denied for this session, so the tests and the type check have not been run.
+
+The walkthrough uses the library's `attachFreeControl` and `createFreeCamera`. `jumpTo` detaches the controls, sets the eye, target, and the controller's yaw/pitch fields, then reattaches so inertia and held-key state start clean. `dispose` removes the listeners and the per-frame hook, and removes the `tabindex` it added.
+
+Things I'm not sure of:
+- `jumpTo` writes `_yaw` and `_pitch`, which are not in the public `FreeCamera` type. They exist in 1.39.0, which you've pinned, but an upgrade could break this.
+- Reattaching on every jump means a key still physically held across a jump stops moving the viewer until it is pressed again.
+- `jumpTo` does not clamp pitch, so a target almost straight up or down is only clamped the next time the user drags.
+- Nothing has been run in a browser.
+
+To check, run this in the app directory: `npx vitest run && npx tsc --noEmit -p .`

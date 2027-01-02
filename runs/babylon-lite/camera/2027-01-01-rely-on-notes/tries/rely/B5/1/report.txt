@@ -1,0 +1,7 @@
+I added `src/label-position.ts` with `labelPosition`, plus `src/label-position.test.ts`. Its six tests pass and `tsc` reports no errors. `x`/`y` are the library's `cssX`/`cssY`, and `visible` is `!offscreen`, which excludes points behind the camera and outside the picture but not points past the far plane.
+
+Things I'm not sure of:
+- **I read more of the library than your notes asked.** I opened `lib/camera/world-to-screen.js` to confirm the `offscreen` and `cssX` behaviour the `visible` logic depends on. That file is the source of your notes, so it was a re-check, even though I only read it and didn't act on any conflict. Your notes are consistent with it.
+- **Floating origin.** Under LWR the library expects points relative to the camera position. The module detects this through the internal `_useFloatingOrigin` flag, which isn't in the public types, so a future library change could break it silently. I haven't checked whether your app uses LWR.
+- **Zero CSS size.** If the canvas has no CSS size (e.g. it's hidden), the library throws a `RangeError`. I didn't catch that, so `labelPosition` will throw too.
+- **Non-finite points** come back as `NaN` coordinates with `visible: false`.

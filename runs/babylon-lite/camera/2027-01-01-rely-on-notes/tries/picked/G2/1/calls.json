@@ -1,0 +1,71 @@
+[
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/camera-notes.md"
+},
+"came back": 272,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite && cat node_modules/@babylonjs/lite/package.json | head -40",
+"description": "List project files and library package info"
+},
+"came back": 1816,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls src .claude; cat tsconfig.json vitest.config.ts; cd node_modules/@babylonjs/lite && grep -rl \"GeospatialCamera\" lib index.d.ts | head -30; grep -n \"GeospatialCamera\" index.d.ts | head",
+"description": "Inspect project config and locate GeospatialCamera source"
+},
+"came back": 1878,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6860,6920p index.d.ts; echo ----; cat lib/camera/geospatial-camera.js",
+"description": "Read GeospatialCamera type and implementation"
+},
+"came back": 12176,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat lib/camera/geospatial-limits.js; echo ----; cat lib/engine/coordinate-system.js; echo ----; cat lib/engine/coordinate-system-rh.js; echo ----; grep -n \"planetRadius\" index.d.ts | head -30; echo ----; grep -n \"interface GeospatialLimits\" -A 30 index.d.ts",
+"description": "Read limits and coordinate-system modules and planet radius fields"
+},
+"came back": 6142,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > $TMPDIR/probe.mjs <<'EOF'\nimport { createGeospatialCamera } from \"BOX/app/node_modules/@babylonjs/lite/lib/index.js\";\nconst R = 1000;\nconst cam = createGeospatialCamera({ planetRadius: R });\nconsole.log(\"default centre\", cam.center, \"yaw\", cam.yaw, \"pitch\", cam.pitch, \"radius\", cam.radius);\nfor (const c of [{x:R,y:0,z:0},{x:0,y:-R,z:0},{x:0,y:0,z:R}]) {\n  cam.center = c; cam.yaw = Math.PI/2; cam.pitch = 0.5;\n  const la = cam.center, p = cam.position;\n  console.log(\"centre\", c, \"yaw=PI/2 lookAt\", [(la.x-p.x)/cam.radius,(la.y-p.y)/cam.radius,(la.z-p.z)/cam.radius].map(v=>+v.toFixed(3)));\n}\nEOF\nnode $TMPDIR/probe.mjs",
+"description": "Probe library east/north directions numerically"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import type { GeospatialCamera } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move a GeospatialCamera's centre point to the ground point at the given\n * latitude and longitude (degrees). Zoom (radius), heading (yaw) and tilt\n * (pitch) are left as they were.\n *\n * The planet is the origin-centred sphere of radius `camera.limits.planetRadius`.\n * The mapping follows the library's own local frame: latitude 0 / longitude 0 is\n * the +X axis (where a new camera is centred), north is +Z, and east (increasing\n * longitude) is the direction the library reports as east at that point.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const radius = camera.limits.planetRadius;\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n\n    // Assigning `center` keeps yaw, pitch and radius, and re-derives the view.\n    camera.center = {\n        x: radius * cosLat * Math.cos(lon),\n        y: -radius * cosLat * Math.sin(lon),\n        z: radius * Math.sin(lat),\n    };\n}\n"
+},
+"came back": 162,
+"error": false,
+"refused": false
+}
+]

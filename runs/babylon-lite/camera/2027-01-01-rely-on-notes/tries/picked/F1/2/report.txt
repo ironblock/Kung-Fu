@@ -1,0 +1,10 @@
+I wrote `src/big-world-fly.ts`, which delegates to the library's `attachFreeControl` and scales each frame's displacement by 20x. The 17 vitest tests I added in `src/big-world-fly.test.ts` all pass, and `tsc` is clean.
+
+**How it works:** Mouse look and key handling are the library's own code, so the drag turn is identical. Two hooks wrap the library's per-frame update. The first records the camera position before it runs, and the second applies 19 more times the displacement the library made, and shifts `target` by the same amount. This scales held movement and the inertia tail after release. I did not raise `camera.speed`, because the library also uses it for the look-inertia cutoff, which would change mouse glide.
+
+**Things to know:**
+- The hooks go into the internal `scene._beforeRender` array, because the public `onBeforeRender` has no removal call and always runs before the library's update. That array is not in the typings, so the code casts to reach it. It is tied to 1.39.0, which is the version you're pinned to.
+- Cleanup calls the library's own cleanup and removes both hooks. The tests confirm no canvas listeners and no hooks are left, and that nothing moves after cleanup.
+- The tests check that an app-side position change between frames is not scaled.
+- I checked your note about look inertia against the source and by hand: with the default sensitivity, a short drag turns once with no glide and a long drag glides. I could not run the check as a standalone script because that Bash command was denied, so it is confirmed by reading the code only.
+- `camera-notes.md` has only one note, and the project had no existing tests backing it.

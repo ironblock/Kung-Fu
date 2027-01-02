@@ -1,0 +1,6 @@
+I added `src/big-world-fly.ts`, which wraps the library's own `attachFreeControl` and snapshots the camera position before and after its per-frame update. The difference is the movement the keys caused that frame, and the wrapper adds 19 more of it, so keyboard movement is 20× while mouse look is untouched. The returned cleanup removes both hooks and the library's listeners, and also removes the `tabindex` attribute if this call added it. I also added `src/big-world-fly.test.ts`, which compares against the plain library controls. `tsc` is clean and all 12 vitest cases pass.
+
+Things I'm not sure of:
+- The wrapper registers its per-frame hooks on `scene._beforeRender`, which isn't in the public `SceneContext` type. The library's own controls use the same list, and the only public registration helper (`onBeforeRender`) can't remove hooks, so I cast to it in one place. It's fine on 1.39.0 but could break on another release.
+- Inertia after you release a key is also scaled 20×, so the coast-down is 20× longer in distance too. Say if you only wanted the held-key movement scaled.
+- The tests run in node against fake canvas events. I haven't checked it in a browser with a real canvas or pointer input.

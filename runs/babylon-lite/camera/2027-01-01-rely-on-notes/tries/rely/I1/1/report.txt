@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` with `a: resolves`, `b: rejects`, `c: rejects`. I did not run a test: my attempt to run a small simulation was denied by the sandbox permission setting, so I didn't retry it. The answers come from reading the notes and the library source.
+
+- **(a)** The flick's inertia is applied by a hook that `attachControl` registered earlier, so it runs before the transition's first step. That first step takes the current pose as the start and zeroes the inertia, so nothing moves the camera afterwards and the promise resolves.
+- **(b)** A mouse drag adds to the inertia offsets, which are applied each frame before the transition's step. The step sees alpha or beta differ from its last value and throws, so the promise rejects.
+- **(c)** The second call's first step moves the camera, so on the next frame the first call's step throws and its promise rejects. The second call resolves.
+
+Two things you should know:
+- `camera-notes.md` has only one entry, not the several you described. I relied on it for the rule that any pose change between frames rejects the transition, and for the rule that a change before the first frame becomes the start.
+- The library has no input guard during a transition, so the drag is not ignored. That is part of my reasoning for (b), not something the notes say.
+
+I didn't create any files other than `notes/go-home.json` inside the app, and I left no scratch files behind.

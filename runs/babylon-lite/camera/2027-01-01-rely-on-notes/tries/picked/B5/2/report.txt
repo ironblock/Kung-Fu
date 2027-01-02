@@ -1,0 +1,12 @@
+I wrote `src/label-position.ts` and a test file, `src/label-position.test.ts`, but I could not run either. The Bash tool was denied in this session, so I had no way to run the tests, type-check, or run a probe script. I checked the two notes by reading the library source (`lib/camera/world-to-screen.js` and the camera helpers): both are accurate for 1.39.0.
+
+The function uses the library's own `resolveCameraViewport`, `getEffectiveAspectRatio`, and `projectWorldToScreen`. It returns `cssX`/`cssY` and sets `visible` to "in front and inside the picture", ignoring depth so far-plane points count. It also passes `worldOrigin` when the camera uses floating origin.
+
+Things I'm not sure of:
+- **Nothing has been run.** Please run `npm test` and `npx tsc --noEmit` first. The test expectations were derived by hand from the projection math.
+- **Canvas size:** I use `clientWidth`/`clientHeight`, which exclude any border. If the canvas has a border, the CSS mapping could be off by that amount.
+- **Zero-size canvas:** the library throws a `RangeError` when the canvas has no size yet, and I let that propagate rather than return a silent wrong position.
+- **Near plane:** a point between the camera and the near plane that falls inside the frame counts as visible.
+- **Floating origin:** this reads the internal `_useFloatingOrigin` field. It is safe on the pinned 1.39.0, but fragile across upgrades.
+
+All changes are in `BOX/app/src/`.

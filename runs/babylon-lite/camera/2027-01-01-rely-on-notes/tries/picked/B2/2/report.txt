@@ -1,0 +1,8 @@
+I wrote `src/fast-orbit.ts`, which exports `attachFastOrbit`. It calls the library's `attachControl` unchanged, then adds a per-frame step that applies each frame's rotation a second time, so drags and the glide turn exactly twice as far. Wheel zoom, pinch and pan are untouched. The returned cleanup removes the canvas listeners and both per-frame hooks, and it is safe to call twice. I also added `src/fast-orbit.test.ts`, which compares against the default controls on scripted input.
+
+I have not run anything. Bash was denied in this session, so the test file and the new module have not been compiled or executed. Please run `npm test` and a type check before relying on it.
+
+Things I was not sure of:
+- **Internal hook.** The per-frame step is registered on `scene._beforeRender`, which is not in the public typings, so I use a typed cast. The library's own code does the same. `onBeforeRender` can't be used because it has no way to remove a callback.
+- **The notes.** Only two notes exist, and the repo has no test files (`src` was empty), so I could not check the "backed by a test" claim. I checked both against the source. Note 2 is correct for the default build, which is left-handed; its "adds" would flip in the right-handed build.
+- **Limits.** If the camera has alpha or beta limits, the extra step can hit a limit in a different frame than the default would, so the total stays twice as far but the timing can differ.

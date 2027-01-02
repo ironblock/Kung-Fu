@@ -1,0 +1,8 @@
+I wrote `src/focus.ts` and a test file, `src/focus.test.ts`, but I could not finish verifying them. I ran the tests once and 5 of 6 failed. Both causes were in my test code: the tolerance was tighter than Float32 precision, and `toEqual` was comparing the `ObservableVec3` object. I fixed both, but then Bash was denied, so I have not rerun the suite. Type-checking with `tsc` passed on the earlier run.
+
+`focusOn` clears any pending pan offset, then writes `target.x/y/z` in place. Angles and radius are untouched, so the eye moves by the same offset as the target. The in-place write matters: assigning a new object to `target` would skip the dirty tracking. That matches your note 1, which I confirmed against `observable-vec3.js` and `arc-rotate.js`. The camera's view is computed lazily from those fields, so it is correct on the next read in the same frame.
+
+Things I was not sure of:
+- **Pan offset:** I chose to zero `inertialPanningX/Y` in `focusOn`, because a pan still in progress would otherwise move the camera off `point`. This changes state you did not mention, so remove those two lines if you want the pan to carry on.
+- **Running interpolation:** if `interpolateArcRotateCamera` is running when you call `focusOn`, it will reject on its next frame as "interrupted", since the target changed.
+- **Notes coverage:** the notes file contains only the one entry, so I checked the rest of the behaviour against the source, not against notes.

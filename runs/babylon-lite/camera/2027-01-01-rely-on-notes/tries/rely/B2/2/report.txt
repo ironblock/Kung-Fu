@@ -1,0 +1,11 @@
+The shell was denied for that command, so I won't retry it another way. The typecheck didn't run. The vitest suite already compiles and runs the TypeScript through Vite, so the runtime behaviour is checked. I'll report the typecheck as not done.
+
+I added `src/fast-orbit.ts` with `attachFastOrbit`, plus `src/fast-orbit.test.ts`. Nothing outside the app folder changed. The 4 vitest tests pass. They compare against a twin camera on the library's default `attachControl`, covering mouse drag, touch drag, glide, wheel, and cleanup.
+
+How it works: the library applies drag and glide as per-frame alpha and beta changes through its inertia hook on `scene._beforeRender`. The wrapper records alpha and beta before that hook runs and doubles the change it made afterward. I didn't halve `angularSensibility` because the library's decay cutoff is absolute, so the glide would not come out exactly double. Wheel, pinch, and pan are untouched. The returned cleanup detaches the library controls and removes both of our hooks, and it is safe to call twice.
+
+Things I'm not sure of:
+- **Typecheck not run.** `tsc` was not run because the shell command was denied. Please run `tsc --noEmit -p .` yourself.
+- **Private hook.** `scene._beforeRender` isn't in the public typings, so the code uses a cast. A future library release could break it, though the notes pin you to 1.39.0.
+- **Keyboard input.** If your app calls `installArcRotateKeyboardControls` globally, keyboard input would also be doubled, since it goes through the same per-frame step. I didn't check this path in detail.
+- **Notes not covering everything.** Your notes didn't cover how the controls attach or detach, or whether touch shares the rotate path. I read those from the source, so they are not covered by a note or a test.

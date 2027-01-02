@@ -1,0 +1,8 @@
+I added `src/label-position.ts`, which exports `labelPosition` with the signature you specified. It uses the library's own view and projection matrices and its `projectWorldToScreenToRef` helper, and decides `visible` from "in front, inside the canvas bounds" while ignoring depth, so points past the far plane still count. I also added `src/label-position.test.ts` with 10 tests against real `createFreeCamera` cameras; they pass, and `tsc` is clean.
+
+Things I'm not sure of:
+- **Points behind the camera:** `x`/`y` come from the perspective divide, so they are mirrored. An arrow placed there would point the wrong way. If you need arrows for points behind the camera, that needs separate handling.
+- **Floating origin (LWR):** I read the internal `_useFloatingOrigin` flag through a cast and pass the camera position as the world origin when it is set. I tested this with a flagged camera, not with a real LWR engine.
+- **Near plane:** I did not apply it. A point between the camera and the near plane counts as visible if it is inside the picture, following your "in front of the camera" rule.
+- **Camera viewport:** I assumed the camera fills the canvas and ignore `camera.viewport`, as you described.
+- **CSS size:** I take it from `clientWidth`/`clientHeight`, which excludes any canvas border, and fall back to the backing size if the canvas has no layout yet.

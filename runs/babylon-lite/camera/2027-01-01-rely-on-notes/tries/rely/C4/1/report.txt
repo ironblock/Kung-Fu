@@ -1,0 +1,9 @@
+I added `src/turntable.ts` with `spinAround`, plus `src/turntable.test.ts`. The tests pass and the project type-checks. The function splits the spin into consecutive `interpolateArcRotateCamera` transitions of at most a quarter turn each, because a single transition would take the shortest arc. Paths: `BOX/app/src/turntable.ts` and `BOX/app/src/turntable.test.ts`.
+
+Things I'm not sure about:
+- **Motion is not one continuous glide.** Each quarter-turn segment eases out to a stop and the next one restarts at full speed, so a 1-turn spin shows four bursts. A continuous version would need a custom per-frame loop built on the exported `expDampFactor`, which departs from the library transition you asked for. Tell me if you want that.
+- **Small snaps.** The library snaps to each segment's goal once it is within 0.001 rad, so each segment ends with a tiny discontinuity.
+- **Alpha limits.** If the camera has alpha limits, the spin stops at the wall and the promise still resolves, so alpha won't reach the full goal.
+- **Interruption.** Any user drag or other pose change rejects the promise. The spec didn't cover this, so I left it as the library's behavior.
+- **Testing scope.** The tests use fake camera and scene objects, not a real `ArcRotateCamera` in a running render loop, so I haven't seen it in a browser.
+- **Source reading.** The notes don't give the shortest-arc boundary or the whole-turn case, so I read the interpolation source for those. I did not check the notes themselves.

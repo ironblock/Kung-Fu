@@ -1,0 +1,7 @@
+I added `src/focus.ts`, which exports `focusOn(camera, point)`. It sets the camera's `target` to `point`, and the library derives the eye position from the target, so the camera moves by the same offset and keeps its angles and distance. Writing `target` goes through the library's dirty tracking, so the view is current right after the call, and later changes to angles or distance keep orbiting `point`. I also added `src/focus.test.ts`, which passes (4 tests), and `tsc` is clean.
+
+Things I'm not certain of:
+- **Pan inertia:** `focusOn` zeroes `inertialPanningX/Y`, because the controls apply that inertia to `target` every frame and would drift the orbit away from `point`. If you want a pan still in progress to carry on, remove those two lines.
+- **Running interpolation:** if `interpolateArcRotateCamera` is in flight, `focusOn` changes the target and the library will reject that transition as interrupted.
+- **Precision:** the world matrices are Float32, so the reported position and view are accurate only to about 1e-7 relative to the values involved.
+- **Parent:** I did not check a camera with a parent; the test covers only a camera with no parent.

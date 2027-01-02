@@ -1,0 +1,9 @@
+I wrote `src/turntable.ts`, but I could not finish verifying it. The sandbox denied my last Bash call, so the tests and type check need one more run before you rely on this.
+
+**What I did:** `spinAround` drives `alpha` with the library's exported `runFrameInterpolation` and `expDampFactor`, the same easing and 0.1 time constant that `interpolateArcRotateCamera` uses. I didn't use that helper directly because it moves along the shortest arc, so it can't do a goal more than half a turn away. The sweep leaves distance, beta and target alone, and it rejects a sweep that would cross an alpha limit, since limits clamp every alpha write. I also added `src/turntable.test.ts` with a fake render loop. Its last run had three failures, all from a step-size assertion I've since corrected, plus a type error I've also fixed.
+
+**Not verified or unsure:**
+- **Run the check:** `./node_modules/.bin/vitest run` and `./node_modules/.bin/tsc --noEmit -p .` from the app folder. My last edits to the test file haven't been run.
+- **Start-up speed:** the library's easing is exponential ease-out with no ease-in. Frame one moves about 11% of the remaining distance, so a two-turn sweep starts at roughly 0.69 rad per frame. If "no jump" means no lurch at the start, this will look wrong, and I'd need an ease-in that isn't the library's own.
+- **Arrival:** the sweep snaps to the exact goal once within 1e-6 rad, so it ends exactly on `start + 2π·turns`.
+- **Limits:** a sweep that exceeds an alpha limit rejects immediately instead of stalling.

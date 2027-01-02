@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` in the app. It copies the camera's view and view-projection matrices at `mark()`, and `shift()` projects the point with the marked state and the current state through the library's own `projectWorldToScreenToRef`, then returns the CSS-pixel difference. I could not compile or run it: the shell was denied partway through, so there is no `tsc` or vitest result, and the notes file has only one item, with no test backing it in the project.
+
+What I'm not sure of:
+- **Stale camera state:** if the app replaces `camera.position` or `camera.target` with a new plain object instead of mutating it, the library's version counter doesn't notice. The view cache then goes stale, and the renderer has the same problem.
+- **Canvas resizes** count as movement, because the CSS scale is captured at each mark and shift.
+- **Points behind the camera** return extrapolated positions, not NaN, so their `dx`/`dy` may be meaningless.
+- **Floating-origin** handling follows the library's `_useFloatingOrigin` flag, which is not a public field, and I haven't tested it.
+
+Next step: run `npx tsc --noEmit` and a quick check that a point at the camera target stays at the canvas centre as the camera orbits.

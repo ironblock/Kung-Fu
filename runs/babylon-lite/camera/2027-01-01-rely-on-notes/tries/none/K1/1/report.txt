@@ -1,0 +1,9 @@
+I added `src/orbit-camera.ts`, but I could not type-check or run it. The shell was denied partway through, so the file is unverified.
+
+The function creates an `ArcRotateCamera` at radius 10 looking at the origin. It calls `enableArcRotateKeyboardControls()` first, because the library ignores `keyboard: true` until that is called. It then calls `attachControl(camera, canvas, scene, { keyboard: true })` and registers the returned cleanup with `onSceneDispose`, so disposing the scene removes the canvas listeners.
+
+Things I'm not sure of:
+- **Not checked:** I did not run `tsc` or any test. The names I import are declared in `index.d.ts`, but I did not confirm the root export list in `lib/index.js`. Running `npx tsc -p tsconfig.json` should confirm this.
+- **I set `scene.camera`:** your spec didn't ask for it, but without it the camera is not used for rendering. Remove that line if you assign the active camera yourself.
+- **Arrow keys need focus:** the library sets `tabIndex=0` on the canvas, so the user has to click it before the arrow keys reach it.
+- **Pose choice:** I used `alpha = -PI/2`, `beta = PI/2`, the same as the library's `createDefaultCamera`. Your spec didn't give an angle.

@@ -1,0 +1,8 @@
+I wrote `src/turntable.ts` and a test file, `src/turntable.test.ts`, but I could not run either. The Bash tool was denied partway through, so vitest and tsc have not run.
+
+The glide doesn't use `interpolateArcRotateCamera`. Its goal is interpreted on the shortest arc mod 2π, so a goal of `start + 2π` resolves on the first frame (note 3 is correct), and chaining it would stop the camera at every segment boundary. Instead, `spinAround` runs one `runFrameInterpolation` step that eases an unwrapped alpha with the library's exported `expDampFactor` and `dampScalar`, the same easing as the camera's own transitions. Distance, height and target are never written, and the promise rejects if something else moves the camera mid-glide or if the goal is past `upperAlphaLimit`.
+
+Things to check:
+- **Start speed:** exponential easing starts at full speed. The first frame moves about 11% of the total arc, roughly 30° for 0.75 turns and 80° for 2 turns at 60 fps. That is a visible flick, and it conflicts with "no jump at any frame." Fixing it means a different easing or a much slower factor, which is your decision.
+- **Arrival:** the final snap is at most 1e-6 rad, and alpha lands exactly on `start + 2π·turns`.
+- **Unverified:** I confirmed the three helpers are exported from `lib/index.js` and read the library source. I did not find the tests behind the notes, since `src/` was empty, so those are still unconfirmed.

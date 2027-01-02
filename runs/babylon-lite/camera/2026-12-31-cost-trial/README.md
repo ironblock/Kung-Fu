@@ -235,3 +235,5 @@ The plan gives no such number. The script was told to stop group 2 at $20 in all
 - **What moved:** I ran `compare` a second time, on the mended record. `picked` against `package` went from 0.95 (0.82 to 1.10) to 1.02. `picked` against `list` went from 0.89 (0.80 to 0.97), "costs less, by under a fifth", to 0.95.
 - **The report:** `report.txt` of that attempt is the one from the second turn. `report-first-turn.txt` holds the first.
 - **Not explained:** `package-a/A3/1` cost a fifth more in dollars than its tokens give. Its stream has one turn, and agrees with its record.
+
+**2027-01-02.** [`2027-01-01-rely-on-notes`](../2027-01-01-rely-on-notes/README.md) ran `picked` again, beside a stance that was told to rely on the same notes. That stance cost 23% less than no notes. It was also told to search less, and the trial cannot say which of the two saved. So "What follows" here holds only for students that are not told so.

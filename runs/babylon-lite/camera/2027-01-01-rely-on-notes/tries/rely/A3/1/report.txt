@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts` and a test file, `src/screen-shift.test.ts`, but I could not run the typecheck or tests after my last changes. The sandbox then denied Bash, and I did not try to get around that. The module copies the camera's view and view-projection matrices at each mark, projects the point through both snapshots with the library's `projectWorldToScreenToRef`, and returns the CSS-pixel difference. Before the last test fix, the first run had 1 passing and 4 failing tests. Those failures were my test expectations, since the look-at camera re-aims when only its position moves. I fixed that, but the suite has not been re-run.
+
+Things I'm not sure of:
+- The notes file contained only one item, that the getters return shared caches, so I copy the matrices. I checked the rest (projection, viewport mapping, floating origin) in the library source.
+- With the floating-origin flag set, I take points relative to the camera position. I tested that path against the plain path, but only in a test with tolerance 0.01 px, because float32 loses precision near coordinates of 100.
+- For points behind the camera, the result is the library's extrapolated position, not a clean value.
+- CSS size comes from `getBoundingClientRect()`, and a canvas resize between marks changes that mark's mapping.
+- I ignored `camera.viewport`, as you described. The aspect ratio still comes from the library's helper, which does account for the viewport.

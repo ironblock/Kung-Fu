@@ -1,0 +1,8 @@
+I wrote `src/focus.ts`, but I could not run any tests or type checks. The sandbox denied Bash, so I did not try a workaround. I also didn't keep the test file I had drafted, because I couldn't run it.
+
+**What I did:** `focusOn` sets `camera.target`'s `x`, `y` and `z` to `point` and zeroes `inertialPanningX`/`inertialPanningY`. The eye is derived from target plus the angles and radius, so the camera keeps its angles and distance and moves by the same offset. Writing the fields (not replacing the object) triggers the observable's dirty tracking, so the world matrix is current on the next read.
+
+**Not sure of / not verified:**
+- Nothing has been run or type-checked, so the code is unverified against the real library.
+- I zeroed panning inertia because `attachControl`'s per-frame loop would otherwise drift the target off `point`. That is a behaviour choice you should confirm.
+- If a user is mid-right-drag when `focusOn` is called, pointer-move events will keep adding pan offsets. I can't reset that from the camera API, so it may need handling in your input code.

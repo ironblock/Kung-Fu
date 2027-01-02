@@ -1,0 +1,12 @@
+I wrote `src/screen-shift.ts`, but its test suite does not fully pass yet. Five of six tests pass, and the type check passes. The failing check is the random-motion test, which is off by 3.5e-6 px in `dy` against a 2.7e-6 tolerance. My guess is float32 rounding of the library's cached view-projection matrix, which the test oracle reads, but I could not measure it: the Bash tool was denied while I was trying to measure it. I have not loosened the tolerance.
+
+What it does:
+- `mark()` copies the camera's view and projection matrices, since the library overwrites its cache objects (note 1). `shift(point)` projects the point through the marked and current matrices and returns the difference in CSS pixels, with `dy` positive downward.
+- The camera's position is subtracted explicitly, so floating-origin mode gives the same result as normal mode.
+- A point behind the camera returns `NaN`, because it has no picture.
+
+Things I'm not sure of:
+- The notes file contains only one entry, so I relied on that one and not on a set of notes.
+- I have not tested the right-handed build or a camera with a sub-viewport. The app has a `tsconfig` and vitest setup, but I only tested the default left-handed build.
+- CSS size comes from `clientWidth`/`clientHeight` at the moment of each call, so a canvas resize between `mark()` and `shift()` changes the result.
+- Both the library-oracle test and the tests were run through `node_modules` only; I did not use `npx`, which tried to reach the network.

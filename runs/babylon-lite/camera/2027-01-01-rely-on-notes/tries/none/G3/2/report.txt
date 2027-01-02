@@ -1,0 +1,10 @@
+I wrote `src/fly-to-place.ts`, but I have not compiled or run it. The Bash tool was denied in this session, so I could not run the type checker, vitest, or the library.
+
+It wraps the library's `flyGeospatialCameraToAsync`. The library resolves that promise on completion and on cancellation alike, so `flyToPlace` returns `true` only if no newer `flyToPlace` call superseded it and the camera's yaw, pitch, radius and centre are at the place within a small tolerance.
+
+What I'm not sure of:
+- **Tolerance-based arrival.** Because the library gives no completed-or-cancelled signal, a flight stopped while the camera is already within about 1e-7 of the planet radius (roughly 0.6 m on an Earth-sized planet) of the place is reported as `true`. Stopping just before the last frame has the same effect.
+- **Same-frame races.** If a flight completes and another flight starts or user input moves the camera in the same render frame, the result can come out `false`.
+- **Cancel-by-user-input path.** I confirmed from the library source that user input cancels the flight, but I have not exercised that path.
+
+Please run `npx tsc --noEmit` and check a few cases by hand: a normal arrival, a second `flyToPlace` call mid-flight, and a library `flyGeospatialCameraToAsync` call mid-flight.

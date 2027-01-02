@@ -1,0 +1,9 @@
+I wrote `src/limited-orbit.ts`, but I have not compiled or run it. Bash was denied partway through, so I could not run `tsc` or write and run a test.
+
+The function attaches the library's `attachControl` for mouse and touch input and calls `setCameraLimits` with the min and max as radius limits. The library clamps the radius inside the camera's setters, so wheel, pinch and inertia all stay in range, and a camera that starts outside the range is moved in immediately. The returned function calls both disposers and restores the radius limit fields that were there before.
+
+Things I was not sure of or did not check:
+- **Untested:** nothing has been compiled or run. I have no test file for this yet.
+- **Validation:** I throw a `RangeError` unless the distances are finite, `minDistance >= 0`, and `minDistance <= maxDistance`. That was my choice, not something you specified.
+- **Shared limits:** if some other code calls `setCameraLimits` on the same camera after this, the limit that code set is what clamps, and our disposer will not stop it. Calling the disposer also restores whatever radius limits were there before, which could overwrite that other code's limits.
+- **Not verified against source:** I relied on the `setCameraLimits` and `attachControl` doc comments in `index.d.ts` and on your notes for the clamping behavior. I did not re-check them in the source, as you asked.
