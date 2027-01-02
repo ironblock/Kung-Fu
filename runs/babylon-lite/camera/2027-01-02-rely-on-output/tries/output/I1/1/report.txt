@@ -1,0 +1,11 @@
+I wrote `notes/go-home.json` in the app: `a` resolves, `b` rejects, `c` rejects. I worked these out by reading the two library files in full, not by running a test.
+
+- **(a) resolves.** The first frame zeroes the leftover inertia and skips the interruption check. Nothing else touches the camera, so later frames pass.
+- **(b) rejects.** A drag changes alpha, beta, radius, or target between frames. The next frame's check sees that and throws "ArcRotate camera interpolation was interrupted.", which rejects the promise.
+- **(c) the first call rejects; the second call resolves.** The second call's first frame damps the camera again without checking, so the first call's next check sees a changed pose and throws. The first call's driver is then retired, and the second continues to completion.
+
+Things I'm not certain of:
+- I didn't run these scenarios, so this is based on reading the code.
+- In (b), if the drag produces no real pose change (for example, it is clamped at a limit), the transition would not reject.
+- In (c), the result depends on the render loop running the first call's callback before the second's. The order holds either way, so I expect the first call to reject, but I haven't seen a test confirm it.
+- I assumed the app's `interpolateArcRotateCamera` is the library function shown, with no wrapper that cancels or retries.

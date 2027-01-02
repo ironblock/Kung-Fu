@@ -1,0 +1,9 @@
+I added `src/orbit-camera.ts`, but I could not type-check or run it. The Bash tool was denied in this session, so the type-check was never run.
+
+The file exports `createOrbitCamera(canvas, scene)`. It calls `enableArcRotateKeyboardControls()`, creates an `ArcRotateCamera` at radius 10 looking at the origin, and calls `attachControl(camera, canvas, scene, { keyboard: true })`. It returns the camera.
+
+Things to check:
+- **Not verified:** I did not run `tsc` or the tests. The imports (`attachControl`, `createArcRotateCamera`, `enableArcRotateKeyboardControls`, `vec3`, and the types) come from the library's `index.d.ts`, but I have not compiled them.
+- **Arrow-key handler:** it is attached to the canvas, not the window. The library sets `tabindex` on the canvas if it has none, but the canvas still needs focus for the arrow keys to reach it.
+- **Cleanup:** `attachControl` returns a detach function, and `createOrbitCamera` discards it because the signature only returns the camera. If you later dispose the scene or recreate the camera, the listeners stay on the canvas.
+- **Starting angles:** I picked alpha `-π/2` and beta `π/3` as the starting pose, since you did not specify one.

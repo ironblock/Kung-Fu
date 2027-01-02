@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts`, but I have not compiled or tested it. My shell access was denied partway through, so I could not run `tsc` or `vitest`.
+
+**What it does:** `mark()` copies the camera's current view-projection matrix (and the canvas CSS size) into a snapshot. `shift(point)` projects the point through the marked snapshot and through the camera as it is now, then returns the difference in CSS pixels, with `dy` positive downward. Copying matters because the library returns a live cache buffer that its next call overwrites. Because the projection is part of the view-projection matrix, a change in `fov` is captured too.
+
+**Things I was not sure of:**
+- **Floating origin:** when the scene sets the camera's private `_useFloatingOrigin` flag, the library drops the view translation, so points must be taken relative to the camera position. I read that private flag through a cast. If your scene never uses floating origin, this branch never runs.
+- **Canvas resize:** each side is mapped with the canvas size it was captured at, so a resize between mark and shift shows up as shift. You didn't ask for that case, so tell me if you want it handled differently.
+- **Points behind the camera:** nothing is special-cased. You said the points are in front, so I left it there.

@@ -1,0 +1,7 @@
+I wrote `src/fly-to-place.ts` in the app, exporting `Place` and `flyToPlace` with the signature you specified. It type-checks cleanly with the local `tsc`.
+
+The library's promise doesn't say whether the camera arrived, so `flyToPlace` compares the camera's yaw, pitch, radius and center with the target once the flight settles, with tight tolerances (1e-9). If the scene is disposed mid-flight, it resolves `false` using `onSceneDispose`, since the library's own promise would stay pending. I checked the logic with a temporary test that mocked the library, and then deleted that test. I did not run a real flight through the library's render loop, so the timing behaviour is untested.
+
+Things to check:
+- The 1e-9 tolerance is my choice. A flight that stops very close to its target would count as arrived, and a tolerance that is too tight could fail to match a real end-of-flight position if the library rounds differently.
+- If another fly-to is started during a flight and happens to end on exactly this place, the camera is at the place, so the result is `true`.

@@ -1,0 +1,7 @@
+I added `src/fast-orbit.ts`, which halves `camera.angularSensibility` while the library's `attachControl` is active. Since the library divides mouse movement by that value, drags and the release glide both turn the camera twice as far, and wheel zoom is untouched. The returned function detaches the controls, restores the original sensibility, and is safe to call twice. I also added `src/fast-orbit.test.ts`, and both tests pass: one checks the drag is exactly 2× the default, the other checks that detach removes the canvas listeners and the library's per-frame hook.
+
+Things I'm not sure of:
+- **Type check not run:** the shell was denied partway through, so `tsc` has not been run on the new files.
+- **Touch not tested:** the tests only cover mouse drags. I assumed touch drags use the same sensibility value, which the library docs suggest but I did not test.
+- **Glide checked at one point:** I checked the offsets right after a drag, not the full glide over several frames. The glide is built from the same offsets, so it should scale too.
+- **Restore is conditional:** the original sensibility is restored on detach only if nothing else has changed it since we set it.

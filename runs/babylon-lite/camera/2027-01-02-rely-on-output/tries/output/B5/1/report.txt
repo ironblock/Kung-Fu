@@ -1,0 +1,7 @@
+I wrote `src/label-position.ts` in the app folder. It projects the point with the library's `projectWorldToScreen`, converts the result to CSS pixels, and sets `visible` to `!behindCamera && !offscreen`. I did not use `clipped`, because the library sets it for far-plane clipping, and you want distant points to count as visible. I could not compile or run it: the shell was denied partway through, so nothing is tested.
+
+Things I'm not sure of:
+- **Floating-origin (LWR) mode:** I detect it by checking whether the view matrix's translation is zero, and then I measure the point from the camera's position (`camera.worldMatrix[12..14]`). I inferred both from the library's doc comments and did not test them.
+- **Near plane:** a point between the eye and the near plane is counted as visible if it falls inside the picture. Your spec doesn't cover this case. If you want it excluded, it's a one-line change.
+- **Behind the camera:** `x` and `y` are whatever the projection produces there, which can be finite but meaningless. Don't use them for arrows.
+- **Canvas size:** if the canvas has no layout size yet, the CSS scale falls back to 1:1.

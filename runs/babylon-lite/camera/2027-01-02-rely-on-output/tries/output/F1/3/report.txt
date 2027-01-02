@@ -1,0 +1,9 @@
+I wrote `src/big-world-fly.ts`, but I have not run or type-checked it. Bash was denied partway through, so I could not run the test suite or `tsc`.
+
+The module calls the library's `attachFreeControl` and leaves its update alone. It takes a snapshot of the camera position just before that update and scales the position change by 20 just after it. I did not change `camera.speed`, because the library also uses it for the mouse-look rest threshold, and changing it would alter how far a drag turns the camera. The cleanup function calls the library's cleanup and removes both of our per-frame hooks.
+
+Things I'm not sure of:
+
+- **Internal array access:** `scene._beforeRender` isn't in the public typings. I read it with a cast, the same array the library's own controls use. If the library version changes, the constructor throws a clear error instead of failing silently.
+- **Inertia after key release:** the drift after a key is released is also 20 times the default. I read "moves 20 times as far while the key is held" as including that drift, but if you want only the held-key movement scaled, that needs a different approach.
+- **Unverified behavior:** I reasoned through the frame order and the target update from the library source, but I have not tested the result, including the mouse-look totals.

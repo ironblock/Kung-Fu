@@ -1,0 +1,144 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls -la src 2>/dev/null; ls tsconfig* vitest* jest* 2>/dev/null; cat tsconfig.json 2>/dev/null",
+"description": "List app files, package.json, and src directory"
+},
+"came back": 1092,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && cat package.json | head -60 && ls lib | head -80 && sed -n 1,130p lib/camera/camera.js",
+"description": "Inspect Babylon Lite package and camera matrix code"
+},
+"came back": 7970,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"getViewProjectionMatrix\\|getViewMatrix\\|getProjectionMatrix\" lib/index.js index.d.ts 2>/dev/null | head -20; grep -rln \"getViewProjectionMatrix(\" lib --include=*.js | head -20; echo ---; grep -rn \"getViewProjectionMatrix(\" lib --include=*.js | grep -v \"^lib/camera/camera.js\" | head -10; echo ---; grep -n \"interface Camera\\b\" -A60 index.d.ts 2>/dev/null | head -90",
+"description": "Check exports and renderer aspect ratio usage"
+},
+"came back": 2260,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -o \"\\bgetViewProjectionMatrix\\b\\|\\bgetViewMatrix\\b\\|\\bgetProjectionMatrix\\b\\|\\bgetEffectiveAspectRatio\\b\\|\\bgetCameraPosition\\b\" lib/index.js | sort | uniq -c; ls index.d.ts 2>/dev/null; grep -rln \"getViewProjectionMatrix(\" lib --include=*.js | head; echo ---; grep -rn \"getViewProjectionMatrix(\\|getProjectionMatrix(\" lib --include=*.js | grep -v \"camera/camera.js\" | head -8",
+"description": "Check which camera getters are exported and used"
+},
+"came back": 1678,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn \"export.*function getViewProjectionMatrix\\|export.*function getViewMatrix\\|export.*function getProjectionMatrix\\|export.*function getEffectiveAspectRatio\\|export.*function getCameraPosition\" --include=*.d.ts . | head; echo ---; grep -rln \"worldMatrixVersion\" --include=*.d.ts . | head; echo ---; grep -n \"export.*type Camera\\b\\|export.*interface Camera\\b\" --include=*.d.ts -r . | head",
+"description": "Find declarations for Camera type and camera getters"
+},
+"came back": 608,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1604,1680p index.d.ts; grep -n \"export declare type Mat4\\|export type Mat4\" index.d.ts",
+"description": "Read the public Camera interface declaration"
+},
+"came back": 3524,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite/lib/math && cat write-perspective-mat4-lh-into-buffer.js | head -40; echo ---; cat multiply-mat4-into-buffer.js | head -30",
+"description": "Read perspective matrix writer and multiply helper"
+},
+"came back": 2087,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat vitest.config.ts; ls -la .claude; ls node_modules/.bin | grep -i \"vitest\\|tsc\" ",
+"description": "Read vitest config and check available tools"
+},
+"came back": 337,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.ts",
+"content": "import {\n    getCameraPosition,\n    getEffectiveAspectRatio,\n    getViewProjectionMatrix,\n} from \"@babylonjs/lite\";\nimport type { Camera } from \"@babylonjs/lite\";\n\ntype Vec = { x: number; y: number; z: number };\n\nexport interface ShiftTracker {\n    mark(): void;\n    shift(point: Vec): { dx: number; dy: number };\n}\n\n/** A copy of the camera's view-projection at one moment, plus the eye position when the\n *  library's floating origin is active (its view matrix then has no translation). */\ninterface Snapshot {\n    vp: Float64Array;\n    eye: Vec | null;\n}\n\n/** The library sets this internal flag for floating-origin (LWR) cameras. Their view matrix\n *  drops the translation, so world points must be made eye-relative by hand. */\nfunction usesFloatingOrigin(camera: Camera): boolean {\n    return (camera as unknown as { _useFloatingOrigin?: boolean })._useFloatingOrigin === true;\n}\n\n/** Read the camera's current view-projection. The library returns a buffer it reuses, so the\n *  values are copied. The aspect ratio matches what the renderer uses for this canvas. */\nfunction takeSnapshot(camera: Camera, canvas: HTMLCanvasElement): Snapshot {\n    const aspect = getEffectiveAspectRatio(camera, canvas.width, canvas.height);\n    return {\n        vp: Float64Array.from(getViewProjectionMatrix(camera, aspect)),\n        eye: usesFloatingOrigin(camera) ? getCameraPosition(camera) : null,\n    };\n}\n\n/** Project a world-space point to CSS pixels on the canvas (y down).\n *  Row-vector convention: cl [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/screen-shift.check.test.ts",
+"content": "import { describe, expect, it } from \"vitest\";\nimport type { Camera } from \"@babylonjs/lite\";\nimport { trackScreenShift } from \"./screen-shift\";\n\ntype V3 = { x: number; y: number; z: number };\n\ninterface Pose { pos: V3; yaw: number; fov: number; fo?: boolean }\n\n// Independent reference: camera basis vectors, left-handed, y up, no matrices involved.\nfunction reference(p: V3, pose: Pose, bufW: number, bufH: number, cssW: number, cssH: number) {\n    const s = Math.sin(pose.yaw), c = Math.cos(pose.yaw);\n    const f = { x: s, y: 0, z: c };\n    const r = { x: c, y: 0, z: -s };\n    const u = { x: 0, y: 1, z: 0 };\n    const d = { x: p.x - pose.pos.x, y: p.y - pose.pos.y, z: p.z - pose.pos.z };\n    const dot = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;\n    const xe = dot(d, r), ye = dot(d, u), ze = dot(d, f);\n    const t = 1 / Math.tan(pose.fov / 2);\n    const aspect = bufW / bufH;\n    const ndcX = (xe / ze) * t / aspect;\n    const ndcY = (ye / ze) * t;\n    return { x: (ndcX * 0.5 + 0.5) * cssW, y: (0.5 - ndcY * 0.5) * cssH };\n}\n\nfunction makeCamera(pose: Pose) {\n    const cam = {\n        fov: pose.fov,\n        nearPlane: 0.1,\n        farPlane: 1000,\n        children: [],\n        worldMatrix: new Float32Array(16),\n        worldMatrixVersion: 0,\n        _useFloatingOrigin: pose.fo === true,\n    };\n    const apply = (next: Pose) => {\n        const s = Math.sin(next.yaw), c = Math.cos(next.yaw);\n        const w = cam.worldMatrix;\n        // Row-vector layout: rows are right, up [cut]"
+},
+"came back": 178,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "npx vitest run 2>&1 | tail -60; echo \"--- tsc\"; npx tsc -p tsconfig.json 2>&1 | tail -20",
+"description": "Run the verification tests and type-check the source"
+},
+"came back": 3229,
+"error": false,
+"refused": false
+},
+{
+"tool": "Edit",
+"input": {
+"replace_all": false,
+"file_path": "BOX/app/src/screen-shift.check.test.ts",
+"old_string": "        worldMatrixVersion: 0,\n        _useFloatingOrigin: pose.fo === true,\n    };",
+"new_string": "        worldMatrixVersion: 0,\n        _useFloatingOrigin: pose.fo === true,\n        _viewCache: new Float64Array(16),\n        _projCache: new Float64Array(16),\n        _vpCache: new Float64Array(16),\n    };"
+},
+"came back": 188,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "./node_modules/.bin/vitest run 2>&1 | tail -40; echo \"--- tsc\"; ./node_modules/.bin/tsc -p tsconfig.json 2>&1 | tail -20; echo \"exit $?\"",
+"description": "Rerun tests with cache buffers and type-check with local tsc"
+},
+"came back": 223,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "rm src/screen-shift.check.test.ts && ls -la src && ./node_modules/.bin/tsc -p tsconfig.json; echo \"tsc exit: $?\"",
+"description": "Remove temporary test file and re-run type check"
+},
+"came back": 178,
+"error": false,
+"refused": false
+}
+]

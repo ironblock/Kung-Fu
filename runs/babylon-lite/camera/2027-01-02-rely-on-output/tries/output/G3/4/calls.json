@@ -1,0 +1,85 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,140p node_modules/@babylonjs/lite/lib/camera/geospatial-camera-fly.js && echo ---PKG--- && cat node_modules/@babylonjs/lite/package.json | head -40 && echo ---LS--- && ls src 2>/dev/null; ls",
+"description": "Read fly module source and list project files"
+},
+"came back": 5031,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@babylonjs/lite/lib/camera/ && grep -rn \"flyTo\\|fly\" node_modules/@babylonjs/lite/lib/camera/*.d.ts | head -40",
+"description": "List camera dir and find fly declarations"
+},
+"came back": 882,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -R src | head -50 && echo ---IDX--- && grep -rn \"flyGeospatialCameraToAsync\\|normalizeRadians\\|GeospatialCamera\\b\\|SceneContext\\b\" node_modules/@babylonjs/lite/index.d.ts | head -20; echo ---GEO--- && grep -n \"yaw\\|pitch\\|radius\\|center\\|_setOrientation\\|_cancelFly\\|class \\|limits\" node_modules/@babylonjs/lite/lib/camera/geospatial-camera.d.ts 2>/dev/null | head -60; ls node_modules/@babylonjs/lite/ | head -30",
+"description": "Inspect src, public exports, and camera type declarations"
+},
+"came back": 3163,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"flyGeospatialCameraToAsync\\|normalizeRadians\\|GeospatialCamera\\b\" node_modules/@babylonjs/lite/index.d.ts | head; echo ---; grep -n \"export interface GeospatialCamera\\|export declare class GeospatialCamera\\|export type GeospatialCamera\" node_modules/@babylonjs/lite/index.d.ts; echo ---; grep -n \"interface FlyGeospatialOptions\\|FlyGeospatial\" node_modules/@babylonjs/lite/index.d.ts | head",
+"description": "Locate fly function, camera type and options in declarations"
+},
+"came back": 1065,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6867,6920p node_modules/@babylonjs/lite/index.d.ts; echo ---FLYOPTS---; grep -n \"GeospatialFlyOptions\" node_modules/@babylonjs/lite/index.d.ts | head -3; n=$(grep -n \"export.*GeospatialFlyOptions\\b\" node_modules/@babylonjs/lite/index.d.ts | head -1 | cut -d: -f1); sed -n \"$((n-3)),$((n+30))p\" node_modules/@babylonjs/lite/index.d.ts; echo ---NORM---; grep -n \"normalizeRadians\" node_modules/@babylonjs/lite/index.d.ts | head -3",
+"description": "Read GeospatialCamera and fly options declarations"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Read",
+"input": {
+"file_path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"offset": 6867,
+"limit": 60
+},
+"came back": 3263,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GeospatialFlyOptions|export declare function normalizeRadians|export interface GeospatialCamera ",
+"path": "BOX/app/node_modules/@babylonjs/lite/index.d.ts",
+"output_mode": "content",
+"-n": true
+},
+"came back": 273,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fly-to-place.ts",
+"content": "import { flyGeospatialCameraToAsync, normalizeRadians } from \"@babylonjs/lite\";\nimport type { GeospatialCamera, SceneContext } from \"@babylonjs/lite\";\n\nexport interface Place {\n  yaw: number;\n  pitch: number;\n  radius: number;\n  center: { x: number; y: number; z: number };\n}\n\n/** Allowed error for yaw/pitch, in radians. */\nconst ANGLE_TOLERANCE = 1e-7;\n/** Allowed error for radius and centre, relative to the magnitude of the target. */\nconst LENGTH_TOLERANCE = 1e-6;\n\nfunction angleDelta(a: number, b: number): number {\n  return Math.abs(normalizeRadians(a - b));\n}\n\n/**\n * Whether the camera sits at `place`. The library's fly promise resolves with no value\n * both when a flight completes and when it is interrupted, so arrival is decided from\n * the camera's state after the promise has settled.\n */\nfunction isAtPlace(camera: GeospatialCamera, place: Place): boolean {\n  const c = camera.center;\n  const t = place.center;\n  const centerScale = Math.max(1, Math.hypot(t.x, t.y, t.z));\n  const centerError = Math.hypot(c.x - t.x, c.y - t.y, c.z - t.z);\n  const radiusScale = Math.max(1, Math.abs(place.radius));\n\n  return (\n    angleDelta(camera.yaw, place.yaw) <= ANGLE_TOLERANCE &&\n    angleDelta(camera.pitch, place.pitch) <= ANGLE_TOLERANCE &&\n    Math.abs(camera.radius - place.radius) <= LENGTH_TOLERANCE * radiusScale &&\n    centerError <= LENGTH_TOLERANCE * centerScale\n  );\n}\n\n/**\n * Fly the camera to `place` over `durationMs`, driven by the scene's render loop.\n *\n * Resolves `true` [cut]"
+},
+"came back": 167,
+"error": false,
+"refused": false
+}
+]

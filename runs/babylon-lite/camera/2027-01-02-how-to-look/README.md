@@ -250,3 +250,7 @@ None of the 12 is the wrong answer from memory that its task expects.
 - It counted most spending twice. A resumed session gives a running total, which holds the attempt's own cost.
 
 **2027-01-02, after the run.** The plan did not foresee that the service would refuse last questions. The results were reviewed on pull request 81, and mended. The first version gave the saving to the form of the note, and left the words for later.
+
+**2027-01-02, from the raw streams.** The Haiku model was Haiku 5.5 in all 180 attempts, and Claude Code was at 2.1.345.
+
+**2027-01-02, after [the next trial](../2027-01-02-rely-on-output/README.md).** It gave `output` the words on relying, and then output cost 1.05 of claims. It also ran the same claims again, and they cost 1.20 of what they cost here. Both runs of the claims together cost 0.67 (0.58 to 0.76) of `limit`. Only the 0.59 above was run side by side.

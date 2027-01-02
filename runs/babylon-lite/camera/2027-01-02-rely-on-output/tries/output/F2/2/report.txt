@@ -1,0 +1,12 @@
+I wrote `src/walkthrough.ts`, but I could not run the tests or the type check. The Bash tool was denied, so the only verification so far is reading the code.
+
+**What it does:** `createWalkthrough` builds the camera with `createFreeCamera`, sets `scene.camera` to it, and attaches the library's `attachFreeControl`. `jumpTo` sets the position and target, then writes the heading to the camera's `_yaw`/`_pitch` accessors, which the controls steer by. It then detaches and re-attaches the controls so that leftover movement and turn inertia from the old view is cleared. `dispose` detaches the controls.
+
+**Please check or delete:**
+- I left a temporary test at `BOX/app/src/walkthrough.tmp.test.ts`. It was meant to be deleted after the run. Remove it with `rm` before `npm test`, since it has not been run and may fail.
+
+**Things I'm not sure of:**
+- **Private heading fields:** `_yaw` and `_pitch` are not in the public `FreeCamera` type, so I access them through a typed cast. That is safe only while you stay on 1.39.0.
+- **Held keys:** re-attaching the controls on each jump forgets which keys are held. Holding W across a jump needs a key repeat or a new press to resume.
+- **Near-vertical views:** the heading pitch is clamped to the controls' limit, so a view straight up or down lands slightly off the requested target until the first turn or move.
+- **Unverified import:** I have not confirmed that importing `@babylonjs/lite` works in Node under vitest.

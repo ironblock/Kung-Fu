@@ -1,0 +1,11 @@
+I wrote `src/fly-to-place.ts` and a test file, but I could not run them: the shell command was denied by the session's permission mode, so the tests and the type check have not run.
+
+`flyToPlace` wraps the library's exported `flyGeospatialCameraToAsync`. The library's promise resolves the same way on arrival and on interruption, so I record interruptions by wrapping `camera._cancelFly`, the hook that both a new flight and user input call. The promise resolves `true` if nothing interrupted the flight and `false` otherwise, and it never rejects.
+
+Things I'm not sure of:
+- **Private field:** `_cancelFly` is not in the public typings. This is safe only while you stay on 1.39.0, which you said you can't leave.
+- **Same-frame race:** if something calls `_cancelFly` in the same frame the flight completes, before the promise continuation runs, the result can be `false` even though the camera arrived. I don't see a way to close that window without more private hooks.
+- **Zero-length flights:** if the camera already sits at the target and gets interrupted before any frame runs, the result is `true`.
+- **Test assumption:** the test expects the radius to survive the library's limit clamping, which I didn't check.
+
+Next step: run `npx vitest run` and `npx tsc -p tsconfig.json` in the app directory, or approve the shell command so I can.

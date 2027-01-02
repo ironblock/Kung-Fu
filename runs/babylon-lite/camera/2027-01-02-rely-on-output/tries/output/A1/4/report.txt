@@ -1,0 +1,10 @@
+I wrote `src/focus.ts`, but I have not run it. Bash was denied in this session, so I could not run the type check or the test.
+
+The function sets `camera.target` to `point`, one component at a time. That moves the eye by the same offset and keeps alpha, beta and radius, so the camera looks at `point`. Each assignment goes through the library's observable setter, which marks the world matrix dirty, so reads right after the call see the new view. Later changes to the angles or distance orbit `point`.
+
+Things I'm not sure of:
+- **Untested:** I have not confirmed that `tsc` passes or that the behaviour is right. Please run `npx tsc -p tsconfig.json` and `npx vitest run` once Bash is allowed again.
+- **Typing:** the declared type of `target` is `Vec3`, which has no `set()`, so I assign `x`, `y` and `z` separately rather than calling `set()`.
+- **Inertia:** if the camera has pending inertial offsets, they still apply, but to the new target.
+
+I made no other changes, and nothing was written outside the app directory.

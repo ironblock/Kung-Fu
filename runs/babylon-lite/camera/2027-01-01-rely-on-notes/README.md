@@ -189,3 +189,5 @@ The table written before the run has no row for "a fifth is saved, and the rule 
 **2027-01-01, before any attempt.** `trial.py probe` was run once on the machine, and the limits held. The plan's order does not name it. The work folder of the last trial was then moved into the hidden folder, because these students could have read it.
 
 **2027-01-02, after the review of pull request 79.** `rely/G2/2` was sorted again, from the test's to the student's. No attempt, price or answer of the rule changed.
+
+**2027-01-02, from the raw streams.** The Haiku model was Haiku 5.5 in all 84 attempts.

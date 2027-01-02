@@ -1,0 +1,5 @@
+I wrote `src/fly-to-place.ts`, which exports `Place` and `flyToPlace` with the signature you specified. It wraps the library's `flyGeospatialCameraToAsync` and resolves `true` only if the camera's yaw, pitch, radius and centre match the target after the flight ends. I could not run the type checker or any tests, because shell access was denied partway through.
+
+Two things I'm not sure of:
+- **The library's promise carries no outcome.** It resolves with no value on both completion and interruption, so `true` depends on comparing the camera's final state to the target within small tolerances. If another `beforeRender` hook moves the camera in the same frame that the flight completes, the check can return `false` wrongly.
+- **The centre tolerance is loose.** It is `1e-6` of the target's magnitude, which is a few metres for Earth-scale ECEF coordinates in metres. I picked that to absorb floating-point error in the centre's great-circle interpolation, and I have not verified it against your places.

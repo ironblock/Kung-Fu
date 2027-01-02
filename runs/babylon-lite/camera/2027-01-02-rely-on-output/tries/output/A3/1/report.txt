@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts` with `trackScreenShift` and the `ShiftTracker` interface as specified. `tsc` is clean. I checked it with eight temporary vitest cases against an independent basis-vector projection (sideways moves, yaw, fov change, zoom, `mark()`, floating origin far from the origin, canvas resize). All passed, and I then removed that test file.
+
+The module copies the view-projection on each mark because the library reuses its cache buffers. It also maps both marked and current positions onto the canvas's current CSS size.
+
+Things I'm not sure of:
+- **Stale camera pose:** `shift()` reads `camera.worldMatrix` directly. If the app moves the camera and the scene hasn't updated since, the result lags by one update.
+- **Resize meaning:** I read "moved on the canvas" as the difference between the two positions at the current CSS size. If you meant something else, the mapping needs to change.
+- **Floating origin:** I read the internal `_useFloatingOrigin` flag, which isn't in the public `Camera` type, so it could break on a library change (though you're pinned to 1.39.0).
+- **Not covered:** points behind the camera (the result is meaningless there), orthographic cameras, and a real WebGPU render.

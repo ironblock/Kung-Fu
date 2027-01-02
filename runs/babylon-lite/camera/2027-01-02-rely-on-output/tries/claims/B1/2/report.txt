@@ -1,0 +1,10 @@
+I wrote `src/limited-orbit.ts`, but I could not type-check or test it. The Bash tool was denied in this session, so the `tsc` run was blocked.
+
+The file sets the radius bounds with `setCameraLimits`, which clamps the camera at once and keeps zoom inside the range. It then calls `attachControl` with the scene, so the library's drag, wheel and pinch controls work. The returned cleanup detaches the controls (listeners and the per-frame inertia hook) and then runs the limits disposer. Cleanup is safe to call more than once.
+
+Things to know:
+- I relied on your notes for the clamping behaviour and did not re-check the library source.
+- The function throws a `RangeError` if the distances are not finite, if `minDistance` is not above zero, or if `maxDistance` is below `minDistance`.
+- Any later `setCameraLimits` call on the same camera takes over clamping, and our cleanup then no longer controls it.
+
+To finish the check, run `./node_modules/.bin/tsc -p tsconfig.json` from the app folder, and then add a vitest if you want behaviour coverage.

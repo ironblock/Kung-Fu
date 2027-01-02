@@ -1,0 +1,7 @@
+I wrote `src/walkthrough.ts`, and it type-checks, but I could not run the behavior tests: the sandbox denied the Bash call that would run vitest, and I didn't try to get around that. `createWalkthrough` builds a `FreeCamera` at `eye` looking at `target`, sets it as `scene.camera`, and attaches `attachFreeControl`. `jumpTo` sets the position and target, sets the `_yaw`/`_pitch` to match, then reattaches the controls so leftover glide is dropped. `dispose` detaches them and makes later `jumpTo` calls no-ops.
+
+Things you should know:
+- **Untested behavior:** W-after-jump, the drag, dispose cleanup, and the clamp are all unverified. I had a probe test written out, but it never ran, so I did not leave it in `src/`.
+- **Private fields:** `_yaw`/`_pitch` are not in the public typings, so the code reaches them through a cast. That depends on the 1.39.0 internals, which you've said are pinned.
+- **Held keys:** reattaching also forgets keys that are held at the moment of the jump. That matters only if the canvas has focus while a key is held during a jump.
+- **Steep views:** the pitch is clamped to about 89.4°, the same limit the controls use, so a nearly vertical target is shown at that clamp.

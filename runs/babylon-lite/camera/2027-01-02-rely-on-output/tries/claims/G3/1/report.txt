@@ -1,0 +1,8 @@
+I wrote `src/fly-to-place.ts` with the exported `flyToPlace`, and it type-checks cleanly with `tsc --noEmit`. I could not run any behaviour tests: the shell command that would have run vitest was denied by the permission mode, so the runtime behaviour is unverified.
+
+The function resolves `true` only if the camera's yaw, pitch, radius and centre match the place after the flight settles, and `false` otherwise. That comparison is needed because the library's promise carries no result. It also listens for `disposeScene` with `onSceneDispose`, because the library's promise stays pending in that case.
+
+Things I'm not sure of:
+- **Untested behaviour:** the "resolves true on arrival" and "resolves false when interrupted" paths have not been run.
+- **Centre tolerance:** the check allows about 6 m at Earth scale (relative 1e-6), which is loose for a pixel-level check but tight enough to tell an interrupted flight from an arrived one.
+- **Same-place flights:** if another flight targets exactly the same place and completes, this reports `true`, since the camera really is there.

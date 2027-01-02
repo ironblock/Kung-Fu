@@ -1,0 +1,6 @@
+I added `src/fast-orbit.ts`, which exports `attachFastOrbit` and wraps the library's own `attachControl`. Drags and the post-release glide now turn the camera exactly twice as far, and the wheel is untouched. Its tests (`src/fast-orbit.test.ts`) pass and the project type-checks.
+
+I'm not fully sure of three things:
+- **Internal hook:** the doubling runs through `scene._beforeRender`, which the public typings don't expose. I place a hook just before and just after the library's inertia step, so the cleanup function removes both. If a future library release changes how that hook is registered, this will break.
+- **Beta margin:** the code copies the library's 0.01 beta clamp margin as a constant, so it could drift if that value changes.
+- **Touch:** the tests drive mouse events on a fake canvas. Touch uses the same inertia path according to the library source, but I haven't tried it on a device or in a browser.

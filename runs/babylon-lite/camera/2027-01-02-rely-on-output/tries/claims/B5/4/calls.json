@@ -1,0 +1,52 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; grep -rn \"projectWorldToScreen\" node_modules/@babylonjs/lite --include=*.d.ts | head -20",
+"description": "List app files and find projection API declarations"
+},
+"came back": 1188,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la src && cat tsconfig.json vitest.config.ts && sed -n 11840,11925p node_modules/@babylonjs/lite/index.d.ts && grep -n \"ScreenProjection\" node_modules/@babylonjs/lite/index.d.ts | head; grep -n \"export.*Camera\\b\" node_modules/@babylonjs/lite/index.d.ts | head -5",
+"description": "Read project config and projection API declarations"
+},
+"came back": 6853,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "F=node_modules/@babylonjs/lite/index.d.ts; sed -n 13030,13075p $F; grep -n \"export declare function \\(getViewMatrix\\|getViewProjectionMatrix\\|getEffectiveAspectRatio\\|resolveCameraViewport\\)\" -B4 $F; grep -n \"interface PixelViewport\\|interface Camera \\|declare type Camera\\b\\|interface Camera {\" -A12 $F | head -60",
+"description": "Read projection option, result, and camera helper declarations"
+},
+"came back": 4648,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/label-position.ts",
+"content": "import {\n    getViewMatrix,\n    getViewProjectionMatrix,\n    projectWorldToScreenToRef,\n    type Camera,\n    type PixelViewport,\n    type ScreenProjectionOptions,\n    type ScreenProjectionResult,\n} from \"@babylonjs/lite\";\n\n// Reused scratch objects so repeated label updates do not allocate.\nconst viewport: PixelViewport = { x: 0, y: 0, width: 0, height: 0 };\nconst options: ScreenProjectionOptions = {\n    viewport,\n    backingWidth: 0,\n    backingHeight: 0,\n    cssWidth: 0,\n    cssHeight: 0,\n};\nconst result: ScreenProjectionResult = {\n    x: 0,\n    y: 0,\n    z: 0,\n    cssX: 0,\n    cssY: 0,\n    clipW: 0,\n    behindCamera: false,\n    clipped: false,\n    offscreen: false,\n};\n\n/**\n * Where a world-space point should be drawn as an HTML overlay on `canvas`.\n *\n * - `x`, `y`: CSS pixels from the canvas's top-left corner. Not clamped, so a\n *   point off the picture gives its extrapolated position (useful for arrows).\n * - `visible`: the point is in front of the camera and inside the picture.\n *   Distance is ignored, so points beyond the far clipping plane can be visible.\n *\n * The camera is assumed to render to the whole canvas.\n */\nexport function labelPosition(\n    camera: Camera,\n    canvas: HTMLCanvasElement,\n    point: { x: number; y: number; z: number },\n): { x: number; y: number; visible: boolean } {\n    const backingWidth = canvas.width;\n    const backingHeight = canvas.height;\n    const cssWidth = canvas.clientWidth;\n    const cssHeight = canvas.clientHeight;\n\n    // Full- [cut]"
+},
+"came back": 169,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/_tmp_label.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { labelPosition } from \"./label-position\";\n\n// Camera at origin, identity orientation (Babylon left-handed: looks down +Z).\nfunction cam(nearPlane = 1, farPlane = 1000, fov = Math.PI / 2): any {\n    const m = new Float32Array(16);\n    m[0] = m[5] = m[10] = m[15] = 1;\n    return { fov, nearPlane, farPlane, children: [], worldMatrix: m, worldMatrixVersion: 0 };\n}\nfunction canvas(w: number, h: number, cw = w, ch = h): any {\n    return { width: w, height: h, clientWidth: cw, clientHeight: ch };\n}\ndescribe(\"labelPosition\", () => {\n    it(\"centre point is visible at canvas centre\", () => {\n        const r = labelPosition(cam(), canvas(800, 600), { x: 0, y: 0, z: 10 });\n        console.log(\"centre\", r);\n        expect(r.visible).toBe(true);\n        expect(r.x).toBeCloseTo(400, 3);\n        expect(r.y).toBeCloseTo(300, 3);\n    });\n    it(\"css scaling applied\", () => {\n        const r = labelPosition(cam(), canvas(800, 600, 400, 300), { x: 0, y: 0, z: 10 });\n        expect(r.x).toBeCloseTo(200, 3);\n        expect(r.y).toBeCloseTo(150, 3);\n    });\n    it(\"far point beyond farPlane still visible\", () => {\n        const r = labelPosition(cam(1, 1000), canvas(800, 600), { x: 0, y: 0, z: 5000 });\n        console.log(\"far\", r);\n        expect(r.visible).toBe(true);\n    });\n    it(\"behind camera not visible\", () => {\n        const r = labelPosition(cam(), canvas(800, 600), { x: 0, y: 0, z: -10 });\n      [cut]",
+"description": "Run temporary label tests and type-check the project"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

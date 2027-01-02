@@ -1,0 +1,9 @@
+I wrote `src/fast-orbit.ts` with `attachFastOrbit`, and added `src/fast-orbit.test.ts`. The four tests pass under vitest and `tsc` is clean.
+
+**What it does:** it attaches the library's own `attachControl` and halves `camera.angularSensibility` while attached, which doubles the turn for mouse and touch drags. The glide would not be exactly twice as long from that alone, because the library stops inertia below a fixed threshold. So a per-frame step zeroes offsets below that threshold scaled to the doubled units, which makes the glide exactly twice the stock glide. Wheel zoom and panning are unchanged. The returned function removes the canvas listeners, both per-frame hooks, and restores the original sensitivity.
+
+**Things to be aware of:**
+- The correction hook is pushed onto `scene._beforeRender`, which is an internal list. The public `onBeforeRender` has no way to remove a callback, so I used the internal list. The library's own inertia hook uses the same list.
+- The threshold `0.001` is copied from the library's internal `ROTATION_EPSILON`. It is correct for 1.39.0 and would drift on a different release.
+- Sensitivity is restored on detach only if its value is still the halved one, so a change you make while attached is kept.
+- Keyboard controls are not enabled by this function. If you later install the library's keyboard module through this camera, its glide would also pick up the stop-threshold change.

@@ -1,0 +1,8 @@
+I wrote `src/screen-shift.ts` with the exact exports you specified. `mark()` copies the camera's view-projection matrix, and `shift()` projects the point with that copy and with the live matrix, then returns the pixel difference. I checked it with a temporary test against real `createFreeCamera` cameras (sideways move, fov change, mark re-baselining); all four passed, the typecheck is clean, and I removed the test afterwards.
+
+Things to know:
+- **Copy, not reference.** The library's getters return their internal cache arrays, which get overwritten when the camera changes, so `mark()` copies the matrix.
+- **Floating origin.** If the camera has the internal `_useFloatingOrigin` flag set, the view matrix has no translation, so I subtract the camera position from points first. This reads an underscore field that isn't in the public `Camera` type.
+- **Aspect.** I use `canvas.width / canvas.height` for the projection, which matches what the engine passes. Pixel mapping uses the CSS size (`clientWidth`/`clientHeight`).
+- **Canvas resize.** A resize between mark and shift is treated as part of the movement. I haven't decided whether that is the behaviour you want.
+- **Bash denied once.** One lookup in `index.d.ts` was blocked by the sandbox, so I read the type with the Read and Grep tools instead.

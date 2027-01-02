@@ -1,0 +1,10 @@
+I wrote `src/globe-tilt.ts`, but I could not type-check or run it. The Bash tool was denied in this session, so the verification step never ran.
+
+The library clamps pitch against the zoom level, and a new camera starts fully zoomed out, where the cap is essentially straight down. So the function sets `camera.limits.pitchDisabledRadiusScale` to `null` (the documented way to give full pitch at every radius), then sets `camera.pitch`. Zoom, heading and centre are unchanged. The change is camera-wide: any other code using that camera also loses the zoom-dependent pitch cap. Pitch values outside `limits.pitchMin`..`limits.pitchMax` or non-finite ones throw a `RangeError` rather than being clamped silently.
+
+Unverified:
+- Whether it compiles under `tsc`.
+- Whether the tilt holds at runtime across zoom changes. The logic follows the library source, but I have not run it.
+- Whether other code in your app relies on the zoom-dependent pitch cap. If it does, this change will affect it.
+
+To check it, run `npx tsc --noEmit` and `npx vitest run` in the app directory, and add a test for the zoom-in and zoom-out cases.

@@ -1,0 +1,72 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls && cat package.json && ls src 2>/dev/null; cat node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js",
+"description": "List app files and read arc-rotate controls module"
+},
+"came back": 13225,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -rn \"attachControl\\|arc-rotate-controls\" lib/index.d.ts lib/index.js 2>/dev/null | head -20; ls lib | head -50; grep -rln \"angularSensibility\" lib --include=*.d.ts --include=*.js | head; grep -rn \"angularSensibility\" lib --include=*.d.ts | head",
+"description": "Find root exports and angularSensibility typing"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls; grep -rn \"export declare function attachControl\\|angularSensibility\" --include=*.d.ts . | grep -v \"\\.map\" | head -20; grep -n \"attachControl\" lib/index.js | head -3",
+"description": "Locate type declarations for attachControl and angularSensibility"
+},
+"came back": 2260,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 600,660p index.d.ts; grep -n \"interface ArcRotateCamera\\|class ArcRotateCamera\\|wheelPrecision\\|inertia:\" index.d.ts | head",
+"description": "Read ArcRotateCamera declaration around sensibility"
+},
+"came back": 3227,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.ts",
+"content": "import { attachControl } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\n\n/**\n * Attach the library's standard orbit controls (mouse, pen and touch drag, plus\n * wheel zoom and inertia) to `camera`, with drag turns doubled.\n *\n * The library turns the camera by `pointerDelta / camera.angularSensibility`\n * (both for the drag itself and for the glide that follows, since the glide is\n * built from the same offsets). Halving `angularSensibility` therefore doubles\n * every turn. Wheel zoom uses `wheelPrecision` and is untouched.\n *\n * The camera's sensibility is restored when the returned function is called.\n * Nothing else is left running: no per-frame hook of our own is installed.\n *\n * @returns A function that removes the controls and restores the camera's\n * original `angularSensibility`. Safe to call more than once.\n */\nexport function attachFastOrbit(camera: ArcRotateCamera, canvas: HTMLCanvasElement, scene: SceneContext): () => void {\n\tconst originalSensibility = camera.angularSensibility;\n\tcamera.angularSensibility = originalSensibility / 2;\n\n\tconst detachControls = attachControl(camera, canvas, scene);\n\tlet detached = false;\n\n\treturn () => {\n\t\tif (detached) return;\n\t\tdetached = true;\n\t\tdetachControls();\n\t\tcamera.angularSensibility = originalSensibility;\n\t};\n}\n"
+},
+"came back": 165,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && cat > src/fast-orbit.tmp.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { attachControl } from \"@babylonjs/lite\";\nimport { attachFastOrbit } from \"./fast-orbit\";\n\nfunction makeCamera(): any {\n\treturn { alpha: 0, beta: 1.2, radius: 5, target: { x: 0, y: 0, z: 0 }, fov: 0.8,\n\t\tinertia: 0.9, panningInertia: 0.9, angularSensibility: 1000, panningSensibility: 50, wheelPrecision: 3,\n\t\tinertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0, inertialPanningX: 0, inertialPanningY: 0 };\n}\nfunction makeCanvas(): any {\n\tconst t: any = new EventTarget();\n\tt.setPointerCapture = () => {};\n\tt.releasePointerCapture = () => {};\n\tt.listenerCount = 0;\n\tconst add = t.addEventListener.bind(t);\n\tconst rem = t.removeEventListener.bind(t);\n\tt.active = new Set<string>();\n\tt.addEventListener = (ev: string, h: any, o?: any) => { t.active.add(ev + \":\" + String(h.name)); add(ev, h, o); };\n\tt.removeEventListener = (ev: string, h: any, o?: any) => { t.active.delete(ev + \":\" + String(h.name)); rem(ev, h, o); };\n\treturn t;\n}\nfunction fire(canvas: any, type: string, props: any) {\n\tconst e: any = new Event(type);\n\tObject.assign(e, { button: 0, pointerType: \"mouse\", pointerId: 1, preventDefault() {}, ...props });\n\tcanvas.dispatchEvent(e);\n}\nfunction runFrames(scene: any, n: number) { for (let i = 0; i < n; i++) for (const f of [...scene._beforeRender]) f(); }\n\ndescribe(\"attachFastOrbit\", () => {\n\tit(\"doubles drag off [cut]",
+"description": "Run temporary verification test and type-check"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/*",
+"path": "BOX/app"
+},
+"came back": 69,
+"error": false,
+"refused": false
+}
+]

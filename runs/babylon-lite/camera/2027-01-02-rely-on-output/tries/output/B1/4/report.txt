@@ -1,0 +1,10 @@
+I wrote `src/limited-orbit.ts`, but I have not run it or typechecked it. The Bash tool was denied in this session, so the test and `tsc` never ran. I did not try to get around that. Nothing was written besides the module.
+
+**What the module does:** `attachLimitedOrbit` calls the library's `setCameraLimits` with the min and max as radius limits, then calls `attachControl` with the scene. The library's radius setter runs the clamp on every write, so wheel, pinch, and inertia stay inside the range, and the start pose is clamped when the function is called. The returned function removes the canvas listeners and the per-frame inertia hook, and it also restores any radius limits the camera had before.
+
+**What I'm not sure of:**
+- **Not verified by running.** My reading of the library source is that the range holds, but I have not confirmed it with a test.
+- **Argument checks.** I throw a `RangeError` if `minDistance` is not positive, if `maxDistance` is below `minDistance`, or if `maxDistance` is below 0.01. The 0.01 floor comes from the library's pinch and inertia code, which would otherwise push the radius past a smaller maximum.
+- **Scene is required.** Wheel zoom only works with a scene, because inertia runs from the scene's per-frame hook, so the scene argument has to be a real scene.
+
+If you can re-enable Bash, I'd run `vitest` and `tsc -p tsconfig.json` next. The test I had drafted covered the start clamp, wheel and pinch limits, and cleanup.

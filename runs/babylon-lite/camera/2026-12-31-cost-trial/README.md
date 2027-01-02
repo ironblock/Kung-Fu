@@ -238,3 +238,9 @@ The plan gives no such number. The script was told to stop group 2 at $20 in all
 - **Not explained:** `package-a/A3/1` cost a fifth more in dollars than its tokens give. Its stream has one turn, and agrees with its record.
 
 **2027-01-02.** [`2027-01-01-rely-on-notes`](../2027-01-01-rely-on-notes/README.md) ran `picked` again, beside a stance that was told to rely on the same notes. That stance cost 23% less than no notes. It was also told to search less, and the trial cannot say which of the two saved. So "What follows" here holds only for students that are not told so.
+
+**2027-01-02, from the raw streams.** The students were started by a short name, so this plan names no version. The streams do:
+
+- Haiku 5.5 in all 112 attempts
+- Opus 5.5 in all 28
+- Claude Code 2.1.345 in all 140

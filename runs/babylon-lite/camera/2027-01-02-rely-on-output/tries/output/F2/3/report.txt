@@ -1,0 +1,8 @@
+I wrote `src/walkthrough.ts`, but I have not type-checked or tested it. The Bash tool was denied in this session, so I couldn't run `tsc` or the vitest check I had written, and I didn't try another way to run them.
+
+The module creates a `FreeCamera`, sets it as `scene.camera`, and attaches the library's `attachFreeControl`. `jumpTo` sets position and target, then writes `_yaw` and `_pitch` directly, since the controls rebuild `target` from those every frame and a target-only change would snap back on the next keypress. It then reattaches the controls to clear their private velocity and drag state. `dispose` runs the cleanup that `attachFreeControl` returns.
+
+Things I'm not sure of:
+- The code has not been compiled or run. The one type question I checked is that `ObservableVec3` has a bulk `set(x, y, z)`; the rest is unverified.
+- `_yaw` and `_pitch` aren't in the `FreeCamera` type, so the code casts to reach them. That depends on internals of 1.39.0, which is fine since you're pinned to that release.
+- Reattaching drops the controls' held-key state, so a key held across a jump only resumes on its next key-repeat event, which the OS normally sends within a fraction of a second.

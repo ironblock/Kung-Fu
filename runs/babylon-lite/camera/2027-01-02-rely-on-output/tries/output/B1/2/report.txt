@@ -1,0 +1,14 @@
+I wrote the module and a test file, but I could not run either. The Bash tool was denied in this session, so the tests and the type check have not been run.
+
+**What I did**
+
+- **`src/limited-orbit.ts`** exports `attachLimitedOrbit`. It validates the range, calls `setCameraLimits` (which clamps the camera immediately), then calls `attachControl` with the scene. The returned function is idempotent: it runs the controls' cleanup and the limits' cleanup, then restores the camera's previous limit fields.
+- **`src/limited-orbit.test.ts`** covers starting outside the range, hard wheel zooming and pinching with a per-frame check, cleanup, and invalid ranges. It drives the real controls with a fake canvas.
+
+**Answer to your question about the limit fields:** the only reader is `clampCameraToLimits`. It runs through the `_clampToLimits` hook, which `setCameraLimits` installs. The alpha, beta and radius setters in `arc-rotate.js` call that hook whenever the value changes, so wheel, pinch and inertia writes are all clamped in the same write.
+
+**Things I'm not sure of**
+
+- Nothing has been executed. Please run `npx vitest run` and `npx tsc --noEmit` to confirm.
+- `index.d.ts` says the limits are "enforced by attachControl's per-frame loop". The code I read clamps in the setters instead, so I relied on the code. That doc comment looks stale.
+- On cleanup I restore the previous `lowerRadiusLimit` and `upperRadiusLimit` values. If you'd rather leave the limits on the camera, remove those two lines.

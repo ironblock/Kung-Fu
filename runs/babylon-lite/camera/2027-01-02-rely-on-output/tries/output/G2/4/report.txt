@@ -1,0 +1,8 @@
+I wrote `src/center-on.ts` and it type-checks with `tsc --noEmit`, but I have not run its behaviour. My attempt to run a temporary vitest check was denied by the permission system, so I left it there and deleted nothing.
+
+The function takes latitude and longitude from the camera's own east and north at the lon 0 point, using the library's exported `computeLocalBasis`. It then sets `camera.center`, which keeps yaw, pitch and radius. The app uses the default build, where `_rightHanded` is `null`, so east at lon 0 is −Y. A plain `(cos λ, sin λ, 0)` mapping would therefore send heading 90° toward decreasing longitude. I avoided that, and the code also handles the right-handed build.
+
+Things I'm not sure of:
+- **Nothing has been run.** The behaviour is worked out from the printed basis code and the camera source, not tested.
+- **Other lat/lon code may disagree.** In this build, positive longitude lies toward −Y. Any other code in the app that maps lat/lon to world space with +Y as east will not match this function.
+- **Planet radius** comes from `camera.limits.planetRadius`, since the camera has no top-level radius field.

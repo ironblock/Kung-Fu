@@ -1,0 +1,6 @@
+I wrote `src/screen-shift.ts` and a test file, `src/screen-shift.test.ts`. All 6 tests pass, and `tsc` is clean. The module copies the camera's view and view-projection matrices at `mark()`, because the getters return shared caches that get overwritten. It then projects the point through the library's `projectWorldToScreenToRef` at both the marked and the current pose and returns the CSS-pixel difference.
+
+Things I'm not certain of:
+- **Canvas resize:** both ends are mapped with the canvas size and aspect at `shift()` time. So a resize with the camera still shows up as a change in the aspect ratio, not as a separate offset. If you want a resize excluded, that needs a different design.
+- **CSS size rounding:** I use `clientWidth`/`clientHeight`, which are rounded to whole pixels, so there may be a tiny scale error. `getBoundingClientRect()` would avoid that.
+- **Tests:** they use a mock canvas and a free camera, not a real WebGPU surface, so they don't cover a real render.

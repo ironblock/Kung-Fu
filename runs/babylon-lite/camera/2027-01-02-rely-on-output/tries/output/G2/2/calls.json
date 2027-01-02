@@ -1,0 +1,94 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "ls -la && cat package.json && ls src 2>/dev/null; ls node_modules/@babylonjs/lite; cat node_modules/@babylonjs/lite/package.json | head -60",
+"description": "List project files and library package metadata"
+},
+"came back": 1935,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "GeospatialCamera|planetRadius|centerPoint|heading|tilt",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"glob": "*.d.ts",
+"output_mode": "files_with_matches"
+},
+"came back": 14,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat tsconfig.json vitest.config.ts && echo --- && ls -la src && echo --- && ls node_modules/@babylonjs/lite/lib/camera/ && echo --- && cat node_modules/@babylonjs/lite/lib/engine/coordinate-system.js node_modules/@babylonjs/lite/lib/engine/coordinate-system-rh.js",
+"description": "Read configs, source folder, camera files and coordinate-system modules"
+},
+"came back": 3073,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && wc -l lib/camera/geospatial-camera.js && grep -n \"\" lib/camera/geospatial-camera.js | head -400",
+"description": "Read the geospatial camera source"
+},
+"came back": 10432,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -rn -i \"geospatial\\|geodetic\\|latitude\\|latLon\\|planetRadius\" index.d.ts | head -60; echo ---; grep -n -i \"geospatial\\|geodetic\\|latlon\\|latitude\" lib/index.js | head -40; echo ---; cat lib/camera/geospatial-limits.js | head -80",
+"description": "Check public exports and geospatial limits"
+},
+"came back": 2258,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 6860,6960p index.d.ts; echo ---; grep -n \"interface GeospatialLimits\" -A 30 index.d.ts | head -50; echo ---; grep -n \"export declare function setGeospatialOrientation\\|export declare function computeLocalBasis\\|export declare function normalizeRadians\\|export declare function clampCenterFromPoles\" index.d.ts; echo ---; grep -n \"geospatial-camera\\|geospatial-limits\" lib/index.js; echo ---; sed -n 1,60p lib/camera/geospatial-limits.js",
+"description": "Read GeospatialCamera typing, limits, and exports"
+},
+"came back": 9512,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/center-on.ts",
+"content": "import { computeLocalBasis, type GeospatialCamera, type Vec3 } from \"@babylonjs/lite\";\n\nconst DEG_TO_RAD = Math.PI / 180;\n\n/**\n * Move the camera's centre point to the ground point at the given latitude and longitude.\n *\n * The point lies on the sphere of the camera's planet radius, centred at the origin. East and\n * north are taken from the camera's own tangent basis (`computeLocalBasis`), so the result is\n * correct for whichever handedness build of the library is in use.\n *\n * Zoom (`radius`), heading (`yaw`) and tilt (`pitch`) are left unchanged.\n */\nexport function centerOnLatLon(camera: GeospatialCamera, latitudeDeg: number, longitudeDeg: number): void {\n    const planetRadius = camera.limits.planetRadius;\n\n    // Basis at the reference point (latitude 0, longitude 0), which is where a new camera is centred.\n    const refPoint: Vec3 = { x: planetRadius, y: 0, z: 0 };\n    const up: Vec3 = { x: 0, y: 0, z: 0 };\n    const east: Vec3 = { x: 0, y: 0, z: 0 };\n    const north: Vec3 = { x: 0, y: 0, z: 0 };\n    computeLocalBasis(refPoint, east, north, up);\n\n    // Every point on the sphere is R * (cos(lat) * (cos(lon) * up + sin(lon) * east) + sin(lat) * north),\n    // where (up, east, north) is the camera's basis at the reference point.\n    const lat = latitudeDeg * DEG_TO_RAD;\n    const lon = longitudeDeg * DEG_TO_RAD;\n    const cosLat = Math.cos(lat);\n    const sinLat = Math.sin(lat);\n    const cosLon = Math.cos(lon);\n    const sinLon = Math.sin(lon);\n\n    const a = cosLat *  [cut]"
+},
+"came back": 164,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(tsc|vitest)$\"; cat > src/center-on.tmpcheck.test.ts <<'EOF'\nimport { describe, expect, it } from \"vitest\";\nimport { createGeospatialCamera } from \"@babylonjs/lite\";\nimport { centerOnLatLon } from \"./center-on\";\n\nconst R = 6371000;\nconst len = (v: { x: number; y: number; z: number }) => Math.hypot(v.x, v.y, v.z);\nconst dot = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => a.x * b.x + a.y * b.y + a.z * b.z;\nconst sub = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });\nconst look = (cam: any) => sub(cam.center, cam.position);\n\ndescribe(\"centerOnLatLon\", () => {\n    it(\"lat0 lon0 is the initial centre\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        centerOnLatLon(cam, 0, 0);\n        expect(cam.center.x).toBeCloseTo(R, 3);\n        expect(Math.abs(cam.center.y)).toBeLessThan(1e-3);\n        expect(Math.abs(cam.center.z)).toBeLessThan(1e-3);\n    });\n\n    it(\"lands on the sphere and keeps zoom, heading and tilt\", () => {\n        const cam = createGeospatialCamera({ planetRadius: R });\n        cam.yaw = 0.7; cam.pitch = 1.0; cam.radius = 3 * R;\n        centerOnLatLon(cam, 51.5, -0.12);\n        expect(len(cam.center)).toBeCloseTo(R, 0);\n        expect(cam.yaw).toBeCloseTo(0.7, 9);\n        expect(cam.pitch).toBeCloseTo(1.0, 9);\n        expect(cam. [cut]",
+"description": "Type-check, run a temporary test, then remove it"
+},
+"came back": 727,
+"error": true,
+"refused": true
+},
+{
+"tool": "Glob",
+"input": {
+"pattern": "src/**/*",
+"path": "BOX/app"
+},
+"came back": 68,
+"error": false,
+"refused": false
+}
+]

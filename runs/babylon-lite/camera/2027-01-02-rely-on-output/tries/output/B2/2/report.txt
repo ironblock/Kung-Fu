@@ -1,0 +1,8 @@
+I wrote `src/fast-orbit.ts`, but I could not run any checks on it. The Bash tool was denied partway through, so the type-check and the behavioral test are both unverified.
+
+The file wraps the library's own `attachControl`. While the controls are attached, it halves `camera.angularSensibility`. The library turns the camera by `dx / angularSensibility` per pointer move, and the glide uses those same offsets, so both drag and glide double. Wheel zoom reads `wheelPrecision`, so it is unchanged. The returned function detaches the controls and restores the original sensibility.
+
+Things I'm not sure of:
+- **Unverified:** the `tsc` run printed nothing, but I didn't capture its exit status. `npx` also logged a blocked request to the npm registry. I had written a temporary vitest file to check the 2× drag, the glide, the wheel, and cleanup. Its run was denied, so I never ran it and removed nothing. No test file is left in `src/`.
+- **Restore on detach:** if the app changes `angularSensibility` while the controls are attached, the restore will overwrite that change.
+- **Touch:** touch drags also double, since the library uses the same code path for them. Pinch zoom is unchanged.

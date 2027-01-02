@@ -1,0 +1,9 @@
+I wrote `src/fly-to-place.ts` and a test file, `src/fly-to-place.test.ts`, in the app folder. `flyToPlace` wraps the library's `flyGeospatialCameraToAsync`. The library's promise resolves in every case and never says whether the camera arrived, so the wrapper checks whether the flight was interrupted and resolves `false` if so. The five tests pass; they cover arrival, another fly-to interrupting, the library's own fly-to, user-input cancel, and a new fly-to starting in the frame the last one arrived.
+
+Things you should know:
+
+- **Not type-checked.** `npx tsc` tried to reach the npm registry, which the sandbox blocked, and a direct run of the local `tsc` binary was denied. Please run `tsc --noEmit` yourself.
+- **Relies on private library internals.** It uses `camera._cancelFly` and `scene._beforeRender`, which are not in the public types. This is safe only while the library stays pinned to 1.39.0, which you said you can't change.
+- **Cancel-only detection.** A flight counts as interrupted only while its driver is still in `scene._beforeRender`, so a late cancel after arrival can't turn a `true` into `false`.
+- **Defaults.** I left the library's defaults for the center path (no hop, standard ease), since the spec didn't mention them.
+- **Test file.** I added `src/fly-to-place.test.ts` because the project's vitest config picks up `src/**/*.test.ts`. Delete it if you don't want it.

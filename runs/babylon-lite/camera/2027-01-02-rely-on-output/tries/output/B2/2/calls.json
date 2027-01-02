@@ -1,0 +1,104 @@
+[
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 1,60p node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js && echo ---- && sed -n 150,260p node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js && echo ---- && ls src && cat package.json",
+"description": "Read arc-rotate controls source and project layout"
+},
+"came back": 7118,
+"error": false,
+"refused": false
+},
+{
+"tool": "Grep",
+"input": {
+"pattern": "attachControl|detachControl|angularSensibility|wheelPrecision",
+"path": "BOX/app/node_modules/@babylonjs/lite/lib",
+"output_mode": "content",
+"-n": true
+},
+"came back": 1874,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "sed -n 100,150p node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js && echo ---- && sed -n 260,328p node_modules/@babylonjs/lite/lib/camera/arc-rotate-controls.js && echo ---- && ls -la src 2>&1; ls -la; echo ----; grep -n \"angularSensibility\\|wheelPrecision\" -A4 node_modules/@babylonjs/lite/lib/camera/arc-rotate.js | head -60",
+"description": "Read attachControl body, return value, and camera property definitions"
+},
+"came back": 5104,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "grep -n \"attachControl\\|ArcRotateCamera\\|SceneContext\" node_modules/@babylonjs/lite/lib/index.js | head -20; echo ----; grep -n '\"types\"\\|\"main\"\\|\"exports\"' -A3 node_modules/@babylonjs/lite/package.json | head -30; echo ----; ls node_modules/@babylonjs/lite/lib/*.d.ts 2>/dev/null | head; cat tsconfig.json vitest.config.ts; ls .claude",
+"description": "Check package exports for attachControl and types"
+},
+"came back": 2260,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "tr ',' '\\n' < node_modules/@babylonjs/lite/lib/index.js | grep -n \"^ *attachControl *$\\|^ *attachControl\\b\" | head; echo ----; grep -o \"attachControl[A-Za-z]*\" node_modules/@babylonjs/lite/lib/index.js | sort | uniq -c; echo ----; cat tsconfig.json; echo ----; cat vitest.config.ts; echo ----; ls -R .claude | head -20; echo ----; ls node_modules/@babylonjs/lite; grep -n '\"types\"\\|\"exports\"\\|\"main\"' node_modules/@babylonjs/lite/package.json",
+"description": "Confirm attachControl export name and project config"
+},
+"came back": 730,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app/node_modules/@babylonjs/lite && grep -n \"function attachControl\\|angularSensibility\\|export type ArcRotateCamera\\|export interface ArcRotateCamera\\|interface SceneContext\\|type SceneContext\\|ArcRotateControlOptions\" index.d.ts | head -20",
+"description": "Find type declarations for attachControl and camera fields"
+},
+"came back": 387,
+"error": false,
+"refused": false
+},
+{
+"tool": "Write",
+"input": {
+"file_path": "BOX/app/src/fast-orbit.ts",
+"content": "import { attachControl } from \"@babylonjs/lite\";\nimport type { ArcRotateCamera, SceneContext } from \"@babylonjs/lite\";\n\n/**\n * Attach the library's standard arc-rotate mouse and touch controls to `canvas`,\n * but with orbit drags turning the camera twice as far for the same pointer movement.\n *\n * The library turns the camera by `dx / camera.angularSensibility` per pointer move,\n * and the post-release glide uses those same inertial offsets. Halving the sensibility\n * while the controls are attached therefore doubles both the drag and the glide.\n * Wheel zoom reads `wheelPrecision`, not `angularSensibility`, so it is unchanged.\n *\n * Returns a function that detaches the controls and restores the original sensibility.\n * The library registers its per-frame inertia hook on `scene` and removes it on detach,\n * so nothing of ours runs each frame.\n */\nexport function attachFastOrbit(camera: ArcRotateCamera, canvas: HTMLCanvasElement, scene: SceneContext): () => void {\n\tconst originalSensibility = camera.angularSensibility;\n\tcamera.angularSensibility = originalSensibility / 2;\n\n\tconst detachControls = attachControl(camera, canvas, scene);\n\n\tlet detached = false;\n\treturn () => {\n\t\tif (detached) return;\n\t\tdetached = true;\n\t\tdetachControls();\n\t\tcamera.angularSensibility = originalSensibility;\n\t};\n}\n"
+},
+"came back": 165,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cd BOX/app && ls node_modules/.bin | grep -E \"^(tsc|vitest)$\"; ls node_modules | head -50",
+"description": "Check available TypeScript and test tooling"
+},
+"came back": 376,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "ls node_modules/@webgpu >/dev/null && npx tsc --noEmit -p tsconfig.json 2>&1 | head -30; echo \"tsc exit: ${PIPESTATUS[0]}\"",
+"description": "Type-check the project"
+},
+"came back": 129,
+"error": false,
+"refused": false
+},
+{
+"tool": "Bash",
+"input": {
+"command": "cat > src/fast-orbit.tmp.test.ts <<'EOF'\nimport { describe, it, expect } from \"vitest\";\nimport { attachFastOrbit } from \"./fast-orbit\";\n\nfunction fakeCanvas() {\n\tconst l = new Map<string, Set<Function>>();\n\treturn {\n\t\tlisteners: l,\n\t\taddEventListener(ev: string, h: any) { if (!l.has(ev)) l.set(ev, new Set()); l.get(ev)!.add(h); },\n\t\tremoveEventListener(ev: string, h: any) { l.get(ev)?.delete(h); },\n\t\tsetPointerCapture() {},\n\t\treleasePointerCapture() {},\n\t\tfire(ev: string, e: any) { for (const h of [...(l.get(ev) ?? [])]) h(e); },\n\t\tcount() { let n = 0; for (const s of l.values()) n += s.size; return n; },\n\t} as any;\n}\nfunction fakeCamera(sens = 1000) {\n\treturn {\n\t\talpha: 0, beta: 1.2, radius: 5, target: { x: 0, y: 0, z: 0 },\n\t\tangularSensibility: sens, panningSensibility: 50, wheelPrecision: 3, inertia: 0.9, panningInertia: 0.9,\n\t\tinertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0, inertialPanningX: 0, inertialPanningY: 0,\n\t} as any;\n}\nfunction run(sens: number, dx: number, dy: number, frames: number) {\n\tconst cam = fakeCamera(sens); const c = fakeCanvas(); const scene: any = { _beforeRender: [] };\n\tconst detach = attachControl2(cam, c, scene);\n\tc.fire(\"pointerdown\", { button: 0, pointerType: \"mouse\", pointerId: 1, clientX: 0, clientY: 0 });\n\tc.fire(\"pointermove\", { clientX: dx, clientY: dy });\n\tc.fire(\"pointerup\", { pointerId: 1 });\n\tconst a0 = cam.alpha, b0 = cam.beta;\n\tfor (let i = 0; i < frames; i++) for (const h of [...scene._beforeRender]) h();\n\tretu [cut]",
+"description": "Run temporary behavioral test then remove it"
+},
+"came back": 727,
+"error": true,
+"refused": true
+}
+]

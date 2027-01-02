@@ -1,0 +1,9 @@
+I wrote `src/screen-shift.ts`, but I could not compile or test it: Bash was denied in this session, so I could not run `tsc` or vitest, and I read the library source with the Read and Grep tools instead.
+
+The camera getters return shared cache objects, so `mark()` copies the view and projection matrices into its own arrays right after each read. `shift()` projects the point through both snapshots and returns the CSS-pixel difference, with `dy` positive downward. Because the projection is captured too, an fov or ortho change shows up in the shift.
+
+Things I'm not sure of:
+- **Aspect:** I use the canvas backing-store ratio, which I believe is what the renderer uses. If the renderer uses a different aspect, the horizontal shift will be slightly off.
+- **Resize:** both projections use the current CSS size, so a canvas resize between calls does not register as camera motion.
+- **Floating origin:** I did not handle the library's rebased or floating-origin mode (`worldOrigin`). If your app enables it, the shift will be wrong.
+- **Points behind the camera:** the result is not guarded. The points are assumed to be in front, as you said.

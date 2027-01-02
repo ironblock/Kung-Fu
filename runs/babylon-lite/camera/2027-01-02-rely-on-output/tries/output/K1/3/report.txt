@@ -1,0 +1,11 @@
+I wrote `src/orbit-camera.ts`, but I could not fully verify it. Running the type checker again was denied, so the only evidence is one earlier run.
+
+**What the file does:** `createOrbitCamera(canvas, scene)` calls `enableArcRotateKeyboardControls()`, creates an `ArcRotateCamera` with the target at the origin and radius 10, and calls `attachControl(camera, canvas, scene, { keyboard: true })`. It returns the camera.
+
+**Why it's wired this way:** From the grep you ran, `attachControl` only hands `options.keyboard` to the keyboard handler if the handler was installed first, and `attachKeyboardControls` returns early unless `keyboard` is truthy. So the enable call has to come before `attachControl`, and `keyboard: true` is needed to turn on the default arrow keys.
+
+**Things to check:**
+- **Type check was not confirmed.** The first `tsc` run printed no errors, but I didn't capture its exit code, and my second attempt was blocked. Please run `./node_modules/.bin/tsc -p tsconfig.json` yourself. I also haven't run any tests or rendered anything.
+- **Cleanup:** I passed the `attachControl` cleanup to `onSceneDispose(scene, …)`, so `disposeScene(scene)` removes the canvas listeners. I didn't check that `onSceneDispose` is exported, so the type check is what would confirm it.
+- **Starting angles:** I picked alpha `-π/2` and beta `π/3`. You didn't specify these, so change them if you want a different starting view.
+- **Not done:** I did not make this camera the scene's active camera, since you didn't ask for that.

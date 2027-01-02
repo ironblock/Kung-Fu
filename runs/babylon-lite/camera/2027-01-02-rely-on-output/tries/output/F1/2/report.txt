@@ -1,0 +1,9 @@
+I created `src/big-world-fly.ts`, but I have not type-checked or tested it: the Bash call to run `tsc` was denied by the session's permission mode.
+
+The function wraps the library's `attachConfigurableFreeControl`, passing all 13 movement keys as fast keys with `fastMultiplier: 20`. Mouse look uses the library's unchanged code, and the returned cleanup is the library's own, which removes the listeners and the per-frame hook.
+
+Two things to know:
+- **Coasting after release is not exactly 20×.** The library's stop threshold is still based on the default speed, so the coast after a key is released runs a few dozen frames longer and adds a little distance. Held-key motion is exactly 20×. Getting exact coasting would mean copying the library's update loop and scaling its threshold too.
+- **`canvas.tabIndex` is still set after cleanup**, because the library sets it on attach and its cleanup does not undo that.
+
+To check it, run `npx tsc --noEmit -p tsconfig.json` and `npx vitest run` in the app folder once Bash is allowed again.
