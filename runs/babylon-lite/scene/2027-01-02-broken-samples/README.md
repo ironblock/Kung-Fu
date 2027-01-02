@@ -127,4 +127,4 @@ Not run yet.
 
 ## Changes after this was written
 
-None.
+**2027-01-02, before any attempt.** In `practice`, the shell still had the shared temporary folder. The script now sets a second variable for it, and `practice` runs again before group 1.
