@@ -1,6 +1,6 @@
 # Which form of a note cuts the hunt: a claim, a command, or its output?
 
-**The answer: a claim.** Checked facts in the request, with "Rely on them", halved the cost beside no notes, and right answers stayed the same. See [Results](#results).
+**The answer: claims that the student was told to rely on.** They cost 41% less than a limit on searching alone, and no large loss of right answers was seen. The trial cannot say whether the form of the note or those words did it. See [Results](#results).
 
 Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 180 attempts by a Haiku model that day, at about $4 of list price, stopping at $5. Each later change is in "Changes after this was written", with its date.
 
@@ -120,9 +120,11 @@ None of these decides a pair.
 
 ## Results
 
-Written on 2027-01-02, after the run. All 180 attempts were kept, at the first try. The run cost $3.01 with its last questions, and the practice $0.02.
+Written on 2027-01-02, after the run. All 180 attempts were kept, at the first try. The run cost $3.01 with its last questions, and the practice $0.02. The records here add up to $2.91, because a last question that got no answer has no cost in its file.
 
-**Claims won, by far.** A few checked facts in the request, with "Rely on them", cost 41% less than the limit alone. The real output of a command cost 46% more than the claim of the same fact. Right answers were about the same in every stance.
+**Claims with "Rely on them" won.** They cost 41% less than the limit alone. The real output of a command cost 46% more than a claim on the same subject. That is not a fair test of form, for the reasons in [Is it trust?](#is-it-trust)
+
+Right answers were 27 to 29 of 30 in every stance.
 
 | Stance | Right | Mean price | Reasoning tokens | Requests | Seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -151,11 +153,13 @@ The seconds are means of the tasks' means. The other columns are means of all 30
 
 ### Is it trust?
 
-**Partly, and a real output did not earn more of it.** All 30 students of `output` opened the file that the output came from. Of those with claims, 10 of 30 did.
+**This trial cannot say.** All 30 students of `output` opened the file that the output came from. Of those with claims, 10 of 30 did. Three things differ between the two, and any of them may be the cause.
 
-- **The students of `output` say that lines were not enough.** I read the openings of all 19 answers that came to the last question. Most say that they read the whole function around the printed lines. Some found that they needed it, and others that it only confirmed the lines.
-- **My reading, and not a result:** a claim says what the code does. Printed lines leave the student to work that out, and the lines around them matter to it.
-- **The trial cannot part two causes.** The students of `claims` were told to rely on them, and not to check. Those of `output` were not told so. Output with that sentence was not tried.
+- **The words.** Only the students of `claims` were told to rely on their notes, and not to check. In [the last trial](../2027-01-01-rely-on-notes) such words alone took the same notes to 0.75 of their price. If they do the same here, they explain 1.34 of the 1.46.
+- **What is said.** A claim is a conclusion, and often says more than the output does. A1's claim says when a write shows, and its output is eight lines of code. F2's claim speaks of glides, and its output does not.
+- **The form itself.** Printed lines may not be believed, or may not be enough.
+
+**What the students of `output` say does not settle it.** 11 of 30 gave no answer to the last question, and I read the openings of the other 19. At least five say that the output had covered it and that they read the file anyway. Others say that they needed the code around the lines.
 
 ### When the note is the whole answer
 
@@ -166,7 +170,9 @@ In P1 and I1, no student of `claims` looked in the library: 8 of 8. All were rig
 | P1 | 88,363 | 84,100 | 36,030 | 57,835 |
 | I1 | 139,196 | 116,666 | 39,706 | 112,253 |
 
-About 27,000 of each price is the request and the harness, which every attempt pays. So for these two tasks the hunt is nearly gone. In `output`, all 8 students read the source again.
+About 21,000 of each price of `claims` is the request and the harness, which every attempt pays. So for these two tasks the hunt is nearly gone. In `output`, all 8 students read the source again.
+
+**That holds for these two tasks only.** Each asks a question that the note answers. On the other 11, which ask for code, all 22 students of `claims` still looked in the library. It was 49% of their price, against 62% for `limit`.
 
 ### Where the saving is
 
@@ -177,18 +183,22 @@ About 27,000 of each price is the request and the harness, which every attempt p
 - 9,000 is in other library source
 - 9,000 is in tests and probes that were not written
 
-So a claim cut much more than the look for its own fact. The students of `claims` also tested less: 18 of 30 ran a test, against 21 with the limit and 26 with nothing.
+So a claim cut much more than the look for its own fact.
+
+On the 11 tasks that ask for code, 18 of 22 students of `claims` ran a test. With the limit it was 20, and with nothing 22. All four of `claims` that did not had a command refused. Testing less does not explain the saving: without tests and runs, the ratio is 0.60.
 
 ### Did they run the rows?
 
-Of 30 students, 26 ran every command of `commands`, and 26 every one of `names`. The other four of each ran none. All 60 still opened the file that holds the fact.
+Of 30 students, 26 ran every command of `commands`, and 26 every one of `names`. Of the other eight, six sent them joined in one shell command, and the permission check refused it. They then searched another way. Two did not try.
+
+All 60 still opened the file that holds the fact.
 
 ### The failures
 
 12 of the 180 failed, and each has a line in its `whose.txt`. I sorted all 12 as the student's.
 
 - **G2, five:** two of `none`, and one each of `limit`, `claims` and `commands`. Each is right for the default build only. The claim names both builds, and its student took the default.
-- **F2, four:** both of `commands` and both of `output`. A jump made while the camera glides slides on. Nothing in the requests speaks of that.
+- **F2, four:** both of `commands` and both of `output`. A jump made while the camera glides slides on. Their rows do not show that. The claim does mention glides, and both students of `claims` passed.
 - **B5, one of `names`.** It added a condition that the request does not have.
 - **A3, one of `claims`.** It took the picture's shape from the page's size and not from the drawing's.
 - **I1, one of `limit`.** It knew the answer, and wrote paragraphs where the request asks for one word.
@@ -206,17 +216,20 @@ None of the 12 is the wrong answer from memory that its task expects.
 
 ### What follows
 
-**No row of the table above applies.** I had not written what follows if claims win, because I did not expect it.
+**Of the table above, only "Cannot tell" applies,** to `limit` against `none`. I had not written what follows if claims win, because I did not expect it.
 
-- **The case for picking notes by task, in #72, is open again for cost.** The first trial closed it. There the notes were in a file, and no one told the student to rely on them.
+- **The case for picking notes by task, in #72, is stronger for cost.** It was on hold after the last trial. It now has two trials in which notes saved a fifth or more, both with the words on relying.
 - **Why `claims` did better here than `rely` did in the last trial is not known.** That was 0.77 of `none`, and this is 0.50. The notes are now in the request, they were corrected, and the sentence on the limit changed.
-- **Claims and rows for names have not been tried together.** `names` was the second cheapest.
+- **Two things have not been tried:** output with the same words as claims, and claims with rows for names.
 
 ### What to hold against these results
 
 - **The notes were picked by someone who knew the tasks.** A disc must pick them without that. This is the best case for a note.
 - **A claim that is relied on has to be true.** The review found one in the disc that misled, for A1, before any student saw it.
-- **42 of the 180 last questions got no answer.** The service refused them as asking for the model's reasoning. They are uneven: 15 of `none`, 11 of `output`, 6 of `limit`, 5 of `names`, 3 of `commands` and 2 of `claims`. What the others say is a model's own account.
+- **42 of the 180 last questions got no answer.** The service refused them as asking for the model's reasoning. The raw streams say so, and the files here say only that no answer came.
+- **Those 42 are uneven:** 15 of `none`, 11 of `output`, 6 of `limit`, 5 of `names`, 3 of `commands` and 2 of `claims`. What the others say is a model's own account.
+- **Telling a student not to check has a cost.** `claims/G2/1` failed, and its report says that it skipped a check because it was told to. That check would not have caught the fault.
+- **The ratios beside `none` are not printed by a command.** They are the means of the tasks' means, divided.
 - **The permission check refused a command** in 18 to 24 of each stance's 30 attempts.
 - **Five attempts named the harness's own scratch folder,** outside the box. Two wrote and ran a script of their own there: `none/K1/1` and `names/F1/2`. I found no look at this repository or at another box.
 - **I read the reports of the failures and the openings of those of `claims`,** and searched the rest. The plan said that I would read every report.
@@ -235,3 +248,5 @@ None of the 12 is the wrong answer from memory that its task expects.
 
 - It called three right outputs wrong, over a line ending.
 - It counted most spending twice. A resumed session gives a running total, which holds the attempt's own cost.
+
+**2027-01-02, after the run.** The plan did not foresee that the service would refuse last questions. The results were reviewed on pull request 81, and mended. The first version gave the saving to the form of the note, and left the words for later.

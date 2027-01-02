@@ -106,7 +106,7 @@ Written on 2027-01-02, and mended the same day after a review. All 84 attempts w
 
 **But it got four of 26 wrong,** and three of those are its own faults. The student with no notes got one wrong, and that one is the test's. The rule cannot tell if the gap is chance.
 
-**This trial cannot say which part saved.** The two sentences do two things: they vouch for the notes, and they limit the search. No stance was told to search less and had no notes.
+**This trial cannot say which part saved.** The two sentences do two things: they vouch for the notes, and they limit the search. No stance was told to search less and had no notes. *Added on 2027-01-02:* [the next trial](../2027-01-02-how-to-look) had one, and the notes with such words cost 41% less than it.
 
 | Pair | Ratio of price | The rule says |
 | --- | --- | --- |
