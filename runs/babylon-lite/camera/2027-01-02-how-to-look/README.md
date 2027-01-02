@@ -1,5 +1,7 @@
 # Which form of a note cuts the hunt: a claim, a command, or its output?
 
+**The answer: a claim.** Checked facts in the request, with "Rely on them", halved the cost beside no notes, and right answers stayed the same. See [Results](#results).
+
 Written by Claude Opus 5.6 on 2027-01-02, before any attempt. The maintainer approved 180 attempts by a Haiku model that day, at about $4 of list price, stopping at $5. Each later change is in "Changes after this was written", with its date.
 
 ## Why
@@ -115,6 +117,109 @@ None of these decides a pair.
 - **Output in a request is not a real call in the student's history.** A student may read it as one more claim.
 - **The permission check refused a command in most attempts of the last trial.** I expect that again. So the prices are not those of a student that keeps its shell.
 - Anything beyond one small model, one library, one area and these 13 tasks.
+
+## Results
+
+Written on 2027-01-02, after the run. All 180 attempts were kept, at the first try. The run cost $3.01 with its last questions, and the practice $0.02.
+
+**Claims won, by far.** A few checked facts in the request, with "Rely on them", cost 41% less than the limit alone. The real output of a command cost 46% more than the claim of the same fact. Right answers were about the same in every stance.
+
+| Stance | Right | Mean price | Reasoning tokens | Requests | Seconds |
+| --- | --- | --- | --- | --- | --- |
+| `none` | 28 of 30 | 214,477 | 10,023 | 13.8 | 92 |
+| `limit` | 28 of 30 | 182,453 | 8,058 | 12.3 | 73 |
+| `claims` | 28 of 30 | 104,716 | 4,328 | 7.7 | 42 |
+| `commands` | 27 of 30 | 155,759 | 7,067 | 10.8 | 62 |
+| `output` | 28 of 30 | 157,196 | 7,478 | 10.1 | 64 |
+| `names` | 29 of 30 | 135,051 | 6,227 | 8.7 | 55 |
+
+The seconds are means of the tasks' means. The other columns are means of all 30 attempts.
+
+### The five pairs
+
+| Pair | Ratio of prices, and 99% interval | The rule's answer |
+| --- | --- | --- |
+| `claims` against `limit` | 0.59 (0.48 to 0.70) | shown: costs less, by a fifth or more |
+| `output` against `claims` | 1.46 (1.18 to 1.84) | shown: costs more, by a quarter or more |
+| `commands` against `limit` | 0.85 (0.81 to 0.89) | costs less, by under a fifth |
+| `names` against `commands` | 0.87 (0.74 to 1.00) | costs less, by under a fifth |
+| `limit` against `none` | 0.85 (0.71 to 1.04) | cannot tell |
+
+- **Only `claims` wins its pair.** `commands` and `names` each save something, and less than the size that matters.
+- **On passing,** four pairs are "no difference as large as a quarter". `names` against `commands` is "cannot tell". The rule sees only large losses.
+- **Beside `none`,** which decides nothing here, the ratios are 0.50 for `claims`, 0.63 for `names`, 0.72 for `commands` and 0.73 for `output`.
+
+### Is it trust?
+
+**Partly, and a real output did not earn more of it.** All 30 students of `output` opened the file that the output came from. Of those with claims, 10 of 30 did.
+
+- **The students of `output` say that lines were not enough.** I read the openings of all 19 answers that came to the last question. Most say that they read the whole function around the printed lines. Some found that they needed it, and others that it only confirmed the lines.
+- **My reading, and not a result:** a claim says what the code does. Printed lines leave the student to work that out, and the lines around them matter to it.
+- **The trial cannot part two causes.** The students of `claims` were told to rely on them, and not to check. Those of `output` were not told so. Output with that sentence was not tried.
+
+### When the note is the whole answer
+
+In P1 and I1, no student of `claims` looked in the library: 8 of 8. All were right.
+
+| Task | `none` | `limit` | `claims` | `output` |
+| --- | --- | --- | --- | --- |
+| P1 | 88,363 | 84,100 | 36,030 | 57,835 |
+| I1 | 139,196 | 116,666 | 39,706 | 112,253 |
+
+About 27,000 of each price is the request and the harness, which every attempt pays. So for these two tasks the hunt is nearly gone. In `output`, all 8 students read the source again.
+
+### Where the saving is
+
+`claims` cost 80,000 less than `limit`, by the means of the tasks. Of that, by `trial.py where`:
+
+- 22,000 is in the file that holds the fact
+- 35,000 is in other looks for names, types and files
+- 9,000 is in other library source
+- 9,000 is in tests and probes that were not written
+
+So a claim cut much more than the look for its own fact. The students of `claims` also tested less: 18 of 30 ran a test, against 21 with the limit and 26 with nothing.
+
+### Did they run the rows?
+
+Of 30 students, 26 ran every command of `commands`, and 26 every one of `names`. The other four of each ran none. All 60 still opened the file that holds the fact.
+
+### The failures
+
+12 of the 180 failed, and each has a line in its `whose.txt`. I sorted all 12 as the student's.
+
+- **G2, five:** two of `none`, and one each of `limit`, `claims` and `commands`. Each is right for the default build only. The claim names both builds, and its student took the default.
+- **F2, four:** both of `commands` and both of `output`. A jump made while the camera glides slides on. Nothing in the requests speaks of that.
+- **B5, one of `names`.** It added a condition that the request does not have.
+- **A3, one of `claims`.** It took the picture's shape from the page's size and not from the drawing's.
+- **I1, one of `limit`.** It knew the answer, and wrote paragraphs where the request asks for one word.
+
+None of the 12 is the wrong answer from memory that its task expects.
+
+### My guesses, beside what came
+
+1. Wrong: `limit` against `none` is "cannot tell".
+2. Wrong: `claims` saved 41% beside `limit`.
+3. Wrong: `output` cost more than `claims`.
+4. Wrong on the price, and right that most students run most of the rows.
+5. Right that `names` is a little cheaper. The rule could tell.
+6. Right: on P1 and I1, all 8 students of `output` opened the file.
+
+### What follows
+
+**No row of the table above applies.** I had not written what follows if claims win, because I did not expect it.
+
+- **The case for picking notes by task, in #72, is open again for cost.** The first trial closed it. There the notes were in a file, and no one told the student to rely on them.
+- **Why `claims` did better here than `rely` did in the last trial is not known.** That was 0.77 of `none`, and this is 0.50. The notes are now in the request, they were corrected, and the sentence on the limit changed.
+- **Claims and rows for names have not been tried together.** `names` was the second cheapest.
+
+### What to hold against these results
+
+- **The notes were picked by someone who knew the tasks.** A disc must pick them without that. This is the best case for a note.
+- **A claim that is relied on has to be true.** The review found one in the disc that misled, for A1, before any student saw it.
+- **42 of the 180 last questions got no answer.** The service refused them as asking for the model's reasoning. They are uneven: 15 of `none`, 11 of `output`, 6 of `limit`, 5 of `names`, 3 of `commands` and 2 of `claims`. What the others say is a model's own account.
+- **The permission check refused a command** in 18 to 24 of each stance's 30 attempts.
+- **Five attempts named the harness's own scratch folder,** outside the box. Two wrote and ran a script of their own there: `none/K1/1` and `names/F1/2`. I found no look at this repository or at another box.
+- **I read the reports of the failures and the openings of those of `claims`,** and searched the rest. The plan said that I would read every report.
 
 ## Changes after this was written
 
