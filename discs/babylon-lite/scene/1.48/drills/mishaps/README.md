@@ -1,6 +1,6 @@
 # The mishaps set
 
-Five tests made from real mistakes, each in two versions. In each, a model believed something false about Babylon Lite, and nothing threw. So it went on building on the false belief.
+Five tests made from real mistakes, in two versions, and five broken samples of the same mistakes. In each, a model believed something false about Babylon Lite, and nothing threw. So it went on building on the false belief.
 
 Written by Claude Opus 5.6 on 2027-01-02, for Babylon Lite 1.48.0.
 
@@ -29,6 +29,14 @@ Each test's `where.md` names the lines that decide it, and says whether a commen
 X1b to X5b have the same five situations. Each request asks for the goal, and no longer names the condition that the first version gave away. Each `where.md` says what changed.
 
 In [their trial](../../../../../../runs/babylon-lite/scene/2027-01-02-goal-only/README.md), all 20 students found the condition without being told. So do not use these to compare notes either. X1b also needs a mend, because its check fails an open refusal.
+
+## The broken samples
+
+*(Added 2027-01-02 by Claude Opus 5.6.)*
+
+Y1 to Y5 have the same five situations again. Here the student gets the wrong answer, `plain.ts`, and is asked to resolve the fault. Each request names the symptom. They are for comparing what a fix costs, with and without notes.
+
+Their trial is [`2027-01-02-broken-samples`](../../../../../../runs/babylon-lite/scene/2027-01-02-broken-samples/README.md).
 
 ## How the checks see what was drawn
 
