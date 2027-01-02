@@ -100,9 +100,13 @@ The last trial's README says what `M`, `LIBRARY` and `RUNNER` hold.
 
 ## What came
 
-Written on 2027-01-02. All 84 attempts were kept, for $1.71 at list price, one probe included. Claude Code was at 2.1.345, as in the last trial.
+Written on 2027-01-02, and mended the same day after a review. All 84 attempts were kept, for $1.71 at list price, one probe included. Claude Code was at 2.1.345, as in the last trial.
 
-**Told to rely on its notes, a student paid about a quarter less.** The rule calls it shown, against a student with no notes, and against one with the same notes. But it got four of 26 wrong, where the student with no notes got one wrong. The rule cannot tell if that is chance.
+**Told to rely on its notes, a student paid about a quarter less.** The rule calls it shown, against a student with no notes, and against one with the same notes.
+
+**But it got four of 26 wrong,** and three of those are its own faults. The student with no notes got one wrong, and that one is the test's. The rule cannot tell if the gap is chance.
+
+**This trial cannot say which part saved.** The two sentences do two things: they vouch for the notes, and they limit the search. No stance was told to search less and had no notes.
 
 | Pair | Ratio of price | The rule says |
 | --- | --- | --- |
@@ -112,37 +116,45 @@ Written on 2027-01-02. All 84 attempts were kept, for $1.71 at list price, one p
 
 Over right answers only, the ratios are 0.77, 0.74 and 1.05.
 
+**"By a fifth or more" rests on one task.** Without B5, `rely` against `none` is 0.80 (0.74 to 0.89), and the rule says "by under a fifth". With any other task left out, the answer stays.
+
+On the 10 tasks where both were always right, the ratio is 0.79 (0.66 to 0.91). So wrong answers did not buy the saving.
+
 | Passing, without C4 | Right | The rule says |
 | --- | --- | --- |
 | `rely` against `none` | 22 and 25 of 26 | cannot tell |
 | `rely` against `picked` | 22 and 24 of 26 | no difference as large as a quarter |
 | `picked` against `none` | 24 and 25 of 26 | no difference as large as a quarter |
 
-### Did the two sentences work?
+### Did the students hunt less?
 
 Yes. Each number is a mean for one attempt.
 
 | Stance | Price | Output | Reasoning | Library files named | Text that came back | Reports that say the notes were checked |
 | --- | --- | --- | --- | --- | --- | --- |
 | `none` | 227,178 | 17,795 | 10,909 | 7.2 | 40,032 | |
-| `picked` | 234,259 | 19,230 | 12,731 | 8.1 | 38,219 | 25 of 28 |
-| `rely` | 175,800 | 13,872 | 8,319 | 4.9 | 28,078 | 1 of 28 |
+| `picked` | 234,259 | 19,230 | 12,731 | 8.1 | 38,219 | 23 to 25 of 28 |
+| `rely` | 175,800 | 13,872 | 8,319 | 4.9 | 28,078 | 1 or 2 of 28 |
 
-So with these students, the cost of the notes in the last trial came with the checking. Without it, the same notes save.
+The last column is what students wrote, and those of `rely` had been told not to check. By their calls, 21 of those 28 still opened the source file that their note describes. In `none` and `picked`, all 28 did.
+
+They did not test less. 14 attempts of `rely` ran tests, against 13 of `none` and 11 of `picked`.
 
 ### The failures
 
 10 of the 84 failed, and each has a line in its `whose.txt`.
 
 - **G2, both of `rely` and one of `picked`.** The note says that east is -Y, and names no build of the library. It is so only in the default build. The check runs the other build too.
-  - The two of `rely` copied the note, as they were told. So these are the test's: the note and the request made them.
-  - The one of `picked` saw the other build, and assumed the default. That is the student's.
+  - `rely/G2/1` copied the note, as it was told. That is the test's: the note and the request made it.
+  - `rely/G2/2` and `picked/G2/1` knew of the other build, and assumed the default. Those are the students'.
   - The other attempt of `picked` checked the note, called it wrong for that build, and passed. Both of `none` passed.
 - **F2, both of `rely` and one of `picked`.** The students'. A jump made soon after a key is let go slides on past the new place. The note does not mention it, and both reports of `rely` do.
 - **C4, both of `none` and one of `picked`.** The test's, as in the last trial: its check asks for more than its request says. Both of `rely` passed.
-- **B2, one of `none`.** The test's. The answer needs the order in which a browser calls listeners, and the check's made-up canvas has no such order.
+- **B2, one of `none`.** The test's. The answer needs the order in which a browser calls listeners, and the check's made-up canvas has no such order. The reviewer ran the answer in headless Chrome, and it works.
 
-**This is the price of relying.** The regrade of 2026-11-19 had already found that G2's note says more than its test shows. Checking the notes caught that in one attempt of two here, and relying on them in none. The disc already holds a mended note that names both builds. This trial used the older list, to match the last one.
+**A student that relies on a note takes its faults too.** The regrade of 2026-11-19 had already found that G2's note says more than its test shows. Checking the notes caught that in one attempt of two here, and relying on them in none.
+
+The disc already holds a mended note that names both builds. This trial used the older list, to match the last one.
 
 ### My guesses, beside what came
 
@@ -156,6 +168,8 @@ So with these students, the cost of the notes in the last trial came with the ch
 
 - **One bout is data.** `AGENTS.md` asks for two before a finding.
 - **Refused commands.** The permission check refused a command in 24 attempts of `none`, 24 of `picked` and 20 of `rely`, of 28 each.
+  - It came sooner in `rely`: at call 7.5 by the median, against 11 in `none` and 10.5 in `picked`. Few students got another command through after that.
+  - Only 4 attempts of `none` and 8 of `rely` had none. On the three tasks that they share, the ratio is 0.90. So the saving is not shown for a student that keeps its shell.
 - **These tasks suit the notes.** Judges had matched each note to its task, and no list of this kind exists for a task that nobody has judged.
 - **The students could have read earlier streams.** The raw streams of this trial lay in the work folder, which was not hidden. The last trial had the same gap.
   - I searched the calls for such paths and found none. On the machine that ran it, the text that came back was searched as well, with no match.
@@ -165,10 +179,12 @@ So with these students, the cost of the notes in the last trial came with the ch
 
 The table written before the run has no row for "a fifth is saved, and the rule cannot tell about passing". So this is my reading, and not the plan's:
 
-- **The way notes are introduced matters more here than the notes do.** Without the two sentences, the same notes saved nothing, twice.
-- **Do not hand out the two sentences yet.** A student that relies on a note takes its faults too. First each note must say no more than its test shows, and G2's old one says more. The next step is to try the two sentences with the disc's mended notes.
+- **Notes together with the two sentences cost less.** Without the sentences, the same notes saved no fifth, twice, for Haiku. What the sentences do alone is not known.
+- **Do not hand out the two sentences yet.** A student that relies on a note takes its faults too. First each note must say no more than its test shows, and G2's old one says more. The next step is to try the two sentences with the disc's mended notes. Beside them goes a stance that is told to search little, and has no notes.
 - **#72 stays on hold,** and not closed. The last trial's answer, that most of it is not worth building, held only for students that were not told to rely on their notes.
 
 ## Changes after this was written
 
-None yet.
+**2027-01-01, before any attempt.** `trial.py probe` was run once on the machine, and the limits held. The plan's order does not name it. The work folder of the last trial was then moved into the hidden folder, because these students could have read it.
+
+**2027-01-02, after the review of pull request 79.** `rely/G2/2` was sorted again, from the test's to the student's. No attempt, price or answer of the rule changed.
