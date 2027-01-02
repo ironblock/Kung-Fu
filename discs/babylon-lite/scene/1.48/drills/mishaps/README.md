@@ -4,6 +4,8 @@ Five tests made from real mistakes. In each, a model believed something false ab
 
 Written by Claude Opus 5.6 on 2027-01-02, for Babylon Lite 1.48.0.
 
+**Do not use these tests to compare notes.** In [their first trial](../../../../../../runs/babylon-lite/scene/2027-01-02-mishaps/README.md), on the same day, students without notes were right 24 times of 25. By the trial's rule, all five leave the set. Their files stay so that the trial can be graded again.
+
 ## Where the tests came from
 
 Agents made these mistakes while they worked on a private app. I took the facts that an agent had wrong, and checked each on the published package. Then I made up a new, small situation around each one. Nothing here is from that app: no code, no name and no number.
