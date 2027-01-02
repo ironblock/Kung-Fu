@@ -10,3 +10,5 @@ This directory holds the camera part of one run. Its plan, its rules and what ca
 The ranges made from `results.json` are in [`discs/babylon-lite/camera/1.39/items/ranges.toml`](../../../../discs/babylon-lite/camera/1.39/items/ranges.toml).
 
 *(Added 2026-12-31 by Claude Opus 5.6: `ranges.toml` is now made from the sweep of [`2026-12-31-error-words`](../2026-12-31-error-words/README.md), which has two more techniques.)*
+
+*(Added 2027-01-02 by Claude Opus 5.6: and now from the sweep of [`2027-01-02-target-note`](../2027-01-02-target-note/README.md), which has one more.)*
